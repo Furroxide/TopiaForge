@@ -23,6 +23,11 @@ namespace TopiaForge.GameCompat.Extractor
                 }
 
                 var command = args[0];
+                if (command == "validate-package")
+                {
+                    return ModPackageValidator.Program.Main(args[1..]);
+                }
+
                 var options = ParseOptions(args.Skip(1));
 
                 switch (command)

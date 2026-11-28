@@ -10,22 +10,40 @@ enum ManagedPackageValidation { package, themes, prepareThemes }
 
 Future<List<String>> runManagedPackageValidator(
   Directory packageRoot, {
-  required Directory repositoryRoot,
+  required Directory? repositoryRoot,
   required Iterable<Directory> searchRoots,
+  Directory? bundledRoot,
+  String? dotnetExecutable,
+  Directory? dotnetRoot,
   RepositoryDotnetSdkResolver resolveDotnet = resolveRepositoryDotnetSdk,
   ManagedPackageValidation mode = ManagedPackageValidation.package,
 }) async {
-  final validator = _resolveManagedPackageValidator(
-    repositoryRoot,
-    searchRoots,
-  );
-  final hostRoot = _findValidatorHostRoot(validator);
-  final dotnet = await resolveDotnet(hostRoot);
+  final override = Platform.environment['TOPIAFORGE_PACKAGE_VALIDATOR_PATH'];
+  final overridden = override != null && override.trim().isNotEmpty
+      ? File(p.normalize(p.absolute(override)))
+      : null;
+  final bundled =
+      bundledRoot != null &&
+          mode == ManagedPackageValidation.package &&
+          !_isRegularFile(overridden) &&
+          dotnetExecutable == null &&
+          dotnetRoot == null
+      ? _findBundledHost(bundledRoot)
+      : null;
+  final validator =
+      bundled ??
+      _resolveManagedPackageValidator(repositoryRoot, searchRoots, overridden);
+  final hostRoot =
+      bundled?.parent ?? dotnetRoot ?? _findValidatorHostRoot(validator);
+  final executable =
+      bundled?.path ??
+      dotnetExecutable ??
+      (await resolveDotnet(hostRoot)).executable;
   try {
     final result = await runBoundedProcess(
-      dotnet.executable,
+      executable,
       [
-        validator.path,
+        bundled == null ? validator.path : 'validate-package',
         if (mode == ManagedPackageValidation.themes) '--ui-themes-only',
         if (mode == ManagedPackageValidation.prepareThemes)
           '--prepare-ui-themes',
@@ -37,7 +55,21 @@ Future<List<String>> runManagedPackageValidator(
       maxStdoutBytes: 1024 * 1024,
       maxStderrBytes: 4 * 1024 * 1024,
     );
-    if (result.exitCode == 0) return const [];
+    if (result.exitCode == 0) {
+      // Older GameCompat helpers print usage and exit zero for unknown commands.
+      if (bundled != null &&
+          !const LineSplitter()
+              .convert(result.stdout)
+              .contains(
+                'Manifest and managed package metadata validation passed.',
+              )) {
+        return const [
+          'TFPKG161: the bundled managed package validator returned an '
+              'unexpected result. Re-extract the complete TopiaForge release.',
+        ];
+      }
+      return const [];
+    }
     final details = <String>[
       ...const LineSplitter().convert(result.stderr),
       ...const LineSplitter().convert(result.stdout),
@@ -52,29 +84,43 @@ Future<List<String>> runManagedPackageValidator(
   }
 }
 
+File? _findBundledHost(Directory root) {
+  final name = Platform.isWindows
+      ? 'TopiaForge.GameCompat.Extractor.exe'
+      : 'TopiaForge.GameCompat.Extractor';
+  final file = File(p.join(root.absolute.path, name));
+  return _isRegularFile(file) ? file : null;
+}
+
+bool _isRegularFile(File? file) =>
+    file != null &&
+    FileSystemEntity.typeSync(file.path, followLinks: false) ==
+        FileSystemEntityType.file;
+
 File _resolveManagedPackageValidator(
-  Directory repositoryRoot,
+  Directory? repositoryRoot,
   Iterable<Directory> searchRoots,
+  File? overridden,
 ) {
   const assembly = 'TopiaForge.ModPackageValidator.dll';
-  final override = Platform.environment['TOPIAFORGE_PACKAGE_VALIDATOR_PATH'];
   final installed = p.join('tools', 'package-validator', assembly);
   final candidates = <File>[
-    if (override != null && override.trim().isNotEmpty)
-      File(p.normalize(p.absolute(override))),
-    File(p.join(repositoryRoot.path, installed)),
-    File(
-      p.join(
-        repositoryRoot.path,
-        'src',
-        'TopiaForge.ModPackageValidator',
-        'bin',
-        'Release',
-        'net10.0',
-        assembly,
+    ?overridden,
+    if (repositoryRoot != null) ...[
+      File(p.join(repositoryRoot.path, installed)),
+      File(
+        p.join(
+          repositoryRoot.path,
+          'src',
+          'TopiaForge.ModPackageValidator',
+          'bin',
+          'Release',
+          'net10.0',
+          assembly,
+        ),
       ),
-    ),
-    File(p.join(repositoryRoot.path, 'dist', 'TopiaForge', installed)),
+      File(p.join(repositoryRoot.path, 'dist', 'TopiaForge', installed)),
+    ],
   ];
   for (final seed in searchRoots) {
     var current = seed.absolute;
@@ -86,8 +132,7 @@ File _resolveManagedPackageValidator(
     }
   }
   for (final candidate in candidates) {
-    if (FileSystemEntity.typeSync(candidate.path, followLinks: false) ==
-        FileSystemEntityType.file) {
+    if (_isRegularFile(candidate)) {
       return candidate.absolute;
     }
   }
