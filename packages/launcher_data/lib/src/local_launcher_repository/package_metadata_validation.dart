@@ -18,5 +18,6 @@ extension _PackageMetadataValidation on LocalLauncherRepository {
         packageRoot,
         repositoryRoot: _repositoryRoot,
         searchRoots: _topiaForgeRootSeeds(_repositoryRoot),
+        bundledRoot: _repositoryRoot,
       );
 }

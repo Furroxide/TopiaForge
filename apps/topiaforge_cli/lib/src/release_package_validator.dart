@@ -109,6 +109,7 @@ class ReleasePackageValidator {
       await _assertExecutable(
         p.join(payload, platform.gameCompatExtractorFileName),
       );
+      await _assertBundledPackageValidatorRuns(payload);
     }
     if (requireLauncher) {
       _assertFlutterNotices(app);
@@ -141,6 +142,7 @@ class ReleasePackageValidator {
       await _assertExecutable(
         p.join(root, platform.gameCompatExtractorFileName),
       );
+      await _assertBundledPackageValidatorRuns(root);
     }
     await _assertCliRuns(cli);
     if (requireLauncher && platform == ReleasePackagePlatform.linux) {
