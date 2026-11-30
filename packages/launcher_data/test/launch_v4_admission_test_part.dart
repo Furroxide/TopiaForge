@@ -226,6 +226,7 @@ void _registerLaunchV4AdmissionTests({
         final second = LocalLauncherRepository(
           dataRoot: dataRoot().path,
           repositoryRoot: repositoryRoot().path,
+          gameSave: GameSaveLocation.unsupported,
           gameRunningProbe: (_) async => false,
           gameProcessStarter: (_) async {
             starts++;

@@ -22,6 +22,7 @@ extension LauncherEventDispatch on LauncherBloc {
     return switch (event) {
       HostingEvent() => _dispatchHosting(event, emit),
       ServerCleanupEvent() => _dispatchCleanup(event, emit),
+      GameSaveEvent() => _dispatchGameSaves(event, emit),
       LauncherStarted() ||
       LauncherRefreshRequested() ||
       PackageSourcesRefreshed() => _onLoad(event, emit),

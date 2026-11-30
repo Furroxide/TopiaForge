@@ -4,6 +4,7 @@ export 'src/map_world_document.dart';
 
 export 'src/dependency_planner.dart';
 export 'src/developer_project_resolver.dart';
+export 'src/game_saves.dart';
 export 'src/models.dart';
 export 'src/multiplayer_admission.dart';
 export 'src/native_modes.dart';

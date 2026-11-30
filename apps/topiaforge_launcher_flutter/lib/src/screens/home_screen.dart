@@ -24,6 +24,10 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               StaggeredReveal(index: 0, child: _HeroLaunchPane(state: state)),
+              for (final row in _gameSaveRows(state)) ...[
+                const SizedBox(height: 16),
+                row,
+              ],
               const SizedBox(height: 24),
               StaggeredReveal(index: 1, child: _JumpBackInRow(state: state)),
               const SizedBox(height: 24),
@@ -36,19 +40,26 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-String _launchSelectionLabel(LauncherState state, LauncherProfile profile) {
-  if (profile.launchSettings.safeMode) return 'Main menu (safe mode)';
+/// Where [profile] opens Robotopia, in the player's words.
+String _opensLabel(LauncherState state, LauncherProfile profile) {
+  if (profile.launchSettings.safeMode) return 'Opens Robotopia in Safe mode';
   final selection = _visibleLaunchSelection(state, profile);
-  if (selection.kind == LaunchSelectionKind.mainMenu) return 'Main menu';
-  if (selection.kind == LaunchSelectionKind.unresolvedLegacy) {
-    return 'Unavailable launch selection';
+  if (selection.kind == LaunchSelectionKind.mainMenu) {
+    return 'Opens the main menu';
   }
-  final id = selection.request!.targetId;
+  if (selection.kind == LaunchSelectionKind.unresolvedLegacy) {
+    return 'Choose where it starts';
+  }
+  final title = _targetTitle(state, profile, selection.request!.targetId);
+  return title == null ? 'Its game is unavailable' : 'Opens in $title';
+}
+
+String? _targetTitle(LauncherState state, LauncherProfile profile, String id) {
   for (final target
       in state.previewFor(profile)?.targets ?? const <LaunchTargetChoice>[]) {
     if (target.id == id) return target.title;
   }
-  return 'Unavailable: $id';
+  return null;
 }
 
 int _updatesAvailable(LauncherState state) {

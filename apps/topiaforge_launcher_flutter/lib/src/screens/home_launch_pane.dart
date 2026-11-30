@@ -16,9 +16,9 @@ class _HeroLaunchPane extends StatelessWidget {
         ? profile.enabledMods.length
         : state.resolution.orderedMods.length;
 
-    final targetLabel = profile == null
-        ? 'Main menu'
-        : _launchSelectionLabel(state, profile);
+    final opens = profile == null
+        ? 'Opens the main menu'
+        : _opensLabel(state, profile);
     // A mod conflict is not "one quick fix": that copy points at the runtime-repair button, which does
     // nothing here. Name the real reason and send the player where the detail lives.
     final blockingMods = state.blockingLaunchIssues;
@@ -37,7 +37,7 @@ class _HeroLaunchPane extends StatelessWidget {
             'Ready for liftoff',
             '${profile?.name ?? 'Default'} profile · '
                 '$modCount ${modCount == 1 ? 'mod' : 'mods'} enabled · '
-                '$targetLabel',
+                '$opens',
           );
 
     return Stack(
@@ -265,6 +265,10 @@ class _SystemsCheckStrip extends StatelessWidget {
         .length;
     final excludedCount = candidateCount - modCount;
     final updates = _updatesAvailable(state);
+    final nativeModes = state.launchPreview?.nativeModes;
+    final nativeModesPill = nativeModes == null
+        ? null
+        : _nativeModesPill(context, nativeModes);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -326,6 +330,8 @@ class _SystemsCheckStrip extends StatelessWidget {
               const LauncherSectionSelected(LauncherSection.mods),
             ),
           ),
+          ?nativeModesPill,
+          ?_saveCopyPill(state),
           if (updates > 0)
             StatusPill(
               label: updates == 1

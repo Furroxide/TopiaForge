@@ -182,6 +182,9 @@ LOWERCASE_ROBOTOPIA_ALLOWLIST = (
         re.IGNORECASE,
     ),
     re.compile(r"-robotopiaManagedDir\b"),
+    # Robotopia's own per-user data folder, as the game names it: Unity's
+    # company folder, then its product folder, where the game keeps its save.
+    re.compile(r"(?<![A-Za-z0-9_.-])Tomato Cake[/\\]robotopia(?![A-Za-z0-9_.-])"),
 )
 
 BINARY_SUFFIXES = {

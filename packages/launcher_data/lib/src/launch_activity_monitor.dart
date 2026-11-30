@@ -13,6 +13,7 @@ final class LaunchActivityMonitor {
     this.processAlive,
     this.pollInterval = const Duration(milliseconds: 250),
     this.acknowledgementTimeout = const Duration(seconds: 30),
+    this.watchUntilExit = false,
     Duration Function()? elapsed,
   }) : _elapsed = elapsed ?? (Stopwatch()..start()).elapsedGetter;
   final LaunchStagingStore store;
@@ -21,11 +22,21 @@ final class LaunchActivityMonitor {
   final Future<bool?> Function(LaunchProcessIdentity)? processAlive;
   final Duration pollInterval;
   final Duration acknowledgementTimeout;
+
+  /// Keeps checking that the process lives after its outcome is in, until
+  /// it exits, as a launch that loads mods needs: Restart without mods and
+  /// the check of Robotopia's save follow that exit. Once the outcome is in,
+  /// no more evidence is read, so the outcome stays as it was reported; only
+  /// [LaunchActivity.processExited] is added.
+  final bool watchUntilExit;
   final Duration Function() _elapsed;
   Timer? _timer;
   Future<void>? _polling;
   bool _disposed = false;
   bool _finished = false;
+
+  /// The outcome is in, and only the process's exit is still awaited.
+  bool _awaitingExit = false;
 
   bool get finished => _finished;
   Future<void> start() async {
@@ -46,6 +57,7 @@ final class LaunchActivityMonitor {
   }
 
   Future<void> _poll() async {
+    if (_awaitingExit) return _pollExit();
     var next = await _readEvidence(current);
     if (_disposed) return;
     if (!next.acknowledged &&
@@ -85,7 +97,14 @@ final class LaunchActivityMonitor {
             (next.launchOutcome!.sessionId == null ||
                 next.launchOutcome!.multiplayer?.failure ==
                     LaunchMultiplayerFailure.other)) {
-      _finished = true;
+      if (watchUntilExit &&
+          !next.processExited &&
+          next.process != null &&
+          processAlive != null) {
+        _awaitingExit = true;
+      } else {
+        _finished = true;
+      }
     }
     if (!identical(next, current)) {
       current = next;
@@ -96,6 +115,25 @@ final class LaunchActivityMonitor {
       }
     }
     if (_finished) _timer?.cancel();
+  }
+
+  /// After the outcome: only whether the process still lives.
+  Future<void> _pollExit() async {
+    bool? alive;
+    try {
+      alive = await processAlive!(current.process!);
+    } on Object {
+      alive = null;
+    }
+    if (_disposed || alive != false) return;
+    _finished = true;
+    _timer?.cancel();
+    current = current.copyWith(processExited: true);
+    try {
+      onChanged(current);
+    } on Object {
+      /* Consumer failure cannot terminate evidence collection. */
+    }
   }
 
   Future<LaunchActivity> _readEvidence(LaunchActivity next) async {

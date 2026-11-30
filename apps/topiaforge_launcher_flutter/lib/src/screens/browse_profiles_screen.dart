@@ -193,7 +193,19 @@ class _ProfilesList extends StatelessWidget {
                   : Icons.layers,
             ),
             title: Text(profile.name, overflow: TextOverflow.ellipsis),
-            subtitle: Text(profile.id, overflow: TextOverflow.ellipsis),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(profile.id, overflow: TextOverflow.ellipsis),
+                Text(
+                  _profileOpensLine(state, profile),
+                  key: ValueKey('profiles-opens-${profile.id}'),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+            isThreeLine: true,
             onTap: () => _add(context, ProfileSelected(profile.id)),
           );
         },
@@ -245,6 +257,8 @@ class _ProfileDetail extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _LaunchTargetControls(state: state),
+                const SizedBox(height: 16),
+                _GameSavesSection(state: state, profile: selected),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: state.profiles.length <= 1

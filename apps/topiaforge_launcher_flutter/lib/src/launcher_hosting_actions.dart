@@ -273,7 +273,9 @@ extension LauncherHostingActions on LauncherBloc {
         ? HostingPhase.hosting
         : HostingPhase.waiting;
     if (phase != HostingPhase.waiting) _multiplayerWork.host.timer?.cancel();
-    final message = receipt.ended
+    // Only a hosting the game confirmed can end; a start that failed keeps
+    // its failure when the game later closes.
+    final message = receipt.ended && receipt.wasConfirmed
         ? 'Hosting ended. Start a new hosted session when ready.'
         : receipt.failed
         ? 'The game could not confirm hosting. Check its multiplayer status before retrying.'

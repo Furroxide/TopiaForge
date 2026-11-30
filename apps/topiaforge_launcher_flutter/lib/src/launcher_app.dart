@@ -315,7 +315,7 @@ class _TopBar extends StatelessWidget {
               if (iconOnlyActions)
                 Tooltip(
                   message: selectedProfile?.launchSettings.safeMode == true
-                      ? 'Launch Robotopia in safe mode'
+                      ? 'Launch Robotopia in Safe mode'
                       : 'Launch Robotopia',
                   child: IconButton.filled(
                     onPressed: state.canStartLaunchFlow && !state.isBusy

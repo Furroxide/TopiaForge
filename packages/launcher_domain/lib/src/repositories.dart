@@ -1,6 +1,7 @@
 import 'cancellation.dart';
 import 'dependency_planner.dart';
 import 'join_host_packages.dart';
+import 'launch_resolution.dart';
 import 'models.dart';
 import 'multiplayer.dart';
 
@@ -125,6 +126,20 @@ abstract interface class LauncherRepository {
 
   /// Persists launcher self-update settings such as automatic checks and release channel.
   Future<void> saveLauncherUpdateSettings(LauncherUpdateSettings settings);
+}
+
+/// Optional launcher-repository capability: the game a launcher started can
+/// ask, as Restart without mods does, to be started again once it has quit.
+/// Callers test for it with `is`.
+abstract interface class RelaunchRequestRepository {
+  /// Takes the request the game started as [requestId] left in [install]
+  /// before it quit: returns it and removes it, once. A malformed request,
+  /// or one for another launch, is never returned. Call it only once that
+  /// game's process has exited.
+  Future<RelaunchRequest?> takeRelaunchRequest(
+    GameInstall install,
+    String requestId,
+  );
 }
 
 abstract interface class LauncherUpdateRepository {

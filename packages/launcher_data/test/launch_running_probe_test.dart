@@ -31,6 +31,69 @@ void main() {
       }
     },
   );
+  test('one Windows process listing answers for every install', () async {
+    const first = r'C:\Games\First\Robotopia.exe';
+    const second = r'D:\Games\Second\ROBOTOPIA.EXE';
+    const other = r'C:\Tools\Other.exe';
+    final listed = <String>[];
+    final answers = await probeWindowsLaunchProcessesRunning(
+      [first, second, other],
+      runProbe: (_, environment) async {
+        final target = environment['TOPIAFORGE_PROCESS_PROBE_TARGET']!;
+        listed.add(target);
+        // Only the other program's listing fails.
+        if (target == other) {
+          return const BoundedProcessResult(
+            exitCode: 3,
+            stdout: '',
+            stderr: '',
+          );
+        }
+        return BoundedProcessResult(
+          exitCode: 0,
+          stdout: jsonEncode({
+            'schemaVersion': 1,
+            'paths': [r'D:\Games\Second\Robotopia.exe'],
+          }),
+          stderr: '',
+        );
+      },
+      resolveImage: (path) => path,
+    );
+    // One listing for both installs of the game, one for the other program.
+    expect(listed, [first, other]);
+    expect(answers, {first: false, second: true, other: null});
+  });
+  test('for the save, a game started from any folder counts', () async {
+    // A copy started by double-click from a folder no install names.
+    const copy = [r'E:\Copies\Robotopia.exe'];
+    expect(anyListedGameRunning(copy), isTrue);
+    expect(anyListedGameRunning(const []), isFalse);
+    expect(anyListedGameRunning(null), isTrue, reason: 'the listing failed');
+
+    const steam = r'C:\Steam\Robotopia\Robotopia.exe';
+    Future<BoundedProcessResult> listing(
+      List<String> _,
+      Map<String, String> _,
+    ) async => BoundedProcessResult(
+      exitCode: 0,
+      stdout: jsonEncode({'schemaVersion': 1, 'paths': copy}),
+      stderr: '',
+    );
+    expect(
+      await probeWindowsLaunchProcessRunning(
+        steam,
+        runProbe: listing,
+        resolveImage: (path) => path,
+      ),
+      isFalse,
+      reason: 'a launch asks about its own install only',
+    );
+    expect(
+      await probeWindowsGameRunningAnywhere(steam, runProbe: listing),
+      isTrue,
+    );
+  });
   test(
     'Windows target stays data, and unexpected probe output stays unknown',
     () async {

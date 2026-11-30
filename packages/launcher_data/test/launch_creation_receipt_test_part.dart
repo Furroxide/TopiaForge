@@ -146,4 +146,9 @@ void _registerLaunchCreationReceiptTests({
       );
     });
   });
+  _registerGameSaveLaunchTests(
+    dataRoot: dataRoot,
+    repositoryRoot: repositoryRoot,
+    gameRoot: gameRoot,
+  );
 }

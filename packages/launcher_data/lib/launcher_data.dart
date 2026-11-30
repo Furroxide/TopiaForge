@@ -5,6 +5,7 @@ export 'src/map_project_reader.dart';
 export 'src/bounded_process.dart';
 export 'src/dotnet_sdk.dart';
 export 'src/game_install_discovery.dart';
+export 'src/game_saves.dart' show GameSaveLocation;
 export 'src/local_developer_repository.dart';
 export 'src/local_launcher_repository.dart';
 export 'src/managed_package_validator.dart' show runManagedPackageValidator;

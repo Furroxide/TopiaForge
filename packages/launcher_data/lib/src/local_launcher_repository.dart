@@ -13,6 +13,7 @@ import 'package:unorm_dart/unorm_dart.dart' as unicode;
 
 import 'bounded_process.dart';
 import 'data_root.dart';
+import 'game_saves.dart';
 import 'managed_package_validator.dart';
 import 'game_install_discovery.dart';
 import 'launch_running_probe.dart';
@@ -91,9 +92,15 @@ part 'local_launcher_repository/join_session_handoffs.dart';
 part 'local_launcher_repository/server_content_view.dart';
 part 'local_launcher_repository/server_content_cleanup.dart';
 part 'local_launcher_repository/server_content_judging.dart';
+part 'local_launcher_repository/game_save_hosting.dart';
+part 'local_launcher_repository/relaunch_requests.dart';
 
 class LocalLauncherRepository
-    with _MultiplayerContentHosting, _JoinSessionHosting
+    with
+        _MultiplayerContentHosting,
+        _JoinSessionHosting,
+        _GameSaveHosting,
+        _RelaunchRequests
     implements
         GameInstallDiscoveryRepository,
         DownloadedMapRepository,
@@ -120,6 +127,7 @@ class LocalLauncherRepository
     GameProcessStopper? gameProcessStopper,
     JoinInstallHook? joinInstallHook,
     OwnedGameQuitPolicy ownedGameQuit = const OwnedGameQuitPolicy(),
+    GameSaveLocation? gameSave,
   }) : _joinInstallHook = joinInstallHook,
        _acceptanceIsolation = acceptanceIsolation,
        _acceptanceChallenge = acceptanceChallenge,
@@ -146,7 +154,14 @@ class LocalLauncherRepository
            gameProcessIdentityReader ?? _unverifiedInjectedProcess,
        _gameProcessLiveness = gameProcessLiveness ?? isLaunchProcessAlive,
        _gameProcessStopper = gameProcessStopper ?? stopLaunchProcess,
-       _ownedGameQuit = ownedGameQuit {
+       _ownedGameQuit = ownedGameQuit,
+       // An acceptance run's game plays as another account, whose save the
+       // launcher cannot see.
+       _gameSaveLocation =
+           gameSave ??
+           (acceptanceIsolation == null
+               ? GameSaveLocation.forThisComputer()
+               : GameSaveLocation.unsupported) {
     if (acceptanceIsolation == null && acceptanceChallenge != null) {
       throw ArgumentError('Acceptance requires both isolation and challenge.');
     }
@@ -189,6 +204,9 @@ class LocalLauncherRepository
   final GameProcessLiveness _gameProcessLiveness;
   final GameProcessStopper _gameProcessStopper;
   final OwnedGameQuitPolicy _ownedGameQuit;
+
+  /// Where Robotopia keeps the save this repository protects.
+  final GameSaveLocation _gameSaveLocation;
   final Set<String> _launchAdmissions = {};
   final Map<String, LaunchProcessIdentity> _ownedLaunchProcesses = {};
 

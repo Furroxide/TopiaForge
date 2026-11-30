@@ -107,6 +107,7 @@ final class JoinRig {
     final opened = LocalLauncherRepository(
       dataRoot: dataRoot,
       repositoryRoot: repositoryRoot.path,
+      gameSave: GameSaveLocation.unsupported,
       packageMetadataValidator: (_) async => const [],
       gameRunningProbe: probe ?? (_) async => false,
       gameProcessCreator: creator,

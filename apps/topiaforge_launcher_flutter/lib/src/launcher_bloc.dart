@@ -32,6 +32,8 @@ part 'launcher_multiplayer_join_actions.dart';
 part 'launcher_multiplayer_join_steps.dart';
 part 'launcher_hosting_actions.dart';
 part 'launcher_cleanup_actions.dart';
+part 'launcher_game_save_actions.dart';
+part 'launcher_relaunch_actions.dart';
 
 class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   LauncherBloc(
@@ -94,6 +96,9 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   int _launchPreviewGeneration = 0;
   String? _activeLaunchRequest;
   LaunchActivity? _launchReceipt;
+  // The launch whose game's exit is still awaited, kept apart from the
+  // status line's, which a profile change forgets.
+  _WatchedLaunch? _watchedLaunch;
   // How the game the active launch replaced ended, kept on its status line.
   ReplacedGame? _replacedGame;
 
@@ -167,6 +172,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
       final mapSources = await _loadSavedMaps();
       emit(state.copyWith(publishedMapSources: mapSources));
       _queueLaunchPreviews();
+      add(const GameSavesRefreshed());
       if (event is LauncherStarted &&
           snapshot.launcherUpdates.enabled &&
           snapshot.launcherUpdates.checkAutomatically &&
@@ -466,34 +472,5 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
         ).copyWith(diagnosticBundle: bundle),
       );
     });
-  }
-
-  Future<void> _onSelectedProfileExported(
-    SelectedProfileExported event,
-    Emitter<LauncherState> emit,
-  ) async {
-    final selected = state.selectedProfile;
-    if (selected == null) {
-      return;
-    }
-    await _repository.exportProfile(selected, event.path);
-    emit(state.copyWith(statusMessage: 'Exported profile to ${event.path}.'));
-  }
-
-  Future<void> _onProfileImported(
-    ProfileImported event,
-    Emitter<LauncherState> emit,
-  ) async {
-    final imported = await _repository.importProfile(event.path);
-    final profile = imported.copyWith(
-      id: 'profile-${DateTime.now().millisecondsSinceEpoch}',
-    );
-    final profiles = [...state.profiles, profile];
-    await _persistProfiles(
-      profiles,
-      profile.id,
-      emit,
-      'Imported profile ${profile.name}.',
-    );
   }
 }
