@@ -331,6 +331,7 @@ class _SystemsCheckStrip extends StatelessWidget {
             ),
           ),
           ?nativeModesPill,
+          ?_saveCopyPill(state),
           if (updates > 0)
             StatusPill(
               label: updates == 1

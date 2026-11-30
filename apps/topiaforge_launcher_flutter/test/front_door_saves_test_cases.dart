@@ -89,6 +89,57 @@ void _registerGameSaveTests() {
     );
   });
 
+  testWidgets('the systems check says when the save was last copied', (
+    tester,
+  ) async {
+    final pill = find.byKey(const Key('save-copy-pill'));
+    final repository = _modded()
+      ..saves = GameSaves(
+        copies: [
+          _saveCopy('copy-2', _thisYear(11, 30, 18, 2)),
+          _saveCopy('copy-1', _thisYear(11, 29, 9, 15)),
+        ],
+      );
+    await _pumpLauncher(tester, repository);
+    expect(
+      find.descendant(
+        of: pill,
+        matching: find.text('Save copied 30 Nov 18:02'),
+      ),
+      findsOneWidget,
+      reason: "the newest copy, in the player's own time",
+    );
+
+    await tester.tap(_copyToggle);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: pill, matching: find.text('Save copies off')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('before the first copy, the pill says when one is taken', (
+    tester,
+  ) async {
+    await _pumpLauncher(tester, _modded()..saves = GameSaves());
+    expect(find.text('Copies your save at launch'), findsOneWidget);
+  });
+
+  testWidgets('no save pill where the save is unknown or not at stake', (
+    tester,
+  ) async {
+    final pill = find.byKey(const Key('save-copy-pill'));
+    await _pumpLauncher(tester, _modded()..saves = GameSaves.unsupported());
+    expect(pill, findsNothing, reason: 'the save row explains why');
+    await _pumpLauncher(
+      tester,
+      _FrontDoorRepository(mods: [_performance()])..saves = GameSaves(),
+    );
+    expect(pill, findsNothing);
+    await _pumpLauncher(tester, _modded(selected: 'vanilla'));
+    expect(pill, findsNothing);
+  });
+
   testWidgets('without a known save, the row says the save cannot be copied', (
     tester,
   ) async {

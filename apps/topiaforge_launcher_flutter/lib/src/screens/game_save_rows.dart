@@ -88,6 +88,45 @@ class _GameSaveRow extends StatelessWidget {
   }
 }
 
+/// The systems-check pill for a profile whose mods change Robotopia's own
+/// modes: when the save was last copied, or that copies are off. Null when
+/// there is nothing to say, or the save row already explains why not.
+Widget? _saveCopyPill(LauncherState state) {
+  final profile = state.selectedProfile;
+  final saves = state.gameSaves;
+  final decision = profile == null ? null : _nativeModesFor(state, profile);
+  if (profile == null ||
+      saves == null ||
+      !saves.supported ||
+      decision?.effect != NativeModesEffect.modified) {
+    return null;
+  }
+  if (!profile.launchSettings.copySaveBeforeLaunch) {
+    return const StatusPill(
+      key: Key('save-copy-pill'),
+      label: 'Save copies off',
+      tone: StatusTone.warning,
+      icon: Icons.save_outlined,
+      tooltip:
+          "Your Robotopia save isn't copied before this profile's launches. "
+          'Turn copies on in the row under the launch button.',
+    );
+  }
+  final newest = saves.copies.firstOrNull;
+  return StatusPill(
+    key: const Key('save-copy-pill'),
+    label: newest == null
+        ? 'Copies your save at launch'
+        : 'Save copied ${_formatCopyTime(newest.copiedAt)}',
+    tone: StatusTone.good,
+    icon: Icons.save,
+    tooltip: newest == null
+        ? 'TopiaForge copies your Robotopia save just before the game starts.'
+        : 'TopiaForge copies your Robotopia save before each launch and keeps '
+              'the last ${GameSaves.kept}. Restore a copy… puts one back.',
+  );
+}
+
 /// "Copy my save before launch" for [profile].
 class _CopySaveToggle extends StatelessWidget {
   const _CopySaveToggle({required this.state, required this.profile});
