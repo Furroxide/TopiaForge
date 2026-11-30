@@ -23,6 +23,14 @@ void _registerRelaunchTests() {
     repository.acknowledge('request-1');
     await tester.pumpAndSettle();
     expect(repository.launched.single.launchSettings.safeMode, isFalse);
+    // Choosing the profile again saves it, which stops the status line from
+    // following that launch; the relaunch still follows it.
+    await _openSection(tester, 'Profiles');
+    await tester.tap(
+      find.ancestor(of: find.text('party'), matching: find.byType(ListTile)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Profile selected.'), findsWidgets);
 
     // The player chose Restart without mods: the game left its request for
     // the launch that started it, then quit.
@@ -47,6 +55,7 @@ void _registerRelaunchTests() {
     expect(again.revision, repository.launched.first.revision);
     // The profile keeps its own setting: only that one launch was safe.
     expect(_savedParty(repository).launchSettings.safeMode, isFalse);
+    await _openSection(tester, 'Home');
     expect(find.text('LAUNCH'), findsOneWidget);
   });
 

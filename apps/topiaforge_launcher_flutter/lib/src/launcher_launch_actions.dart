@@ -221,6 +221,13 @@ extension LauncherLaunchActions on LauncherBloc {
             ? receipt
             : null;
         _activeLaunchRequest = _launchReceipt?.requestId;
+        _watchedLaunch = _launchReceipt == null
+            ? null
+            : (
+                requestId: _launchReceipt!.requestId,
+                profileId: profile.id,
+                install: launchInstall,
+              );
         _replacedGame = result.processStarted ? result.replacedGame : null;
         emit(_launchResultState(result));
         final latest = result.latestActivity;
@@ -271,6 +278,12 @@ extension LauncherLaunchActions on LauncherBloc {
     _followHosting(emit, activity);
     // A join's launch reports to the join flow, whatever profile is selected.
     if (_followsJoin(activity)) return _followJoinActivity(emit, activity);
+    _followLaunch(emit, activity);
+    await _afterGameExit(emit, activity);
+  }
+
+  /// The status line of the selected profile's launch.
+  void _followLaunch(Emitter<LauncherState> emit, LaunchActivity activity) {
     final profile = state.selectedProfile;
     if (activity.requestId != _activeLaunchRequest ||
         profile == null ||
@@ -338,12 +351,6 @@ extension LauncherLaunchActions on LauncherBloc {
         clearError: !failed,
       ),
     );
-    // The run may have changed Robotopia's save: read the copies again. And
-    // the game may have asked to start again without its mods.
-    if (accepted.processExited && current?.processExited != true) {
-      add(const GameSavesRefreshed());
-      await _relaunchIfAsked(emit, accepted, profile);
-    }
   }
 
   Future<void> _onLaunchActivityMonitorFailed(
