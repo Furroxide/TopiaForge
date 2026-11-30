@@ -8,13 +8,13 @@ extension _TopiaForgeManagedPackageValidation on _TopiaForgeCli {
     String? dotnetExecutable,
     String? dotnetRoot,
   }) async {
-    final validator = _managedPackageValidator();
-    final hostRoot = dotnetRoot == null
-        ? _findPinnedDotnetRoot(validator)
-        : Directory(p.normalize(p.absolute(dotnetRoot)));
-    final dotnet =
-        dotnetExecutable ??
-        (await resolveRepositoryDotnetSdk(hostRoot)).executable;
+    final bundled = const GameCompatExecutableLocator().findPackaged(
+      resolvedExecutable: Platform.resolvedExecutable,
+    );
+    final sourceRoot = _findRepoRoot();
+    final executableDirectory = File(
+      Platform.resolvedExecutable,
+    ).absolute.parent;
 
     final bytes = readBoundedRegularFileSync(
       File(packagePath),
@@ -26,29 +26,16 @@ extension _TopiaForgeManagedPackageValidation on _TopiaForgeCli {
     );
     try {
       archive.extractTo(extracted);
-      final result = await runBoundedProcess(
-        dotnet,
-        [validator.path, extracted.path],
-        workingDirectory: hostRoot.path,
-        runInShell: false,
-        timeout: const Duration(seconds: 30),
-        maxStdoutBytes: 1024 * 1024,
-        maxStderrBytes: 4 * 1024 * 1024,
+      return await runManagedPackageValidator(
+        extracted,
+        repositoryRoot: sourceRoot == null ? null : Directory(sourceRoot),
+        searchRoots: _managedValidatorSeeds(executableDirectory),
+        bundledRoot: bundled == null ? null : File(bundled).parent,
+        dotnetExecutable: dotnetExecutable,
+        dotnetRoot: dotnetRoot == null
+            ? null
+            : Directory(p.normalize(p.absolute(dotnetRoot))),
       );
-      if (result.exitCode == 0) {
-        return const [];
-      }
-      final details = <String>[
-        ...const LineSplitter().convert(result.stderr),
-        ...const LineSplitter().convert(result.stdout),
-      ].map((line) => line.trim()).where((line) => line.isNotEmpty).toList();
-      return details.isEmpty
-          ? const [
-              'TFPKG160: managed package metadata validation failed without details.',
-            ]
-          : details;
-    } on BoundedProcessException catch (error) {
-      return ['TFPKG161: managed package validator could not complete: $error'];
     } finally {
       if (extracted.existsSync()) extracted.deleteSync(recursive: true);
     }
