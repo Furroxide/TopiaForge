@@ -358,6 +358,32 @@ void _registerGameSaveLaunchTests({
       expect(save.readAsStringSync(), 'before');
     });
 
+    test("a failed copy is logged without the player's folders", () async {
+      save.deleteSync();
+      Directory(save.path).createSync();
+      final (repo, install) = await prepare();
+      final result = await repo.launch(install, modded);
+      expect(result.processStarted, isTrue, reason: result.message);
+      expect(stagedAtStart?.status, SaveCopyStatus.failed);
+      final logged = File(repo.launcherLogPath)
+          .readAsLinesSync()
+          .where((line) => line.contains('Robotopia save copy for request'))
+          .single;
+      final home =
+          Platform.environment['USERPROFILE'] ??
+          Platform.environment['HOME'] ??
+          '';
+      for (final folder in [
+        gameData.path,
+        dataRoot().path,
+        gameRoot().path,
+        if (home.isNotEmpty) home,
+      ]) {
+        expect(logged.toLowerCase(), isNot(contains(folder.toLowerCase())));
+      }
+      expect(logged, contains('%GAME_SAVE%'));
+    });
+
     test('says copies are off for a profile that turned them off', () async {
       final (repo, install) = await prepare();
       final result = await repo.launch(

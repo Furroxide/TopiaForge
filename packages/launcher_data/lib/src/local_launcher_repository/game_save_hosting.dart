@@ -25,7 +25,7 @@ mixin _GameSaveHosting implements GameSaveRepository {
             await _whileGameIdle(install, copies.settleUnseenExits);
           } on Object catch (error) {
             await _host._appendLauncherLogBestEffort(
-              'Robotopia save check failed: $error',
+              'Robotopia save check failed: ${_loggable(error, install)}',
             );
           }
         }
@@ -35,10 +35,24 @@ mixin _GameSaveHosting implements GameSaveRepository {
   @override
   Future<GameSaveRestore> restoreGameSave(GameInstall install, String copyId) =>
       _host._tracked(() async {
-        final (restore, refusal) = await _whileGameIdle(
-          install,
-          () => _gameSaveCopies.restore(copyId),
-        );
+        final GameSaveRestore? restore;
+        final GameSaveRestoreOutcome? refusal;
+        try {
+          (restore, refusal) = await _whileGameIdle(
+            install,
+            () => _gameSaveCopies.restore(copyId),
+          );
+        } on Object catch (error) {
+          await _host._appendLauncherLogBestEffort(
+            'Robotopia save restore failed: ${_loggable(error, install)}',
+          );
+          return GameSaveRestore(
+            GameSaveRestoreOutcome.failed,
+            'TopiaForge could not check that the game is closed, so your '
+            'Robotopia save was not changed. Try again in a moment.',
+            saves: await _gameSaveCopies.read(),
+          );
+        }
         return restore ??
             GameSaveRestore(
               refusal!,
@@ -83,6 +97,24 @@ mixin _GameSaveHosting implements GameSaveRepository {
     }
   }
 
+  /// [error] for the launcher log, without the folders that name the
+  /// player: TopiaForge's data folder, the game's save folder, the game's
+  /// install and the user's home, through the launcher's redaction.
+  String _loggable(Object error, [GameInstall? install]) {
+    var text = '$error';
+    for (final (folder, label) in [
+      (_host._gameSaveLocation.folder, '%GAME_SAVE%'),
+      (_host._dataRoot.absolute.path, '%TOPIAFORGE_DATA%'),
+    ]) {
+      if (folder == null || folder.isEmpty) continue;
+      text = text.replaceAll(
+        RegExp(RegExp.escape(folder), caseSensitive: false),
+        label,
+      );
+    }
+    return _host._redact(text, [?install?.path]);
+  }
+
   /// Whether Robotopia may be running from [install] or any other install
   /// this launcher knows: the ones it found or was given, and the ones it
   /// launched. A game whose state is unknown counts as running.
@@ -116,7 +148,8 @@ mixin _GameSaveHosting implements GameSaveRepository {
       await copies.settleUnseenExits();
     } on Object catch (error) {
       await _host._appendLauncherLogBestEffort(
-        'Robotopia save check before a launch failed: $error',
+        'Robotopia save check before a launch failed: '
+        '${_loggable(error, install)}',
       );
     }
   }
@@ -146,7 +179,8 @@ mixin _GameSaveHosting implements GameSaveRepository {
     );
     if (protection.error case final error?) {
       await _host._appendLauncherLogBestEffort(
-        'Robotopia save copy for request $requestId failed: $error',
+        'Robotopia save copy for request $requestId failed: '
+        '${_loggable(error, install)}',
       );
     }
     final record = SaveCopyRecord(
@@ -171,7 +205,8 @@ mixin _GameSaveHosting implements GameSaveRepository {
             await _gameSaveCopies.settleLaunch(requestId);
           } on Object catch (error) {
             await _host._appendLauncherLogBestEffort(
-              'Robotopia save check after request $requestId failed: $error',
+              'Robotopia save check after request $requestId failed: '
+              '${_loggable(error, install)}',
             );
           }
         }),
@@ -194,7 +229,7 @@ mixin _GameSaveHosting implements GameSaveRepository {
     } on Object catch (error) {
       await _host._appendLauncherLogBestEffort(
         'Robotopia save record of request ${record.requestId} was not '
-        'forgotten: $error',
+        'forgotten: ${_loggable(error)}',
       );
     }
   }

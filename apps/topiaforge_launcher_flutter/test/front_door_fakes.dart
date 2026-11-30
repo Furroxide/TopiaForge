@@ -176,6 +176,9 @@ class _FrontDoorRepository
   var dismissed = 0;
   GameSaveRestore? restoreAnswer;
 
+  /// Thrown by the next restore or dismiss, as an unreadable record would.
+  Object? failure;
+
   @override
   Future<GameSaves> loadGameSaves(GameInstall install) async => saves;
 
@@ -185,6 +188,7 @@ class _FrontDoorRepository
     String copyId,
   ) async {
     restored.add(copyId);
+    if (failure case final error?) throw error;
     return restoreAnswer ??
         GameSaveRestore(
           GameSaveRestoreOutcome.restored,
@@ -196,6 +200,7 @@ class _FrontDoorRepository
   @override
   Future<GameSaves> dismissGameSaveChange() async {
     dismissed++;
+    if (failure case final error?) throw error;
     return saves = GameSaves(copies: saves.copies);
   }
 

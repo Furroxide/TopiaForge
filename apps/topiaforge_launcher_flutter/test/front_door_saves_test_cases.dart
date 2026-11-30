@@ -310,6 +310,31 @@ void _registerGameSaveTests() {
     expect(repository.restored, ['copy-1']);
   });
 
+  testWidgets('a failure says what to do, never where the files are', (
+    tester,
+  ) async {
+    const folder = r'C:\Users\Sam\AppData\Roaming\TopiaForgeLauncher';
+    final repository = _modded(selected: 'vanilla')
+      ..saves = changedWithMods()
+      ..failure = const FileSystemException('Cannot open file', folder);
+    await _pumpLauncher(tester, repository);
+
+    await tester.tap(find.text('Dismiss'));
+    await tester.pumpAndSettle();
+    expect(repository.dismissed, 1);
+    expect(find.textContaining(r'C:\Users'), findsNothing);
+    expect(find.textContaining('could not use its record'), findsWidgets);
+
+    await tester.tap(find.text('Restore…'));
+    await tester.pumpAndSettle();
+    await _putBackFromList(tester);
+    await tester.tap(find.byKey(const Key('confirm-restore')));
+    await tester.pumpAndSettle();
+    expect(repository.restored, ['copy-1']);
+    expect(find.textContaining(r'C:\Users'), findsNothing);
+    expect(find.textContaining('could not use its record'), findsWidgets);
+  });
+
   testWidgets('the notice can be dismissed', (tester) async {
     final repository = _modded(selected: 'vanilla')..saves = changedWithMods();
     await _pumpLauncher(tester, repository);

@@ -41,7 +41,8 @@ extension LauncherGameSaveActions on LauncherBloc {
         );
       case GameSaveRestoreConfirmed(:final copyId):
         if (saves == null || install == null) return;
-        await _guard(emit, 'Put back a copy of your Robotopia save.', () async {
+        emit(state.copyWith(isBusy: true, clearError: true));
+        try {
           final result = await saves.restoreGameSave(install, copyId);
           final refused =
               result.outcome == GameSaveRestoreOutcome.gameRunning ||
@@ -60,21 +61,36 @@ extension LauncherGameSaveActions on LauncherBloc {
               clearError: result.restored,
             ),
           );
-        });
+        } on Object {
+          emit(
+            state.copyWith(
+              isBusy: false,
+              statusMessage: _saveCopiesUnavailable,
+              statusSeverity: IssueSeverity.error,
+              errorMessage: _saveCopiesUnavailable,
+            ),
+          );
+        }
       case GameSaveChangeDismissed():
         if (saves == null) return;
         try {
           emit(state.copyWith(gameSaves: await saves.dismissGameSaveChange()));
-        } on Object catch (error) {
+        } on Object {
           emit(
             state.copyWith(
               statusMessage:
                   'The notice could not be dismissed. Try again in a moment.',
               statusSeverity: IssueSeverity.warning,
-              errorMessage: error.toString(),
+              errorMessage: _saveCopiesUnavailable,
             ),
           );
         }
     }
   }
 }
+
+/// What the player reads when the record of save copies cannot be used;
+/// never the error itself, which can name the player's folders.
+const _saveCopiesUnavailable =
+    "TopiaForge could not use its record of your Robotopia save copies. "
+    "Check that TopiaForge's folder can be written to, then try again.";
