@@ -637,7 +637,7 @@ else {
     $sevenZipPath = $sevenZip.Source
 }
 Invoke-Checked -FilePath $sevenZipPath -Arguments @("x", "-y", $archive, "-o$extracted")
-$packagedCli = Join-Path $extracted "topiaforge.exe"
+$packagedCli = Join-Path $extracted "TopiaForge.exe"
 $journeyProjects = Join-Path $work "journey-projects"
 New-Item -ItemType Directory -Force -Path $journeyProjects | Out-Null
 $journeyId = "dev.topiaforge.release-$($SourceSha.Substring(0, 12))"

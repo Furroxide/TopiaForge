@@ -944,7 +944,7 @@ exit 0
             acceptancePackageReceipt = $acceptancePackageReceipt
             releaseJourneyEnabled = $true
             releaseJourneyAuthoringCommandCount = [Int64]2
-            releaseJourneyCli = Join-Path $testRoot "topiaforge.exe"
+            releaseJourneyCli = Join-Path $testRoot "TopiaForge.exe"
             releaseJourneyProject = Join-Path $testRoot $windowsJourneyId
             requiredLoadedPackageId = $windowsJourneyId
             requiredLoadedPackageStatus = "loaded"

@@ -8,6 +8,7 @@ void _registerReleasePackagingTests() {
     File(
       p.join(launcher.path, 'topiaforge_launcher.exe'),
     ).writeAsStringSync('launcher');
+    _writeFile(launcher, ['topiaforge_bootstrap.exe'], 'bootstrap');
     _writeFile(launcher, [
       'data',
       'flutter_assets',
@@ -39,11 +40,18 @@ void _registerReleasePackagingTests() {
       extracted,
       ReleasePackagePlatform.windows,
     );
-    expect(File(p.join(extracted.path, 'docs', 'Guide.md')).existsSync(), true);
     expect(
-      Directory(p.join(extracted.path, 'docs', 'internal')).existsSync(),
-      false,
+      extracted.listSync().map((entry) => p.basename(entry.path)),
+      unorderedEquals(['TopiaForge.exe', 'launcher']),
     );
+    expect(
+      File(p.join(extracted.path, 'TopiaForge.exe')).readAsStringSync(),
+      'bootstrap',
+    );
+    final payload = p.join(extracted.path, 'launcher');
+    expect(File(p.join(payload, 'topiaforge.exe')).readAsStringSync(), 'cli');
+    expect(File(p.join(payload, 'docs', 'Guide.md')).existsSync(), true);
+    expect(Directory(p.join(payload, 'docs', 'internal')).existsSync(), false);
     expect(
       File(
         p.join(extracted.path, 'launcher', 'topiaforge_launcher.exe'),
@@ -52,27 +60,21 @@ void _registerReleasePackagingTests() {
     );
     expect(
       Directory(
-        p.join(extracted.path, 'tools', 'sidecar', 'node_modules'),
+        p.join(payload, 'tools', 'sidecar', 'node_modules'),
       ).existsSync(),
       false,
     );
     expect(
-      Directory(p.join(extracted.path, 'tools', 'sidecar', 'bin')).existsSync(),
+      Directory(p.join(payload, 'tools', 'sidecar', 'bin')).existsSync(),
       false,
     );
     expect(
-      File(p.join(extracted.path, 'tools', 'sidecar', '.npmrc')).existsSync(),
+      File(p.join(payload, 'tools', 'sidecar', '.npmrc')).existsSync(),
       false,
     );
     expect(
       File(
-        p.join(
-          extracted.path,
-          'third_party',
-          'dart',
-          'LICENSES',
-          'VERSIONS.json',
-        ),
+        p.join(payload, 'third_party', 'dart', 'LICENSES', 'VERSIONS.json'),
       ).existsSync(),
       true,
     );
@@ -89,7 +91,7 @@ void _registerReleasePackagingTests() {
       true,
     );
     final worldTemplate = p.join(
-      extracted.path,
+      payload,
       'templates',
       'TopiaForge.UnityWorldTemplate',
     );

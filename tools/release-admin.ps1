@@ -1813,8 +1813,8 @@ function Assert-WindowsRuntimeEvidence {
         [string]$robotopia.requiredLoadedPackageStatus -cne "loaded" -or
         [string]$robotopia.requiredLogMarker -cne $expectedMarker -or
         $robotopia.requiredLogMarkerObserved -ne $true -or
-        (Split-Path -Leaf ([string]$robotopia.releaseJourneyCli)) -cne
-            "topiaforge.exe" -or
+        (Split-Path -Leaf ([string]$robotopia.releaseJourneyCli)) -cnotin
+            @("TopiaForge.exe", "topiaforge.exe") -or
         (Split-Path -Leaf ([string]$robotopia.releaseJourneyProject)) -cne
             $journeyId -or
         (Split-Path -Leaf ([string]$robotopia.package)) -cnotmatch

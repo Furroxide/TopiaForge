@@ -42,8 +42,8 @@ can never qualify or publish. See [`AdminRelease.md`](AdminRelease.md) for comma
 Unsigned Windows RC1 is authorized and recorded in the release policy. The construction repairs are implemented
 and synthetic regressions pass; see the revision-specific
 [verification record](internal/gamemode-contract/Status.md). The exact candidate build and isolated acceptance remain
-pending; no candidate is qualified. In unsigned mode, all three Windows executables must be verified unsigned, and the
-handoff CMS asset and its decision digest must be absent. In signed mode, the launcher, CLI and GameCompat extractor
+pending; no candidate is qualified. In unsigned mode, all four Windows executables must be verified unsigned, and the
+handoff CMS asset and its decision digest must be absent. In signed mode, the entry point, launcher, CLI and GameCompat extractor
 require Authenticode signatures and RFC 3161 timestamps from the exact pinned certificate; the detached handoff CMS
 must also pass its certificate and timestamp checks. A missing credential never selects unsigned mode.
 Ed25519 update signing remains mandatory in either mode, along with exact-byte qualification and protected approval.

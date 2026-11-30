@@ -265,6 +265,7 @@ void _registerReleaseUnsignedBuilderTests() {
       final launcher = Directory(p.join(temp.path, 'unsigned-launcher'))
         ..createSync();
       _writeFile(launcher, ['topiaforge_launcher.exe'], 'launcher fixture');
+      _writeFile(launcher, ['topiaforge_bootstrap.exe'], 'bootstrap fixture');
       _writeFile(launcher, [
         'data',
         'flutter_assets',

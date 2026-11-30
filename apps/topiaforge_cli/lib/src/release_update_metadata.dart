@@ -281,10 +281,16 @@ void _validateInstallLayout(
     allowContainedLinks: installLayout == 'app-bundle',
   );
   final names = archive.entries.map((entry) => entry.name).toSet();
+  final relocated =
+      platform == 'windows-x64' &&
+      names.contains(WindowsLauncherPackage.entrypoint);
   final required = switch (platform) {
-    'windows-x64' => const {
-      'topiaforge.exe',
-      'launcher/topiaforge_launcher.exe',
+    'windows-x64' => {
+      WindowsLauncherPackage.launcherRelativePath,
+      if (relocated)
+        WindowsLauncherPackage.cliRelativePath
+      else
+        WindowsLauncherPackage.cliName,
     },
     'linux-x64' => const {'topiaforge', 'launcher/topiaforge_launcher'},
     'macos-universal' => const {
@@ -295,10 +301,19 @@ void _validateInstallLayout(
     },
     _ => throw StateError('Unsupported launcher update platform: $platform'),
   };
-  if (!names.containsAll(required)) {
+  if (!names.containsAll(required) ||
+      (relocated &&
+          required.any((path) => archive.entryNamed(path)?.isFile != true))) {
     throw StateError(
       '$platform release archive has an invalid install layout.',
     );
+  }
+  if (relocated &&
+      (archive.entryNamed(WindowsLauncherPackage.entrypoint)?.isFile != true ||
+          !WindowsLauncherPackage.hasExpectedRoot(
+            names.map((name) => name.split('/').first).toSet(),
+          ))) {
+    throw StateError('Windows release archive has an invalid root layout.');
   }
   if (installLayout == 'app-bundle' &&
       names.any(

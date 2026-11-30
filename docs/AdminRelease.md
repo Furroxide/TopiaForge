@@ -250,7 +250,7 @@ the release commit, pin the reviewed leaf certificate SHA-256 in
 `WINDOWS_CERTIFICATE_PFX`, `WINDOWS_CERTIFICATE_PASSWORD`, and an HTTPS
 `WINDOWS_TIMESTAMP_URL`. The pinned value is the leaf certificate fingerprint,
 not the PFX digest. Preflight rejects missing, zero, expired, non-code-signing,
-or mismatched credentials. The launcher, CLI, and GameCompat extractor must
+or mismatched credentials. The entry point, launcher, CLI, and GameCompat extractor must
 all carry valid RFC 3161-timestamped signatures from that exact certificate.
 The detached handoff CMS also carries exactly one RFC 3161 timestamp token.
 Verification binds its message imprint to the CMS signer, requires trusted
