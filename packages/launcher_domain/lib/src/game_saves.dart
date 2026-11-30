@@ -71,7 +71,9 @@ final class GameSaves {
     this.supported = true,
     Iterable<GameSaveCopy> copies = const [],
     this.lastChange,
-  }) : copies = List.unmodifiable(copies);
+    DateTime? copyFailedAt,
+  }) : copies = List.unmodifiable(copies),
+       copyFailedAt = copyFailedAt?.toUtc();
 
   /// Where the launcher cannot find Robotopia's save, as on Linux.
   factory GameSaves.unsupported() => GameSaves(supported: false);
@@ -89,6 +91,10 @@ final class GameSaves {
   /// own modes left it, a copy from before that launch exists, and the
   /// player has not dismissed the notice.
   final GameSaveChange? lastChange;
+
+  /// When the latest attempt to copy the save before a launch failed, in
+  /// UTC; null once a later copy succeeds, or when none failed.
+  final DateTime? copyFailedAt;
 }
 
 /// How putting a copy of Robotopia's save back ended.

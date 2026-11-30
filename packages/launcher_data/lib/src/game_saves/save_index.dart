@@ -9,6 +9,7 @@ final class _SaveIndex {
     List<_CopyEntry>? copies,
     List<_PendingLaunch>? pending,
     this.lastChange,
+    this.copyFailedAt,
   }) : copies = copies ?? [],
        pending = pending ?? [];
 
@@ -16,8 +17,14 @@ final class _SaveIndex {
 
   factory _SaveIndex.fromJson(Object? value) {
     final json = _members(value, 'The save copy index');
-    if (json['schemaVersion'] != schemaVersion) {
+    final version = json['schemaVersion'];
+    // Only a later version is a newer launcher's index, to leave alone.
+    // Anything else that is not this version is malformed: set aside.
+    if (version is num && version > schemaVersion) {
       throw const _NewerIndex();
+    }
+    if (version != schemaVersion) {
+      throw const FormatException('The save copy index has no valid version.');
     }
     final copies = [
       for (final item in _list(json['copies'])) _CopyEntry.fromJson(item),
@@ -31,6 +38,9 @@ final class _SaveIndex {
       lastChange: json['lastChange'] == null
           ? null
           : _SaveChange.fromJson(json['lastChange']),
+      copyFailedAt: json['copyFailedAtUtc'] == null
+          ? null
+          : _utcSecond(json['copyFailedAtUtc']),
     );
   }
 
@@ -41,11 +51,16 @@ final class _SaveIndex {
   final List<_PendingLaunch> pending;
   _SaveChange? lastChange;
 
+  /// When the latest copy before a launch failed, until one succeeds.
+  DateTime? copyFailedAt;
+
   Map<String, Object?> toJson() => {
     'schemaVersion': schemaVersion,
     'copies': [for (final copy in copies) copy.toJson()],
     'pending': [for (final launch in pending) launch.toJson()],
     if (lastChange != null) 'lastChange': lastChange!.toJson(),
+    if (copyFailedAt != null)
+      'copyFailedAtUtc': _formatUtcSecond(copyFailedAt!),
   };
 }
 

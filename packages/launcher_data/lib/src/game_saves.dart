@@ -54,6 +54,10 @@ final class GameSaveCopies {
   final Directory folder;
   final DateTime Function() _clock;
 
+  /// A failed copy the index could not record, as when its folder cannot
+  /// be written to; cleared by the next copy that succeeds.
+  DateTime? _unrecordedFailure;
+
   File get _indexFile => File(p.join(folder.path, 'index.json'));
 
   DateTime _now() {
@@ -107,14 +111,33 @@ final class GameSaveCopies {
             copyFile: copy.file,
           ),
         );
+        index.copyFailedAt = null;
         await _commit(index);
+        _unrecordedFailure = null;
         return GameSaveProtection(
           added ? SaveCopyStatus.copied : SaveCopyStatus.unchanged,
           copiedAt: copy.copiedAt,
         );
       });
     } on Object catch (error) {
+      await _recordFailure();
       return GameSaveProtection(SaveCopyStatus.failed, error: error);
+    }
+  }
+
+  /// Records that the latest copy failed, so the launcher shows it. Kept in
+  /// memory when the index cannot take it.
+  Future<void> _recordFailure() async {
+    final failedAt = _now();
+    try {
+      await _whileLocked(folder, () async {
+        final index = await _readForChange();
+        index.copyFailedAt = failedAt;
+        await _write(index);
+      });
+      _unrecordedFailure = null;
+    } on Object {
+      _unrecordedFailure = failedAt;
     }
   }
 
@@ -180,7 +203,11 @@ final class GameSaveCopies {
         );
       }
     }
-    return GameSaves(copies: copies.values, lastChange: lastChange);
+    return GameSaves(
+      copies: copies.values,
+      lastChange: lastChange,
+      copyFailedAt: _unrecordedFailure ?? index.copyFailedAt,
+    );
   }
 
   /// Stops reporting the last change.
@@ -329,7 +356,8 @@ final class GameSaveCopies {
 
   /// Writes [index] with only the newest [GameSaves.kept] copies, then
   /// deletes the files of the copies it no longer lists. A restore spares the
-  /// copy it is about to read until it is done.
+  /// copy it is about to read until it is done. Only copies the index lists
+  /// are ever deleted: a copy file no index lists is the player's data.
   Future<void> _commit(_SaveIndex index, {_CopyEntry? sparing}) async {
     final pruned = [
       for (final entry in index.copies.skip(GameSaves.kept))
@@ -348,7 +376,9 @@ final class GameSaveCopies {
   );
 
   /// The index for a change: an unreadable one is moved aside, so copies can
-  /// go on; one a newer launcher wrote stops the change.
+  /// go on; one a newer launcher wrote stops the change. The copies an index
+  /// set aside listed stay where they are, unlisted: they are the player's
+  /// data, so nothing deletes them.
   Future<_SaveIndex> _readForChange() async {
     try {
       return await _read();

@@ -118,6 +118,27 @@ void _registerGameSaveTests() {
     );
   });
 
+  testWidgets('a failed copy turns the pill into a warning', (tester) async {
+    final pill = find.byKey(const Key('save-copy-pill'));
+    await _pumpLauncher(
+      tester,
+      _modded()
+        ..saves = GameSaves(
+          copies: [_saveCopy('copy-1', _thisYear(11, 29, 9, 15))],
+          copyFailedAt: _thisYear(11, 30, 18, 2),
+        ),
+    );
+    expect(
+      find.descendant(of: pill, matching: find.text('Save not copied')),
+      findsOneWidget,
+    );
+    expect(tester.widget<StatusPill>(pill).tone, StatusTone.warning);
+    expect(
+      tester.widget<StatusPill>(pill).tooltip,
+      startsWith("The last launch's copy of your Robotopia save failed"),
+    );
+  });
+
   testWidgets('before the first copy, the pill says when one is taken', (
     tester,
   ) async {

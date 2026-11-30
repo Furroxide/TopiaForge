@@ -112,6 +112,19 @@ Widget? _saveCopyPill(LauncherState state) {
           'Turn copies on in the row under the launch button.',
     );
   }
+  if (saves.copyFailedAt != null) {
+    return const StatusPill(
+      key: Key('save-copy-pill'),
+      label: 'Save not copied',
+      tone: StatusTone.warning,
+      icon: Icons.warning_amber,
+      tooltip:
+          "The last launch's copy of your Robotopia save failed, so that run "
+          "had no copy to go back to. Check that TopiaForge's folder can be "
+          'written to and that no other program has the save open, then '
+          'launch again.',
+    );
+  }
   final newest = saves.copies.firstOrNull;
   return StatusPill(
     key: const Key('save-copy-pill'),

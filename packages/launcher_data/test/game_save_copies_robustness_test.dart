@@ -52,4 +52,65 @@ void main() {
       expect(fixture.save.readAsStringSync(), 'save B');
     });
   });
+
+  group('a damaged index', () {
+    File index() => File(p.join(fixture.folder, 'index.json'));
+    Iterable<String> setAside() => Directory(fixture.folder)
+        .listSync()
+        .map((entry) => p.basename(entry.path))
+        .where((name) => name.startsWith('index.unreadable-'));
+
+    for (final (name, text) in [
+      ('an index without a version is set aside', '{}'),
+      (
+        'an index whose version is text is set aside',
+        '{"schemaVersion":"1","copies":[]}',
+      ),
+    ]) {
+      test(name, () async {
+        Directory(fixture.folder).createSync(recursive: true);
+        index().writeAsStringSync(text);
+        fixture.save.writeAsStringSync('save');
+        final result = await protectFor(copies, 'run-1');
+        expect(result.status, SaveCopyStatus.copied, reason: '${result.error}');
+        expect(setAside(), hasLength(1));
+        expect((await copies.read()).copies, hasLength(1));
+      });
+    }
+
+    test('a newer index is left alone, and the failed copy shows', () async {
+      Directory(fixture.folder).createSync(recursive: true);
+      const newer = '{"schemaVersion":2,"copies":[],"from":"a newer launcher"}';
+      index().writeAsStringSync(newer);
+      fixture.save.writeAsStringSync('save');
+      final result = await protectFor(copies, 'run-1');
+      expect(result.status, SaveCopyStatus.failed);
+      expect(index().readAsStringSync(), newer);
+      expect(setAside(), isEmpty);
+      expect((await copies.read()).copyFailedAt, isNotNull);
+    });
+  });
+
+  test('a failed copy shows until a later one succeeds', () async {
+    Directory(fixture.save.path).createSync();
+    expect((await protectFor(copies, 'run-1')).status, SaveCopyStatus.failed);
+    expect((await copies.read()).copyFailedAt, isNotNull);
+    // The index records it, so another launcher shows it too.
+    expect((await fixture.copies().read()).copyFailedAt, isNotNull);
+
+    Directory(fixture.save.path).deleteSync();
+    fixture.save.writeAsStringSync('save');
+    expect((await protectFor(copies, 'run-2')).status, SaveCopyStatus.copied);
+    expect((await copies.read()).copyFailedAt, isNull);
+    expect((await fixture.copies().read()).copyFailedAt, isNull);
+  });
+
+  test('a failure the index cannot take still shows', () async {
+    fixture.save.writeAsStringSync('save');
+    File(fixture.folder)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('in the way');
+    expect((await protectFor(copies, 'run-1')).status, SaveCopyStatus.failed);
+    expect((await copies.read()).copyFailedAt, isNotNull);
+  });
 }
