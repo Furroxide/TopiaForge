@@ -16,6 +16,12 @@ mixin _GameSaveHosting implements GameSaveRepository {
     folder: p.join(_host._dataRoot.path, GameSaveCopies.folderName),
   );
 
+  /// The installs this launcher found when it last looked for installs. A
+  /// check that no game runs takes them as they are: looking again validates
+  /// every install, hashes its game code, and may run and record its
+  /// compatibility check.
+  List<GameInstall> _foundInstalls = const [];
+
   @override
   Future<GameSaves> loadGameSaves(GameInstall install) =>
       _host._tracked(() async {
@@ -116,21 +122,59 @@ mixin _GameSaveHosting implements GameSaveRepository {
   }
 
   /// Whether Robotopia may be running from [install] or any other install
-  /// this launcher knows: the ones it found or was given, and the ones it
-  /// launched. A game whose state is unknown counts as running.
+  /// this launcher knows without looking for installs: the one it was given
+  /// or the player selected, the ones it found when it last looked, and the
+  /// ones it launched. Nothing is validated, hashed or written for this. A
+  /// game whose state cannot be told counts as running.
   Future<bool> _anyKnownGameRunning(GameInstall install) async {
     final host = _host;
-    final installs = <String, GameInstall>{
-      host._launchInstallIdentity(install): install,
-      for (final owned in host._ownedLaunchInstalls.values)
-        host._launchInstallIdentity(owned): owned,
-      for (final candidate in await host._discoverGameInstalls())
-        host._launchInstallIdentity(candidate.install): candidate.install,
-    };
-    for (final known in installs.values) {
-      if (await host._runningForLaunch(known)) return true;
+    final known = <String, GameInstall>{};
+    for (final candidate in [
+      install,
+      ...host._ownedLaunchInstalls.values,
+      ..._foundInstalls,
+      ...await _settingsInstalls(),
+    ]) {
+      known.putIfAbsent(
+        host._launchInstallIdentity(candidate),
+        () => candidate,
+      );
+    }
+    if (identical(host._gameRunningProbe, _defaultGameRunningProbe)) {
+      // The launcher's own check lists the processes once for all of them;
+      // a probe given to the repository is asked for each install.
+      return _defaultGamesRunning(known.values);
+    }
+    for (final candidate in known.values) {
+      if (await host._runningForLaunch(candidate)) return true;
     }
     return false;
+  }
+
+  /// The install the launcher was given and the one its settings say the
+  /// player selected, where their game is, without validating either.
+  Future<List<GameInstall>> _settingsInstalls() async {
+    final host = _host;
+    Map<String, Object?> settings;
+    try {
+      settings = await host._loadSettings();
+    } on Object {
+      // Settings that cannot be read name no install.
+      settings = const {};
+    }
+    return [
+      for (final path in [host._knownGamePath, settings['gamePath']])
+        if (path is String && path.trim().isNotEmpty)
+          if (GameLayout.resolve(path.trim()) case final layout?)
+            GameInstall(
+              path: layout.gameRoot,
+              executablePath: layout.executablePath,
+              // Only where the game is matters to a process check.
+              bepInExStatus: ComponentState.missing,
+              loaderStatus: ComponentState.missing,
+              layout: layout.kind,
+            ),
+    ];
   }
 
   /// Checks the launches whose exit went unseen, before [install] starts a

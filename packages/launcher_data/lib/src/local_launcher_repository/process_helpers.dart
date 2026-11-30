@@ -315,8 +315,19 @@ LaunchProcessIdentity? _correlatedReceiptIdentity(
 }
 
 /// Unknown liveness retains Busy and restart-required state.
-Future<bool> _defaultGameRunningProbe(GameInstall install) async {
-  final layout = GameLayout.resolve(install.path);
-  if (layout == null) return true;
-  return await probeLaunchProcessRunning(layout.executablePath) ?? true;
+Future<bool> _defaultGameRunningProbe(GameInstall install) =>
+    _defaultGamesRunning([install]);
+
+/// [_defaultGameRunningProbe] for several installs at once: on Windows, one
+/// process listing answers for all of them.
+Future<bool> _defaultGamesRunning(Iterable<GameInstall> installs) async {
+  final executables = <String>[];
+  for (final install in installs) {
+    final layout = GameLayout.resolve(install.path);
+    if (layout == null) return true;
+    executables.add(layout.executablePath);
+  }
+  if (executables.isEmpty) return false;
+  final running = await probeLaunchProcessesRunning(executables);
+  return running.values.any((value) => value ?? true);
 }

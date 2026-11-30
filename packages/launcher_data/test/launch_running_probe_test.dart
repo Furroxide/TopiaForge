@@ -31,6 +31,39 @@ void main() {
       }
     },
   );
+  test('one Windows process listing answers for every install', () async {
+    const first = r'C:\Games\First\Robotopia.exe';
+    const second = r'D:\Games\Second\ROBOTOPIA.EXE';
+    const other = r'C:\Tools\Other.exe';
+    final listed = <String>[];
+    final answers = await probeWindowsLaunchProcessesRunning(
+      [first, second, other],
+      runProbe: (_, environment) async {
+        final target = environment['TOPIAFORGE_PROCESS_PROBE_TARGET']!;
+        listed.add(target);
+        // Only the other program's listing fails.
+        if (target == other) {
+          return const BoundedProcessResult(
+            exitCode: 3,
+            stdout: '',
+            stderr: '',
+          );
+        }
+        return BoundedProcessResult(
+          exitCode: 0,
+          stdout: jsonEncode({
+            'schemaVersion': 1,
+            'paths': [r'D:\Games\Second\Robotopia.exe'],
+          }),
+          stderr: '',
+        );
+      },
+      resolveImage: (path) => path,
+    );
+    // One listing for both installs of the game, one for the other program.
+    expect(listed, [first, other]);
+    expect(answers, {first: false, second: true, other: null});
+  });
   test(
     'Windows target stays data, and unexpected probe output stays unknown',
     () async {

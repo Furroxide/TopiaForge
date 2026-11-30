@@ -59,21 +59,12 @@ Future<void> _eventually(Future<bool> Function() done) async {
 /// The save is per user: a game from another install the launcher knows
 /// writes it too, so nothing is checked or restored while it runs.
 Future<void> _otherInstallWaits({
-  required Future<(LocalLauncherRepository, GameInstall)> Function({
-    GameProcessCreator? creator,
-    GameRunningProbe? probe,
-    GameProcessLiveness? liveness,
-    GameInstallDiscoveryService? discovery,
-  })
-  prepare,
+  required _PrepareSaveRepository prepare,
   required Directory gameRoot,
   required File save,
   required LauncherProfile modded,
 }) async {
-  final other = Directory(p.join(gameRoot.parent.path, 'OtherInstall'))
-    ..createSync();
-  _createGame(other);
-  final otherPath = other.resolveSymbolicLinksSync();
+  final otherPath = _otherInstall(gameRoot);
   var runningHere = false;
   var runningThere = false;
   final (repo, install) = await prepare(
@@ -99,6 +90,8 @@ Future<void> _otherInstallWaits({
       ],
     ),
   );
+  // The launcher found the other install when it looked for installs.
+  await repo.discoverGameInstalls();
   final exited = repo.launchActivities.firstWhere(
     (activity) => activity.processExited,
   );
@@ -341,6 +334,14 @@ void _registerGameSaveLaunchTests({
         modded: modded,
       );
     });
+
+    _registerGameSaveIdleTests(
+      prepare: prepare,
+      dataRoot: dataRoot,
+      gameRoot: gameRoot,
+      save: () => save,
+      modded: modded,
+    );
 
     test('a restore waits while a launch holds the game', () async {
       final (repo, install) = await prepare();
