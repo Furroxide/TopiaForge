@@ -65,7 +65,8 @@ namespace TopiaForge.ModManager
                 FromFrontDoor = fromFrontDoor,
                 FrontDoorShowing = frontDoor.IsShown,
                 FrontDoorOffersModes = frontDoorOffersModes,
-                GameStarting = curtainActive || plugin.StartupGamePending,
+                // An ended start still cleaning up, or on its way back to the menu, is a start in progress for the gate.
+                GameStarting = curtainActive || startEnded || plugin.StartupGamePending,
                 WaitingInSomeoneElsesGame = overlay.WaitingInSomeoneElsesGame,
                 Consented = sessionConsent || consent.HasConsented(plugin.ProfileKey, decision),
             });

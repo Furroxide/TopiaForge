@@ -31,6 +31,7 @@ namespace TopiaForge.ModManager
         private bool cancelling;
         private bool returning;
         private bool shownCancelled;
+        private bool shownAtMenu;
 
         internal LaunchCurtainView(UiHost host, Action cancel)
         {
@@ -84,19 +85,23 @@ namespace TopiaForge.ModManager
         }
 
         /// <summary>
-        /// Keeps the curtain up while the game goes back to the main menu after <paramref name="gameTitle"/> ended short of
-        /// running, saying whether the player cancelled it or it did not start. Nothing is left to cancel.
+        /// Keeps the curtain up after <paramref name="gameTitle"/> ended short of running, while it stops and, outside the
+        /// menu, while the game goes back to it, saying whether the player cancelled it or it did not start. Nothing is left
+        /// to cancel.
         /// </summary>
-        internal void ShowReturning(string gameTitle, bool cancelled)
+        internal void ShowReturning(string gameTitle, bool cancelled, bool atMenu)
         {
             Build();
             var changed = SetReturning(true);
-            if (changed || cancelled != shownCancelled || !string.Equals(gameTitle, shownTitle, StringComparison.Ordinal))
+            if (changed || cancelled != shownCancelled || atMenu != shownAtMenu
+                || !string.Equals(gameTitle, shownTitle, StringComparison.Ordinal))
             {
                 shownTitle = gameTitle;
                 shownCancelled = cancelled;
+                shownAtMenu = atMenu;
+                eyebrow!.SetText(FrontDoorText.ReturningEyebrow(atMenu));
                 title!.SetText(gameTitle);
-                subtitle!.SetText(cancelled ? FrontDoorText.ReturningAfterCancel : FrontDoorText.ReturningAfterFailure);
+                subtitle!.SetText(FrontDoorText.ReturningLine(cancelled, atMenu));
             }
 
             Reveal();
@@ -142,7 +147,8 @@ namespace TopiaForge.ModManager
         {
             if (returning == value) return false;
             returning = value;
-            eyebrow!.SetText(value ? FrontDoorText.ReturningEyebrow : FrontDoorText.Starting);
+            // The way back's own words come from ShowReturning, which always writes them after a switch.
+            if (!value) eyebrow!.SetText(FrontDoorText.Starting);
             steps!.SetVisible(!value);
             cancelRow!.SetVisible(!value);
             cancelNote!.SetVisible(!value);

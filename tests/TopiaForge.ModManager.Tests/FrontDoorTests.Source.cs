@@ -104,7 +104,7 @@ namespace TopiaForge.ModManager.Tests
             That(update.Any(statement => IsExactly(statement, "var afterStart = starting ? EndedStartAction.Nothing : AfterStart(phase, atMenu);"))
                     && update.Any(statement => IsExactly(statement, "var covering = starting || afterStart != EndedStartAction.Nothing;"))
                     && update.OfType<IfStatementSyntax>().Any(statement => IsExactly(statement.Condition, "covering")
-                        && HasStatement(statement.Statement, "curtain.ShowReturning(endedTitle, cancelledByPlayer);")),
+                        && HasStatement(statement.Statement, "curtain.ShowReturning(endedTitle, cancelledByPlayer, atMenu);")),
                 "the curtain stays up, saying so, while the game goes back to the menu");
 
             var after = Method(coordinator, "AfterStart");
@@ -182,6 +182,9 @@ namespace TopiaForge.ModManager.Tests
                     && Method(coordinator, "Ask").DescendantNodes().OfType<AssignmentExpressionSyntax>()
                         .Any(assignment => IsExactly(assignment, "FrontDoorOffersModes = frontDoorOffersModes")),
                 "the gate is told whether the front door it would point to offers Robotopia's own modes");
+            That(Method(coordinator, "Ask").DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(assignment =>
+                    IsExactly(assignment, "GameStarting = curtainActive || startEnded || plugin.StartupGamePending")),
+                "a start still stopping, or on its way back to the menu, is a start in progress: a leaked press can't begin the demo");
         }
 
         private static void DisposeRemovesTheGuardWhateverTheViewsDo()

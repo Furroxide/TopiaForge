@@ -112,7 +112,7 @@ namespace TopiaForge.ModManager
                 frontDoor.Hide();
                 cornerCard.Hide();
                 if (starting) curtain.Show(title, world, plugin.LoadedManifests.Count, phase);
-                else curtain.ShowReturning(endedTitle, cancelledByPlayer);
+                else curtain.ShowReturning(endedTitle, cancelledByPlayer, atMenu);
             }
             else
             {

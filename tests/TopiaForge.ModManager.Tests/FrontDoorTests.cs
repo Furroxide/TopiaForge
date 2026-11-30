@@ -58,6 +58,7 @@ namespace TopiaForge.ModManager.Tests
             TheGateKnowsWhatTheFrontDoorOffers();
             EveryStartupFailureIsRecorded();
             TheCurtainNeverWaitsForever();
+            TheReturningCurtainSaysWhereThePlayerIs();
             Console.WriteLine("FrontDoorTests passed.");
         }
 

@@ -120,6 +120,24 @@ namespace TopiaForge.ModManager.Tests
             }
         }
 
+        private static void TheReturningCurtainSaysWhereThePlayerIs()
+        {
+            foreach (var cancelled in new[] { false, true })
+            {
+                var stopping = FrontDoorText.ReturningLine(cancelled, atMenu: true);
+                That(!stopping.Contains("main menu", StringComparison.Ordinal) && stopping.EndsWith("Stopping it…", StringComparison.Ordinal),
+                    "at the menu the line says the game stops, never that it returns to where the player already is: " + stopping);
+                That(FrontDoorText.ReturningLine(cancelled, atMenu: false).Contains("Returning to the main menu", StringComparison.Ordinal),
+                    "outside the menu it says the way back");
+            }
+
+            That(FrontDoorText.ReturningLine(cancelled: true, atMenu: true) == "Cancelled. Stopping it…"
+                    && FrontDoorText.ReturningLine(cancelled: false, atMenu: true) == "It didn't start. Stopping it…",
+                "plain words, in keeping with the curtain's other lines");
+            That(FrontDoorText.ReturningEyebrow(atMenu: true) == "STOPPING" && FrontDoorText.ReturningEyebrow(atMenu: false) == "BACK TO THE MAIN MENU",
+                "the eyebrow follows where the player is");
+        }
+
         private static void TheCurtainNeverWaitsForever()
         {
             That(FrontDoorRules.WaitLimitSeconds == 30d, "the curtain waits about thirty seconds of real time");
