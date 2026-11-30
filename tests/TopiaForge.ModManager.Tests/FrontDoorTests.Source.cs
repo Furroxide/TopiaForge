@@ -91,6 +91,14 @@ namespace TopiaForge.ModManager.Tests
                         "FrontDoorRules.EndedShortOfRunning(shownBefore: shownBefore, showsNow: curtainActive, phase: phase)")
                     && HasStatement(statement.Statement, "startEnded = true;")),
                 "a covered start that ends short of running is remembered");
+            That(HasStatement(track, "if (!shownBefore && curtainActive) EndStartStory();")
+                    && !track.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(assignment =>
+                        IsExactly(assignment, "startEnded = false") || IsExactly(assignment, "returnRequested = false")),
+                "only a new start ends the last start's story, its way back included, and nothing else in TrackStart does");
+            var story = ((MethodDeclarationSyntax)Method(coordinator, "EndStartStory")).Body!.Statements;
+            That(story.Count == 3 && IsExactly(story[0], "startEnded = false;") && IsExactly(story[1], "returnRequested = false;")
+                    && IsExactly(story[2], "waitStarted = -1d;"),
+                "ending a start's story leaves nothing to wait for and no way back to ask for");
 
             var update = ((MethodDeclarationSyntax)Method(coordinator, "Update")).Body!.Statements;
             That(update.Any(statement => IsExactly(statement, "var afterStart = starting ? EndedStartAction.Nothing : AfterStart(phase, atMenu);"))
@@ -107,8 +115,19 @@ namespace TopiaForge.ModManager.Tests
             That(after.DescendantNodes().OfType<IfStatementSyntax>().Any(statement =>
                     IsExactly(statement.Condition, "action == EndedStartAction.ReturnToMenu")
                     && HasStatement(statement.Statement, "returnRequested = true;")
+                    && HasStatement(statement.Statement, "waitStarted = now;")
                     && HasStatement(statement.Statement, "_ = ReturnAfterStartAsync();")),
-                "the way back is asked for once");
+                "the way back is asked for once, and its wait starts then");
+            That(HasStatement(after, "var now = (double)UnityEngine.Time.unscaledTime;"),
+                "the wait is measured in real time, whatever the game's time scale");
+            That(after.DescendantNodes().OfType<IfStatementSyntax>().Any(statement =>
+                    IsExactly(statement.Condition, "action == EndedStartAction.Wait")
+                    && statement.Statement.DescendantNodes().OfType<IfStatementSyntax>().Any(deadline =>
+                        IsExactly(deadline.Condition, "FrontDoorRules.WaitedTooLong(since: waitStarted, now: now)")
+                        && HasStatement(deadline.Statement, "TopiaForgeToasts.ShowPlain(FrontDoorText.ReturnFailed, TopiaForgeTone.Warning, 6f);")
+                        && HasStatement(deadline.Statement, "EndStartStory();")
+                        && HasStatement(deadline.Statement, "return EndedStartAction.Nothing;"))),
+                "a wait that runs out says so and uncovers the game");
 
             var back = ((MethodDeclarationSyntax)Method(coordinator, "ReturnAfterStartAsync")).Body!.Statements.ToList();
             var returned = back.FindIndex(statement => IsExactly(statement, "if (refusal == null) return;"));
@@ -117,8 +136,7 @@ namespace TopiaForge.ModManager.Tests
                     .Any(call => IsExactly(call, "plugin.ReturnToMainMenu()"))
                 && returned >= 0
                 && refused.Any(statement => IsExactly(statement, "TopiaForgeToasts.ShowPlain(FrontDoorText.ReturnFailed, TopiaForgeTone.Warning, 6f);"))
-                && refused.Any(statement => IsExactly(statement, "startEnded = false;"))
-                && refused.Any(statement => IsExactly(statement, "returnRequested = false;")),
+                && refused.Any(statement => IsExactly(statement, "EndStartStory();")),
                 "a refused way back says so and never keeps the player behind the curtain");
         }
 
@@ -140,6 +158,16 @@ namespace TopiaForge.ModManager.Tests
                 That(IsExactly(section.Statements.First(), "cancelledByPlayer = true;"),
                     action + " marks the start as cancelled by the player before it stops it");
             }
+
+            var clear = sections.Single(item => item.Labels.Any(label => label.ToString().Contains("CurtainCancelAction.ClearStartup", StringComparison.Ordinal)))
+                .Statements.ToList();
+            var asked = clear.FindIndex(statement => IsExactly(statement, "returnRequested = true;"));
+            var menu = clear.FindIndex(statement => IsExactly(statement, "var (ok, message) = await plugin.ReturnToMainMenu();"));
+            That(asked >= 0 && menu > asked, "a Cancel that asks for the menu itself marks the way back as asked for, so it is never asked twice");
+            var cancelBody = ((MethodDeclarationSyntax)Method(coordinator, "CancelStartAsync")).Body!.Statements.ToList();
+            var cancelled = cancelBody.FindIndex(statement => IsExactly(statement, "if (refusal == null) return;"));
+            That(cancelled >= 0 && cancelBody.Skip(cancelled + 1).Any(statement => IsExactly(statement, "returnRequested = false;")),
+                "a refused Cancel leaves no way back marked as asked for");
 
             That(Method(coordinator, "Changed").DescendantNodes().OfType<IfStatementSyntax>().Any(statement => IsExactly(statement.Condition,
                     "!ReferenceEquals(startupFailure, seenStartupFailure) && FrontDoorRules.CardShowsFailure(failed: startupFailure != null, "

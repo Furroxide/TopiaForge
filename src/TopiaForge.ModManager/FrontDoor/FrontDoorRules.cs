@@ -72,18 +72,29 @@ namespace TopiaForge.ModManager
         internal static bool EndedShortOfRunning(bool shownBefore, bool showsNow, WorldSessionPhase phase) =>
             shownBefore && !showsNow && phase != WorldSessionPhase.Running;
 
+        /// <summary>How long the curtain waits, in real seconds, for a session to clean up or for the menu to come back.</summary>
+        internal const double WaitLimitSeconds = 30d;
+
         /// <summary>
-        /// After a covered start ended short of running, outside the menu: wait while its session cleans up, then ask for the
-        /// main menu once and wait for it. At the menu, following someone else's session, or with a game running, there is
-        /// nothing more to do.
+        /// After a covered start ended short of running: wait while its session cleans up, wherever the scene is, since a world
+        /// load already under way can still activate during cleanup. Once the session is Idle, the start's story is over at the
+        /// menu; outside it, ask for the main menu once and wait for it. Following someone else's session, or with a game
+        /// running, there is nothing more to do.
         /// </summary>
         internal static EndedStartAction AfterCoveredStart(bool ended, bool waiting, WorldSessionPhase phase, bool atMenu,
             bool returnRequested)
         {
-            if (!ended || waiting || atMenu || phase == WorldSessionPhase.Running) return EndedStartAction.Nothing;
-            if (returnRequested || phase != WorldSessionPhase.Idle) return EndedStartAction.Wait;
-            return EndedStartAction.ReturnToMenu;
+            if (!ended || waiting || phase == WorldSessionPhase.Running) return EndedStartAction.Nothing;
+            if (phase != WorldSessionPhase.Idle) return EndedStartAction.Wait;
+            if (atMenu) return EndedStartAction.Nothing;
+            return returnRequested ? EndedStartAction.Wait : EndedStartAction.ReturnToMenu;
         }
+
+        /// <summary>
+        /// A wait that began at <paramref name="since"/> has run out by <paramref name="now"/>, both in unscaled seconds: the
+        /// curtain then stops covering the game rather than trap the player behind it.
+        /// </summary>
+        internal static bool WaitedTooLong(double since, double now) => now - since >= WaitLimitSeconds;
 
         /// <summary>A start that ended shows its failure on its game's card, unless the player cancelled it.</summary>
         internal static bool CardShowsFailure(bool failed, bool cancelledByPlayer) => failed && !cancelledByPlayer;

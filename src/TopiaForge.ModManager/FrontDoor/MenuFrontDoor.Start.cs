@@ -22,6 +22,7 @@ namespace TopiaForge.ModManager
         private string curtainWorld = string.Empty;
         private bool startEnded;
         private bool returnRequested;
+        private double waitStarted = -1d;
         private string endedTitle = string.Empty;
 
         /// <summary>
@@ -46,14 +47,15 @@ namespace TopiaForge.ModManager
                 endedTitle = curtainTitle;
             }
 
+            // A new start supersedes the story of the last one, its way back included. Only the start itself does: a Cancel
+            // that asked for the menu while the curtain was up keeps that request.
+            if (!shownBefore && curtainActive) EndStartStory();
             if (!curtainActive)
             {
                 curtainNamed = false;
                 return false;
             }
 
-            // A new start supersedes the story of the last one.
-            startEnded = false;
             var targetId = snapshot?.Session?.TargetId ?? plugin.PreferredTargetId ?? string.Empty;
             var sessionWorld = snapshot?.Session?.WorldId;
             var discovered = plugin.WorldDiscoveryDone;
@@ -95,19 +97,40 @@ namespace TopiaForge.ModManager
         {
             var action = FrontDoorRules.AfterCoveredStart(ended: startEnded, waiting: overlay.WaitingInSomeoneElsesGame,
                 phase: phase, atMenu: atMenu, returnRequested: returnRequested);
+            var now = (double)UnityEngine.Time.unscaledTime;
             if (action == EndedStartAction.ReturnToMenu)
             {
                 returnRequested = true;
+                waitStarted = now;
                 _ = ReturnAfterStartAsync();
             }
-            else if (action == EndedStartAction.Nothing && startEnded)
+            else if (action == EndedStartAction.Wait)
             {
-                startEnded = false;
-                returnRequested = false;
+                if (waitStarted < 0d) waitStarted = now;
+                // Never trap the player: a session that will not clean up, or a menu that will not come back, uncovers the game.
+                else if (FrontDoorRules.WaitedTooLong(since: waitStarted, now: now))
+                {
+                    logger.Warn("The way back to the main menu after a start took too long; the game is uncovered.");
+                    TopiaForgeToasts.ShowPlain(FrontDoorText.ReturnFailed, TopiaForgeTone.Warning, 6f);
+                    EndStartStory();
+                    return EndedStartAction.Nothing;
+                }
+            }
+            else if (startEnded)
+            {
+                EndStartStory();
                 dirty = true;
             }
 
             return action;
+        }
+
+        /// <summary>Ends the story of a covered start: nothing more to wait for and no way back to ask for.</summary>
+        private void EndStartStory()
+        {
+            startEnded = false;
+            returnRequested = false;
+            waitStarted = -1d;
         }
 
         /// <summary>Goes back to the main menu after a covered start ended in the world. A refusal says so and uncovers the game.</summary>
@@ -128,8 +151,7 @@ namespace TopiaForge.ModManager
             logger.Warn("The way back to the main menu after a start did not take effect: " + refusal);
             TopiaForgeToasts.ShowPlain(FrontDoorText.ReturnFailed, TopiaForgeTone.Warning, 6f);
             // Never keep the player behind the curtain: stop covering the game.
-            startEnded = false;
-            returnRequested = false;
+            EndStartStory();
         }
 
         private async System.Threading.Tasks.Task PlayAsync(FrontDoorGame game)
@@ -167,6 +189,8 @@ namespace TopiaForge.ModManager
                         break;
                     case CurtainCancelAction.ClearStartup:
                         cancelledByPlayer = true;
+                        // This Cancel asks for the menu itself, so the ended start waits for this return, never a second.
+                        returnRequested = true;
                         var (ok, message) = await plugin.ReturnToMainMenu();
                         refusal = ok ? null : message;
                         break;
@@ -183,6 +207,7 @@ namespace TopiaForge.ModManager
 
             if (refusal == null) return;
             cancelledByPlayer = false;
+            returnRequested = false;
             logger.Warn("Cancel on the launch curtain did not take effect: " + refusal);
             TopiaForgeToasts.ShowPlain(FrontDoorText.CancelFailed, TopiaForgeTone.Warning, 5f);
             curtain.AllowCancel();

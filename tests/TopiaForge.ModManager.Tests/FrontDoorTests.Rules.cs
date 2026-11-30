@@ -90,8 +90,10 @@ namespace TopiaForge.ModManager.Tests
                         foreach (var atMenu in new[] { false, true })
                             foreach (var requested in new[] { false, true })
                             {
-                                var expected = !ended || waiting || atMenu || phase == WorldSessionPhase.Running ? EndedStartAction.Nothing
-                                    : requested || phase != WorldSessionPhase.Idle ? EndedStartAction.Wait
+                                var expected = !ended || waiting || phase == WorldSessionPhase.Running ? EndedStartAction.Nothing
+                                    : phase != WorldSessionPhase.Idle ? EndedStartAction.Wait
+                                    : atMenu ? EndedStartAction.Nothing
+                                    : requested ? EndedStartAction.Wait
                                     : EndedStartAction.ReturnToMenu;
                                 That(FrontDoorRules.AfterCoveredStart(ended, waiting, phase, atMenu, requested) == expected,
                                     "after a covered start: ended " + ended + ", waiting " + waiting + ", " + phase + ", at the menu " + atMenu
@@ -110,6 +112,21 @@ namespace TopiaForge.ModManager.Tests
             That(FrontDoorRules.AfterCoveredStart(ended: true, waiting: false, WorldSessionPhase.Idle, atMenu: true, returnRequested: true)
                     == EndedStartAction.Nothing,
                 "once the menu is back, the story ends");
+            foreach (var cleaning in new[] { WorldSessionPhase.Stopping, WorldSessionPhase.Preparing, WorldSessionPhase.LoadingWorld })
+            {
+                That(FrontDoorRules.AfterCoveredStart(ended: true, waiting: false, cleaning, atMenu: true, returnRequested: false)
+                        == EndedStartAction.Wait,
+                    "while the session is " + cleaning + ", the menu being up proves nothing: a world load under way can still activate");
+            }
+        }
+
+        private static void TheCurtainNeverWaitsForever()
+        {
+            That(FrontDoorRules.WaitLimitSeconds == 30d, "the curtain waits about thirty seconds of real time");
+            That(!FrontDoorRules.WaitedTooLong(since: 100d, now: 100d), "a wait that has just begun has not run out");
+            That(!FrontDoorRules.WaitedTooLong(since: 100d, now: 129.9d), "nor has one just short of the limit");
+            That(FrontDoorRules.WaitedTooLong(since: 100d, now: 130d), "at the limit, the curtain gives up");
+            That(FrontDoorRules.WaitedTooLong(since: 0d, now: 3600d), "and long after it");
         }
 
         private static void OnlyAFailureThePlayerDidNotCauseShowsOnItsCard()
