@@ -417,6 +417,7 @@ Future<(LocalLauncherRepository, GameInstall)> _prepareProfileLaunchRepository({
   // so the waits are instant.
   OwnedGameQuitPolicy quit = const OwnedGameQuitPolicy(pause: _noPause),
   GameSaveLocation gameSave = GameSaveLocation.unsupported,
+  GameInstallDiscoveryService? discovery,
 }) async {
   final repository = LocalLauncherRepository(
     dataRoot: dataRoot.path,
@@ -424,6 +425,7 @@ Future<(LocalLauncherRepository, GameInstall)> _prepareProfileLaunchRepository({
     knownGamePath: gameRoot.path,
     // Hermetic: a launch never looks for the player's own save.
     gameSave: gameSave,
+    gameInstallDiscoveryService: discovery,
     gameProcessStarter: starter,
     gameProcessCreator: creator,
     gameRunningProbe: probe ?? (_) async => false,

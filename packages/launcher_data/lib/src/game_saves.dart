@@ -70,8 +70,9 @@ final class GameSaveCopies {
 
   /// Before a launch whose mods, [mods], change Robotopia's own modes: copies
   /// the save, or finds it unchanged since the newest copy, and remembers the
-  /// launch until its exit is checked ([settleLaunch]). Settles first any
-  /// launch whose exit went unseen, since no game runs now.
+  /// launch until its exit is checked ([settleLaunch]). It settles no other
+  /// launch: the caller does, first, once no game runs from any install
+  /// ([settleUnseenExits]).
   Future<GameSaveProtection> protect({
     required String requestId,
     required String profileId,
@@ -83,19 +84,13 @@ final class GameSaveCopies {
     if (save == null) {
       return const GameSaveProtection(SaveCopyStatus.unsupported);
     }
-    // Nothing to copy and nothing to check: leave the folder untouched.
-    if (_typeOf(save) == FileSystemEntityType.notFound &&
-        _typeOf(_indexFile) == FileSystemEntityType.notFound) {
+    // Nothing to copy: leave the folder untouched.
+    if (_typeOf(save) == FileSystemEntityType.notFound) {
       return const GameSaveProtection(SaveCopyStatus.noSave);
     }
     try {
       return await _whileLocked(folder, () async {
         final index = await _readForChange();
-        final settled = await _settle(index, index.pending.toList());
-        if (_typeOf(save) == FileSystemEntityType.notFound) {
-          if (settled) await _write(index);
-          return const GameSaveProtection(SaveCopyStatus.noSave);
-        }
         final (copy, added) = await _keep(
           index,
           save,
@@ -140,6 +135,15 @@ final class GameSaveCopies {
   /// Whether a launch's exit is still to be checked.
   Future<bool> hasUnsettledLaunches() async =>
       (await _readOrEmpty()).pending.isNotEmpty;
+
+  /// Forgets [requestId], a launch whose game never started: there is no run
+  /// to check, so a later change of the save is never put down to it.
+  Future<void> forgetLaunch(String requestId) => _whileLocked(folder, () async {
+    final index = await _readForChange();
+    final before = index.pending.length;
+    index.pending.removeWhere((launch) => launch.requestId == requestId);
+    if (index.pending.length != before) await _write(index);
+  });
 
   /// Checks every launch whose exit the launcher did not see, as when it
   /// closed while the game ran. Call only while no game runs.

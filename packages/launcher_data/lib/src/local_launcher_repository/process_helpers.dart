@@ -149,6 +149,7 @@ extension _ProcessHelpers on LocalLauncherRepository {
       // Last before the process: protect Robotopia's save from these mods.
       saveCopy = await _protectGameSave(
         store,
+        refreshed,
         profile,
         finalPreview,
         requestId,
@@ -234,7 +235,7 @@ extension _ProcessHelpers on LocalLauncherRepository {
       onChanged: (value) {
         if (!_disposed) _launchActivities.add(value);
         if (savedCopy && value.processExited) {
-          _settleGameSaveAfterExit(requestId);
+          _settleGameSaveAfterExit(refreshed, requestId);
         }
       },
     );

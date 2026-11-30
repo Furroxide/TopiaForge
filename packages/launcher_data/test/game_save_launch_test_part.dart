@@ -38,6 +38,89 @@ void _acknowledgeMainMenu(Directory gameRoot, String requestId) =>
       ),
     );
 
+bool _launchRequestStaged(Directory gameRoot) {
+  final staging = Directory(
+    p.join(gameRoot.path, 'BepInEx', 'TopiaForge', 'staging'),
+  );
+  return staging.existsSync() &&
+      staging.listSync().any(
+        (entry) => p.basename(entry.path).startsWith('launch-profile-'),
+      );
+}
+
+Future<void> _eventually(Future<bool> Function() done) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 10));
+  while (!await done()) {
+    expect(DateTime.now().isBefore(deadline), isTrue, reason: 'timed out');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+}
+
+/// The save is per user: a game from another install the launcher knows
+/// writes it too, so nothing is checked or restored while it runs.
+Future<void> _otherInstallWaits({
+  required Future<(LocalLauncherRepository, GameInstall)> Function({
+    GameProcessCreator? creator,
+    GameRunningProbe? probe,
+    GameProcessLiveness? liveness,
+    GameInstallDiscoveryService? discovery,
+  })
+  prepare,
+  required Directory gameRoot,
+  required File save,
+  required LauncherProfile modded,
+}) async {
+  final other = Directory(p.join(gameRoot.parent.path, 'OtherInstall'))
+    ..createSync();
+  _createGame(other);
+  final otherPath = other.resolveSymbolicLinksSync();
+  var runningHere = false;
+  var runningThere = false;
+  final (repo, install) = await prepare(
+    creator: (request) async {
+      runningHere = true;
+      final identity = LaunchProcessIdentity(
+        pid: 701,
+        startTimeUtc: DateTime.utc(2026, 11, 30),
+        executablePath: GameLayout.resolve(gameRoot.path)!.executablePath,
+        nativeStartToken: 'here',
+      );
+      return LaunchProcessReceipt(pid: identity.pid, identity: identity);
+    },
+    probe: (known) async =>
+        p.equals(known.path, otherPath) ? runningThere : runningHere,
+    liveness: (_) async => runningHere,
+    discovery: GameInstallDiscoveryService(
+      adapters: [
+        FixedGameInstallDiscoveryAdapter(
+          path: otherPath,
+          source: GameInstallDiscoverySources.steam,
+        ),
+      ],
+    ),
+  );
+  final exited = repo.launchActivities.firstWhere(
+    (activity) => activity.processExited,
+  );
+  await repo.launch(install, modded);
+  save.writeAsStringSync('after');
+  runningThere = true;
+  runningHere = false;
+  await exited.timeout(const Duration(seconds: 10));
+  final waiting = await repo.loadGameSaves(install);
+  expect(waiting.lastChange, isNull, reason: 'the other game may write it');
+  final refused = await repo.restoreGameSave(install, waiting.copies.single.id);
+  expect(refused.outcome, GameSaveRestoreOutcome.gameRunning);
+  expect(save.readAsStringSync(), 'after');
+
+  runningThere = false;
+  final settled = await repo.loadGameSaves(install);
+  expect(settled.lastChange?.mods, ['gravity.gun']);
+  final restored = await repo.restoreGameSave(install, settled.copies.last.id);
+  expect(restored.restored, isTrue, reason: restored.message);
+  expect(save.readAsStringSync(), 'before');
+}
+
 void _registerGameSaveLaunchTests({
   required Directory Function() dataRoot,
   required Directory Function() repositoryRoot,
@@ -60,6 +143,9 @@ void _registerGameSaveLaunchTests({
 
     Future<(LocalLauncherRepository, GameInstall)> prepare({
       GameProcessCreator? creator,
+      GameRunningProbe? probe,
+      GameProcessLiveness? liveness,
+      GameInstallDiscoveryService? discovery,
     }) async {
       final (repo, install) = await _prepareProfileLaunchRepository(
         dataRoot: dataRoot(),
@@ -84,8 +170,9 @@ void _registerGameSaveLaunchTests({
                 identity: identity,
               );
             },
-        probe: (_) async => running,
-        liveness: (_) async => running,
+        probe: probe ?? (_) async => running,
+        liveness: liveness ?? (_) async => running,
+        discovery: discovery,
       );
       // An undeclared package changes Robotopia's own modes until its author
       // says otherwise.
@@ -176,6 +263,98 @@ void _registerGameSaveLaunchTests({
         isNull,
         reason: 'no game will take it, so it must not stay in staging',
       );
+      expect(save.readAsStringSync(), 'before');
+      // A later run without mods changes the save: that launch never ran,
+      // so the change is not put down to its mods.
+      save.writeAsStringSync('safe run');
+      expect((await repo.loadGameSaves(install)).lastChange, isNull);
+    });
+
+    test('a launch stopped before its process takes its record back', () async {
+      late LocalLauncherRepository repo;
+      var stopping = false;
+      final (prepared, install) = await prepare(
+        // The second look comes once the launch request is staged: the
+        // launcher closes then, so the launch stops before its process.
+        probe: (_) async {
+          if (stopping && _launchRequestStaged(gameRoot())) {
+            stopping = false;
+            unawaited(repo.dispose());
+          }
+          return running;
+        },
+      );
+      repo = prepared;
+      stopping = true;
+      final result = await repo.launch(install, modded);
+      expect(result.started, isFalse);
+      expect(result.message, contains('stopped before process creation'));
+      expect(_stagedSaveCopy(gameRoot()), isNull);
+      final index = File(p.join(dataRoot().path, 'save-copies', 'index.json'));
+      expect(
+        (jsonDecode(index.readAsStringSync()) as Map)['pending'],
+        isEmpty,
+        reason: 'a launch that never ran is not checked later',
+      );
+    });
+
+    test('a Safe Mode launch checks an earlier modded run first', () async {
+      final (repo, install) = await prepare(
+        // Without a process identity the launcher cannot see that game exit.
+        creator: (request) async {
+          running = true;
+          return const LaunchProcessReceipt(pid: 700);
+        },
+      );
+      expect((await repo.launch(install, modded)).processStarted, isTrue);
+      running = false;
+      final safe = modded.copyWith(
+        launchSettings: const LaunchSettings(safeMode: true),
+      );
+      expect((await repo.launch(install, safe)).processStarted, isTrue);
+      // The Safe Mode run is what changes the save.
+      save.writeAsStringSync('safe run');
+      running = false;
+      expect((await repo.loadGameSaves(install)).lastChange, isNull);
+    });
+
+    test('a look while the game runs never puts a change down to it', () async {
+      final (repo, install) = await prepare();
+      final exited = repo.launchActivities.firstWhere(
+        (activity) => activity.processExited,
+      );
+      await repo.launch(install, modded);
+      save.writeAsStringSync('after');
+      expect((await repo.loadGameSaves(install)).lastChange, isNull);
+      running = false;
+      await exited.timeout(const Duration(seconds: 10));
+      await _eventually(
+        () async => (await repo.loadGameSaves(install)).lastChange != null,
+      );
+    });
+
+    test('a game from another install keeps checks and restores waiting', () {
+      return _otherInstallWaits(
+        prepare: prepare,
+        gameRoot: gameRoot(),
+        save: save,
+        modded: modded,
+      );
+    });
+
+    test('a restore waits while a launch holds the game', () async {
+      final (repo, install) = await prepare();
+      await repo.launch(install, modded);
+      running = false;
+      save.writeAsStringSync('after');
+      final copy = (await repo.loadGameSaves(install)).copies.single;
+      final lease = await LaunchStagingStore(install.path).acquireLaunchLease();
+      expect(lease, isNotNull);
+      final refused = await repo.restoreGameSave(install, copy.id);
+      expect(refused.outcome, GameSaveRestoreOutcome.busy);
+      expect(save.readAsStringSync(), 'after');
+      await lease!.release();
+      expect((await repo.restoreGameSave(install, copy.id)).restored, isTrue);
       expect(save.readAsStringSync(), 'before');
     });
 
