@@ -188,6 +188,8 @@ extension _ProcessHelpers on LocalLauncherRepository {
         message: 'TopiaForge could not be started. No mod state was changed.',
       );
     }
+    // A game runs from this install now, until its watched process exits.
+    _gameStarted(refreshed, requestId);
     final processId = receipt.pid > 0 && receipt.pid <= 2147483647
         ? receipt.pid
         : null;
@@ -234,9 +236,9 @@ extension _ProcessHelpers on LocalLauncherRepository {
       watchUntilExit: preview.packages.isNotEmpty,
       onChanged: (value) {
         if (!_disposed) _launchActivities.add(value);
-        if (savedCopy && value.processExited) {
-          _settleGameSaveAfterExit(refreshed, requestId);
-        }
+        if (!value.processExited) return;
+        _gameExited(refreshed, requestId);
+        if (savedCopy) _settleGameSaveAfterExit(refreshed, requestId);
       },
     );
     _launchMonitors[requestId] = monitor;
@@ -314,7 +316,8 @@ LaunchProcessIdentity? _correlatedReceiptIdentity(
   }
 }
 
-/// Unknown liveness retains Busy and restart-required state.
+/// Unknown liveness retains Busy and restart-required state. An install
+/// whose game files are gone runs nothing.
 Future<bool> _defaultGameRunningProbe(GameInstall install) =>
     _defaultGamesRunning([install]);
 
@@ -324,7 +327,8 @@ Future<bool> _defaultGamesRunning(Iterable<GameInstall> installs) async {
   final executables = <String>[];
   for (final install in installs) {
     final layout = GameLayout.resolve(install.path);
-    if (layout == null) return true;
+    // An install whose game files are gone cannot be running Robotopia.
+    if (layout == null) continue;
     executables.add(layout.executablePath);
   }
   if (executables.isEmpty) return false;

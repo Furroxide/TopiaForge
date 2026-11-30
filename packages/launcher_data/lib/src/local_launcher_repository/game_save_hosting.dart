@@ -22,6 +22,11 @@ mixin _GameSaveHosting implements GameSaveRepository {
   /// compatibility check.
   List<GameInstall> _foundInstalls = const [];
 
+  /// The installs this launcher started a game from whose exit it has not
+  /// seen, by install identity, with the request that started the game.
+  final Map<String, ({String requestId, GameInstall install})>
+  _startedInstalls = {};
+
   @override
   Future<GameSaves> loadGameSaves(GameInstall install) =>
       _host._tracked(() async {
@@ -124,17 +129,20 @@ mixin _GameSaveHosting implements GameSaveRepository {
   /// Whether Robotopia may be running from [install] or any other install
   /// this launcher knows without looking for installs: the one it was given
   /// or the player selected, the ones it found when it last looked, and the
-  /// ones it launched. Nothing is validated, hashed or written for this. A
-  /// game whose state cannot be told counts as running.
+  /// ones it started a game from whose exit it has not seen. Nothing is
+  /// validated, hashed or written for this. An install whose game files are
+  /// gone runs nothing; a game whose state cannot be told counts as running.
   Future<bool> _anyKnownGameRunning(GameInstall install) async {
     final host = _host;
     final known = <String, GameInstall>{};
     for (final candidate in [
       install,
-      ...host._ownedLaunchInstalls.values,
+      for (final started in _startedInstalls.values) started.install,
       ..._foundInstalls,
       ...await _settingsInstalls(),
     ]) {
+      // An install whose game files are gone cannot be running Robotopia.
+      if (GameLayout.resolve(candidate.path) == null) continue;
       known.putIfAbsent(
         host._launchInstallIdentity(candidate),
         () => candidate,
@@ -175,6 +183,28 @@ mixin _GameSaveHosting implements GameSaveRepository {
               layout: layout.kind,
             ),
     ];
+  }
+
+  /// A game started from [install] for [requestId]: until its watched
+  /// process exits, the save waits for it even once the player selects
+  /// another install.
+  void _gameStarted(GameInstall install, String requestId) {
+    _startedInstalls[_host._launchInstallIdentity(install)] = (
+      requestId: requestId,
+      install: install,
+    );
+  }
+
+  /// The watched process of [requestId], started from [install], exited:
+  /// the save no longer waits for that install, unless a later launch
+  /// started a game from it. The launcher's owned record of the game stays
+  /// as it is, so a join the game handed over just before it quit is still
+  /// picked up.
+  void _gameExited(GameInstall install, String requestId) {
+    final identity = _host._launchInstallIdentity(install);
+    if (_startedInstalls[identity]?.requestId == requestId) {
+      _startedInstalls.remove(identity);
+    }
   }
 
   /// Checks the launches whose exit went unseen, before [install] starts a
