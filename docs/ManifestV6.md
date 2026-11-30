@@ -207,13 +207,19 @@ package does to them, so TopiaForge can tell a player before they start one.
 Most packages declare nothing, and TopiaForge infers the value:
 
 1. A package that declares `contributions` is `unaffected`, because its games start inside a session scope.
-2. Every other package is `modified` until its author says otherwise, and so is one whose value is not one of the three.
+2. Every other package is `modified` until its author says otherwise.
+
+A key that is present but holds something other than the three values, an empty string included, is still a
+declaration. Validation rejects it, and TopiaForge counts the package as `modified` without inferring past it.
 
 The rule is deliberately cautious: a wrong `modified` costs a label, while a wrong `unaffected` would hide a change to
 the player's real save. `client-local` does not count: it is a promise about multiplayer, not about a save. A framework
 that only serves other packages, such as Prompts or RobotKit, and a client-local package that changes no gameplay, such
 as Performance, declare `unaffected`. A package with its own games that also changes the demo declares `modified`.
-`topiaforge check package` prints the value and whether it was declared or inferred.
+`topiaforge check package` and `topiaforge dev` print the value and whether it was declared, inferred or invalid. A
+package that declares `unaffected`, has no games of its own and asks for `navigation`, `physics`, `player-control`,
+`robot-spawning`, `scene-management` or `time` also gets a reminder: if it uses them on its own in Robotopia's modes,
+rather than only when another package asks, it should declare `modified`.
 
 A profile's packages roll up to one decision. One `unsupported` package turns Robotopia's own modes off; otherwise one
 `modified` package marks them as modded; otherwise they play as normal. The resolver exists twice, in the launcher's

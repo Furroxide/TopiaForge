@@ -107,6 +107,8 @@ namespace TopiaForge.ModManager.Tests
                 var errors = ManifestValidator.Validate(manifest);
                 Assert(errors.Count(error => error == NativeModesPolicy.InvalidValueMessage) == 1,
                     "'" + value + "' must fail validation once, got: " + string.Join(" | ", errors));
+                Assert(JsonUtil.SerializeBounded(manifest).Contains("\"nativeModes\":" + JsonSerializer.Serialize(value)),
+                    "'" + value + "' must be written back as declared, not dropped as an omission");
             }
         }
 

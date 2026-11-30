@@ -46,7 +46,7 @@
     },
     {
       "id": "anything-else-is-inferred-modified",
-      "summary": "Without a declaration, client-local mode or contributions, a package counts as changing them.",
+      "summary": "Without a declaration or contributions, a package counts as changing them.",
       "packages": [
         { "name": "example.jetpack", "displayName": "Jetpack" }
       ],
@@ -57,8 +57,8 @@
       }
     },
     {
-      "id": "session-mode-is-not-client-local",
-      "summary": "Only client-local mode implies no change; a session package is inferred like any other.",
+      "id": "multiplayer-mode-never-decides",
+      "summary": "A multiplayer block never decides the value: a session package is inferred like any other.",
       "packages": [
         { "name": "example.netcode", "displayName": "Netcode", "multiplayerMode": "session" }
       ],
@@ -120,6 +120,34 @@
         "effect": "modified",
         "reasons": [ "example.typo" ],
         "packages": [ { "name": "example.typo", "effect": "modified", "source": "default" } ]
+      }
+    },
+    {
+      "id": "empty-value-counts-as-modified",
+      "summary": "An empty value is still a declaration. Validation rejects it, and the resolver never infers past it, even with contributions.",
+      "packages": [
+        { "name": "example.blank", "displayName": "Blank", "nativeModes": "", "contributions": true }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.blank" ],
+        "packages": [ { "name": "example.blank", "effect": "modified", "source": "default" } ]
+      }
+    },
+    {
+      "id": "non-ascii-capitals-are-not-folded",
+      "summary": "A capital outside ASCII keeps its code unit, so Бета sorts before альфа in both runtimes. Full Unicode folding would reverse them.",
+      "packages": [
+        { "name": "example.alfa", "displayName": "альфа" },
+        { "name": "example.beta", "displayName": "Бета" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.beta", "example.alfa" ],
+        "packages": [
+          { "name": "example.beta", "effect": "modified", "source": "default" },
+          { "name": "example.alfa", "effect": "modified", "source": "default" }
+        ]
       }
     },
     {

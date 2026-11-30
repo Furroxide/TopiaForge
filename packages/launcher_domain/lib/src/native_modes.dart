@@ -37,15 +37,16 @@ final class PackageNativeModes {
   ///
   /// A package with contributions counts as unaffected, because its games
   /// start inside a session scope. Every other package counts as modified
-  /// until its author says otherwise, and so does one whose declared value is
-  /// unknown: a wrong "modified" costs a save copy and a label, while a wrong
-  /// "unaffected" would leave the player's save unprotected.
+  /// until its author says otherwise, and so does one that declares a value
+  /// that is not one of the three, even an empty one: a wrong "modified" costs
+  /// a save copy and a label, while a wrong "unaffected" would leave the
+  /// player's save unprotected.
   factory PackageNativeModes.of(ModManifest manifest) {
     final declared = manifest.declaredNativeModes;
     final (effect, source) = switch (declared) {
       final NativeModesEffect value => (value, NativeModesSource.declared),
       null
-          when manifest.nativeModes.isEmpty &&
+          when !manifest.nativeModesIsPresent &&
               manifest.contributions?.isEmpty == false =>
         (NativeModesEffect.unaffected, NativeModesSource.contributions),
       null => (
@@ -86,13 +87,49 @@ final class PackageNativeModes {
   };
 }
 
-/// The note `topiaforge check package` prints for [manifest]: the author note,
-/// or, for a declared value that is not one of the three, that it is invalid.
-String nativeModesNote(ModManifest manifest) =>
-    manifest.nativeModes.isNotEmpty && manifest.declaredNativeModes == null
-    ? "Robotopia's own modes: the declared nativeModes value is not "
-          'unaffected, modified or unsupported.'
-    : PackageNativeModes.of(manifest).authorNote;
+/// The note `topiaforge check package` and `topiaforge dev` print for
+/// [manifest]: the author note, or, for a declared value that is not one of
+/// the three, empty and non-string values included, that it is invalid.
+///
+/// A package that declares `unaffected`, has no games of its own and asks for
+/// a capability that changes gameplay also gets a reminder to check the value.
+/// It is a reminder, not a warning: a framework such as Chronos holds those
+/// capabilities for the packages that call it.
+String nativeModesNote(ModManifest manifest) {
+  if (manifest.nativeModesIsPresent && manifest.declaredNativeModes == null) {
+    return "Robotopia's own modes: the declared nativeModes value is not "
+        'unaffected, modified or unsupported.';
+  }
+  final package = PackageNativeModes.of(manifest);
+  final gameplay = {
+    for (final capability in manifest.capabilities)
+      if (_gameplayCapabilities.contains(capability)) capability,
+  }.toList();
+  if (package.source != NativeModesSource.declared ||
+      package.effect != NativeModesEffect.unaffected ||
+      manifest.contributions?.isEmpty == false ||
+      gameplay.isEmpty) {
+    return package.authorNote;
+  }
+  return '${package.authorNote} It also asks for ${_joined(gameplay)}. If it '
+      'uses them on its own in the demo, the saved game or level select, '
+      'rather than only when another package asks, declare "nativeModes": '
+      '"modified".';
+}
+
+/// Capabilities that let a package change Robotopia's gameplay by itself.
+const _gameplayCapabilities = {
+  'navigation',
+  'physics',
+  'player-control',
+  'robot-spawning',
+  'scene-management',
+  'time',
+};
+
+String _joined(List<String> items) => items.length == 1
+    ? items.single
+    : '${items.sublist(0, items.length - 1).join(', ')} and ${items.last}';
 
 /// The effect a whole profile has on Robotopia's own modes.
 ///

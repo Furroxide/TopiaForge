@@ -151,8 +151,9 @@ namespace TopiaForge.ModManager.Core
         /// <summary>
         /// Reads <paramref name="manifest"/>'s declared value, or infers one when it declares none. A package with
         /// contributions counts as unaffected, because its games start inside a session scope. Every other package
-        /// counts as modified until its author says otherwise, and so does one whose declared value is unknown: a wrong
-        /// "modified" costs a save copy and a label, while a wrong "unaffected" would leave the player's save unprotected.
+        /// counts as modified until its author says otherwise, and so does one that declares a value that is not one of
+        /// the three, even an empty one: a wrong "modified" costs a save copy and a label, while a wrong "unaffected"
+        /// would leave the player's save unprotected.
         /// </summary>
         public static PackageNativeModes Of(ModManifest manifest)
         {
@@ -168,7 +169,7 @@ namespace TopiaForge.ModManager.Core
                 effect = declared;
                 source = NativeModesSource.Declared;
             }
-            else if (string.IsNullOrEmpty(manifest.NativeModes) && HasContributions(manifest.Contributions))
+            else if (manifest.NativeModes == null && HasContributions(manifest.Contributions))
             {
                 effect = NativeModesEffect.Unaffected;
                 source = NativeModesSource.Contributions;

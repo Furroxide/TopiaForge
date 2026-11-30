@@ -261,8 +261,9 @@ extension LaunchStagingSessions on LaunchStagingStore {
   /// (`session-handoff-<key>.json.taking-<milliseconds>-<nonce>`, and the
   /// same for `relaunch-request`) are touched. A rename keeps a file's
   /// timestamps, so a claim is dated by the claim time in its name, and only
-  /// one more than [staleClaimAge] old is stale. A claim another process holds open is left, since Windows refuses
-  /// to delete it; elsewhere only its age protects it. It never throws.
+  /// one more than [staleClaimAge] old is stale. A claim another process
+  /// holds open is left, since Windows refuses to delete it; elsewhere only
+  /// its age protects it. It never throws.
   int sweepStaleClaims({DateTime? now}) {
     final cutoff =
         (now ?? DateTime.now()).millisecondsSinceEpoch -

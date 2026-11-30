@@ -9,9 +9,25 @@ void main() {
     test('stays absent when a manifest omits it', () {
       final manifest = ModManifest.fromJson(_manifest());
       expect(manifest.nativeModes, isEmpty);
+      expect(manifest.nativeModesIsPresent, isFalse);
       expect(manifest.declaredNativeModes, isNull);
       expect(manifest.toJson().containsKey('nativeModes'), isFalse);
       expect(manifest.validate().where((issue) => issue.isBlocking), isEmpty);
+    });
+
+    test('keeps an explicit empty value as a declaration', () {
+      final manifest = ModManifest.fromJson({
+        ..._manifest(),
+        'nativeModes': '',
+      });
+      expect(manifest.nativeModesIsPresent, isTrue);
+      expect(manifest.declaredNativeModes, isNull);
+      expect(manifest.toJson()['nativeModes'], '');
+      expect(
+        ModManifest.fromJson(manifest.toJson()).nativeModesIsPresent,
+        isTrue,
+        reason: 'writing the manifest back must not turn it into an omission',
+      );
     });
 
     for (final effect in NativeModesEffect.values) {
@@ -145,22 +161,78 @@ void main() {
   });
 
   test('check package says an invalid value is invalid, not inferred', () {
-    final invalid = _manifestFor({
-      'name': 'e.typo',
-      'displayName': 'E',
-      'nativeModes': 'Modified',
-    });
-    expect(
-      nativeModesNote(invalid),
-      "Robotopia's own modes: the declared nativeModes value is not "
-      'unaffected, modified or unsupported.',
-    );
+    for (final value in <Object?>['Modified', '', 5, null]) {
+      final invalid = _manifestFor({
+        'name': 'e.typo',
+        'displayName': 'E',
+        'nativeModes': value,
+        'contributions': true,
+      });
+      expect(
+        nativeModesNote(invalid),
+        "Robotopia's own modes: the declared nativeModes value is not "
+        'unaffected, modified or unsupported.',
+        reason: 'nativeModes $value',
+      );
+    }
     final valid = _manifestFor({
       'name': 'f.ok',
       'displayName': 'F',
       'nativeModes': 'unsupported',
     });
     expect(nativeModesNote(valid), PackageNativeModes.of(valid).authorNote);
+  });
+
+  test('check package reminds a declared-unaffected package that changes '
+      'gameplay to check its value', () {
+    ModManifest framework(Map<String, Object?> extra) => ModManifest.fromJson({
+      ..._manifest(name: 'g.framework', displayName: 'G'),
+      'nativeModes': 'unaffected',
+      ...extra,
+    });
+    expect(
+      nativeModesNote(
+        framework({
+          'capabilities': ['time', 'input', 'player-control'],
+        }),
+      ),
+      "Robotopia's own modes: unaffected, as declared. It also asks for time "
+      'and player-control. If it uses them on its own in the demo, the saved '
+      'game or level select, rather than only when another package asks, '
+      'declare "nativeModes": "modified".',
+    );
+    expect(
+      nativeModesNote(
+        framework({
+          'capabilities': ['physics'],
+        }),
+      ),
+      contains('It also asks for physics. If'),
+    );
+    for (final quiet in [
+      framework({
+        'capabilities': ['input', 'hud', 'harmony-patch'],
+      }),
+      framework({
+        'nativeModes': 'modified',
+        'capabilities': ['physics'],
+      }),
+      ModManifest.fromJson({
+        ..._manifestFor({
+          'name': 'h.games',
+          'displayName': 'H',
+          'nativeModes': 'unaffected',
+          'contributions': true,
+        }).toJson(),
+        'capabilities': ['world-service', 'physics'],
+      }),
+    ]) {
+      expect(
+        nativeModesNote(quiet),
+        PackageNativeModes.of(quiet).authorNote,
+        reason: quiet.id,
+      );
+    }
   });
 
   test('a package without a display name is named by its ID', () {
