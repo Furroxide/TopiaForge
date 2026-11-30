@@ -221,13 +221,15 @@ extension LauncherLaunchActions on LauncherBloc {
             ? receipt
             : null;
         _activeLaunchRequest = _launchReceipt?.requestId;
-        _watchedLaunch = _launchReceipt == null
-            ? null
-            : (
-                requestId: _launchReceipt!.requestId,
-                profileId: profile.id,
-                install: launchInstall,
-              );
+        // Only a launch that started a game replaces the one whose exit is
+        // awaited: a refused launch, as while that game still runs, keeps it.
+        if (_launchReceipt case final started?) {
+          _watchedLaunch = (
+            requestId: started.requestId,
+            profileId: profile.id,
+            install: launchInstall,
+          );
+        }
         _replacedGame = result.processStarted ? result.replacedGame : null;
         emit(_launchResultState(result));
         final latest = result.latestActivity;

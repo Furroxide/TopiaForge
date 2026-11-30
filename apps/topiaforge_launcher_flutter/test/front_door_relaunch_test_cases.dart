@@ -59,6 +59,32 @@ void _registerRelaunchTests() {
     expect(find.text('LAUNCH'), findsOneWidget);
   });
 
+  testWidgets('a refused launch keeps the relaunch of the running game', (
+    tester,
+  ) async {
+    final repository = _modded();
+    await _pumpLauncher(tester, repository);
+    await tester.tap(find.text('LAUNCH'));
+    await tester.pumpAndSettle();
+    repository.acknowledge('request-1');
+    await tester.pumpAndSettle();
+    // LAUNCH stays enabled while the game runs; the launcher refuses it.
+    repository.refuseNext = true;
+    await tester.tap(find.text('LAUNCH'));
+    await tester.pumpAndSettle();
+    expect(repository.refused, 1);
+
+    repository.relaunch = RelaunchRequest(
+      requestId: 'request-1',
+      relaunchId: 'relaunch-1',
+    );
+    repository.exit('request-1');
+    await tester.pumpAndSettle();
+    expect(repository.taken, ['request-1']);
+    expect(repository.launched, hasLength(2));
+    expect(repository.launched.last.launchSettings.safeMode, isTrue);
+  });
+
   testWidgets('a game that quits without asking is not started again', (
     tester,
   ) async {

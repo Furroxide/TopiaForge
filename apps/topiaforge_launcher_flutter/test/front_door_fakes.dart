@@ -38,6 +38,11 @@ class _FrontDoorRepository
   /// Holds the next launch until completed.
   Completer<void>? launchGate;
 
+  /// Refuses the next launch, as a running game makes the launcher do; a
+  /// refused launch starts nothing, so it is not in [launched].
+  var refuseNext = false;
+  var refused = 0;
+
   /// What Restart without mods left for the launcher, until it is taken.
   RelaunchRequest? relaunch;
   final taken = <String>[];
@@ -120,6 +125,14 @@ class _FrontDoorRepository
     LauncherProfile profile, {
     LaunchSelection? selectionOverride,
   }) async {
+    if (refuseNext) {
+      refuseNext = false;
+      refused++;
+      return const LaunchResult(
+        started: false,
+        message: 'TopiaForge is Busy: this install has a running process.',
+      );
+    }
     launched.add(profile);
     await launchGate?.future;
     final receipt = LaunchActivity(
