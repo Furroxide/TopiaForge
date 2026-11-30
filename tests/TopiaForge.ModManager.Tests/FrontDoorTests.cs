@@ -96,8 +96,12 @@ namespace TopiaForge.ModManager.Tests
             var model = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 3, Games = Games(2), WaitingInSomeoneElsesGame = true });
             That(model.Surface == FrontDoorSurface.Waiting, "waiting in a session replaces the front door");
             That(model.WaitingLine == FrontDoorText.WaitingFallback, "without the runtime's own line, the card says what happens next");
-            var withLine = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 3, WaitingInSomeoneElsesGame = true,
-                WaitingLine = "The host is at the main menu. You join their next world." });
+            var withLine = Model(new FrontDoorFacts(Decision())
+            {
+                LoadedModCount = 3,
+                WaitingInSomeoneElsesGame = true,
+                WaitingLine = "The host is at the main menu. You join their next world."
+            });
             That(withLine.WaitingLine == "The host is at the main menu. You join their next world.", "the runtime's own line is used");
         }
 
@@ -135,18 +139,35 @@ namespace TopiaForge.ModManager.Tests
 
         private static void HeroOffersTheGameJustPlayedAgain()
         {
-            var model = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 3, Games = Games(2), PreferredGameId = "game-1",
-                PreferredIsReplay = true });
+            var model = Model(new FrontDoorFacts(Decision())
+            {
+                LoadedModCount = 3,
+                Games = Games(2),
+                PreferredGameId = "game-1",
+                PreferredIsReplay = true
+            });
             That(model.Hero!.Game.Id == "game-1" && model.Hero.Eyebrow == FrontDoorText.PlayAgain, "the game just played is offered again");
         }
 
         private static void HeroCarriesItsOwnFailure()
         {
-            var model = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 3, Games = Games(2), PreferredGameId = "game-0",
-                FailedGameId = "game-0", FailureText = "Open Sandbox couldn't find a spawn point." });
+            var model = Model(new FrontDoorFacts(Decision())
+            {
+                LoadedModCount = 3,
+                Games = Games(2),
+                PreferredGameId = "game-0",
+                FailedGameId = "game-0",
+                FailureText = "Open Sandbox couldn't find a spawn point."
+            });
             That(model.Hero!.Failure == "Open Sandbox couldn't find a spawn point.", "the failure stays on the card that failed");
-            var other = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 3, Games = Games(2), PreferredGameId = "game-0",
-                FailedGameId = "game-1", FailureText = "x" });
+            var other = Model(new FrontDoorFacts(Decision())
+            {
+                LoadedModCount = 3,
+                Games = Games(2),
+                PreferredGameId = "game-0",
+                FailedGameId = "game-1",
+                FailureText = "x"
+            });
             That(other.Hero!.Failure.Length == 0, "another game's failure is not this card's");
         }
 
@@ -193,8 +214,11 @@ namespace TopiaForge.ModManager.Tests
             That(uncopied.SaveAtRisk && uncopied.Caption.EndsWith("this game wasn't started from TopiaForge.", StringComparison.Ordinal),
                 "a direct start says the save is not copied");
 
-            var off = Model(new FrontDoorFacts(Decision(("x.siege", "Clockwork Siege", "unsupported"))) { LoadedModCount = 1,
-                CanRestartWithoutMods = true }).NativeGroup;
+            var off = Model(new FrontDoorFacts(Decision(("x.siege", "Clockwork Siege", "unsupported")))
+            {
+                LoadedModCount = 1,
+                CanRestartWithoutMods = true
+            }).NativeGroup;
             That(off.Chip == FrontDoorText.OffInThisProfile && !off.ShowModes && off.ShowRestart,
                 "modes that are off offer Restart without mods instead");
             var offElsewhere = Model(new FrontDoorFacts(Decision(("x.siege", "Clockwork Siege", "unsupported"))) { LoadedModCount = 1 })
