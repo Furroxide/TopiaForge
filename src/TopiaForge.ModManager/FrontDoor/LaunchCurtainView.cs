@@ -9,7 +9,8 @@ namespace TopiaForge.ModManager
     /// <summary>
     /// The launch curtain: from the menu's first frame until a game the launcher or the front door started is running, it
     /// covers Robotopia's menu, takes its input, and says what is happening. It survives the scene change into the world, and
-    /// Cancel (or Back) returns to the main menu. The curtain is transient; at rest the game's identity is never covered.
+    /// Cancel (or Back) returns to the main menu once. It keeps the game's navigation until it hides, so Back never hands the
+    /// menu back while a start is still on its way. The curtain is transient; at rest the game's identity is never covered.
     /// </summary>
     internal sealed class LaunchCurtainView : ITopiaForgeDismissable
     {
@@ -23,18 +24,23 @@ namespace TopiaForge.ModManager
         private string shownWorld = string.Empty;
         private int shownStep = -1;
         private bool shown;
+        private bool cancelling;
 
         internal LaunchCurtainView(UiHost host, Action cancel)
         {
             this.host = host;
             this.cancel = cancel;
+            host.LayerLost += Lost;
         }
 
-        internal bool IsShown => shown;
+        internal bool IsShown => shown && Alive;
+
+        private bool Alive => layer != null && layer.Go != null;
 
         TopiaForgeLayerBand ITopiaForgeDismissable.Band => TopiaForgeLayerPriority.Overlay;
 
-        void ITopiaForgeDismissable.Dismiss() => cancel();
+        // Back asks for the same Cancel as the button, once; the curtain stays on the stack until the start has stopped.
+        void ITopiaForgeDismissable.Dismiss() => Cancel();
 
         /// <summary>Shows or updates the curtain. Only a changed title, world or step touches the widgets.</summary>
         internal void Show(string gameTitle, string worldName, int loadedMods, WorldSessionPhase phase)
@@ -65,8 +71,9 @@ namespace TopiaForge.ModManager
 
             if (shown) return;
             shown = true;
+            cancelling = false;
             layer!.Go.SetActive(true);
-            TopiaForgeDismissStack.Push(this, TopiaForgeInputClaim.Navigation, layer.Go);
+            TopiaForgeDismissStack.Push(this, TopiaForgeInputClaim.Navigation, layer.Go, removesOnBack: false);
         }
 
         internal void Hide()
@@ -75,18 +82,43 @@ namespace TopiaForge.ModManager
             shown = false;
             shownStep = -1;
             TopiaForgeDismissStack.Remove(this);
-            if (layer != null) layer.Go.SetActive(false);
+            if (Alive) layer!.Go.SetActive(false);
         }
 
         internal void Dispose()
         {
+            host.LayerLost -= Lost;
             Hide();
             layer = null;
         }
 
+        private void Cancel()
+        {
+            if (cancelling) return;
+            cancelling = true;
+            cancel();
+        }
+
+        private void Lost(GameObject root)
+        {
+            if (layer == null || !ReferenceEquals(layer.Go, root)) return;
+            if (shown)
+            {
+                shown = false;
+                TopiaForgeDismissStack.Remove(this);
+            }
+
+            layer = null;
+            title = null;
+            subtitle = null;
+            steps = null;
+            shownTitle = shownWorld = string.Empty;
+            shownStep = -1;
+        }
+
         private void Build()
         {
-            if (layer != null) return;
+            if (Alive) return;
             layer = host.KitLayer("launch-curtain", TopiaForgeLayerPriority.Overlay, TopiaForgeScheme.Hud, interactive: true, persistent: true);
             var backdrop = layer.FreeImage("Backdrop");
             backdrop.Stretch();
@@ -107,7 +139,7 @@ namespace TopiaForge.ModManager
             steps = column.PhaseStepper(FrontDoorText.ModsReady, FrontDoorText.StartingStep("the world"), FrontDoorText.StartStep("the game"));
             steps.Start();
             var buttons = column.Row(TopiaForgeGap.Md);
-            buttons.Button(FrontDoorText.Cancel, cancel, TopiaForgeButtonStyle.Outline).FixedWidth(200f)
+            buttons.Button(FrontDoorText.Cancel, Cancel, TopiaForgeButtonStyle.Outline).FixedWidth(200f)
                 .FixedHeight(TopiaForgeTokens.ControlLgHeight);
             column.Label(FrontDoorText.CurtainCancelNote, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
 

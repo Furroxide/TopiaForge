@@ -10,7 +10,7 @@ namespace TopiaForge.ModManager.Tests
     /// The front door's Unity-free rules: the gate every route into Robotopia's own modes asks, what the main menu shows,
     /// and the words it uses. The views only draw what these decide.
     /// </summary>
-    internal static class FrontDoorTests
+    internal static partial class FrontDoorTests
     {
         public static void Run()
         {
@@ -33,6 +33,17 @@ namespace TopiaForge.ModManager.Tests
             NativeGroupSaysWhatTheProfileDoes();
             TextFormatsNamesTimesAndSaves();
             ConsentIsRememberedPerProfile();
+            GateRefusesALeakedPressBeforeAskingAboutModdedModes();
+            UnguardedBuildsOfferNoNativeModes();
+            FindingGamesNeedsAPackageWithGames();
+            SaveLineKnowsWhoStartedTheGame();
+            GamesComeFromTheLaunchPreviews();
+            ConsentBelongsToTheModsThatChangeTheModes();
+            ConsentSurvivesAFailedWriteForThisRunOnly();
+            ConsentKeepsTheNewestChoicesPastTheCap();
+            StartupGameStaysPendingUntilItsDispatchEnds();
+            ViewsLetGoOfALayerTheSceneDestroyed();
+            TheNoticeAsksAgainAndClosesWhenItsQuestionGoes();
             Console.WriteLine("FrontDoorTests passed.");
         }
 
@@ -185,7 +196,7 @@ namespace TopiaForge.ModManager.Tests
 
         private static void LoadingAndNoGamesStates()
         {
-            var finding = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 14, FindingGames = true });
+            var finding = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 14, FindingGames = true, DeclaresGames = true });
             That(finding.Surface == FrontDoorSurface.FrontDoor && finding.ShowsLoading && !finding.ShowsNoGames,
                 "while games are found the front door says so");
             That(finding.LoadingText == "Finding the games in your 14 mods…", "naming how many mods it looks through");
@@ -235,12 +246,12 @@ namespace TopiaForge.ModManager.Tests
             That(FrontDoorText.When(new DateTime(2026, 11, 30, 7, 5, 0), now) == "today at 07:05", "today");
             That(FrontDoorText.When(new DateTime(2026, 11, 29, 23, 59, 0), now) == "yesterday at 23:59", "yesterday");
             That(FrontDoorText.When(new DateTime(2026, 11, 2, 18, 2, 0), now) == "on 2 Nov at 18:02", "an older day");
-            That(FrontDoorText.SaveLine(new SaveCopyRecord("r", SaveCopyStatus.NoSave, null), now, utc => utc).Length == 0,
+            That(FrontDoorText.SaveLine(new SaveCopyRecord("r", SaveCopyStatus.NoSave, null), true, now, utc => utc).Length == 0,
                 "there is nothing to say when there is no save yet");
             That(!FrontDoorText.SaveAtRisk(new SaveCopyRecord("r", SaveCopyStatus.NoSave, null)), "and nothing is at risk");
             foreach (var status in new[] { SaveCopyStatus.Off, SaveCopyStatus.Unsupported, SaveCopyStatus.Failed })
                 That(FrontDoorText.SaveAtRisk(new SaveCopyRecord("r", status, null))
-                    && FrontDoorText.SaveLine(new SaveCopyRecord("r", status, null), now, utc => utc).Length > 0,
+                    && FrontDoorText.SaveLine(new SaveCopyRecord("r", status, null), true, now, utc => utc).Length > 0,
                     status + " says the save is not copied");
             That(FrontDoorText.NoticeIntro(Decision(("a", "A", "modified"))) == "One mod in this profile changes how Robotopia plays:",
                 "one mod");
@@ -252,19 +263,20 @@ namespace TopiaForge.ModManager.Tests
 
         private static void ConsentIsRememberedPerProfile()
         {
+            var gun = Decision(("a.gun", "Gravity Gun", "modified"));
             var folder = Directory.CreateTempSubdirectory("TopiaForgeConsent-");
             try
             {
                 var store = new NativeModesConsentStore(folder.FullName);
-                That(!store.HasConsented("profile-1"), "nothing is consented at first");
-                That(store.Remember("profile-1") == null, "the choice is saved");
-                That(new NativeModesConsentStore(folder.FullName).HasConsented("profile-1"), "and read back by the next run");
-                That(!new NativeModesConsentStore(folder.FullName).HasConsented("profile-2"), "for that profile only");
-                store.Remember(string.Empty);
-                That(new NativeModesConsentStore(folder.FullName).HasConsented(NativeModesConsentStore.DirectStartProfile),
+                That(!store.HasConsented("profile-1", gun), "nothing is consented at first");
+                That(store.Remember("profile-1", gun) == null, "the choice is saved");
+                That(new NativeModesConsentStore(folder.FullName).HasConsented("profile-1", gun), "and read back by the next run");
+                That(!new NativeModesConsentStore(folder.FullName).HasConsented("profile-2", gun), "for that profile only");
+                store.Remember(string.Empty, gun);
+                That(new NativeModesConsentStore(folder.FullName).HasConsented(NativeModesConsentStore.DirectStartProfile, gun),
                     "a direct start is a profile of its own");
                 File.WriteAllText(Path.Combine(folder.FullName, NativeModesConsentStore.FileName), "{\"schemaVersion\":1,\"profiles\":7}");
-                That(new NativeModesConsentStore(folder.FullName).HasConsented("profile-1"),
+                That(new NativeModesConsentStore(folder.FullName).HasConsented("profile-1", gun),
                     "a damaged file falls back to the copy its last save kept");
             }
             finally
@@ -276,7 +288,7 @@ namespace TopiaForge.ModManager.Tests
             try
             {
                 File.WriteAllText(Path.Combine(damaged.FullName, NativeModesConsentStore.FileName), "{\"schemaVersion\":1,\"profiles\":7}");
-                That(!new NativeModesConsentStore(damaged.FullName).HasConsented("profile-1"),
+                That(!new NativeModesConsentStore(damaged.FullName).HasConsented("profile-1", Decision(("a.gun", "Gravity Gun", "modified"))),
                     "an unreadable choice with nothing to fall back to asks again");
             }
             finally

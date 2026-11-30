@@ -1,6 +1,7 @@
 using System;
 using TopiaForge.ModManager.Core;
 using TopiaForge.Mods.UnityUi;
+using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
@@ -8,7 +9,8 @@ namespace TopiaForge.ModManager
     /// TopiaForge's one card on Robotopia's own menu, top left, clear of the game's logo, copyright line, build label and
     /// button column. For a profile whose mods change Robotopia's own modes it says which ones and whether the save was
     /// copied; in Safe Mode, or with no mods, it shrinks to a tag. It replaces the three buttons that used to sit over the
-    /// copyright line.
+    /// copyright line. Its layer lives in the menu scene, so a scene that reloads the menu destroys it: the next Show builds
+    /// it again.
     /// </summary>
     internal sealed class CornerCardView
     {
@@ -25,13 +27,16 @@ namespace TopiaForge.ModManager
             this.host = host;
             this.openMods = openMods;
             this.openMultiplayer = openMultiplayer;
+            host.LayerLost += Lost;
         }
 
-        internal bool IsShown => layer != null && layer.Go.activeSelf;
+        internal bool IsShown => Alive && layer!.Go.activeSelf;
+
+        private bool Alive => layer != null && layer.Go != null;
 
         internal void Show(FrontDoorModel model, bool hasMultiplayer)
         {
-            if (layer == null)
+            if (!Alive)
             {
                 // The HUD band keeps the card under every window, modal and overlay, as the old buttons were.
                 layer = host.KitLayer("corner-card", TopiaForgeLayerBand.Hud, TopiaForgeScheme.Paper, interactive: true, persistent: false);
@@ -60,10 +65,12 @@ namespace TopiaForge.ModManager
                     line.Badge(group.Effect == NativeModesEffect.Modified ? FrontDoorText.Modded : FrontDoorText.OffInThisProfile,
                         group.Effect == NativeModesEffect.Modified ? TopiaForgeTone.Warning : TopiaForgeTone.Danger);
                     line.Label(model.CornerSentence, TopiaForgeTextStyle.Body).Flex(1f, 0f).PlainText();
-                    var save = FrontDoorText.SaveLine(model.Facts.SaveCopy, model.Facts.NowLocal, model.Facts.ToLocal);
+                    var save = model.SaveLine;
                     if (group.Effect == NativeModesEffect.Modified && save.Length != 0)
                         body.Label(save, TopiaForgeTextStyle.Caption)
                             .Tone(group.SaveAtRisk ? TopiaForgeTone.Warning : TopiaForgeTone.Success).PlainText();
+                    if (model.ButtonsUnchecked)
+                        body.Label(FrontDoorText.ButtonsUnchecked, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Warning);
                 }
                 else
                 {
@@ -77,17 +84,25 @@ namespace TopiaForge.ModManager
                         .FixedHeight(TopiaForgeTokens.ControlHeight);
             }
 
-            layer.Go.SetActive(true);
+            layer!.Go.SetActive(true);
         }
 
         internal void Hide()
         {
-            if (layer != null) layer.Go.SetActive(false);
+            if (Alive) layer!.Go.SetActive(false);
         }
 
         internal void Dispose()
         {
+            host.LayerLost -= Lost;
             Hide();
+            layer = null;
+            card = null;
+        }
+
+        private void Lost(GameObject root)
+        {
+            if (layer == null || !ReferenceEquals(layer.Go, root)) return;
             layer = null;
             card = null;
         }

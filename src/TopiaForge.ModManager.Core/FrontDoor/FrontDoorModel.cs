@@ -65,6 +65,18 @@ namespace TopiaForge.ModManager.Core
         /// <summary>World discovery has not finished, so the list of games is not final yet.</summary>
         public bool FindingGames { get; set; }
 
+        /// <summary>A loaded package declares a launch target, so the profile has games to find.</summary>
+        public bool DeclaresGames { get; set; }
+
+        /// <summary>
+        /// The guard covers all three of Robotopia's own modes on this build. Without it, the front door cannot start them and
+        /// the game's own buttons start them unchecked.
+        /// </summary>
+        public bool NativeModesGuarded { get; set; } = true;
+
+        /// <summary>A launcher started this game, so it owed the game a save-copy record.</summary>
+        public bool StartedByLauncher { get; set; }
+
         /// <summary>The game to offer first: the one just played, or the one the launcher or the player picked.</summary>
         public string? PreferredGameId { get; set; }
 
@@ -155,6 +167,13 @@ namespace TopiaForge.ModManager.Core
         public string ModsButton => FrontDoorText.ModsButton(Facts.LoadedModCount);
         public string TagText => Facts.SafeMode ? FrontDoorText.SafeModeTag : FrontDoorText.NoModsTag;
         public string CornerSentence => FrontDoorText.CornerSentence(Facts.Decision);
+
+        /// <summary>
+        /// The corner card warns that the game's own buttons start Robotopia's own modes unchecked: the guard is missing on
+        /// this build and the profile's mods change those modes.
+        /// </summary>
+        public bool ButtonsUnchecked => !Facts.NativeModesGuarded && Facts.Decision.Effect == NativeModesEffect.Modified;
+        public string SaveLine => FrontDoorText.SaveLine(Facts.SaveCopy, Facts.StartedByLauncher, Facts.NowLocal, Facts.ToLocal);
         public string WaitingLine => Facts.WaitingLine.Length != 0 ? Facts.WaitingLine : FrontDoorText.WaitingFallback;
         public string LoadingText => FrontDoorText.FindingGames(Facts.LoadedModCount);
 
@@ -197,15 +216,19 @@ namespace TopiaForge.ModManager.Core
             // A profile whose mods turn Robotopia's own modes off needs the front door even without games, so the game's
             // buttons are never the way in.
             if (!facts.Decision.AllowsNativeModes) return FrontDoorSurface.FrontDoor;
-            return facts.Games.Count != 0 || facts.FindingGames ? FrontDoorSurface.FrontDoor : FrontDoorSurface.CornerCard;
+            return facts.Games.Count != 0 || (facts.FindingGames && facts.DeclaresGames)
+                ? FrontDoorSurface.FrontDoor
+                : FrontDoorSurface.CornerCard;
         }
 
         private static FrontDoorNativeGroup GroupFor(FrontDoorFacts facts)
         {
             var decision = facts.Decision;
             var saveLine = decision.Effect == NativeModesEffect.Modified
-                ? FrontDoorText.SaveLine(facts.SaveCopy, facts.NowLocal, facts.ToLocal)
+                ? FrontDoorText.SaveLine(facts.SaveCopy, facts.StartedByLauncher, facts.NowLocal, facts.ToLocal)
                 : string.Empty;
+            // Without the guard the front door can no more start these modes than check them, so it offers none of them.
+            var startable = decision.AllowsNativeModes && facts.NativeModesGuarded;
             var chip = decision.Effect switch
             {
                 NativeModesEffect.Unsupported => FrontDoorText.OffInThisProfile,
@@ -213,8 +236,10 @@ namespace TopiaForge.ModManager.Core
                 _ => FrontDoorText.PlaysAsNormal,
             };
             return new FrontDoorNativeGroup(decision.Effect, chip,
-                FrontDoorText.GroupCaption(decision, facts.Games.Count != 0, saveLine),
-                showModes: decision.AllowsNativeModes,
+                decision.AllowsNativeModes && !startable
+                    ? FrontDoorText.NativeModesUnavailable
+                    : FrontDoorText.GroupCaption(decision, facts.Games.Count != 0, saveLine),
+                showModes: startable,
                 showRestart: !decision.AllowsNativeModes && facts.CanRestartWithoutMods,
                 saveAtRisk: decision.Effect == NativeModesEffect.Modified && FrontDoorText.SaveAtRisk(facts.SaveCopy));
         }

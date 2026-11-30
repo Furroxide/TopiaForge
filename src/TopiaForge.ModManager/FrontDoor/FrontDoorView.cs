@@ -23,7 +23,8 @@ namespace TopiaForge.ModManager
     /// <summary>
     /// The front door: a Paper panel in the place of Robotopia's button column, built on the kit. It leaves the game's live
     /// scene, logo, copyright line and build label uncovered, takes the game's menu navigation while it shows, and absorbs
-    /// clicks on the game's own buttons beneath it. A model change rebuilds it; nothing here allocates per frame.
+    /// clicks on the game's own buttons beneath it. A model change rebuilds it; nothing here allocates per frame. Its layer
+    /// lives in the menu scene, so a scene that reloads the menu destroys it: the next Show builds it again.
     /// </summary>
     internal sealed class FrontDoorView : ITopiaForgeDismissable
     {
@@ -43,9 +44,12 @@ namespace TopiaForge.ModManager
         {
             this.host = host;
             this.actions = actions;
+            host.LayerLost += Lost;
         }
 
-        internal bool IsShown => shown;
+        internal bool IsShown => shown && Alive;
+
+        private bool Alive => layer != null && layer.Go != null;
 
         TopiaForgeLayerBand ITopiaForgeDismissable.Band => TopiaForgeLayerBand.Window;
 
@@ -75,19 +79,40 @@ namespace TopiaForge.ModManager
             if (!shown) return;
             shown = false;
             TopiaForgeDismissStack.Remove(this);
-            if (layer != null) layer.Go.SetActive(false);
+            if (Alive) layer!.Go.SetActive(false);
         }
 
         internal void Dispose()
         {
+            host.LayerLost -= Lost;
             Hide();
+            layer = null;
+            panel = null;
+        }
+
+        private void Lost(GameObject root)
+        {
+            if (layer != null && ReferenceEquals(layer.Go, root)) Forget();
+        }
+
+        /// <summary>Lets go of a layer the scene destroyed, so the next Show builds a new one.</summary>
+        private void Forget()
+        {
+            if (shown)
+            {
+                shown = false;
+                TopiaForgeDismissStack.Remove(this);
+            }
+
             layer = null;
             panel = null;
         }
 
         private void Build()
         {
-            if (layer != null) return;
+            if (Alive) return;
+            // A layer destroyed before the host could say so is let go of here.
+            Forget();
             layer = host.KitLayer("front-door", TopiaForgeLayerBand.Window, TopiaForgeScheme.Paper, interactive: true, persistent: false);
             // A clear, full-screen catcher: clicks on Robotopia's own buttons beneath the front door never reach them.
             var catcher = layer.FreeImage("ClickCatcher");

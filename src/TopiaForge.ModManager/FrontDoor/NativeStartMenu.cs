@@ -27,6 +27,7 @@ namespace TopiaForge.ModManager
         private readonly Func<NativeModeEntry, bool> shouldRun;
         private readonly Action<string> warn;
         private readonly Action screenClosed;
+        private readonly bool allowOnFailure;
         private readonly Dictionary<NativeModeEntry, MethodInfo> starts = new Dictionary<NativeModeEntry, MethodInfo>();
         private MethodInfo? openSettings;
         private MethodInfo? openAudioSetup;
@@ -34,16 +35,20 @@ namespace TopiaForge.ModManager
         private object? app;
         private NativeModeEntry? allowance;
 
-        private NativeStartMenu(Func<NativeModeEntry, bool> shouldRun, Action<string> warn, Action screenClosed)
+        private NativeStartMenu(Func<NativeModeEntry, bool> shouldRun, Action<string> warn, Action screenClosed, bool allowOnFailure)
         {
             this.shouldRun = shouldRun;
             this.warn = warn;
             this.screenClosed = screenClosed;
+            this.allowOnFailure = allowOnFailure;
             harmony = new Harmony(HarmonyId);
         }
 
         /// <summary>The guard covers all three of Robotopia's own modes.</summary>
         internal bool GuardsEveryMode { get; private set; }
+
+        /// <summary>The guard covers <paramref name="entry"/>, so the front door can start it and the game's button asks first.</summary>
+        internal bool Guards(NativeModeEntry entry) => starts.ContainsKey(entry);
 
         /// <summary>The game's start menu is mounted, so its actions can run.</summary>
         internal bool IsMounted => app != null;
@@ -60,19 +65,21 @@ namespace TopiaForge.ModManager
 
         /// <summary>
         /// Installs the guard and the mount tracking. Returns null when the start menu is not this build's, after saying
-        /// what is missing; the front door then offers none of Robotopia's own modes.
+        /// what is missing; the front door then offers none of Robotopia's own modes. <paramref name="allowOnFailure"/> is
+        /// what a start gets when the coordinator itself fails: true only for a profile that loaded no packages.
         /// </summary>
-        internal static NativeStartMenu? TryInstall(Func<NativeModeEntry, bool> shouldRun, Action<string> warn, Action screenClosed)
+        internal static NativeStartMenu? TryInstall(Func<NativeModeEntry, bool> shouldRun, Action<string> warn, Action screenClosed,
+            bool allowOnFailure)
         {
             if (active != null) throw new InvalidOperationException("The start-menu guard is already installed.");
             var menu = new NativeStartMenu(shouldRun ?? throw new ArgumentNullException(nameof(shouldRun)),
                 warn ?? throw new ArgumentNullException(nameof(warn)),
-                screenClosed ?? throw new ArgumentNullException(nameof(screenClosed)));
+                screenClosed ?? throw new ArgumentNullException(nameof(screenClosed)), allowOnFailure);
             var type = Type.GetType(AppTypeName, throwOnError: false);
             if (type == null)
             {
-                warn("Robotopia's start menu (" + AppTypeName + ") was not found on this build. The front door shows, but "
-                    + "Robotopia's own modes, Settings and Audio stay on the game's own menu, and the game's buttons are not guarded.");
+                warn("Robotopia's start menu (" + AppTypeName + ") was not found on this build. The front door cannot start "
+                    + "Robotopia's own modes, Settings or Audio, and the game's own buttons are not guarded.");
                 return null;
             }
 
@@ -248,10 +255,11 @@ namespace TopiaForge.ModManager
             }
             catch (Exception error)
             {
-                // An exception must not escape into the game's menu handler. The front door already leaves out a mode a
-                // profile turns off, so this rare path lets the game decide rather than breaking its menu.
-                self.warn("The start-menu guard failed and let " + entry + " through: " + error.Message);
-                return true;
+                // An exception must not escape into the game's menu handler. A profile with mods fails closed: an unchecked
+                // start could load the real save with them. A profile without packages has nothing to guard.
+                self.warn("The start-menu guard failed and " + (self.allowOnFailure ? "let " : "refused ") + entry + ": "
+                    + error.Message);
+                return self.allowOnFailure;
             }
         }
     }

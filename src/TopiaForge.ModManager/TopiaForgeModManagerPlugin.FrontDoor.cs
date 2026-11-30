@@ -13,6 +13,11 @@ namespace TopiaForge.ModManager
         private SaveCopyRecord? saveCopy;
         private IReadOnlyList<ModManifest>? loadedManifests;
 
+        // Set on the main thread when the startup command is handed to its dispatch, and cleared when that dispatch ends,
+        // which may be on another thread.
+        private volatile bool startupGameDispatching;
+        private volatile StartupLaunchFailure? startupFailure;
+
         /// <summary>The process started in Safe Mode: no packages, Robotopia's menu as it is.</summary>
         internal bool StartedInSafeMode => startupSelection?.SafeMode == true;
 
@@ -36,8 +41,16 @@ namespace TopiaForge.ModManager
             ? launchProfile.Plan?.TargetId
             : state?.LaunchSelection?.Request?.TargetId;
 
-        /// <summary>A game the launcher or the remembered selection starts has not begun loading yet.</summary>
-        internal bool StartupGamePending => pendingStartupLaunch && !rejectedLauncherCommand && !StartedInSafeMode
+        /// <summary>
+        /// A game the launcher or the remembered selection starts is still on its way: from the first frame until its
+        /// dispatch has finished, through world discovery, whether it ends running or failed.
+        /// </summary>
+        internal bool StartupGamePending => (pendingStartupLaunch || startupGameDispatching) && StartupCommandStartsAGame;
+
+        /// <summary>The startup game that did not start, and why; null while none has failed.</summary>
+        internal StartupLaunchFailure? StartupFailure => startupFailure;
+
+        private bool StartupCommandStartsAGame => !rejectedLauncherCommand && !StartedInSafeMode
             && (launchProfile != null
                 ? launchProfile.Command == "launch-target" || launchProfile.Command == "host-session"
                 : pendingRememberedSelection != null && pendingRememberedSelection.Kind != "main-menu");
@@ -73,6 +86,11 @@ namespace TopiaForge.ModManager
             UnityEngine.Application.Quit();
         }
 
+        private void RecordStartupFailure(string? targetId, string message)
+        {
+            if (!string.IsNullOrEmpty(targetId)) startupFailure = new StartupLaunchFailure(targetId!, message);
+        }
+
         /// <summary>Takes the launcher's save-copy record once, before anything can start Robotopia's own modes.</summary>
         private void TakeSaveCopyRecord()
         {
@@ -80,5 +98,18 @@ namespace TopiaForge.ModManager
             saveCopy = launchStaging.TakeSaveCopy(launchProfile.RequestId);
             if (saveCopy != null) managerLogger.Info("The launcher reported the Robotopia save as " + saveCopy.Status + ".");
         }
+    }
+
+    /// <summary>A game the launcher or the remembered selection asked for at startup that did not start.</summary>
+    internal sealed class StartupLaunchFailure
+    {
+        internal StartupLaunchFailure(string targetId, string message)
+        {
+            TargetId = targetId;
+            Message = string.IsNullOrWhiteSpace(message) ? FrontDoorText.StartupFailedFallback : message;
+        }
+
+        internal string TargetId { get; }
+        internal string Message { get; }
     }
 }

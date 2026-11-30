@@ -57,6 +57,11 @@ namespace TopiaForge.ModManager.Core
         public const string RefuseWhileWaiting = "You're waiting in someone else's game. Leave it first to play Robotopia's own modes.";
         public const string RefuseWhileStarting = "A game is starting. Wait for it, or cancel it first.";
         public const string UseTheFrontDoor = "Pick Robotopia's own modes from the TopiaForge menu.";
+        public const string StartupFailedFallback = "It could not start. TopiaForge's log has the details.";
+        public const string NativeModesUnavailable =
+            "TopiaForge can't start Robotopia's own modes on this game build. Launch without mods to play them.";
+        public const string ButtonsUnchecked =
+            "On this game build, TopiaForge can't check the game's own buttons, so they start these modes without asking.";
 
         /// <summary>"1 mod" or "14 mods".</summary>
         public static string ModCount(int count) => count == 1 ? "1 mod" : count.ToString(CultureInfo.InvariantCulture) + " mods";
@@ -97,7 +102,7 @@ namespace TopiaForge.ModManager.Core
                 case NativeModesEffect.Unsupported:
                     return Names(decision.Reasons) + " can't run in them. Your save stays untouched.";
                 case NativeModesEffect.Modified:
-                    return Join(Names(decision.Reasons) + " change them.", saveLine);
+                    return Join(Names(decision.Reasons) + (decision.Reasons.Count == 1 ? " changes them." : " change them."), saveLine);
                 default:
                     return hasGames ? OnlyInTheirOwnGames : NoGameplayChange;
             }
@@ -122,10 +127,16 @@ namespace TopiaForge.ModManager.Core
         /// What the launcher did with the save before this launch, in the player's words, or empty when there is nothing to
         /// say: a profile that leaves the modes as they are, or no save to protect yet.
         /// </summary>
-        public static string SaveLine(SaveCopyRecord? record, DateTime nowLocal, Func<DateTime, DateTime> toLocal)
+        public static string SaveLine(SaveCopyRecord? record, bool startedByLauncher, DateTime nowLocal, Func<DateTime, DateTime> toLocal)
         {
             if (toLocal == null) throw new ArgumentNullException(nameof(toLocal));
-            if (record == null) return "Your save isn't copied: this game wasn't started from TopiaForge.";
+            if (record == null)
+            {
+                return startedByLauncher
+                    ? "TopiaForge didn't copy your save before this launch."
+                    : "Your save isn't copied: this game wasn't started from TopiaForge.";
+            }
+
             switch (record.Status)
             {
                 case SaveCopyStatus.Copied:

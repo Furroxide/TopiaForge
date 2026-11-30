@@ -21,7 +21,7 @@ namespace TopiaForge.ModManager
     /// The rules live in <see cref="FrontDoorModel"/> and <see cref="NativeModesGate"/>; this class only gathers facts,
     /// calls, and draws. A frame with nothing new compares a handful of values and allocates nothing.
     /// </summary>
-    internal sealed class MenuFrontDoor : IDisposable
+    internal sealed partial class MenuFrontDoor : IDisposable
     {
         private readonly TopiaForgeModManagerPlugin plugin;
         private readonly ManagerOverlay overlay;
@@ -35,10 +35,9 @@ namespace TopiaForge.ModManager
         private readonly NativeModesConsentStore consent;
         private readonly NativeModesDecision decision;
         private readonly IReadOnlyDictionary<string, string> descriptions;
+        private readonly bool declaresGames;
         private string sceneName = string.Empty;
         private bool dirty = true;
-        private bool sessionConsent;
-        private bool nativeScreenOpen;
         private bool curtainActive;
         private bool censusLogged;
         private int seenSequence = -1;
@@ -48,9 +47,16 @@ namespace TopiaForge.ModManager
         private string? seenWaitingLine;
         private bool seenDiscovered;
         private bool seenStartupPending;
+        private StartupLaunchFailure? seenStartupFailure;
         private string? lastPlayedTargetId;
         private string? failedTargetId;
         private string failureText = string.Empty;
+        private bool curtainNamed;
+        private string curtainTargetId = string.Empty;
+        private string? curtainWorldId;
+        private bool curtainDiscovered;
+        private string curtainTitle = string.Empty;
+        private string curtainWorld = string.Empty;
 
         internal MenuFrontDoor(TopiaForgeModManagerPlugin plugin, ManagerOverlay overlay, ManagerFileLogger logger)
         {
@@ -61,6 +67,7 @@ namespace TopiaForge.ModManager
             decision = plugin.StartedInSafeMode ? NativeModesDecision.None : NativeModesPolicy.Resolve(loaded);
             descriptions = loaded.ToDictionary(manifest => manifest.Id, manifest => FrontDoorText.FirstSentence(manifest.Description),
                 StringComparer.OrdinalIgnoreCase);
+            declaresGames = loaded.Any(manifest => (manifest.Contributions?.LaunchTargets?.Count ?? 0) > 0);
             consent = new NativeModesConsentStore(plugin.Paths.Data);
             host = TopiaForgeUi.Create(new TopiaForgeUiOptions
             {
@@ -74,10 +81,16 @@ namespace TopiaForge.ModManager
             cornerCard = new CornerCardView(host, overlay.Show, overlay.ShowMultiplayer);
             curtain = new LaunchCurtainView(host, CancelStart);
             notice = new NativeModesNotice(host);
-            nativeMenu = NativeStartMenu.TryInstall(OnNativeAttempt, logger.Warn, OnNativeScreenClosed);
-            logger.Info("Main menu: " + DescribeDecision() + (nativeMenu?.GuardsEveryMode == true
+            // A failure inside the gate refuses a start whenever packages are loaded: an unchecked start could load the real
+            // save with them.
+            nativeMenu = NativeStartMenu.TryInstall(OnNativeAttempt, logger.Warn, OnNativeScreenClosed,
+                allowOnFailure: decision.Packages.Count == 0);
+            logger.Info("Main menu: " + DescribeDecision() + (NativeModesGuarded
                 ? " Robotopia's own buttons are guarded." : " Robotopia's own buttons are not guarded on this build."));
         }
+
+        /// <summary>All three of Robotopia's own modes are guarded, so the front door can start them and their buttons ask first.</summary>
+        private bool NativeModesGuarded => nativeMenu?.GuardsEveryMode == true;
 
         public void ResetForScene(string newSceneName)
         {
@@ -97,6 +110,8 @@ namespace TopiaForge.ModManager
         {
             if (TrackStart(out var title, out var world, out var phase))
             {
+                // The notice's question no longer stands while a game starts.
+                notice.Close();
                 frontDoor.Hide();
                 cornerCard.Hide();
                 curtain.Show(title, world, plugin.LoadedManifests.Count, phase);
@@ -106,6 +121,7 @@ namespace TopiaForge.ModManager
             curtain.Hide();
             if (!AtMenu())
             {
+                notice.Close();
                 frontDoor.Hide();
                 cornerCard.Hide();
                 return;
@@ -118,12 +134,19 @@ namespace TopiaForge.ModManager
 
         public void Dispose()
         {
-            notice.Close();
-            frontDoor.Dispose();
-            cornerCard.Dispose();
-            curtain.Dispose();
-            nativeMenu?.Dispose();
-            host.Dispose();
+            try
+            {
+                notice.Close();
+                frontDoor.Dispose();
+                cornerCard.Dispose();
+                curtain.Dispose();
+            }
+            finally
+            {
+                // The guard's patches come off whatever the views did.
+                nativeMenu?.Dispose();
+                host.Dispose();
+            }
         }
 
         private FrontDoorActions Actions() => new FrontDoorActions
@@ -148,6 +171,9 @@ namespace TopiaForge.ModManager
                 LoadedModCount = plugin.LoadedManifests.Count,
                 Games = FrontDoorGames.From(plugin.GetLaunchPreviews(), plugin.GetWorldNames()),
                 FindingGames = !plugin.WorldDiscoveryDone,
+                DeclaresGames = declaresGames,
+                NativeModesGuarded = NativeModesGuarded,
+                StartedByLauncher = plugin.StartedByLauncher,
                 PreferredGameId = lastPlayedTargetId ?? plugin.PreferredTargetId,
                 PreferredIsReplay = lastPlayedTargetId != null,
                 FailedGameId = failedTargetId,
@@ -160,6 +186,8 @@ namespace TopiaForge.ModManager
                 CanRestartWithoutMods = plugin.StartedByLauncher,
             };
             var model = FrontDoorModel.Build(facts);
+            // Waiting in someone else's game answers the notice's question for the player.
+            if (model.Surface == FrontDoorSurface.Waiting) notice.Close();
             var showFrontDoor = (model.Surface == FrontDoorSurface.FrontDoor || model.Surface == FrontDoorSurface.Waiting) && !nativeScreenOpen;
             if (showFrontDoor) frontDoor.Show(model);
             else frontDoor.Hide();
@@ -178,10 +206,18 @@ namespace TopiaForge.ModManager
             var line = overlay.WaitingLine;
             var discovered = plugin.WorldDiscoveryDone;
             var pending = plugin.StartupGamePending;
+            var startupFailure = plugin.StartupFailure;
+            if (!ReferenceEquals(startupFailure, seenStartupFailure) && startupFailure != null)
+            {
+                // A startup game that failed shows its reason on its card, as a failed PLAY does, until the next PLAY.
+                failedTargetId = startupFailure.TargetId;
+                failureText = startupFailure.Message;
+            }
+
             // A multiplayer provider that attaches after the menu went up changes what the corner card offers.
             if (dirty || sequence != seenSequence || available != seenAvailable || hasMultiplayer != seenHasMultiplayer
-                || waiting != seenWaiting
-                || !ReferenceEquals(line, seenWaitingLine) || discovered != seenDiscovered || pending != seenStartupPending)
+                || waiting != seenWaiting || !ReferenceEquals(line, seenWaitingLine) || discovered != seenDiscovered
+                || pending != seenStartupPending || !ReferenceEquals(startupFailure, seenStartupFailure))
             {
                 seenSequence = sequence;
                 seenAvailable = available;
@@ -190,6 +226,7 @@ namespace TopiaForge.ModManager
                 seenWaitingLine = line;
                 seenDiscovered = discovered;
                 seenStartupPending = pending;
+                seenStartupFailure = startupFailure;
                 return true;
             }
 
@@ -198,7 +235,8 @@ namespace TopiaForge.ModManager
 
         /// <summary>
         /// Whether a game started from the menu is on its way, and what to call it. A start that began in a world, or a
-        /// follow of someone else's session, has its own presentation and never shows the curtain.
+        /// follow of someone else's session, has its own presentation and never shows the curtain. The name is looked up only
+        /// when the target, its world or discovery changes, so a frame under the curtain does no lookup.
         /// </summary>
         private bool TrackStart(out string title, out string world, out WorldSessionPhase phase)
         {
@@ -209,22 +247,53 @@ namespace TopiaForge.ModManager
             if (phase == WorldSessionPhase.Running && snapshot?.Session != null) lastPlayedTargetId = snapshot.Session.TargetId;
             var starting = phase == WorldSessionPhase.Preparing || phase == WorldSessionPhase.LoadingWorld
                 || phase == WorldSessionPhase.StartingMode;
+            var startupPending = plugin.StartupGamePending;
             if (overlay.WaitingInSomeoneElsesGame)
             {
                 curtainActive = false;
+                curtainNamed = false;
                 return false;
             }
 
-            if (!curtainActive) curtainActive = (starting && AtMenu()) || plugin.StartupGamePending;
-            if (curtainActive && !starting && !plugin.StartupGamePending) curtainActive = false;
-            if (!curtainActive) return false;
+            if (!curtainActive) curtainActive = (starting && AtMenu()) || startupPending;
+            if (curtainActive && !starting && !startupPending) curtainActive = false;
+            if (!curtainActive)
+            {
+                curtainNamed = false;
+                return false;
+            }
 
             var targetId = snapshot?.Session?.TargetId ?? plugin.PreferredTargetId ?? string.Empty;
-            var preview = plugin.GetLaunchPreviews().FirstOrDefault(item => string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase));
-            title = preview?.Title ?? "your game";
-            var worldId = snapshot?.Session?.WorldId ?? preview?.Declared.Plan?.WorldId ?? string.Empty;
-            world = worldId.Length != 0 && plugin.GetWorldNames().TryGetValue(worldId, out var name) ? name : string.Empty;
+            var sessionWorld = snapshot?.Session?.WorldId;
+            var discovered = plugin.WorldDiscoveryDone;
+            if (!curtainNamed || !string.Equals(targetId, curtainTargetId, StringComparison.Ordinal)
+                || !string.Equals(sessionWorld, curtainWorldId, StringComparison.Ordinal) || discovered != curtainDiscovered)
+            {
+                curtainNamed = true;
+                curtainTargetId = targetId;
+                curtainWorldId = sessionWorld;
+                curtainDiscovered = discovered;
+                NameCurtain(targetId, sessionWorld);
+            }
+
+            title = curtainTitle;
+            world = curtainWorld;
             return true;
+        }
+
+        private void NameCurtain(string targetId, string? sessionWorld)
+        {
+            LaunchTargetPreview? preview = null;
+            foreach (var item in plugin.GetLaunchPreviews())
+            {
+                if (!string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase)) continue;
+                preview = item;
+                break;
+            }
+
+            curtainTitle = preview?.Title ?? "your game";
+            var worldId = sessionWorld ?? preview?.Declared.Plan?.WorldId ?? string.Empty;
+            curtainWorld = worldId.Length != 0 && plugin.GetWorldNames().TryGetValue(worldId, out var name) ? name : string.Empty;
         }
 
         private async System.Threading.Tasks.Task PlayAsync(FrontDoorGame game)
@@ -239,91 +308,6 @@ namespace TopiaForge.ModManager
         }
 
         private void CancelStart() => _ = plugin.ReturnToMainMenu();
-
-        /// <summary>The guard on Robotopia's own buttons asks here. True lets the game's own method run.</summary>
-        private bool OnNativeAttempt(NativeModeEntry entry) => StartNative(entry, fromFrontDoor: false);
-
-        private bool StartNative(NativeModeEntry entry, bool fromFrontDoor)
-        {
-            var verdict = Ask(entry, fromFrontDoor);
-            switch (verdict.Kind)
-            {
-                case NativeModeVerdictKind.Refuse:
-                    TopiaForgeToasts.ShowPlain(verdict.Message, TopiaForgeTone.Warning, 5f);
-                    return false;
-                case NativeModeVerdictKind.AskFirst:
-                    var save = FrontDoorText.SaveLine(plugin.SaveCopy, DateTime.Now, utc => utc.ToLocalTime());
-                    notice.Show(entry, decision, descriptions, save, FrontDoorText.SaveAtRisk(plugin.SaveCopy),
-                        plugin.StartedByLauncher, remember =>
-                        {
-                            sessionConsent = true;
-                            if (remember)
-                            {
-                                var failure = consent.Remember(plugin.ProfileKey);
-                                if (failure != null) logger.Warn(failure);
-                            }
-
-                            RunNative(entry);
-                        }, plugin.RestartWithoutMods);
-                    return false;
-                default:
-                    if (!fromFrontDoor) return true;
-                    RunNative(entry);
-                    return false;
-            }
-        }
-
-        private NativeModeVerdict Ask(NativeModeEntry entry, bool fromFrontDoor) =>
-            NativeModesGate.Decide(new NativeModeAttempt(decision)
-            {
-                FromFrontDoor = fromFrontDoor,
-                FrontDoorShowing = frontDoor.IsShown,
-                GameStarting = curtainActive || plugin.StartupGamePending,
-                WaitingInSomeoneElsesGame = overlay.WaitingInSomeoneElsesGame,
-                Consented = sessionConsent || consent.HasConsented(plugin.ProfileKey),
-            });
-
-        private void RunNative(NativeModeEntry entry)
-        {
-            if (nativeMenu == null) return;
-            // Level select opens Robotopia's own screen; the front door steps aside until the game returns to its menu.
-            if (entry == NativeModeEntry.LevelSelect)
-            {
-                OpenNativeScreen(() => nativeMenu.Start(entry));
-                return;
-            }
-
-            nativeMenu.Start(entry);
-        }
-
-        private void OpenNativeScreen(Func<bool> open)
-        {
-            nativeScreenOpen = true;
-            frontDoor.Hide();
-            if (!open())
-            {
-                nativeScreenOpen = false;
-                dirty = true;
-            }
-        }
-
-        private void OpenGameScreen(bool available, Func<bool> open)
-        {
-            if (!available)
-            {
-                TopiaForgeToasts.ShowPlain(FrontDoorText.GameScreenUnavailable, TopiaForgeTone.Warning, 5f);
-                return;
-            }
-
-            OpenNativeScreen(open);
-        }
-
-        private void OnNativeScreenClosed()
-        {
-            if (!nativeScreenOpen) return;
-            nativeScreenOpen = false;
-            dirty = true;
-        }
 
         private void ConfirmQuit() =>
             host.Modal.Confirm(FrontDoorText.QuitTitle, FrontDoorText.QuitBody, FrontDoorText.Quit, () =>
