@@ -27,7 +27,7 @@ namespace TopiaForge.ModManager.Tests
             { MenuLoadPresentationTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--countdown-wire") { UiCountdownWireTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--native-modes")
-            { NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); return 0; }
+            { NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); FrontDoorTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-epoch-lifetimes")
             {
                 PlayersRemoteContractTests.CountdownWidgets();
@@ -720,6 +720,7 @@ namespace TopiaForge.ModManager.Tests
                 ManifestV6Tests.Run(root);
                 NativeModesPolicyTests.Run(FindRepoRoot());
                 FrontDoorChannelTests.Run(FindRepoRoot());
+                FrontDoorTests.Run();
                 MultiplayerContractLockBoundaryTests.Run(root);
                 MultiplayerAdmissionTests.Run();
                 MultiplayerAdmissionParityTests.Run();

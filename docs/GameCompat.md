@@ -3,7 +3,7 @@
 Safe TopiaForge consumer mods don't compile against `GameCode.dll` and use the V1 SDK instead. Loader-owned
 adapters, specialist providers, and explicitly allowlisted advanced mods still need a bounded native integration
 layer. Those implementations may resolve Robotopia symbols by name — for example `Type.GetType("RobotBody, GameCode")`,
-`GetMethod("Damage")`, or `Enum.ToObject(DamageType, (int)x)`. There are 379 declared bindings across nine current
+`GetMethod("Damage")`, or `Enum.ToObject(DamageType, (int)x)`. There are 391 declared bindings across nine current
 native implementations. When a Robotopia update renames, removes, re-signs, or **re-orders** one of those symbols, a
 guarded binding can otherwise fail quietly. This subsystem turns that runtime drift into a loud, offline,
 reviewable signal while keeping native details out of consumer mods.
@@ -74,10 +74,10 @@ selection, overrides, owned import roots, and cleanup. Manager sources and actua
 `mods/Shared/UgcNoOpLaunchRequest.cs` participate in the same drift audit as provider sources. The extractor
 retains the requested external types' own members and full nested generic type shapes.
 
-The build 2640 metadata capture contains 92 types and 15 simple-name lookups. Offline metadata verification
-resolves 379 bindings, classifies 11 as explicitly uncheckable, and reports no indeterminate bindings, errors or
+The build 2640 metadata capture contains 93 types and 15 simple-name lookups. Offline metadata verification
+resolves 391 bindings, classifies 11 as explicitly uncheckable, and reports no indeterminate bindings, errors or
 warnings; the Worlds catalog lore loader is bound to its build 2640 shape (see
-[Build 2640 capture](#build-2640-capture)). All 57 Manager and 93 Worlds bindings are verifiable. The uncheckable
+[Build 2640 capture](#build-2640-capture)). All 69 Manager and 93 Worlds bindings are verifiable. The uncheckable
 entries belong to existing dynamic Performance/PerfFixes helpers and RobotKit sampling/awaiter chains.
 `audit --strict` reports no undeclared or stale entries. These results establish metadata compatibility only;
 scene timing, player readiness, generated geometry, spawn placement, and teardown still require game acceptance.
@@ -199,9 +199,11 @@ allowlisted advanced mod genuinely needs a new native binding:
 ### Build 2640 capture
 
 The baseline is one complete capture of the official build 2640 Windows archive's managed assemblies, taken at
-`2026-11-15T18:09:38.4755714Z`, GameCode MVID `161054ac-25a4-4892-ba9b-0174d7ba4b30`, canonical surface hash
-`118173ef8ce781cfe6cfd728c23b913fccb8aae5e2e702069de432852983f248`. It replaces the build 2597 baseline and its
-separately captured composition extension; both remain in history.
+`2026-11-30T21:03:03.2701206Z`, GameCode MVID `161054ac-25a4-4892-ba9b-0174d7ba4b30`, canonical surface hash
+`de35b290a94ed14bc525315c4a6d0cabce8f3ac55133c19fe825d2f3e336ef7b`. It replaces the build 2597 baseline and its
+separately captured composition extension; both remain in history. The recapture from the same archive added
+`StartMenuApp` from `StartMenu.dll`, whose start, settings, audio and quit actions the main-menu front door guards
+and calls; no other captured type changed.
 
 Against build 2597 the captured types changed as follows. `OvertoneVoiceAsset` is gone; `TTSVoiceAsset`,
 `TTSPhonemizerAsset` and `UgcImportReport` are new captures. Members changed on `AgentHead`, `LLMAgent`,

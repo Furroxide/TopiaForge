@@ -1,5 +1,5 @@
 {
-  "capturedUtc": "2026-11-15T18:09:38.4755714Z",
+  "capturedUtc": "2026-11-30T21:03:03.2701206Z",
   "extractorVersion": "1.1.0-rc.1",
   "gameCodeMvid": "161054ac-25a4-4892-ba9b-0174d7ba4b30",
   "gameVersion": "0.0.2640",
@@ -252,7 +252,7 @@
     "GameCode|SentryRuntimeConfiguration": 1,
     "GameCode|SettingsScreen": 1
   },
-  "surfaceContentHash": "118173ef8ce781cfe6cfd728c23b913fccb8aae5e2e702069de432852983f248",
+  "surfaceContentHash": "de35b290a94ed14bc525315c4a6d0cabce8f3ac55133c19fe825d2f3e336ef7b",
   "types": {
     "FMODUnity|FMOD.GUID": {
       "assembly": "FMODUnity",
@@ -17323,6 +17323,884 @@
       "simpleName": "SentryLevel",
       "status": "Resolved",
       "typeKey": "Sentry|Sentry.SentryLevel"
+    },
+    "StartMenu|StartMenuApp": {
+      "assembly": "StartMenu",
+      "baseChainSimpleNames": [
+        "RishElement`2",
+        "RishElement`1",
+        "Object"
+      ],
+      "constructors": [
+        {
+          "isPublic": true,
+          "parameters": []
+        }
+      ],
+      "enumMembers": {},
+      "fields": [
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "_SappyState",
+          "type": "StartMenuApp+SappyStateHolder"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "_cts",
+          "type": "System.Threading.CancellationTokenSource"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "_entering",
+          "type": "System.Boolean"
+        }
+      ],
+      "fullName": "StartMenuApp",
+      "isAbstract": false,
+      "isEnum": false,
+      "isInterface": false,
+      "methods": [
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "<RishUI.IMountingListener.ElementDidMount>b__3_0",
+          "parameters": [],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "AddManipulator",
+          "parameters": [
+            "RishUI.Events.ToolkitManipulator"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "BeginLoading",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Blur",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "CanUnmount",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "CaptureMouse",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "CapturePointer",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "RishUI.IElement",
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "RishUI.IElement",
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "UnityEngine.UIElements.VisualElement",
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "UnityEngine.UIElements.VisualElement",
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimContext",
+          "parameters": [
+            "RishUI.MemoryManagement.ManagedContext"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimContext",
+          "parameters": [
+            "System.Int32",
+            "RishUI.MemoryManagement.ManagedContext"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimCurrentContext",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimCurrentContext",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "CloseAudioSetup",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "CloseSettings",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ContainsInTree",
+          "parameters": [
+            "RishUI.IElement"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ContainsInTree",
+          "parameters": [
+            "UnityEngine.UIElements.VisualElement"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ContainsPoint",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
+          "name": "Create",
+          "parameters": [],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
+          "name": "Create",
+          "parameters": [
+            "System.UInt64"
+          ],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "Dirty",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "Dirty",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "EnsureAuthenticatedAsync",
+          "parameters": [
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "EnterScene",
+          "parameters": [
+            "CheckpointAsset"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "EnterSceneAsync",
+          "parameters": [
+            "CheckpointAsset",
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "FinishFtue",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Focus",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Focusable",
+          "parameters": [
+            "System.UInt32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 1,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "GetFirstAncestorOfType",
+          "parameters": [],
+          "returnType": "T"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "GetNodeHashCode",
+          "parameters": [],
+          "returnType": "System.UInt64"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "GetVisualChild",
+          "parameters": [],
+          "returnType": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "GoToLevelSelect",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "GoToMainMenu",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "IsDirty",
+          "parameters": [],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "LoadLastSave",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "LocalToWorld",
+          "parameters": [
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "LocalToWorld",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "NotFocusable",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "OpenAudioSetup",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "OpenSettings",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Pick",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "PickAll",
+          "parameters": [
+            "UnityEngine.Vector2",
+            "System.Collections.Generic.List<UnityEngine.UIElements.VisualElement>"
+          ],
+          "returnType": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "Quit",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 1,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "RegisterCallback",
+          "parameters": [
+            "UnityEngine.UIElements.EventCallback<TEventType>",
+            "RishUI.Events.EventPhase"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ReleaseContext",
+          "parameters": [
+            "RishUI.MemoryManagement.ManagedContext"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ReleaseContext",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ReleaseMouse",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ReleasePointer",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "RemoveManipulator",
+          "parameters": [
+            "RishUI.Events.ToolkitManipulator"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "Render",
+          "parameters": [],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ResetState",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RishUI.IApp.GetRoot",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RishUI.IMountingListener.ElementDidMount",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RishUI.IMountingListener.ElementWillUnmount",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RunSignInGateAsync",
+          "parameters": [
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetMenuEnabled",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetProps",
+          "parameters": [
+            "RishUI.NoProps"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetSettingsOpen",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetShowAudioSetup",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetShowFtue",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetShowLevelSelect",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetState",
+          "parameters": [
+            "StartMenuAppState"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetState",
+          "parameters": [
+            "StartMenuAppState",
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "StartDemo",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 1,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "UnregisterCallback",
+          "parameters": [
+            "UnityEngine.UIElements.EventCallback<TEventType>",
+            "RishUI.Events.EventPhase"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "WorldToLocal",
+          "parameters": [
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "WorldToLocal",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        }
+      ],
+      "properties": [
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "BoundingBox",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ContentRect",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "HasFocus",
+          "setterIsPublic": false,
+          "type": "System.Boolean"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "IsMounted",
+          "setterIsPublic": false,
+          "type": "System.Boolean"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "Layout",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "NodeID",
+          "setterIsPublic": false,
+          "type": "System.Int32"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "OnMounted",
+          "setterIsPublic": false,
+          "type": "Sappy.SapTargets"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "OnUnmounted",
+          "setterIsPublic": false,
+          "type": "Sappy.SapTargets"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "OnUnmounting",
+          "setterIsPublic": false,
+          "type": "Sappy.SapTargets"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ParentWorldBoundingBox",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ParentWorldContentRect",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ParentWorldLayout",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "Props",
+          "setterIsPublic": false,
+          "type": "RishUI.NoProps"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "SappyState",
+          "setterIsPublic": false,
+          "type": "StartMenuApp+SappyStateHolder"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "State",
+          "setterIsPublic": false,
+          "type": "StartMenuAppState"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "VisualParent",
+          "setterIsPublic": false,
+          "type": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "WorldBoundingBox",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "WorldContentRect",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "WorldLayout",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        }
+      ],
+      "simpleName": "StartMenuApp",
+      "status": "Resolved",
+      "typeKey": "StartMenu|StartMenuApp"
     },
     "UniTask|Cysharp.Threading.Tasks.UniTask": {
       "assembly": "UniTask",
