@@ -131,16 +131,13 @@ mixin _GameSaveHosting implements GameSaveRepository {
   );
 
   /// Takes [record] back out of staging when its launch stopped before the
-  /// game process started, so a stale record never stays there.
+  /// game process started, so a stale record never stays there. The store
+  /// never throws here: a file it cannot remove, or one another process
+  /// replaced, is left as it is.
   Future<void> _withdrawSaveCopy(
     LaunchStagingStore store,
     SaveCopyRecord? record,
   ) async {
-    if (record == null) return;
-    // TODO(front-door): withdraw it with
-    // `await store.withdrawSaveCopy(record);` once
-    // LaunchStagingStore.withdrawSaveCopy lands with the native-modes base
-    // changes. Until then the record stays in staging, as a failed launch
-    // request does.
+    if (record != null) await store.withdrawSaveCopy(record);
   }
 }

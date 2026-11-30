@@ -188,23 +188,32 @@ void _registerGameSaveLaunchTests({
       stagedAtStart = null;
     });
 
-    Future<(LocalLauncherRepository, GameInstall)> prepare() async {
+    Future<(LocalLauncherRepository, GameInstall)> prepare({
+      GameProcessCreator? creator,
+    }) async {
       final (repo, install) = await _prepareProfileLaunchRepository(
         dataRoot: dataRoot(),
         repositoryRoot: repositoryRoot(),
         gameRoot: gameRoot(),
         gameSave: GameSaveLocation(gameData.path),
-        creator: (request) async {
-          stagedAtStart = _stagedSaveCopy(gameRoot());
-          running = true;
-          final identity = LaunchProcessIdentity(
-            pid: 700,
-            startTimeUtc: DateTime.utc(2026, 11, 30),
-            executablePath: GameLayout.resolve(gameRoot().path)!.executablePath,
-            nativeStartToken: 'save-run',
-          );
-          return LaunchProcessReceipt(pid: identity.pid, identity: identity);
-        },
+        creator:
+            creator ??
+            (request) async {
+              stagedAtStart = _stagedSaveCopy(gameRoot());
+              running = true;
+              final identity = LaunchProcessIdentity(
+                pid: 700,
+                startTimeUtc: DateTime.utc(2026, 11, 30),
+                executablePath: GameLayout.resolve(
+                  gameRoot().path,
+                )!.executablePath,
+                nativeStartToken: 'save-run',
+              );
+              return LaunchProcessReceipt(
+                pid: identity.pid,
+                identity: identity,
+              );
+            },
         probe: (_) async => running,
         liveness: (_) async => running,
       );
@@ -269,6 +278,28 @@ void _registerGameSaveLaunchTests({
         expect(change.profileId, 'party');
       },
     );
+
+    test('a launch whose process cannot start takes its record back', () async {
+      final (repo, install) = await prepare(
+        creator: (request) async {
+          stagedAtStart = _stagedSaveCopy(gameRoot());
+          throw StateError('the process was refused');
+        },
+      );
+      final result = await repo.launch(install, modded);
+      expect(result.started, isFalse, reason: result.message);
+      expect(
+        stagedAtStart?.status,
+        SaveCopyStatus.copied,
+        reason: 'the record is staged before the process is created',
+      );
+      expect(
+        _stagedSaveCopy(gameRoot()),
+        isNull,
+        reason: 'no game will take it, so it must not stay in staging',
+      );
+      expect(save.readAsStringSync(), 'before');
+    });
 
     test('says copies are off for a profile that turned them off', () async {
       final (repo, install) = await prepare();
