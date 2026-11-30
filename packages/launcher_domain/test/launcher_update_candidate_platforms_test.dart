@@ -2,6 +2,12 @@ import 'package:launcher_domain/launcher_domain.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('accepts a Windows-only update', () {
+    final candidate = _candidate({'windows-x64': _artifact('windows-x64')});
+
+    expect(candidate.platforms.keys.toSet(), {'windows-x64'});
+  });
+
   test('accepts the current Windows and Linux update matrix', () {
     final candidate = _candidate({
       'windows-x64': _artifact('windows-x64'),
@@ -23,7 +29,7 @@ void main() {
 
   test('rejects missing or unsupported platform entries', () {
     expect(
-      () => _candidate({'windows-x64': _artifact('windows-x64')}),
+      () => _candidate({'linux-x64': _artifact('linux-x64')}),
       throwsFormatException,
     );
     expect(
@@ -49,13 +55,13 @@ LauncherUpdateCandidate _candidate(
         'schemas/topiaforge.launcher-update-v1.schema.json',
     'formatVersion': 1,
     'product': 'TopiaForge',
-    'version': '1.0.0-rc.1',
-    'tag': 'v1.0.0-rc.1',
+    'version': '0.1.0-rc.1',
+    'tag': 'v0.1.0-rc.1',
     'channel': 'beta',
-    'minimumUpdaterVersion': '1.0.0-rc.1',
+    'minimumUpdaterVersion': '0.1.0-rc.1',
     'releaseUrl':
         'https://github.com/furroxide/TopiaForge/releases/tag/'
-        'v1.0.0-rc.1',
+        'v0.1.0-rc.1',
     'platforms': platforms,
   },
 );
@@ -71,7 +77,7 @@ Map<String, Object?> _artifact(String platform) {
     'assetName': name,
     'url':
         'https://github.com/furroxide/TopiaForge/releases/download/'
-        'v1.0.0-rc.1/$name',
+        'v0.1.0-rc.1/$name',
     'sha256':
         'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
     'size': 1024,

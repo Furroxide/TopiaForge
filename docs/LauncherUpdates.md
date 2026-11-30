@@ -1,6 +1,6 @@
 # Launcher updates
 
-TopiaForge `1.0.0-rc.1` introduces signed whole-package updates so a later
+TopiaForge `0.1.0-rc.1` introduces signed whole-package updates so a later
 candidate can validate an installed `rc.1` to `rc.2` upgrade. Updates are
 explicitly confirmed, never silent, and never elevate privileges.
 
@@ -11,6 +11,7 @@ The launcher reads only the public
 channel users accept stable releases; beta users accept stable or prerelease
 releases. Prerelease builds default to beta checks. Startup checks use a
 persisted cooldown, and Settings provides a manual **Check now** action.
+Releases with neither update metadata file are available for manual download.
 
 Every update release contains:
 
@@ -18,8 +19,8 @@ Every update release contains:
 - `topiaforge-update-v1.json.sig`, an Ed25519 signature sidecar.
 
 The payload identifies the product, SemVer, tag, channel, minimum updater
-version, release URL, and the exact immutable platform set in release policy
-(Windows x64 and Linux x64 for RC1). Each archive
+version, release URL, and the exact immutable platform set in release policy.
+RC2 targets Windows x64. Each archive
 record includes its GitHub URL, SHA-256, byte size, entry count, expanded size,
 and install layout. The sidecar names its public key by SHA-256-derived key ID.
 The initial embedded key is `ed25519:26229e3d2b54e81c`.
@@ -46,6 +47,12 @@ and excessive expansion. Only sanitized executable bits are preserved.
 Windows and Linux require a complete portable root. macOS requires one
 `TopiaForge.app` bundle with the embedded runtime payload. A layout the launcher
 cannot safely replace falls back to the verified release page.
+
+In current Windows archives, open `TopiaForge.exe` and keep the adjacent
+`launcher` folder in place. The same executable forwards terminal commands
+such as `topiaforge doctor` to the bundled CLI. The updater uses the internal
+launcher and CLI directly.
+For a manual upgrade, extract the ZIP to a fresh folder.
 
 ## Installation transaction
 
@@ -85,7 +92,7 @@ appropriate to the already-installed trust root.
 
 ## `rc.2` validation procedure
 
-Before creating `1.0.0-rc.2`:
+Before creating `0.1.0-rc.2`:
 
 1. Reuse the existing Ed25519 update key; do not rotate it for this test.
 2. Confirm release policy still forbids every unsigned/ad-hoc code-signing

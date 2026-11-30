@@ -43,6 +43,18 @@ extension _ReleasePackageValidatorSmoke on ReleasePackageValidator {
     }
   }
 
+  Future<void> _assertBundledPackageValidatorRuns(String payloadRoot) async {
+    if (!runCliSmoke) return;
+    final host = p.join(payloadRoot, platform.gameCompatExtractorFileName);
+    final result = await _runCliSmoke(host, const ['validate-package']);
+    if (result.exitCode != 2 ||
+        !result.stderr.toString().contains(
+          'TFPKG160: expected one safely extracted package directory.',
+        )) {
+      throw StateError('The bundled managed package validator did not start.');
+    }
+  }
+
   Future<ProcessResult> _runCliSmoke(
     String cliPath,
     List<String> arguments,

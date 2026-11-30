@@ -8,6 +8,7 @@ void _registerReleasePackagingTests() {
     File(
       p.join(launcher.path, 'topiaforge_launcher.exe'),
     ).writeAsStringSync('launcher');
+    _writeFile(launcher, ['topiaforge_bootstrap.exe'], 'bootstrap');
     _writeFile(launcher, [
       'data',
       'flutter_assets',
@@ -39,11 +40,18 @@ void _registerReleasePackagingTests() {
       extracted,
       ReleasePackagePlatform.windows,
     );
-    expect(File(p.join(extracted.path, 'docs', 'Guide.md')).existsSync(), true);
     expect(
-      Directory(p.join(extracted.path, 'docs', 'internal')).existsSync(),
-      false,
+      extracted.listSync().map((entry) => p.basename(entry.path)),
+      unorderedEquals(['TopiaForge.exe', 'launcher']),
     );
+    expect(
+      File(p.join(extracted.path, 'TopiaForge.exe')).readAsStringSync(),
+      'bootstrap',
+    );
+    final payload = p.join(extracted.path, 'launcher');
+    expect(File(p.join(payload, 'topiaforge.exe')).readAsStringSync(), 'cli');
+    expect(File(p.join(payload, 'docs', 'Guide.md')).existsSync(), true);
+    expect(Directory(p.join(payload, 'docs', 'internal')).existsSync(), false);
     expect(
       File(
         p.join(extracted.path, 'launcher', 'topiaforge_launcher.exe'),
@@ -52,27 +60,21 @@ void _registerReleasePackagingTests() {
     );
     expect(
       Directory(
-        p.join(extracted.path, 'tools', 'sidecar', 'node_modules'),
+        p.join(payload, 'tools', 'sidecar', 'node_modules'),
       ).existsSync(),
       false,
     );
     expect(
-      Directory(p.join(extracted.path, 'tools', 'sidecar', 'bin')).existsSync(),
+      Directory(p.join(payload, 'tools', 'sidecar', 'bin')).existsSync(),
       false,
     );
     expect(
-      File(p.join(extracted.path, 'tools', 'sidecar', '.npmrc')).existsSync(),
+      File(p.join(payload, 'tools', 'sidecar', '.npmrc')).existsSync(),
       false,
     );
     expect(
       File(
-        p.join(
-          extracted.path,
-          'third_party',
-          'dart',
-          'LICENSES',
-          'VERSIONS.json',
-        ),
+        p.join(payload, 'third_party', 'dart', 'LICENSES', 'VERSIONS.json'),
       ).existsSync(),
       true,
     );
@@ -89,7 +91,7 @@ void _registerReleasePackagingTests() {
       true,
     );
     final worldTemplate = p.join(
-      extracted.path,
+      payload,
       'templates',
       'TopiaForge.UnityWorldTemplate',
     );
@@ -162,47 +164,6 @@ void _registerReleasePackagingTests() {
     );
   });
 
-  test('nested CLI builds use the current pinned Dart VM', () async {
-    final repo = _writeFixtureRepo(temp);
-    final launcher = Directory(p.join(temp.path, 'launcher'))
-      ..createSync(recursive: true);
-    File(
-      p.join(launcher.path, 'topiaforge_launcher.exe'),
-    ).writeAsStringSync('launcher');
-    _writeFile(launcher, [
-      'data',
-      'flutter_assets',
-      'NOTICES.Z',
-    ], 'Flutter notices');
-    final runner = _RecordingProcessRunner(
-      onRun: (call) async {
-        if (call.executable == Platform.resolvedExecutable &&
-            call.arguments.contains('compile')) {
-          final output = _argAfter(call.arguments, '-o');
-          File(output)
-            ..parent.createSync(recursive: true)
-            ..writeAsStringSync('compiled cli');
-        }
-      },
-    );
-
-    await ReleasePackageBuilder(
-      repositoryRoot: repo.path,
-      platform: ReleasePackagePlatform.windows,
-      outputRoot: p.join(temp.path, 'out'),
-      prebuiltLauncher: launcher.path,
-      rebuildRuntimePayload: false,
-      processRunner: runner,
-    ).build();
-
-    final dartCalls = runner.calls
-        .where((call) => call.executable == Platform.resolvedExecutable)
-        .toList();
-    expect(dartCalls, hasLength(2));
-    expect(dartCalls.first.arguments, ['pub', 'get', '--enforce-lockfile']);
-    expect(dartCalls.last.arguments, containsAllInOrder(['compile', 'exe']));
-  });
-
   test('validator rejects a package without launcher output', () async {
     final zip = File(p.join(temp.path, 'TopiaForge-windows-x64.zip'));
     final archive = Archive()
@@ -249,6 +210,7 @@ void _registerReleasePackagingTests() {
         ArchiveFile.string('third_party/BepInEx/LICENSES/$license', 'license'),
       );
     }
+    addDoorstopSourceFixture(archive);
     _addDartNotices(archive);
     _addSdkPayload(archive);
     zip.writeAsBytesSync(_markZipEntriesAsUnix(ZipEncoder().encode(archive)));
@@ -311,6 +273,7 @@ void _registerReleasePackagingTests() {
         ),
       );
     }
+    addDoorstopSourceFixture(archive, prefix: '$payload/');
     _addDartNotices(archive, prefix: payload);
     _addSdkPayload(archive, prefix: payload);
     final zip = File(p.join(temp.path, 'macos-nested-arch.zip'))

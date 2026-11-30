@@ -6,6 +6,7 @@ import 'package:launcher_data/launcher_data.dart';
 import 'package:path/path.dart' as p;
 
 import 'bounded_file_reader.dart';
+import 'release_build_host_paths.dart';
 import 'release_ecosystem_identity.dart';
 import 'release_loader_payload.dart';
 import 'release_package_io.dart';
@@ -108,6 +109,7 @@ class ReleasePackageValidator {
       await _assertExecutable(
         p.join(payload, platform.gameCompatExtractorFileName),
       );
+      await _assertBundledPackageValidatorRuns(payload);
     }
     if (requireLauncher) {
       _assertFlutterNotices(app);
@@ -127,46 +129,68 @@ class ReleasePackageValidator {
   }
 
   Future<void> _validateFlatPackage(String root) async {
-    final cli = platform == ReleasePackagePlatform.windows
-        ? p.join(root, 'topiaforge.exe')
+    final windows = platform == ReleasePackagePlatform.windows;
+    final directory = Directory(root);
+    final launcher = p.join(root, 'launcher');
+    final relocated =
+        windows && WindowsLauncherPackage.hasEntrypoint(directory);
+    final payload = relocated ? launcher : root;
+    if (relocated && !WindowsLauncherPackage.hasValidRoot(directory)) {
+      throw StateError(
+        'The Windows ZIP root must contain TopiaForge.exe and launcher/.',
+      );
+    }
+    final cli = windows
+        ? p.join(payload, WindowsLauncherPackage.cliName)
         : p.join(root, 'topiaforge');
     if (requireLauncher) {
-      _assertPath(p.join(root, 'launcher'), 'Package must include launcher/.');
-      _assertFlutterNotices(p.join(root, 'launcher'));
+      _assertFlutterNotices(launcher);
     }
-    _assertPayload(root);
+    _assertPayload(payload, scanRoot: root);
     if (requireRuntimePayload) {
-      _assertRuntimePayload(root);
+      _assertRuntimePayload(
+        payload,
+        overlayRoot: relocated
+            ? p.join(payload, windowsGameOverlayDirectory)
+            : null,
+      );
       await _assertExecutable(
-        p.join(root, platform.gameCompatExtractorFileName),
+        p.join(payload, platform.gameCompatExtractorFileName),
+      );
+      await _assertBundledPackageValidatorRuns(payload);
+    }
+    if (relocated) await _assertExecutable(cli);
+    await _assertCliRuns(
+      relocated ? p.join(root, WindowsLauncherPackage.entrypoint) : cli,
+    );
+    if (requireLauncher) {
+      await _assertExecutable(
+        p.join(
+          launcher,
+          windows ? WindowsLauncherPackage.launcherName : 'topiaforge_launcher',
+        ),
       );
     }
-    await _assertCliRuns(cli);
-    if (requireLauncher && platform == ReleasePackagePlatform.linux) {
-      await _assertExecutable(p.join(root, 'launcher', 'topiaforge_launcher'));
-    }
-    if (requireLauncher && platform == ReleasePackagePlatform.windows) {
-      _assertPath(
-        p.join(root, 'launcher', 'topiaforge_launcher.exe'),
-        'Windows package must include launcher exe.',
-      );
-    }
-    if (platform == ReleasePackagePlatform.windows && requireWindowsSignature) {
+    if (windows && requireWindowsSignature) {
       await WindowsPackageSigner(
         processRunner: processRunner,
         requireTrustedSignature: true,
         expectedSignerCertificateSha256: expectedWindowsSignerSha256,
       ).verifyTrustedSignatures(root);
     }
-    if (platform == ReleasePackagePlatform.windows && requireWindowsUnsigned) {
+    if (windows && requireWindowsUnsigned) {
       await WindowsPackageSigner(
         processRunner: processRunner,
       ).verifyUnsignedExecutables(root);
     }
   }
 
-  void _assertPayload(String payloadRoot) {
+  void _assertPayload(String payloadRoot, {String? scanRoot}) {
     const ReleaseSdkPayloadValidator().validate(payloadRoot);
+    // Runs before the structural checks: a package that names the build
+    // account is a privacy defect regardless of whether its layout is right,
+    // and the byte scan is what makes that visible.
+    const BuildHostPathScanner().assertClean(scanRoot ?? payloadRoot);
     _assertPath(p.join(payloadRoot, 'tools'), 'Package must include tools/.');
     _assertPath(
       p.join(payloadRoot, 'templates'),
@@ -202,6 +226,32 @@ class ReleasePackageValidator {
       _assertPath(
         p.join(payloadRoot, 'third_party', 'BepInEx', 'LICENSES', license),
         'Package must include the bundled BepInEx dependency licenses.',
+      );
+    }
+    // UnityDoorstop is LGPL-2.1 and ships as winhttp.dll in the loader runtime,
+    // so the notice alone is not enough: the corresponding source has to travel
+    // with the binary. Matched by shape rather than by exact filename so a
+    // Doorstop version bump does not silently turn this into a no-op.
+    final bepInExRoot = Directory(
+      p.join(payloadRoot, 'third_party', 'BepInEx'),
+    );
+    final correspondingSource = bepInExRoot.existsSync()
+        ? bepInExRoot
+              .listSync(followLinks: false)
+              .whereType<File>()
+              .map((entry) => p.basename(entry.path))
+              .where(
+                (name) =>
+                    name.startsWith('UnityDoorstop-') &&
+                    name.contains('-source-') &&
+                    name.endsWith('.zip'),
+              )
+              .toList()
+        : const <String>[];
+    if (correspondingSource.isEmpty) {
+      throw StateError(
+        'Package must include the UnityDoorstop corresponding source archive '
+        'beside its LGPL-2.1 notice.',
       );
     }
     _assertPath(
@@ -266,7 +316,7 @@ class ReleasePackageValidator {
     }
   }
 
-  void _assertRuntimePayload(String payloadRoot) {
+  void _assertRuntimePayload(String payloadRoot, {String? overlayRoot}) {
     for (final notice in const [
       'LICENSE.txt',
       'ThirdPartyNotices.txt',
@@ -309,14 +359,7 @@ class ReleasePackageValidator {
       'Package must include BepInEx core.',
     );
 
-    final loaderDir = p.join(
-      payloadRoot,
-      'src',
-      'TopiaForge.ModManager',
-      'bin',
-      'Release',
-      'netstandard2.1',
-    );
+    final loaderDir = releaseLoaderDirectory(payloadRoot);
     for (final dependency in releaseLoaderDlls) {
       _assertPath(
         p.join(loaderDir, dependency),
@@ -324,25 +367,32 @@ class ReleasePackageValidator {
       );
     }
     _assertRuntimeLoaderProvenance(payloadRoot);
+    validateReleaseLoaderNotices(
+      payloadRoot,
+      windowsOverlay: platform == ReleasePackagePlatform.windows,
+      overlayRoot: overlayRoot,
+    );
 
     if (platform == ReleasePackagePlatform.windows) {
+      if (overlayRoot != null &&
+          File(p.join(payloadRoot, 'winhttp.dll')).existsSync()) {
+        throw StateError(
+          'The Windows launcher must use the system winhttp.dll.',
+        );
+      }
+      final overlayBase = overlayRoot ?? payloadRoot;
       _assertPath(
-        p.join(payloadRoot, 'winhttp.dll'),
+        p.join(overlayBase, 'winhttp.dll'),
         'Windows package must include the game-overlay Doorstop.',
       );
-      final overlay = p.join(
-        payloadRoot,
-        'BepInEx',
-        'plugins',
-        'TopiaForge.ModManager',
-      );
+      final overlay = releaseLoaderOverlayDirectory(overlayBase);
       for (final dependency in releaseLoaderDlls) {
         _assertPath(
           p.join(overlay, dependency),
           'Windows overlay must include managed loader file $dependency.',
         );
       }
-      validateWindowsLoaderOverlay(payloadRoot);
+      validateWindowsLoaderOverlay(payloadRoot, overlayRoot: overlayRoot);
     }
   }
 
