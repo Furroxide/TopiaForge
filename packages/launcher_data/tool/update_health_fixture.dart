@@ -2,6 +2,18 @@ import 'dart:convert';
 import 'dart:io';
 
 void main(List<String> arguments) {
+  final launcherProbe = Platform.environment['TOPIAFORGE_ENTRYPOINT_PROBE'];
+  if (launcherProbe != null) {
+    File(launcherProbe).writeAsStringSync(jsonEncode(arguments), flush: true);
+    return;
+  }
+  if (arguments.firstOrNull == 'cli-probe') {
+    stdout.writeln(jsonEncode(arguments.skip(1).toList()));
+    File('cli working directory.txt').writeAsStringSync(stdin.readLineSync()!);
+    stderr.writeln('cli probe stderr');
+    exitCode = 17;
+    return;
+  }
   final nonce = _option(arguments, '--topiaforge-update-health-nonce');
   final path = _option(arguments, '--topiaforge-update-health-file');
   if (nonce == null && path == null) return;

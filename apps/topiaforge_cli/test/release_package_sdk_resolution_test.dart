@@ -128,6 +128,9 @@ void main() {
           launcherOutput
             ..parent.createSync(recursive: true)
             ..writeAsStringSync('launcher');
+          File(
+            p.join(launcherOutput.parent.path, 'topiaforge_bootstrap.exe'),
+          ).writeAsStringSync('bootstrap fixture');
         }
       },
     );
@@ -404,6 +407,9 @@ Directory _writeLauncherFixture(Directory temp) {
   File(
     p.join(launcher.path, 'topiaforge_launcher.exe'),
   ).writeAsStringSync('launcher');
+  File(
+    p.join(launcher.path, 'topiaforge_bootstrap.exe'),
+  ).writeAsStringSync('bootstrap fixture');
   return launcher;
 }
 

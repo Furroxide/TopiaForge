@@ -1,9 +1,28 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:launcher_data/launcher_data.dart';
 import 'package:path/path.dart' as p;
 
 import 'release_package_io.dart';
+
+String stageWindowsEntrypoint(Directory stageRoot) {
+  final payload = p.join(
+    stageRoot.path,
+    WindowsLauncherPackage.launcherDirectory,
+  );
+  final bootstrap = File(p.join(payload, 'topiaforge_bootstrap.exe'));
+  if (FileSystemEntity.typeSync(bootstrap.path, followLinks: false) !=
+      FileSystemEntityType.file) {
+    throw StateError(
+      'Rebuild the Windows launcher to include its TopiaForge entry point.',
+    );
+  }
+  bootstrap.renameSync(
+    p.join(stageRoot.path, WindowsLauncherPackage.entrypoint),
+  );
+  return payload;
+}
 
 class WindowsPackageSigner {
   WindowsPackageSigner({
@@ -52,11 +71,6 @@ class WindowsPackageSigner {
     }
     final timestamp = _timestampUrl();
     final targets = _releaseTargets(stageRoot);
-    if (targets.length != 3) {
-      throw StateError(
-        'Windows signing requires the CLI, GameCompat extractor, and launcher executable.',
-      );
-    }
 
     final signingTemp = Directory.systemTemp.createTempSync(
       'topiaforge-windows-signing-',
@@ -115,12 +129,6 @@ class WindowsPackageSigner {
       );
     }
     final targets = _releaseTargets(stageRoot);
-    if (targets.length != 3) {
-      throw StateError(
-        'Windows signature verification requires the CLI, GameCompat '
-        'extractor, and launcher executable.',
-      );
-    }
     for (final target in targets) {
       await processRunner.runChecked(signTool, [
         'verify',
@@ -139,12 +147,6 @@ class WindowsPackageSigner {
       throw StateError('Windows unsigned verification must run on Windows.');
     }
     final targets = _releaseTargets(stageRoot);
-    if (targets.length != 3) {
-      throw StateError(
-        'Windows unsigned verification requires the CLI, GameCompat '
-        'extractor, and launcher executable.',
-      );
-    }
     for (final target in targets) {
       await _verifyUnsignedExecutable(target);
     }
@@ -268,11 +270,27 @@ $algorithm = [System.Security.Cryptography.HashAlgorithmName]::SHA256
     }
   }
 
-  List<String> _releaseTargets(String stageRoot) => [
-    p.join(stageRoot, 'topiaforge.exe'),
-    p.join(stageRoot, 'TopiaForge.GameCompat.Extractor.exe'),
-    p.join(stageRoot, 'launcher', 'topiaforge_launcher.exe'),
-  ].where(FileSystemEntity.isFileSync).toList();
+  List<String> _releaseTargets(String stageRoot) {
+    final relocated = WindowsLauncherPackage.hasEntrypoint(
+      Directory(stageRoot),
+    );
+    final payload = relocated
+        ? p.join(stageRoot, WindowsLauncherPackage.launcherDirectory)
+        : stageRoot;
+    final targets = [
+      if (relocated) p.join(stageRoot, WindowsLauncherPackage.entrypoint),
+      p.join(payload, WindowsLauncherPackage.cliName),
+      p.join(payload, 'TopiaForge.GameCompat.Extractor.exe'),
+      p.join(stageRoot, WindowsLauncherPackage.launcherRelativePath),
+    ];
+    for (final target in targets) {
+      if (FileSystemEntity.typeSync(target, followLinks: false) !=
+          FileSystemEntityType.file) {
+        throw StateError('Windows package is missing ${p.basename(target)}.');
+      }
+    }
+    return targets;
+  }
 
   String _timestampUrl() {
     final value = environment['WINDOWS_TIMESTAMP_URL']?.trim() ?? '';

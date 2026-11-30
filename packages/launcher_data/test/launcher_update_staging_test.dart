@@ -95,6 +95,61 @@ void main() {
     );
   });
 
+  test('stages the two-item Windows archive from a legacy install', () async {
+    final archive = Uint8List.fromList(
+      ZipEncoder().encode(
+        Archive()
+          ..addFile(ArchiveFile.string('TopiaForge.exe', 'entry point'))
+          ..addFile(ArchiveFile.string('launcher/topiaforge.exe', 'new helper'))
+          ..addFile(
+            ArchiveFile.string(
+              'launcher/topiaforge_launcher.exe',
+              'new launcher',
+            ),
+          ),
+      ),
+    );
+    final repository = LocalLauncherUpdateRepository(
+      dataRoot: p.join(root.path, 'data'),
+      installation: layout,
+      transport: _ArchiveTransport(archive),
+    );
+    addTearDown(repository.dispose);
+
+    final status = await repository.stageUpdate(_candidate(archive));
+    expect(status.phase, LauncherUpdatePhase.staged);
+    final plan = LauncherUpdateTransactionPlan.read(
+      File(status.stagedPlanPath),
+    );
+    final newLayout = LauncherInstallationLayout.detect(
+      resolvedExecutable: p.join(plan.stagedRoot, layout.launcherRelativePath),
+      operatingSystem: 'windows',
+    )!;
+    expect(newLayout.targetRoot, plan.stagedRoot);
+    expect(
+      p.normalize(newLayout.helperSourcePaths.single),
+      p.join(plan.stagedRoot, 'launcher', 'topiaforge.exe'),
+    );
+    expect(
+      File(newLayout.helperSourcePaths.single).readAsStringSync(),
+      'new helper',
+    );
+    expect(
+      File(p.join(install.path, 'topiaforge.exe')).readAsStringSync(),
+      'old helper',
+    );
+  });
+
+  test('rejects a directory with the Windows entry point name', () {
+    File(p.join(install.path, 'topiaforge.exe')).deleteSync();
+    Directory(p.join(install.path, 'TopiaForge.exe')).createSync();
+    File(
+      p.join(install.path, 'launcher', 'topiaforge.exe'),
+    ).writeAsStringSync('new helper');
+
+    expect(() => layout.validateStaged(install), throwsA(isA<StateError>()));
+  });
+
   test('wrong root layout fails with a verified manual fallback', () async {
     final archive = _archive(includeLauncher: false);
     final repository = LocalLauncherUpdateRepository(

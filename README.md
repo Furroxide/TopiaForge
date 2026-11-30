@@ -25,12 +25,11 @@ mod would.
 
 ## For players
 
-You need **no developer tools** — no Flutter, Dart, .NET, or Node. Follow these steps once
-`0.2.0-rc.1` is available on GitHub.
+You need **no developer tools** — no Flutter, Dart, .NET, or Node.
 
 1. Download the archive and `SHA256SUMS` from [Releases](https://github.com/Furroxide/TopiaForge/releases).
 2. Check the archive against `SHA256SUMS`, then extract it with its layout intact.
-3. Run `topiaforge doctor --strict`, then start the launcher.
+3. On Windows, double-click **`TopiaForge.exe`**. Keep the `launcher` folder beside it.
 
 The launcher detects your Robotopia installation, repairs the runtime payload, and lets you browse,
 install, enable, disable, and launch mods. Profiles, dependency previews, and diagnostic bundles are
@@ -55,6 +54,8 @@ publishing — and TopiaForge owns what a world *does* — C# behaviour, gamemod
 local/CI tooling. [docs/CreatorScope.md](docs/CreatorScope.md) draws the line in full.
 
 Only the pinned .NET SDK is required. Unity is optional, and only to author custom-geometry worlds.
+On Windows, run commands through the same `TopiaForge.exe` you use to open the launcher.
+Add the extracted folder to your PATH to use `topiaforge` from any terminal.
 
 ```sh
 topiaforge doctor --strict
