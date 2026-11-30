@@ -536,7 +536,8 @@ jobs:
           payload="$extracted"
           cli="$extracted/topiaforge"
           if [ "${{ matrix.platform }}" = "windows" ]; then
-            cli="$extracted/topiaforge.exe"
+            payload="$extracted/launcher"
+            cli="$extracted/TopiaForge.exe"
           elif [ "${{ matrix.platform }}" = "macos" ]; then
             payload="$extracted/TopiaForge.app/Contents/Resources/TopiaForge"
           fi

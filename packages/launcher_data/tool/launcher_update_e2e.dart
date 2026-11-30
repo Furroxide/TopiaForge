@@ -7,6 +7,8 @@ import 'package:launcher_data/launcher_data.dart';
 import 'package:launcher_domain/launcher_domain.dart';
 import 'package:path/path.dart' as p;
 
+import 'windows_entrypoint_smoke.dart';
+
 Future<void> main(List<String> arguments) async {
   final platform = _requiredValue(arguments, '--platform');
   final archiveFile = File(_requiredOption(arguments, '--archive'));
@@ -48,6 +50,10 @@ Future<void> main(List<String> arguments) async {
         : extracted.path;
     final layout = descriptor.layout(targetRoot);
     layout.validateCurrent();
+    if (platform == 'windows' &&
+        WindowsLauncherPackage.hasEntrypoint(extracted)) {
+      await verifyWindowsEntrypoint(extracted, root, healthFixture);
+    }
     File(
       p.join(targetRoot, 'update-e2e-version.txt'),
     ).writeAsStringSync('rc.1');
@@ -319,8 +325,8 @@ final class _PlatformDescriptor {
     'windows' => const _PlatformDescriptor(
       platformId: 'windows-x64',
       installLayout: 'portable-root',
-      launcherRelativePath: 'launcher/topiaforge_launcher.exe',
-      helperRelativePaths: ['topiaforge.exe'],
+      launcherRelativePath: WindowsLauncherPackage.launcherRelativePath,
+      helperRelativePaths: [WindowsLauncherPackage.cliRelativePath],
       helperExecutableName: 'topiaforge-update-helper.exe',
     ),
     'linux' => const _PlatformDescriptor(
@@ -350,17 +356,27 @@ final class _PlatformDescriptor {
   final List<String> helperRelativePaths;
   final String helperExecutableName;
 
-  LauncherInstallationLayout layout(String targetRoot) =>
-      LauncherInstallationLayout(
-        platformId: platformId,
-        installLayout: installLayout,
-        targetRoot: targetRoot,
-        launcherRelativePath: p.normalize(launcherRelativePath),
-        helperRelativePaths: [
-          for (final value in helperRelativePaths) p.normalize(value),
-        ],
-        helperExecutableName: helperExecutableName,
-      );
+  LauncherInstallationLayout layout(String targetRoot) {
+    if (platformId == 'windows-x64') {
+      return LauncherInstallationLayout.detect(
+            resolvedExecutable: p.join(targetRoot, launcherRelativePath),
+            operatingSystem: 'windows',
+          ) ??
+          (throw StateError(
+            'The Windows archive has no usable install layout.',
+          ));
+    }
+    return LauncherInstallationLayout(
+      platformId: platformId,
+      installLayout: installLayout,
+      targetRoot: targetRoot,
+      launcherRelativePath: p.normalize(launcherRelativePath),
+      helperRelativePaths: [
+        for (final value in helperRelativePaths) p.normalize(value),
+      ],
+      helperExecutableName: helperExecutableName,
+    );
+  }
 }
 
 final class _FixtureTransport implements LauncherUpdateTransport {

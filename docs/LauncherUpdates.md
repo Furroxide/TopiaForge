@@ -47,6 +47,12 @@ Windows and Linux require a complete portable root. macOS requires one
 `TopiaForge.app` bundle with the embedded runtime payload. A layout the launcher
 cannot safely replace falls back to the verified release page.
 
+In current Windows archives, open `TopiaForge.exe` and keep the adjacent
+`launcher` folder in place. The same executable forwards terminal commands
+such as `topiaforge doctor` to the bundled CLI. The updater uses the internal
+launcher and CLI directly.
+For a manual upgrade, extract the ZIP to a fresh folder.
+
 ## Installation transaction
 
 The packaged CLI acts as an external helper:

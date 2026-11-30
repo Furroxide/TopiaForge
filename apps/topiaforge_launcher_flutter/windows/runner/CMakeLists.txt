@@ -17,16 +17,24 @@ add_executable(${BINARY_NAME} WIN32
   "runner.exe.manifest"
 )
 
-# Apply the standard set of build settings. This can be removed for applications
-# that need different build settings.
-apply_standard_settings(${BINARY_NAME})
+# Release packaging moves this executable to the archive root as TopiaForge.exe.
+add_executable(topiaforge_bootstrap "bootstrap.cpp" "Runner.rc" "bootstrap.exe.manifest")
+target_compile_definitions(topiaforge_bootstrap PRIVATE "TOPIAFORGE_BOOTSTRAP")
+set_property(TARGET topiaforge_bootstrap PROPERTY MSVC_RUNTIME_LIBRARY
+  "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+target_link_libraries(topiaforge_bootstrap PRIVATE "user32.lib")
+add_dependencies(${BINARY_NAME} topiaforge_bootstrap)
 
-# Add preprocessor definitions for the build version.
-target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION=\"${FLUTTER_VERSION}\"")
-target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_MAJOR=${FLUTTER_VERSION_MAJOR}")
-target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_MINOR=${FLUTTER_VERSION_MINOR}")
-target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_PATCH=${FLUTTER_VERSION_PATCH}")
-target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTTER_VERSION_BUILD}")
+foreach(target IN ITEMS ${BINARY_NAME} topiaforge_bootstrap)
+  apply_standard_settings(${target})
+  target_compile_definitions(${target} PRIVATE
+    "FLUTTER_VERSION=\"${FLUTTER_VERSION}\""
+    "FLUTTER_VERSION_MAJOR=${FLUTTER_VERSION_MAJOR}"
+    "FLUTTER_VERSION_MINOR=${FLUTTER_VERSION_MINOR}"
+    "FLUTTER_VERSION_PATCH=${FLUTTER_VERSION_PATCH}"
+    "FLUTTER_VERSION_BUILD=${FLUTTER_VERSION_BUILD}"
+  )
+endforeach()
 
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")

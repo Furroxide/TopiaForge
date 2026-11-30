@@ -210,6 +210,7 @@ void _registerReleaseProcessAndIoTests() {
     File(
       p.join(launcher.path, 'topiaforge_launcher.exe'),
     ).writeAsStringSync('launcher');
+    _writeFile(launcher, ['topiaforge_bootstrap.exe'], 'bootstrap fixture');
     _writeFile(launcher, [
       'data',
       'flutter_assets',

@@ -87,7 +87,10 @@ class ReleasePackagePayloadWriter {
     }
   }
 
-  Future<void> copyLoaderRuntime(String destinationRoot) async {
+  Future<void> copyLoaderRuntime(
+    String destinationRoot, {
+    String? windowsOverlayRoot,
+  }) async {
     final bepInEx = p.join(
       repositoryRoot,
       'third_party',
@@ -136,7 +139,11 @@ class ReleasePackagePayloadWriter {
     );
 
     if (platform == ReleasePackagePlatform.windows) {
-      _copyWindowsOverlayRuntime(destinationRoot, bepInEx, pluginOut);
+      _copyWindowsOverlayRuntime(
+        windowsOverlayRoot ?? destinationRoot,
+        bepInEx,
+        pluginOut,
+      );
     }
   }
 

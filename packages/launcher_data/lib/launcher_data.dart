@@ -21,6 +21,7 @@ export 'src/launch_staging_store.dart';
 export 'src/launcher_update_trust.dart';
 export 'src/launcher_update_http.dart';
 export 'src/launcher_update_installation.dart';
+export 'src/windows_launcher_package.dart';
 export 'src/launcher_update_transaction.dart';
 export 'src/local_launcher_update_repository.dart';
 export 'src/reachability/reachability_probe_runner.dart';

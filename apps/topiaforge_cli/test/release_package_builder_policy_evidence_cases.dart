@@ -115,12 +115,16 @@ void _registerWindowsPolicyEvidenceTests() {
               'topiaforge_launcher.exe',
             ], 'launcher fixture');
             _writeFile(launcher, [
+              'topiaforge_bootstrap.exe',
+            ], 'bootstrap fixture');
+            _writeFile(launcher, [
               'data',
               'flutter_assets',
               'NOTICES.Z',
             ], 'notices');
             _writeFile(output, [
               'TopiaForge-windows-x64',
+              'launcher',
               'TopiaForge.GameCompat.Extractor.exe',
             ], 'extractor fixture');
           },
@@ -151,8 +155,8 @@ void _registerWindowsPolicyEvidenceTests() {
           (call) =>
               call.executable == 'signtool' && call.arguments.first == 'verify',
         );
-        expect(signCalls, hasLength(initialMode == 'signed' ? 3 : 0));
-        expect(verifyCalls, hasLength(initialMode == 'signed' ? 3 : 0));
+        expect(signCalls, hasLength(initialMode == 'signed' ? 4 : 0));
+        expect(verifyCalls, hasLength(initialMode == 'signed' ? 4 : 0));
       },
       skip: !Platform.isWindows
           ? 'Windows Authenticode policy snapshot.'
