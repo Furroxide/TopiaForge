@@ -33,6 +33,7 @@ part 'launcher_multiplayer_join_steps.dart';
 part 'launcher_hosting_actions.dart';
 part 'launcher_cleanup_actions.dart';
 part 'launcher_game_save_actions.dart';
+part 'launcher_relaunch_actions.dart';
 
 class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   LauncherBloc(

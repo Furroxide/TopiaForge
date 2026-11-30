@@ -3,8 +3,13 @@ part of 'front_door_test.dart';
 /// A launcher repository for the front-door screens: installed mods, the
 /// player's profiles, and previews built by the real preview builder, so
 /// every decision on screen comes from the packages the launch would load.
-/// It keeps copies of Robotopia's save as [saves] says.
-class _FrontDoorRepository implements LauncherRepository, GameSaveRepository {
+/// It keeps copies of Robotopia's save as [saves] says, starts launch
+/// `request-<n>` for the n-th launch, and holds [relaunch] for the game.
+class _FrontDoorRepository
+    implements
+        LauncherRepository,
+        GameSaveRepository,
+        RelaunchRequestRepository {
   _FrontDoorRepository({
     List<InstalledMod> mods = const [],
     List<LauncherProfile>? profiles,
@@ -28,10 +33,14 @@ class _FrontDoorRepository implements LauncherRepository, GameSaveRepository {
   LauncherSnapshot snapshot;
   final activities = StreamController<LaunchActivity>.broadcast(sync: true);
   final launched = <LauncherProfile>[];
-  LaunchResult launchResult = const LaunchResult(
-    started: true,
-    message: 'Launched TopiaForge.',
-  );
+  final _receipts = <String, LaunchActivity>{};
+
+  /// Holds the next launch until completed.
+  Completer<void>? launchGate;
+
+  /// What Restart without mods left for the launcher, until it is taken.
+  RelaunchRequest? relaunch;
+  final taken = <String>[];
 
   @override
   String get dataRoot => 'front-door-data';
@@ -112,7 +121,39 @@ class _FrontDoorRepository implements LauncherRepository, GameSaveRepository {
     LaunchSelection? selectionOverride,
   }) async {
     launched.add(profile);
-    return launchResult;
+    await launchGate?.future;
+    final receipt = LaunchActivity(
+      requestId: 'request-${launched.length}',
+      profileId: profile.id,
+      profileRevision: profile.revision,
+      installIdentity: install.path,
+      packageDigest: 'fixture-digest',
+      command: 'main-menu',
+      unconfirmed: true,
+    );
+    _receipts[receipt.requestId] = receipt;
+    return LaunchResult(
+      started: true,
+      message: 'Launched TopiaForge.',
+      requestId: receipt.requestId,
+      latestActivity: receipt,
+    );
+  }
+
+  /// The game [requestId] started quits.
+  void exit(String requestId) =>
+      activities.add(_receipts[requestId]!.copyWith(processExited: true));
+
+  @override
+  Future<RelaunchRequest?> takeRelaunchRequest(
+    GameInstall install,
+    String requestId,
+  ) async {
+    taken.add(requestId);
+    final request = relaunch;
+    if (request?.requestId != requestId) return null;
+    relaunch = null;
+    return request;
   }
 
   GameSaves saves = GameSaves();

@@ -338,9 +338,11 @@ extension LauncherLaunchActions on LauncherBloc {
         clearError: !failed,
       ),
     );
-    // The run may have changed Robotopia's save: read the copies again.
+    // The run may have changed Robotopia's save: read the copies again. And
+    // the game may have asked to start again without its mods.
     if (accepted.processExited && current?.processExited != true) {
       add(const GameSavesRefreshed());
+      await _relaunchIfAsked(emit, accepted, profile);
     }
   }
 

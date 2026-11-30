@@ -10,6 +10,7 @@ import 'package:topiaforge_launcher_flutter/src/launcher_app.dart';
 part 'front_door_fakes.dart';
 part 'front_door_modes_test_cases.dart';
 part 'front_door_saves_test_cases.dart';
+part 'front_door_relaunch_test_cases.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,4 +24,5 @@ void main() {
 
   _registerNativeModesTests();
   _registerGameSaveTests();
+  _registerRelaunchTests();
 }

@@ -93,9 +93,14 @@ part 'local_launcher_repository/server_content_view.dart';
 part 'local_launcher_repository/server_content_cleanup.dart';
 part 'local_launcher_repository/server_content_judging.dart';
 part 'local_launcher_repository/game_save_hosting.dart';
+part 'local_launcher_repository/relaunch_requests.dart';
 
 class LocalLauncherRepository
-    with _MultiplayerContentHosting, _JoinSessionHosting, _GameSaveHosting
+    with
+        _MultiplayerContentHosting,
+        _JoinSessionHosting,
+        _GameSaveHosting,
+        _RelaunchRequests
     implements
         GameInstallDiscoveryRepository,
         DownloadedMapRepository,
