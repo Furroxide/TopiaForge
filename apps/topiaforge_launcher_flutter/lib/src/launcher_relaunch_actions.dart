@@ -76,4 +76,4 @@ extension LauncherRelaunchActions on LauncherBloc {
 
 /// The status while the launcher starts the game again without its mods.
 const _restartingWithoutMods =
-    'Robotopia asked to restart without mods. Starting it in Safe Mode…';
+    'Robotopia asked to restart without mods. Starting it in Safe mode…';

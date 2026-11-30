@@ -21,9 +21,8 @@ Future<void> _showRestoreDialog(
       icon: const Icon(Icons.warning_amber, color: TopiaForgePalette.danger),
       title: const Text('Put back this copy?'),
       content: Text(
-        'Put back your Robotopia save from '
-        '${_formatCopyTime(chosen.copiedAt)}? Your current save is copied '
-        'first.',
+        'Put back your Robotopia save from ${_copyLabel(chosen)}? Your '
+        'current save is copied first.',
       ),
       actions: [
         TextButton(
@@ -98,7 +97,7 @@ class _RestoreDialogState extends State<_RestoreDialog> {
                               ? Icons.radio_button_checked
                               : Icons.radio_button_unchecked,
                         ),
-                        title: Text(_formatCopyTime(copy.copiedAt)),
+                        title: Text(_copyLabel(copy)),
                         subtitle: Text(_describeCopy(widget.state, copy)),
                         onTap: () => setState(() => _selected = copy.id),
                       ),
@@ -132,8 +131,8 @@ String _describeCopy(LauncherState state, GameSaveCopy copy) {
   final mods = _namesList(copy.mods);
   if (copy.beforeRestore) {
     return copy.mods.isEmpty
-        ? 'Taken before a restore'
-        : 'Taken before a restore · last changed with $mods';
+        ? 'The save a restore replaced'
+        : 'The save a restore replaced · last changed with $mods';
   }
   final profile = state.profiles
       .where((profile) => profile.id == copy.profileId)
@@ -141,6 +140,13 @@ String _describeCopy(LauncherState state, GameSaveCopy copy) {
   final launch =
       'Taken before launching ${profile?.name ?? 'a deleted profile'}';
   return copy.mods.isEmpty ? launch : '$launch with $mods';
+}
+
+/// A copy's time, marked when it was taken before a restore, so two copies
+/// of one minute stay apart in the list and in the confirmation.
+String _copyLabel(GameSaveCopy copy) {
+  final time = _formatCopyTime(copy.copiedAt);
+  return copy.beforeRestore ? '$time (before a restore)' : time;
 }
 
 /// Profiles › Robotopia saves: the copy setting and Restore a copy….

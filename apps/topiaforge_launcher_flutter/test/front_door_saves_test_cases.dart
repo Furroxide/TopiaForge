@@ -223,8 +223,8 @@ void _registerGameSaveTests() {
       ),
       findsOneWidget,
     );
-    expect(find.text('29 Nov 21:15'), findsOneWidget);
-    expect(find.text('Taken before a restore'), findsOneWidget);
+    expect(find.text('29 Nov 21:15 (before a restore)'), findsOneWidget);
+    expect(find.text('The save a restore replaced'), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(find.byKey(const Key('choose-restore')))
@@ -235,6 +235,21 @@ void _registerGameSaveTests() {
 
     await _putBackFromList(tester, choose: '30 Nov 18:02');
     expect(find.text(_confirmation), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repository.restored, isEmpty);
+
+    // A copy taken before a restore says so, in the list and when asked.
+    await tester.tap(find.text('Restore a copy…'));
+    await tester.pumpAndSettle();
+    await _putBackFromList(tester, choose: '29 Nov 21:15 (before a restore)');
+    expect(
+      find.text(
+        'Put back your Robotopia save from 29 Nov 21:15 (before a restore)? '
+        'Your current save is copied first.',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(repository.restored, isEmpty);

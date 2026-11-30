@@ -68,12 +68,15 @@ String _mainMenuHolds(LaunchPreview preview) {
   final pick = games.length == 1
       ? 'Pick ${games.single}'
       : 'Pick from ${games.length} games';
-  final modes = switch (decision.effect) {
-    NativeModesEffect.unaffected => 'as normal',
-    NativeModesEffect.modified => 'changed by $changedBy',
-    NativeModesEffect.unsupported => 'off in this profile',
+  return switch (decision.effect) {
+    NativeModesEffect.unaffected =>
+      "$pick, or Robotopia's own modes (as normal)",
+    NativeModesEffect.modified =>
+      "$pick, or Robotopia's own modes (changed by $changedBy)",
+    // Not a pick: they cannot be started in this profile, so say why.
+    NativeModesEffect.unsupported =>
+      "$pick. Robotopia's own modes are off in this profile",
   };
-  return "$pick, or Robotopia's own modes ($modes)";
 }
 
 /// The systems-check pill for [decision], or null while Robotopia's own

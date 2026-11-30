@@ -42,7 +42,7 @@ class HomeScreen extends StatelessWidget {
 
 /// Where [profile] opens Robotopia, in the player's words.
 String _opensLabel(LauncherState state, LauncherProfile profile) {
-  if (profile.launchSettings.safeMode) return 'Opens Robotopia in Safe Mode';
+  if (profile.launchSettings.safeMode) return 'Opens Robotopia in Safe mode';
   final selection = _visibleLaunchSelection(state, profile);
   if (selection.kind == LaunchSelectionKind.mainMenu) {
     return 'Opens the main menu';

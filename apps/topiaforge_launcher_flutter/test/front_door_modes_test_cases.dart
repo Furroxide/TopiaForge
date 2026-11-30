@@ -136,6 +136,22 @@ void _registerNativeModesTests() {
     );
   });
 
+  testWidgets('games stay a pick when a mod turns Robotopia off', (
+    tester,
+  ) async {
+    await _pumpLauncher(
+      tester,
+      _FrontDoorRepository(mods: [_games(freePlay: true), _strict()]),
+    );
+    expect(
+      find.text(
+        "Pick from 2 games. Robotopia's own modes are off in this profile",
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining("Robotopia's own modes (off"), findsNothing);
+  });
+
   testWidgets('Safe Mode opens Robotopia as normal, whatever the mods', (
     tester,
   ) async {
@@ -155,7 +171,7 @@ void _registerNativeModesTests() {
 
     expect(
       find.text(
-        'Vanilla profile · 0 mods enabled · Opens Robotopia in Safe Mode',
+        'Vanilla profile · 0 mods enabled · Opens Robotopia in Safe mode',
       ),
       findsOneWidget,
     );

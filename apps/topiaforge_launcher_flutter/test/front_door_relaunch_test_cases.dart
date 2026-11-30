@@ -1,7 +1,7 @@
 part of 'front_door_test.dart';
 
 const _restarting =
-    'Robotopia asked to restart without mods. Starting it in Safe Mode…';
+    'Robotopia asked to restart without mods. Starting it in Safe mode…';
 
 /// Busy work animates its progress bar, so its frames are pumped by hand.
 Future<void> _pumpBusyFrames(WidgetTester tester) async {
