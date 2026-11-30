@@ -7,6 +7,7 @@ export 'src/dotnet_sdk.dart';
 export 'src/game_install_discovery.dart';
 export 'src/local_developer_repository.dart';
 export 'src/local_launcher_repository.dart';
+export 'src/managed_package_validator.dart' show runManagedPackageValidator;
 export 'src/launch_process_control.dart'
     show
         LaunchProcessReceipt,

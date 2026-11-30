@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TopiaForge.GameCompat.Surface\TopiaForge.GameCompat.Surface.csproj" />
     <ProjectReference Include="..\TopiaForge.ModManager.Core\TopiaForge.ModManager.Core.csproj" />
+    <ProjectReference Include="..\TopiaForge.ModPackageValidator\TopiaForge.ModPackageValidator.csproj" />
   </ItemGroup>
 
 </Project>
