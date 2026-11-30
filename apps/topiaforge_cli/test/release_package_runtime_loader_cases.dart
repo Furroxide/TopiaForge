@@ -241,6 +241,7 @@ void _registerRuntimeLoaderPayloadTests({
     () async {
       final payload = Directory(p.join(temp().path, 'overlay-integrity'))
         ..createSync(recursive: true);
+      final overlayRoot = p.join(payload.path, windowsGameOverlayDirectory);
       await ReleasePackagePayloadWriter(
         repositoryRoot: repositoryRoot.path,
         platform: ReleasePackagePlatform.windows,
@@ -248,12 +249,20 @@ void _registerRuntimeLoaderPayloadTests({
         rebuildRuntimePayload: false,
         fileOps: const ReleaseFileOps(),
         processRunner: const ReleaseProcessRunner(),
-      ).copyLoaderRuntime(payload.path);
-      expect(() => validateWindowsLoaderOverlay(payload.path), returnsNormally);
+      ).copyLoaderRuntime(payload.path, windowsOverlayRoot: overlayRoot);
+      expect(File(p.join(overlayRoot, 'winhttp.dll')).existsSync(), isTrue);
+      expect(File(p.join(payload.path, 'winhttp.dll')).existsSync(), isFalse);
+      expect(
+        () => validateWindowsLoaderOverlay(
+          payload.path,
+          overlayRoot: overlayRoot,
+        ),
+        returnsNormally,
+      );
 
       final executedCopy = File(
         p.join(
-          payload.path,
+          overlayRoot,
           'BepInEx',
           'plugins',
           'TopiaForge.ModManager',
@@ -266,7 +275,10 @@ void _registerRuntimeLoaderPayloadTests({
       );
 
       expect(
-        () => validateWindowsLoaderOverlay(payload.path),
+        () => validateWindowsLoaderOverlay(
+          payload.path,
+          overlayRoot: overlayRoot,
+        ),
         throwsA(
           isA<StateError>().having(
             (error) => error.toString(),

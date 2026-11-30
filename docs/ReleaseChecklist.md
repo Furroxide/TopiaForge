@@ -172,8 +172,8 @@ Machine setup and the resumable command sequence are in
       and visual observations; unavailable checks remain pending.
 - [ ] Local Windows acceptance passes from the frozen SHA with all canonical markers, main-thread assertions, ten
       resource cycles, exact package hashes, and a scrubbed validation summary.
-- [ ] The exact Windows archive matches its reviewed distribution mode. Signed mode requires all three
-      executables signed and timestamped by the pinned certificate. Explicit unsigned mode requires all three
+- [ ] The exact Windows archive matches its reviewed distribution mode. Signed mode requires all four
+      executables signed and timestamped by the pinned certificate. Explicit unsigned mode requires all four
       unsigned; a missing certificate never selects that mode implicitly.
 - [ ] *(Future Linux release.)* The Proton evidence bundle matches the exact Linux archive digest and covers real
       discovery, path/process, repair, custom-world, runtime, and uninstall behavior with Proton `10.0-4`.
@@ -189,7 +189,7 @@ Machine setup and the resumable command sequence are in
       contains that exact ecosystem digest.
 - [ ] Directly inspect final extracted archives for missing/extra/duplicate/linked entries, case collisions, modes,
       executability, hashes, notices, runtime assets, nested payload equality, secrets, and update metadata.
-- [ ] In signed mode, the Windows CLI, GameCompat extractor, and launcher all have valid
+- [ ] In signed mode, the Windows entry point, CLI, GameCompat extractor, and launcher all have valid
       Authenticode signatures from the exact reviewed leaf-certificate
       SHA-256 pin and valid HTTPS RFC 3161 timestamps. Unsigned, partly signed,
       untimestamped, expired-at-signing, mismatched, or invalid output fails.

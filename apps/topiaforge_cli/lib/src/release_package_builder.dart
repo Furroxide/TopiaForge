@@ -4,6 +4,7 @@ import 'package:launcher_data/launcher_data.dart';
 import 'package:launcher_domain/launcher_domain.dart';
 import 'package:path/path.dart' as p;
 
+import 'release_loader_payload.dart';
 import 'release_package_io.dart';
 import 'release_package_macos.dart';
 import 'release_package_models.dart';
@@ -170,13 +171,21 @@ class ReleasePackageBuilder {
     Directory stageRoot,
     TopiaForgeReleasePolicy? windowsPolicy,
   ) async {
-    await _buildCli(stageRoot.path);
-    await _payloadWriter.copyCommonPayload(stageRoot.path);
+    final windows = platform == ReleasePackagePlatform.windows;
+    final payload = windows
+        ? stageWindowsEntrypoint(stageRoot)
+        : stageRoot.path;
+    await _buildCli(payload);
+    await _payloadWriter.copyCommonPayload(payload);
     if (rebuildRuntimePayload) {
-      await _payloadWriter.copyLoaderRuntime(stageRoot.path);
+      await _payloadWriter.copyLoaderRuntime(
+        payload,
+        windowsOverlayRoot: windows
+            ? p.join(payload, windowsGameOverlayDirectory)
+            : null,
+      );
     }
-    if (platform == ReleasePackagePlatform.windows &&
-        windowsPolicy?.distributesWindowsUnsigned != true) {
+    if (windows && windowsPolicy?.distributesWindowsUnsigned != true) {
       final expectedSigner = requireWindowsSigning
           ? windowsPolicy!.windowsCertificateSha256
           : '';

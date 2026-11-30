@@ -92,9 +92,14 @@ BEGIN
             VALUE "CompanyName", "TopiaForge" "\0"
             VALUE "FileDescription", "TopiaForge" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "topiaforge_launcher" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 furroxide. Licensed under AGPL-3.0-or-later." "\0"
+#ifdef TOPIAFORGE_BOOTSTRAP
+            VALUE "InternalName", "TopiaForge" "\0"
+            VALUE "OriginalFilename", "TopiaForge.exe" "\0"
+#else
+            VALUE "InternalName", "topiaforge_launcher" "\0"
             VALUE "OriginalFilename", "topiaforge_launcher.exe" "\0"
+#endif
             VALUE "ProductName", "TopiaForge" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

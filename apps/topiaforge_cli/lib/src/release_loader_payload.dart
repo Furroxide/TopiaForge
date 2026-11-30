@@ -29,9 +29,11 @@ String releaseLoaderDirectory(String payloadRoot) => p.join(
   'netstandard2.1',
 );
 
-/// Windows archive-root overlay, copied as-is into a game folder.
-String releaseLoaderOverlayDirectory(String payloadRoot) =>
-    p.join(payloadRoot, 'BepInEx', 'plugins', 'TopiaForge.ModManager');
+/// Windows manual-install overlay, kept away from the launcher's DLL search.
+const windowsGameOverlayDirectory = 'game-overlay';
+
+String releaseLoaderOverlayDirectory(String overlayRoot) =>
+    p.join(overlayRoot, 'BepInEx', 'plugins', 'TopiaForge.ModManager');
 
 /// Rejects missing, linked, or drifted loader inputs before release copying.
 Future<void> validateReleaseLoaderAssembly(
@@ -101,10 +103,12 @@ void copyReleaseLoaderPayload({
 void validateReleaseLoaderNotices(
   String payloadRoot, {
   required bool windowsOverlay,
+  String? overlayRoot,
 }) {
   final loaders = [
     releaseLoaderDirectory(payloadRoot),
-    if (windowsOverlay) releaseLoaderOverlayDirectory(payloadRoot),
+    if (windowsOverlay)
+      releaseLoaderOverlayDirectory(overlayRoot ?? payloadRoot),
   ];
   for (final notice in releaseLoaderNotices) {
     final expected = _regularFileSha256(
@@ -131,9 +135,9 @@ void validateReleaseLoaderNotices(
 
 /// Verifies that the Windows game-executed loader overlay is byte-identical
 /// to the canonical release payload copy validated by `test-package`.
-void validateWindowsLoaderOverlay(String payloadRoot) {
+void validateWindowsLoaderOverlay(String payloadRoot, {String? overlayRoot}) {
   final canonical = releaseLoaderDirectory(payloadRoot);
-  final overlay = releaseLoaderOverlayDirectory(payloadRoot);
+  final overlay = releaseLoaderOverlayDirectory(overlayRoot ?? payloadRoot);
   for (final assembly in releaseLoaderAssemblies) {
     final canonicalFile = File(p.join(canonical, assembly.fileName));
     final overlayFile = File(p.join(overlay, assembly.fileName));
