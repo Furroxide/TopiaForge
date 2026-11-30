@@ -64,6 +64,36 @@ void main() {
     expect(listed, [first, other]);
     expect(answers, {first: false, second: true, other: null});
   });
+  test('for the save, a game started from any folder counts', () async {
+    // A copy started by double-click from a folder no install names.
+    const copy = [r'E:\Copies\Robotopia.exe'];
+    expect(anyListedGameRunning(copy), isTrue);
+    expect(anyListedGameRunning(const []), isFalse);
+    expect(anyListedGameRunning(null), isTrue, reason: 'the listing failed');
+
+    const steam = r'C:\Steam\Robotopia\Robotopia.exe';
+    Future<BoundedProcessResult> listing(
+      List<String> _,
+      Map<String, String> _,
+    ) async => BoundedProcessResult(
+      exitCode: 0,
+      stdout: jsonEncode({'schemaVersion': 1, 'paths': copy}),
+      stderr: '',
+    );
+    expect(
+      await probeWindowsLaunchProcessRunning(
+        steam,
+        runProbe: listing,
+        resolveImage: (path) => path,
+      ),
+      isFalse,
+      reason: 'a launch asks about its own install only',
+    );
+    expect(
+      await probeWindowsGameRunningAnywhere(steam, runProbe: listing),
+      isTrue,
+    );
+  });
   test(
     'Windows target stays data, and unexpected probe output stays unknown',
     () async {

@@ -6,8 +6,8 @@ part of '../local_launcher_repository.dart';
 /// stages a [SaveCopyRecord] for the game, so the desktop launcher and
 /// `topiaforge launch` behave the same. The change a modded run made is
 /// checked when its process exits, or on the next look or launch, and only
-/// while no game runs from any install the launcher knows: the save is per
-/// user, so every install's game writes the same file.
+/// while no game that can write the save runs: the save is per user, so
+/// every copy of the game writes the same file.
 mixin _GameSaveHosting implements GameSaveRepository {
   LocalLauncherRepository get _host => this as LocalLauncherRepository;
 
@@ -82,9 +82,9 @@ mixin _GameSaveHosting implements GameSaveRepository {
       _host._tracked(_gameSaveCopies.dismissChange);
 
   /// Runs [action] while this launcher admits no launch for [install], no
-  /// launcher or CLI holds its launch lease, and no game runs from any
-  /// install the launcher knows, so nothing can start the game or write the
-  /// save meanwhile. Otherwise says why not.
+  /// launcher or CLI holds its launch lease, and no game that can write the
+  /// save runs ([_anyGameRunning]), so nothing can start the game or write
+  /// the save meanwhile. Otherwise says why not.
   Future<(T?, GameSaveRestoreOutcome?)> _whileGameIdle<T>(
     GameInstall install,
     Future<T> Function() action,
@@ -98,7 +98,7 @@ mixin _GameSaveHosting implements GameSaveRepository {
     try {
       lease = await LaunchStagingStore(install.path).acquireLaunchLease();
       if (lease == null) return (null, GameSaveRestoreOutcome.busy);
-      if (await _anyKnownGameRunning(install)) {
+      if (await _anyGameRunning(install)) {
         return (null, GameSaveRestoreOutcome.gameRunning);
       }
       return (await action(), null);
@@ -126,14 +126,28 @@ mixin _GameSaveHosting implements GameSaveRepository {
     return _host._redact(text, [?install?.path]);
   }
 
-  /// Whether Robotopia may be running from [install] or any other install
-  /// this launcher knows without looking for installs: the one it was given
-  /// or the player selected, the ones it found when it last looked, and the
-  /// ones it started a game from whose exit it has not seen. Nothing is
-  /// validated, hashed or written for this. An install whose game files are
-  /// gone runs nothing; a game whose state cannot be told counts as running.
-  Future<bool> _anyKnownGameRunning(GameInstall install) async {
+  /// Whether a game that can write Robotopia's save may be running. The save
+  /// is per user, so every copy of the game writes it: on Windows the
+  /// launcher's own check counts a game started from any folder. Otherwise
+  /// the check asks about [install] and the other installs this launcher
+  /// knows without looking for installs: the one it was given or the player
+  /// selected, the ones it found when it last looked, and the ones it
+  /// started a game from whose exit it has not seen. Nothing is validated,
+  /// hashed or written for this. An install whose game files are gone runs
+  /// nothing; a game whose state cannot be told counts as running.
+  Future<bool> _anyGameRunning(GameInstall install) async {
     final host = _host;
+    final ownCheck = identical(
+      host._gameRunningProbe,
+      _defaultGameRunningProbe,
+    );
+    if (ownCheck && Platform.isWindows) {
+      // One listing of the game's file name, whatever folder a game runs
+      // from; the listing takes a path for that file name only.
+      return probeWindowsGameRunningAnywhere(
+        p.join(p.absolute(install.path), GameLayout._windowsExecutable),
+      );
+    }
     final known = <String, GameInstall>{};
     for (final candidate in [
       install,
@@ -148,11 +162,12 @@ mixin _GameSaveHosting implements GameSaveRepository {
         () => candidate,
       );
     }
-    if (identical(host._gameRunningProbe, _defaultGameRunningProbe)) {
-      // The launcher's own check lists the processes once for all of them;
-      // a probe given to the repository is asked for each install.
+    if (ownCheck) {
+      // The process checks of macOS and Linux match a game by its path, so
+      // there the launcher's own check stays with the installs it knows.
       return _defaultGamesRunning(known.values);
     }
+    // A probe given to the repository is asked for each install.
     for (final candidate in known.values) {
       if (await host._runningForLaunch(candidate)) return true;
     }
@@ -209,14 +224,14 @@ mixin _GameSaveHosting implements GameSaveRepository {
 
   /// Checks the launches whose exit went unseen, before [install] starts a
   /// game of any kind, Safe Mode included: until then, a change of the save
-  /// can only be theirs. Skipped while any install's game runs, since that
-  /// game may be changing the save; a later look tries again.
+  /// can only be theirs. Skipped while a game runs, since it may be
+  /// changing the save; a later look tries again.
   Future<void> _settleEarlierLaunches(GameInstall install) async {
     final copies = _gameSaveCopies;
     try {
       if (!copies.location.supported ||
           !await copies.hasUnsettledLaunches() ||
-          await _anyKnownGameRunning(install)) {
+          await _anyGameRunning(install)) {
         return;
       }
       await copies.settleUnseenExits();
@@ -268,14 +283,14 @@ mixin _GameSaveHosting implements GameSaveRepository {
 
   /// The process of [requestId], a launch from [install] whose save was
   /// copied, exited: records whether that run changed the save, unless a
-  /// game still runs from any install; a later look or launch then checks
-  /// it. It takes no launch admission, so Restart without mods can start
-  /// the game again at once.
+  /// game still runs; a later look or launch then checks it. It takes no
+  /// launch admission, so Restart without mods can start the game again at
+  /// once.
   void _settleGameSaveAfterExit(GameInstall install, String requestId) =>
       unawaited(
         _host._tracked(() async {
           try {
-            if (await _anyKnownGameRunning(install)) return;
+            if (await _anyGameRunning(install)) return;
             await _gameSaveCopies.settleLaunch(requestId);
           } on Object catch (error) {
             await _host._appendLauncherLogBestEffort(

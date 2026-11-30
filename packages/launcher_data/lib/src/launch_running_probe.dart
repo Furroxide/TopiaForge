@@ -102,6 +102,21 @@ Future<Map<String, bool?>> probeWindowsLaunchProcessesRunning(
   return answers;
 }
 
+/// Whether a listing of the processes with the game's file name shows a
+/// game that can write Robotopia's save. The save is per user, so every copy
+/// of the game writes it: any listed process counts, whatever its path, and
+/// a listing that could not be taken counts as a running game.
+bool anyListedGameRunning(List<String>? listed) => listed?.isNotEmpty ?? true;
+
+/// [anyListedGameRunning] from one Windows listing of the processes with
+/// [executablePath]'s file name, wherever they run from. Only that file name
+/// is taken from [executablePath]; the file need not exist.
+Future<bool> probeWindowsGameRunningAnywhere(
+  String executablePath, {
+  LaunchProbeRunner? runProbe,
+}) async =>
+    anyListedGameRunning(await _windowsProcessImages(executablePath, runProbe));
+
 /// Whether [running] lists [executablePath], or null when an image cannot
 /// be resolved.
 bool? _windowsImageListed(
