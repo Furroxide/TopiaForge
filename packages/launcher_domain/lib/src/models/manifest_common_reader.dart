@@ -62,6 +62,12 @@ ModManifest _readCommonManifestFields(
     apiAssemblies: _stringList(json['apiAssemblies']),
     multiplayer: ModMultiplayerMetadata.tryFromJson(json['multiplayer']),
     multiplayerIsPresent: json.containsKey('multiplayer'),
+    // A non-string value reads as empty; the structural check reports it.
+    nativeModes: switch (json['nativeModes']) {
+      final String value => value,
+      _ => '',
+    },
+    nativeModesIsPresent: json.containsKey('nativeModes'),
     ui: ui,
     structuralIssues: structuralIssues,
     extraFields: Map<String, Object?>.unmodifiable(

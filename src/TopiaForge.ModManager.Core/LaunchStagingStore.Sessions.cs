@@ -25,15 +25,38 @@ namespace TopiaForge.ModManager.Core
         /// <summary>How old a claim must be before a sweep removes it. A live take holds its claim for milliseconds.</summary>
         internal static readonly TimeSpan StaleClaimAge = TimeSpan.FromHours(1);
 
-        // This game's own claims: a join or a quit request claimed under its claim time (Unix milliseconds) and a random nonce.
+        // This game's own claims: a join, a quit request or a save-copy record claimed under its claim time (Unix
+        // milliseconds) and a random nonce.
         private static readonly Regex JoinClaim = new Regex(
-            "^(?:session-join|launcher-quit)-[0-9a-f]{64}\\.json\\.taking-([0-9]{13})-[0-9a-f]{32}$", RegexOptions.CultureInvariant);
+            "^(?:session-join|launcher-quit|save-copy)-[0-9a-f]{64}\\.json\\.taking-([0-9]{13})-[0-9a-f]{32}$",
+            RegexOptions.CultureInvariant);
 
         public string SessionHandoffPath(string requestId) => Child("session-handoff-" + LaunchStorageKeys.Request(requestId) + ".json");
         public string SessionJoinPath(string requestId) => Child("session-join-" + LaunchStorageKeys.Request(requestId) + ".json");
 
         /// <summary>The launcher's quit request for the process launched as <paramref name="requestId"/>.</summary>
         public string LauncherQuitPath(string requestId) => Child("launcher-quit-" + LaunchStorageKeys.Request(requestId) + ".json");
+
+        /// <summary>What the launcher did with Robotopia's save before starting <paramref name="requestId"/>.</summary>
+        public string SaveCopyPath(string requestId) => Child("save-copy-" + LaunchStorageKeys.Request(requestId) + ".json");
+
+        /// <summary>The request to start the game again that the process launched as <paramref name="requestId"/> leaves.</summary>
+        public string RelaunchRequestPath(string requestId) => Child("relaunch-request-" + LaunchStorageKeys.Request(requestId) + ".json");
+
+        /// <summary>
+        /// Takes the save-copy record the launcher staged for the process launched as <paramref name="requestId"/>, once, as
+        /// <see cref="TakeSessionJoin"/> takes a join. A foreign or malformed record is removed without being believed.
+        /// </summary>
+        public SaveCopyRecord? TakeSaveCopy(string requestId) =>
+            TakeChannel(SaveCopyPath(requestId), LaunchTransportJson.ReadSaveCopy, record => record.RequestId == requestId);
+
+        /// <summary>
+        /// Asks the launcher that started this process to start the game again once it has exited. The caller quits the game
+        /// right after, as the game's own Quit button would.
+        /// </summary>
+        public void WriteRelaunchRequest(RelaunchRequest request) =>
+            WriteChannel(RelaunchRequestPath(request.RequestId), LaunchTransportJson.WriteRelaunchRequest(request));
+
         public string PreferencesPath => Child(PreferencesFileName);
         public string PreferencesJournalPath => Child(PreferencesJournalFileName);
 
@@ -151,9 +174,9 @@ namespace TopiaForge.ModManager.Core
         }
 
         /// <summary>
-        /// Removes this game's join and quit-request claims that a crashed take left behind, and returns how many. Only its own
-        /// claim patterns (<c>session-join-&lt;key&gt;.json.taking-&lt;milliseconds&gt;-&lt;nonce&gt;</c>, and the same for
-        /// <c>launcher-quit-</c>) are touched; a rename keeps a file's
+        /// Removes this game's join, quit-request and save-copy claims that a crashed take left behind, and returns how many.
+        /// Only its own claim patterns (<c>session-join-&lt;key&gt;.json.taking-&lt;milliseconds&gt;-&lt;nonce&gt;</c>, and the
+        /// same for <c>launcher-quit-</c> and <c>save-copy-</c>) are touched; a rename keeps a file's
         /// timestamps, so a claim is dated by the claim time in its name, and only one more than an hour old is stale. A claim
         /// another process holds open is left: the sweep removes a file only through a handle that no other one shares. It
         /// never throws.

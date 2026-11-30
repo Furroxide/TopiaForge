@@ -95,6 +95,7 @@ void _devCliTests(_CliTestHarness Function() currentHarness) {
       ]) {
         expect(output, contains('[$stage] complete.'), reason: stage);
       }
+      expect(output, contains("[validate] Robotopia's own modes: "));
       expect(output, contains('[launch] skipped'));
       expect(output, contains('[tail] skipped'));
       expect(output, contains('TopiaForge dev loop completed:'));

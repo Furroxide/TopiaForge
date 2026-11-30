@@ -6,6 +6,7 @@
     "category": "Gameplay",
     "description": "Gameplay feature for Robotopia.",
     "tags": ["gameplay"],
-    "capabilities": ["input", "physics", "hud"]
+    "capabilities": ["input", "physics", "hud"],
+    "nativeModes": "modified"
   }
 }

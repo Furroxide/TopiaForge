@@ -173,7 +173,8 @@ extension _TopiaForgeDevCommands on _TopiaForgeCli {
       });
 
       await _runDevStage(_DevStage.validate, () async {
-        await developerRepository.checkPackage(packagePath);
+        final manifest = await developerRepository.checkPackage(packagePath);
+        stdout.writeln('[validate] ${nativeModesNote(manifest)}');
         final assemblyErrors = await _managedPackageValidationErrors(
           packagePath,
           dotnetExecutable: dotnet.executable,

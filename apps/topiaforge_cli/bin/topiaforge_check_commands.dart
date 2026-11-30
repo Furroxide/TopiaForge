@@ -82,6 +82,7 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
       final sizeMb = (package.byteLength / (1024 * 1024)).toStringAsFixed(1);
       stdout.writeln('sha256=${package.sha256Hex} ($sizeMb MB)');
     }
+    stdout.writeln(nativeModesNote(manifest));
     final issues = [
       ...manifest.validate(),
       ...developerRepository.manifestFeatures.validate(manifest),

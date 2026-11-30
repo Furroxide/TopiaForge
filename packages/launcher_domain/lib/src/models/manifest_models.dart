@@ -40,11 +40,14 @@ class ModManifest {
     this.contributions,
     this.apiAssemblies = const [],
     this.multiplayer,
+    this.nativeModes = '',
     this.ui,
     bool? multiplayerIsPresent,
+    bool? nativeModesIsPresent,
     this.extraFields = const {},
     List<String> structuralIssues = const [],
   }) : multiplayerIsPresent = multiplayerIsPresent ?? multiplayer != null,
+       nativeModesIsPresent = nativeModesIsPresent ?? nativeModes != '',
        _structuralIssues = structuralIssues;
 
   /// Canonical URL for the manifest JSON schema, used by editors for
@@ -117,6 +120,19 @@ class ModManifest {
   /// Optional multiplayer admission metadata. Its absence means the mod is
   /// shared implicitly: every peer must enable the identical package.
   final ModMultiplayerMetadata? multiplayer;
+
+  /// The declared `nativeModes` value, or empty when the manifest declares
+  /// none and TopiaForge infers the effect instead; see [NativeModesEffect].
+  final String nativeModes;
+
+  /// Whether the manifest has a `nativeModes` key at all. An empty or
+  /// non-string value is still a declaration, so it is never inferred past.
+  final bool nativeModesIsPresent;
+
+  /// The declared effect on Robotopia's own modes, or null when the manifest
+  /// declares none. An unknown value is also null; validation reports it.
+  NativeModesEffect? get declaredNativeModes =>
+      NativeModesEffect.tryParse(nativeModes);
 
   /// Package-local theme declarations, when present.
   final ModUiCatalogue? ui;
@@ -216,6 +232,7 @@ class ModManifest {
     if (apiAssemblies.isNotEmpty) 'apiAssemblies': apiAssemblies,
     if (multiplayerIsPresent && multiplayer != null)
       'multiplayer': multiplayer!.toJson(),
+    if (nativeModesIsPresent) 'nativeModes': nativeModes,
     if (ui != null) 'ui': ui!.toJson(),
   };
 

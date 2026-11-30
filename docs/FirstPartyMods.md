@@ -21,6 +21,12 @@ them. Every other first-party mod is shared: Multiplayer declares a required ses
 multiplayer block, so every player runs the identical package. `FirstPartyManifestTests` holds each manifest to its
 class.
 
+Only Gravity Gun and Opposite Day change Robotopia's own modes, the demo, the saved game and level select, and their
+manifests declare `"nativeModes": "modified"`. Chronos, Creator Content, Multiplayer, Prompts and RobotKit serve other
+packages, and the four client-local mods change no gameplay, so all of them declare `"unaffected"`. The packages with
+their own games (Sandbox, Worlds and Zombies) are inferred as unaffected. See [Native modes](ManifestV6.md#native-modes).
+`NativeModesPolicyTests` checks these manifests against the shared case `first-party-release-profile`.
+
 | Package | Role and dependencies | Candidate acceptance flow |
 | --- | --- | --- |
 | `io.github.furroxide.topiaforge.chronos` | Framework service for owner-tagged time leases | Exercise freeze, scale, input-driven time, bounded step, nested owners, a throwing subscriber, scene transition, and repeated disposal; confirm `timeScale` and `fixedDeltaTime` return to baseline. |

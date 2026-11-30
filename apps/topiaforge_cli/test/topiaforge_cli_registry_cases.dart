@@ -119,6 +119,13 @@ void _registryCliTests(_CliTestHarness Function() currentHarness) {
     ]);
     expect(checked.exitCode, 0, reason: '${checked.stdout}\n${checked.stderr}');
     expect(checked.stdout.toString(), contains('sha256='));
+    expect(
+      checked.stdout.toString(),
+      contains(
+        "Robotopia's own modes: modified, inferred because nothing says "
+        'otherwise.',
+      ),
+    );
 
     final shaOk = await currentHarness().runCli([
       'check',

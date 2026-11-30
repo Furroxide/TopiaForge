@@ -6,6 +6,7 @@
     "category": "Framework",
     "description": "Framework SDK service for TopiaForge mods.",
     "tags": ["framework", "sdk"],
-    "apiAssemblies": ["{{ASSEMBLY_NAME}}.Api.dll"]
+    "apiAssemblies": ["{{ASSEMBLY_NAME}}.Api.dll"],
+    "nativeModes": "unaffected"
   }
 }

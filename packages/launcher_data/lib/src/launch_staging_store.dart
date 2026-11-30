@@ -12,6 +12,7 @@ import 'acceptance_isolation_context.dart';
 
 part 'acceptance_isolation_staging.dart';
 part 'launch_staging_sessions.dart';
+part 'launch_staging_front_door.dart';
 
 /// One bounded launch protocol directory beneath a caller-established game root.
 final class LaunchStagingStore {

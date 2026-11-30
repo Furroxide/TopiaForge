@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "about": "Shared cases for the Dart and C# native-modes resolvers. A package spec names the manifest facts the resolver reads: nativeModes when declared, multiplayerMode when the manifest has a multiplayer block (which never decides the value), and contributions when it declares at least one world, gamemode or launch target. expect.packages lists every package in display order.",
+  "cases": [
+    {
+      "id": "empty-profile",
+      "summary": "A profile that loads nothing, such as Safe Mode, leaves Robotopia's own modes as normal.",
+      "packages": [],
+      "expect": { "effect": "unaffected", "reasons": [], "packages": [] }
+    },
+    {
+      "id": "declared-unaffected",
+      "summary": "A framework without contributions can declare that it changes nothing.",
+      "packages": [
+        { "name": "example.framework", "displayName": "Example Framework", "nativeModes": "unaffected" }
+      ],
+      "expect": {
+        "effect": "unaffected",
+        "reasons": [],
+        "packages": [ { "name": "example.framework", "effect": "unaffected", "source": "declared" } ]
+      }
+    },
+    {
+      "id": "client-local-is-not-enough",
+      "summary": "Client-local is a multiplayer promise, not a save promise: a client-local package without a declaration counts as changing them.",
+      "packages": [
+        { "name": "example.fps", "displayName": "Frame Counter", "multiplayerMode": "client-local" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.fps" ],
+        "packages": [ { "name": "example.fps", "effect": "modified", "source": "default" } ]
+      }
+    },
+    {
+      "id": "contributions-are-inferred-unaffected",
+      "summary": "A package whose games start in a session leaves Robotopia's own modes alone.",
+      "packages": [
+        { "name": "example.arena", "displayName": "Arena", "contributions": true }
+      ],
+      "expect": {
+        "effect": "unaffected",
+        "reasons": [],
+        "packages": [ { "name": "example.arena", "effect": "unaffected", "source": "contributions" } ]
+      }
+    },
+    {
+      "id": "anything-else-is-inferred-modified",
+      "summary": "Without a declaration or contributions, a package counts as changing them.",
+      "packages": [
+        { "name": "example.jetpack", "displayName": "Jetpack" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.jetpack" ],
+        "packages": [ { "name": "example.jetpack", "effect": "modified", "source": "default" } ]
+      }
+    },
+    {
+      "id": "multiplayer-mode-never-decides",
+      "summary": "A multiplayer block never decides the value: a session package is inferred like any other.",
+      "packages": [
+        { "name": "example.netcode", "displayName": "Netcode", "multiplayerMode": "session" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.netcode" ],
+        "packages": [ { "name": "example.netcode", "effect": "modified", "source": "default" } ]
+      }
+    },
+    {
+      "id": "declaration-beats-contributions",
+      "summary": "A package with games of its own that also changes Robotopia's modes says so.",
+      "packages": [
+        { "name": "example.overhaul", "displayName": "Overhaul", "contributions": true, "nativeModes": "modified" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.overhaul" ],
+        "packages": [ { "name": "example.overhaul", "effect": "modified", "source": "declared" } ]
+      }
+    },
+    {
+      "id": "client-local-can-declare",
+      "summary": "A client-local package that changes nothing says so.",
+      "packages": [
+        { "name": "example.fps", "displayName": "Frame Counter", "multiplayerMode": "client-local", "nativeModes": "unaffected" }
+      ],
+      "expect": {
+        "effect": "unaffected",
+        "reasons": [],
+        "packages": [ { "name": "example.fps", "effect": "unaffected", "source": "declared" } ]
+      }
+    },
+    {
+      "id": "unsupported-turns-them-off",
+      "summary": "One unsupported package outranks every modifying package, and only it is named.",
+      "packages": [
+        { "name": "example.jetpack", "displayName": "Jetpack" },
+        { "name": "example.siege", "displayName": "Clockwork Siege", "nativeModes": "unsupported" },
+        { "name": "example.arena", "displayName": "Arena", "contributions": true }
+      ],
+      "expect": {
+        "effect": "unsupported",
+        "reasons": [ "example.siege" ],
+        "packages": [
+          { "name": "example.arena", "effect": "unaffected", "source": "contributions" },
+          { "name": "example.siege", "effect": "unsupported", "source": "declared" },
+          { "name": "example.jetpack", "effect": "modified", "source": "default" }
+        ]
+      }
+    },
+    {
+      "id": "unknown-value-counts-as-modified",
+      "summary": "Validation rejects an unknown value; the resolver never infers past it, even with contributions.",
+      "packages": [
+        { "name": "example.typo", "displayName": "Typo", "nativeModes": "sometimes", "contributions": true }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.typo" ],
+        "packages": [ { "name": "example.typo", "effect": "modified", "source": "default" } ]
+      }
+    },
+    {
+      "id": "empty-value-counts-as-modified",
+      "summary": "An empty value is still a declaration. Validation rejects it, and the resolver never infers past it, even with contributions.",
+      "packages": [
+        { "name": "example.blank", "displayName": "Blank", "nativeModes": "", "contributions": true }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.blank" ],
+        "packages": [ { "name": "example.blank", "effect": "modified", "source": "default" } ]
+      }
+    },
+    {
+      "id": "non-ascii-capitals-are-not-folded",
+      "summary": "A capital outside ASCII keeps its code unit, so Бета sorts before альфа in both runtimes. Full Unicode folding would reverse them.",
+      "packages": [
+        { "name": "example.alfa", "displayName": "альфа" },
+        { "name": "example.beta", "displayName": "Бета" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.beta", "example.alfa" ],
+        "packages": [
+          { "name": "example.beta", "effect": "modified", "source": "default" },
+          { "name": "example.alfa", "effect": "modified", "source": "default" }
+        ]
+      }
+    },
+    {
+      "id": "non-ascii-names-keep-one-order",
+      "summary": "Only ASCII letters fold to lower case, so both runtimes order other letters alike: by UTF-16 code unit.",
+      "packages": [
+        { "name": "example.istanbul", "displayName": "İstanbul" },
+        { "name": "example.jetpack", "displayName": "jetpack" },
+        { "name": "example.ice", "displayName": "Ice" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.ice", "example.jetpack", "example.istanbul" ],
+        "packages": [
+          { "name": "example.ice", "effect": "modified", "source": "default" },
+          { "name": "example.jetpack", "effect": "modified", "source": "default" },
+          { "name": "example.istanbul", "effect": "modified", "source": "default" }
+        ]
+      }
+    },
+    {
+      "id": "reasons-follow-display-order",
+      "summary": "Names compare without case first, then package IDs break ties.",
+      "packages": [
+        { "name": "example.zeta", "displayName": "zeta" },
+        { "name": "example.b", "displayName": "Same" },
+        { "name": "example.alpha", "displayName": "Alpha" },
+        { "name": "example.a", "displayName": "Same" },
+        { "name": "example.beta", "displayName": "beta" }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "example.alpha", "example.beta", "example.a", "example.b", "example.zeta" ],
+        "packages": [
+          { "name": "example.alpha", "effect": "modified", "source": "default" },
+          { "name": "example.beta", "effect": "modified", "source": "default" },
+          { "name": "example.a", "effect": "modified", "source": "default" },
+          { "name": "example.b", "effect": "modified", "source": "default" },
+          { "name": "example.zeta", "effect": "modified", "source": "default" }
+        ]
+      }
+    },
+    {
+      "id": "first-party-release-profile",
+      "summary": "The thirteen first-party release packages: only Gravity Gun and Opposite Day change Robotopia's modes.",
+      "packages": [
+        { "name": "io.github.furroxide.topiaforge.chronos", "displayName": "TopiaForge Chronos", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.creatorcontent", "displayName": "TopiaForge Creator Content", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.gravitygun", "displayName": "Gravity Gun", "nativeModes": "modified" },
+        { "name": "io.github.furroxide.topiaforge.multiplayer", "displayName": "TopiaForge Multiplayer", "multiplayerMode": "session", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.no-feedback-url", "displayName": "No Feedback URL", "multiplayerMode": "client-local", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.opposite-day", "displayName": "Opposite Day", "nativeModes": "modified" },
+        { "name": "io.github.furroxide.topiaforge.perffixes", "displayName": "TopiaForge Performance Fixes", "multiplayerMode": "client-local", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.performance", "displayName": "TopiaForge Performance", "multiplayerMode": "client-local", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.prompts", "displayName": "TopiaForge Prompts", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.robotkit", "displayName": "TopiaForge RobotKit", "nativeModes": "unaffected" },
+        { "name": "io.github.furroxide.topiaforge.sandbox", "displayName": "Sandbox", "contributions": true },
+        { "name": "io.github.furroxide.topiaforge.worlds", "displayName": "TopiaForge Worlds", "contributions": true },
+        { "name": "io.github.furroxide.topiaforge.zombies", "displayName": "Zombies", "contributions": true }
+      ],
+      "expect": {
+        "effect": "modified",
+        "reasons": [ "io.github.furroxide.topiaforge.gravitygun", "io.github.furroxide.topiaforge.opposite-day" ],
+        "packages": [
+          { "name": "io.github.furroxide.topiaforge.gravitygun", "effect": "modified", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.no-feedback-url", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.opposite-day", "effect": "modified", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.sandbox", "effect": "unaffected", "source": "contributions" },
+          { "name": "io.github.furroxide.topiaforge.chronos", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.creatorcontent", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.multiplayer", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.performance", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.perffixes", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.prompts", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.robotkit", "effect": "unaffected", "source": "declared" },
+          { "name": "io.github.furroxide.topiaforge.worlds", "effect": "unaffected", "source": "contributions" },
+          { "name": "io.github.furroxide.topiaforge.zombies", "effect": "unaffected", "source": "contributions" }
+        ]
+      }
+    }
+  ]
+}

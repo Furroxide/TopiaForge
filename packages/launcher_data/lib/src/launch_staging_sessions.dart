@@ -30,8 +30,24 @@ extension LaunchStagingSessions on LaunchStagingStore {
   /// [requestId]: returns it and removes it, once. A malformed or foreign
   /// handoff is removed without being acted on. Claims a crashed take left
   /// behind are swept first ([sweepStaleClaims]).
-  Future<SessionHandoff?> takeSessionHandoff(String requestId) async {
-    final file = _channel('session-handoff', requestId);
+  Future<SessionHandoff?> takeSessionHandoff(String requestId) => _take(
+    'session-handoff',
+    requestId,
+    LaunchTransport.readSessionHandoff,
+    (handoff) => handoff.requestId == requestId,
+  );
+
+  /// Takes the game-to-launcher channel file [kind] for [requestId] once:
+  /// claims it under a private name, reads it, and removes the claim whatever
+  /// it held. Returns null when there is none, or when it is malformed or
+  /// belongs to another process.
+  Future<T?> _take<T extends Object>(
+    String kind,
+    String requestId,
+    T Function(String json) read,
+    bool Function(T value) ours,
+  ) async {
+    final file = _channel(kind, requestId);
     final File claimed;
     try {
       if (!_directories()) return null;
@@ -53,8 +69,8 @@ extension LaunchStagingSessions on LaunchStagingStore {
       _afterClaim?.call();
       final text = await _readText(claimed, LaunchTransport.maxChannelBytes);
       if (text == null) return null;
-      final handoff = LaunchTransport.readSessionHandoff(text);
-      return handoff.requestId == requestId ? handoff : null;
+      final value = read(text);
+      return ours(value) ? value : null;
     } on Object {
       return null;
     } finally {
@@ -240,13 +256,14 @@ extension LaunchStagingSessions on LaunchStagingStore {
     }
   }
 
-  /// Removes the launcher's handoff claims that a crashed take left behind,
-  /// and returns how many. Only its own claim pattern
-  /// (`session-handoff-<key>.json.taking-<milliseconds>-<nonce>`) is
-  /// touched. A rename keeps a file's timestamps, so a claim is dated by the
-  /// claim time in its name, and only one more than [staleClaimAge] old is
-  /// stale. A claim another process holds open is left, since Windows refuses
-  /// to delete it; elsewhere only its age protects it. It never throws.
+  /// Removes the launcher's claims that a crashed take left behind, and
+  /// returns how many. Only its own claim patterns
+  /// (`session-handoff-<key>.json.taking-<milliseconds>-<nonce>`, and the
+  /// same for `relaunch-request`) are touched. A rename keeps a file's
+  /// timestamps, so a claim is dated by the claim time in its name, and only
+  /// one more than [staleClaimAge] old is stale. A claim another process
+  /// holds open is left, since Windows refuses to delete it; elsewhere only
+  /// its age protects it. It never throws.
   int sweepStaleClaims({DateTime? now}) {
     final cutoff =
         (now ?? DateTime.now()).millisecondsSinceEpoch -
@@ -287,8 +304,9 @@ extension LaunchStagingSessions on LaunchStagingStore {
   }
 }
 
-/// The launcher's own claims: a handoff claimed under its claim time (Unix
-/// milliseconds) and a random nonce.
+/// The launcher's own claims: a handoff or a relaunch request claimed under
+/// its claim time (Unix milliseconds) and a random nonce.
 final _handoffClaim = RegExp(
-  r'^session-handoff-[0-9a-f]{64}\.json\.taking-([0-9]{13})-[0-9a-f]{32}$',
+  r'^(?:session-handoff|relaunch-request)-[0-9a-f]{64}\.json\.taking-'
+  r'([0-9]{13})-[0-9a-f]{32}$',
 );
