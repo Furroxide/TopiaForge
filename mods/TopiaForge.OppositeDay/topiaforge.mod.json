@@ -16,6 +16,7 @@
   "supportedGameVersionRange": ">=0.0.2640 <0.0.2700",
   "supportedLoaderVersionRange": ">=0.2.0 <0.3.0",
   "supportedSdkVersionRange": ">=0.2.0 <0.3.0",
+  "nativeModes": "modified",
   "category": "Gameplay",
   "tags": [
     "opposite-day",

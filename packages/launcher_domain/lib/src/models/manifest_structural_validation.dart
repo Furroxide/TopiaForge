@@ -137,6 +137,16 @@ List<String> _manifestStructuralIssues(Map<String, Object?> json) {
   stringValue('homepage', json['homepage'], maximum: 2048);
   stringValue('source', json['source'], maximum: 2048);
   stringValue('license', json['license'], minimum: 1, maximum: 256);
+  // The reader keeps an empty string as "not declared", so only this raw check
+  // can tell an explicit empty value from an omitted one.
+  if (json.containsKey('nativeModes')) {
+    final nativeModes = json['nativeModes'];
+    if (nativeModes is! String) {
+      issues.add('nativeModes must be a string.');
+    } else if (nativeModes.isEmpty) {
+      issues.add(_nativeModesValueMessage);
+    }
+  }
   for (final rangeField in const [
     'supportedGameVersionRange',
     'supportedLoaderVersionRange',

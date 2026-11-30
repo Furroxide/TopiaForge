@@ -7,6 +7,7 @@
     "description": "TopiaForgeUi window mod for Robotopia.",
     "tags": ["ui"],
     "capabilities": ["hud", "input"],
+    "nativeModes": "unaffected",
     "ui": {
       "schema": 1,
       "default": "survival",

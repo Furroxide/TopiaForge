@@ -27,6 +27,7 @@ part 'launch_resolution/session_channels.dart';
 part 'launch_resolution/session_preferences.dart';
 part 'launch_resolution/session_journal.dart';
 part 'launch_resolution/session_preferences_sync.dart';
+part 'launch_resolution/front_door_channels.dart';
 
 /// Shared, closed resolution reasons. Ordering uses their ordinal wire names.
 enum LaunchBlockCode {
