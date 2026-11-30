@@ -20,6 +20,8 @@ void _registerRelaunchTests() {
     await _pumpLauncher(tester, repository);
     await tester.tap(find.text('LAUNCH'));
     await tester.pumpAndSettle();
+    repository.acknowledge('request-1');
+    await tester.pumpAndSettle();
     expect(repository.launched.single.launchSettings.safeMode, isFalse);
 
     // The player chose Restart without mods: the game left its request for
@@ -55,6 +57,8 @@ void _registerRelaunchTests() {
     await _pumpLauncher(tester, repository);
     await tester.tap(find.text('LAUNCH'));
     await tester.pumpAndSettle();
+    repository.acknowledge('request-1');
+    await tester.pumpAndSettle();
 
     repository.exit('request-1');
     await tester.pumpAndSettle();
@@ -74,6 +78,8 @@ void _registerRelaunchTests() {
       );
     await _pumpLauncher(tester, repository);
     await tester.tap(find.text('LAUNCH'));
+    await tester.pumpAndSettle();
+    repository.acknowledge('request-1');
     await tester.pumpAndSettle();
 
     repository.exit('request-1');

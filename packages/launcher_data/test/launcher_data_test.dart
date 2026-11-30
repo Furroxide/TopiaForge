@@ -32,6 +32,7 @@ part 'launch_v5_integration_test_part.dart';
 part 'dev_peer_launch_integration_test_part.dart';
 part 'registry_history_test_part.dart';
 part 'owned_game_quit_test_part.dart';
+part 'game_save_launch_test_part.dart';
 
 void main() {
   late Directory root;
@@ -496,5 +497,3 @@ void main() {
     expect(snapshot.launcherUpdates.channel, LauncherUpdateChannel.nightly);
   });
 }
-
-Future<List<String>> _acceptPackageMetadata(Directory _) async => const [];

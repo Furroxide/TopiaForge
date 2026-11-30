@@ -140,6 +140,21 @@ class _FrontDoorRepository
     );
   }
 
+  /// The game [requestId] started reaches the main menu it was launched to,
+  /// as it reports long before the player can quit.
+  void acknowledge(String requestId) => activities.add(
+    _receipts[requestId] = _receipts[requestId]!.applyOutcome(
+      LaunchOutcome(
+        kind: 'launch',
+        requestId: requestId,
+        command: 'main-menu',
+        sequence: 1,
+        phase: 'idle',
+        status: 'succeeded',
+      ),
+    ),
+  );
+
   /// The game [requestId] started quits.
   void exit(String requestId) =>
       activities.add(_receipts[requestId]!.copyWith(processExited: true));

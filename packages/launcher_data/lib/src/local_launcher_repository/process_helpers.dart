@@ -228,6 +228,9 @@ extension _ProcessHelpers on LocalLauncherRepository {
       store: store,
       current: activity,
       processAlive: _gameProcessLiveness,
+      // A game that loads mods can ask to restart without them, and can
+      // change Robotopia's save: both follow its exit.
+      watchUntilExit: preview.packages.isNotEmpty,
       onChanged: (value) {
         if (!_disposed) _launchActivities.add(value);
         if (savedCopy && value.processExited) {
