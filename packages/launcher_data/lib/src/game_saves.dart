@@ -248,9 +248,9 @@ final class GameSaveCopies {
   }
 
   /// Keeps a copy of [save] in the index and says whether it added one: the
-  /// newest copy stands when the bytes match it. A copy taken before a
-  /// restore names the profile and mods of the last change when it holds the
-  /// save that change left.
+  /// newest copy stands when its file holds the same bytes. A copy taken
+  /// before a restore names the profile and mods of the last change when it
+  /// holds the save that change left.
   Future<(_CopyEntry, bool)> _keep(
     _SaveIndex index,
     File save, {
@@ -262,7 +262,11 @@ final class GameSaveCopies {
     try {
       final sha256 = await _copyHashing(save, incoming);
       final newest = index.copies.firstOrNull;
-      if (newest != null && newest.sha256 == sha256) return (newest, false);
+      // The newest copy stands for these bytes only while its file still
+      // holds them, so a launch or a restore always leaves a real copy.
+      if (newest != null && newest.sha256 == sha256 && await _holds(newest)) {
+        return (newest, false);
+      }
       final copiedAt = _now();
       final change = index.lastChange;
       final changed = beforeRestore && change?.saveSha256 == sha256;

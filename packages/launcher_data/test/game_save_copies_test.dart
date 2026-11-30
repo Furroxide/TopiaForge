@@ -6,102 +6,14 @@ import 'package:launcher_domain/launcher_domain.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-/// The game's per-user folder in a temporary root, with the save and the
-/// files the game keeps beside it, and the launcher's folder for copies.
-final class _Fixture {
-  _Fixture()
-    : root = Directory.systemTemp.createTempSync('topiaforge-save-copies-');
-
-  final Directory root;
-  late final Directory game = Directory(p.join(root.path, 'game-data'))
-    ..createSync();
-  late final File save = File(p.join(game.path, GameSaveLocation.fileName));
-  late final String folder = p.join(root.path, 'launcher', 'save-copies');
-  final DateTime start = DateTime.utc(2026, 11, 30, 17, 2);
-  late DateTime _next = start;
-
-  DateTime clock() {
-    final now = _next;
-    _next = _next.add(const Duration(minutes: 1));
-    return now;
-  }
-
-  GameSaveCopies copies() => GameSaveCopies(
-    location: GameSaveLocation(game.path),
-    folder: folder,
-    clock: clock,
-  );
-
-  /// The sign-in, analytics, crash state and log the game keeps beside its
-  /// save; none of them may ever be read, copied or moved.
-  static const neighbours = {
-    'robo_token.json': '{"token":"Sam sign-in"}',
-    'PostHog/queue.json': 'PostHog analytics state',
-    'Sentry/session.json': 'Sentry crash state',
-    'SentryNative/last_crash': 'SentryNative crash state',
-    'Player.log': 'Player log',
-  };
-
-  void writeNeighbours() {
-    for (final entry in neighbours.entries) {
-      File(p.joinAll([game.path, ...entry.key.split('/')]))
-        ..parent.createSync(recursive: true)
-        ..writeAsStringSync(entry.value);
-    }
-  }
-
-  /// Every file in the game's folder but the save, with its bytes and time.
-  Map<String, (String, DateTime)> neighbourFiles() => {
-    for (final file in game.listSync(recursive: true).whereType<File>())
-      if (p.basename(file.path) != GameSaveLocation.fileName)
-        p.relative(file.path, from: game.path): (
-          file.readAsStringSync(),
-          file.lastModifiedSync(),
-        ),
-  };
-
-  /// On Windows a locked file cannot be read through another handle, so a
-  /// copy or listing that opened one would fail.
-  Future<List<RandomAccessFile>> lockNeighbours() async {
-    if (!Platform.isWindows) return const [];
-    return [
-      for (final name in neighbours.keys)
-        await (await File(
-          p.joinAll([game.path, ...name.split('/')]),
-        ).open(mode: FileMode.append)).lock(),
-    ];
-  }
-
-  List<File> copyFiles() => Directory(folder).existsSync()
-      ? [
-          for (final entry in Directory(folder).listSync())
-            if (entry is File && p.basename(entry.path).startsWith('save-'))
-              entry,
-        ]
-      : const [];
-
-  Future<String> copyText(GameSaveCopy copy) =>
-      File(p.join(folder, copy.id)).readAsString();
-}
-
-Future<GameSaveProtection> _protect(
-  GameSaveCopies copies,
-  String requestId, {
-  List<String> mods = const ['Gravity Gun', 'Opposite Day'],
-  bool enabled = true,
-}) => copies.protect(
-  requestId: requestId,
-  profileId: 'party',
-  mods: mods,
-  enabled: enabled,
-);
+import 'game_save_fixture.dart';
 
 void main() {
-  late _Fixture fixture;
+  late GameSaveFixture fixture;
   late GameSaveCopies copies;
 
   setUp(() {
-    fixture = _Fixture();
+    fixture = GameSaveFixture();
     copies = fixture.copies();
   });
   tearDown(() => fixture.root.deleteSync(recursive: true));
@@ -115,7 +27,7 @@ void main() {
       late GameSaveProtection result;
       late GameSaveRestore restore;
       try {
-        result = await _protect(copies, 'run-1');
+        result = await protectFor(copies, 'run-1');
         fixture.save.writeAsBytesSync(gzip.encode(utf8.encode('save B')));
         final copy = (await copies.read()).copies.single;
         restore = await copies.restore(copy.id);
@@ -145,7 +57,7 @@ void main() {
         fixture.folder,
       ).listSync().whereType<File>()) {
         final text = latin1.decode(file.readAsBytesSync());
-        for (final secret in _Fixture.neighbours.values) {
+        for (final secret in GameSaveFixture.neighbours.values) {
           expect(text, isNot(contains(secret)), reason: file.path);
         }
       }
@@ -154,7 +66,7 @@ void main() {
     test('keeps the newest ten copies', () async {
       for (var run = 0; run < 12; run++) {
         fixture.save.writeAsStringSync('save $run');
-        final result = await _protect(copies, 'run-$run');
+        final result = await protectFor(copies, 'run-$run');
         expect(result.status, SaveCopyStatus.copied);
       }
       final kept = (await copies.read()).copies;
@@ -167,8 +79,8 @@ void main() {
 
     test('takes no new copy of a save equal to the newest copy', () async {
       fixture.save.writeAsStringSync('unchanged');
-      final first = await _protect(copies, 'run-1');
-      final second = await _protect(copies, 'run-2');
+      final first = await protectFor(copies, 'run-1');
+      final second = await protectFor(copies, 'run-2');
       expect(first.status, SaveCopyStatus.copied);
       expect(second.status, SaveCopyStatus.unchanged);
       expect(second.copiedAt, first.copiedAt);
@@ -176,7 +88,7 @@ void main() {
     });
 
     test('says there is no save yet, and writes nothing', () async {
-      final result = await _protect(copies, 'run-1');
+      final result = await protectFor(copies, 'run-1');
       expect(result.status, SaveCopyStatus.noSave);
       expect(result.copiedAt, isNull);
       expect(Directory(fixture.folder).existsSync(), isFalse);
@@ -184,7 +96,7 @@ void main() {
 
     test('says copies are off when the player turned them off', () async {
       fixture.save.writeAsStringSync('save');
-      final result = await _protect(copies, 'run-1', enabled: false);
+      final result = await protectFor(copies, 'run-1', enabled: false);
       expect(result.status, SaveCopyStatus.off);
       expect(Directory(fixture.folder).existsSync(), isFalse);
     });
@@ -195,7 +107,7 @@ void main() {
         folder: fixture.folder,
       );
       expect(
-        (await _protect(nowhere, 'run-1')).status,
+        (await protectFor(nowhere, 'run-1')).status,
         SaveCopyStatus.unsupported,
       );
       expect((await nowhere.read()).supported, isFalse);
@@ -210,7 +122,7 @@ void main() {
       File(fixture.folder)
         ..parent.createSync(recursive: true)
         ..writeAsStringSync('in the way');
-      final result = await _protect(copies, 'run-1');
+      final result = await protectFor(copies, 'run-1');
       expect(result.status, SaveCopyStatus.failed);
       expect(result.error, isA<FileSystemException>());
       expect(fixture.save.readAsStringSync(), 'save');
@@ -218,7 +130,7 @@ void main() {
 
     test('never copies a save that is not a regular file', () async {
       Directory(fixture.save.path).createSync();
-      final result = await _protect(copies, 'run-1');
+      final result = await protectFor(copies, 'run-1');
       expect(result.status, SaveCopyStatus.failed);
       expect(fixture.copyFiles(), isEmpty);
     });
@@ -227,7 +139,7 @@ void main() {
       Directory(fixture.folder).createSync(recursive: true);
       File(p.join(fixture.folder, 'index.json')).writeAsStringSync('{"no');
       fixture.save.writeAsStringSync('save');
-      expect((await _protect(copies, 'run-1')).status, SaveCopyStatus.copied);
+      expect((await protectFor(copies, 'run-1')).status, SaveCopyStatus.copied);
       expect(
         Directory(
           fixture.folder,
@@ -264,7 +176,7 @@ void main() {
   group('putting a copy back', () {
     test('copies the current save first, so it can be undone', () async {
       fixture.save.writeAsStringSync('save A');
-      await _protect(copies, 'run-1');
+      await protectFor(copies, 'run-1');
       fixture.save.writeAsStringSync('save B');
       final copyA = (await copies.read()).copies.single;
 
@@ -289,7 +201,7 @@ void main() {
 
     test('never puts back a damaged copy', () async {
       fixture.save.writeAsStringSync('save A');
-      await _protect(copies, 'run-1');
+      await protectFor(copies, 'run-1');
       fixture.save.writeAsStringSync('save B');
       final copy = (await copies.read()).copies.single;
       File(p.join(fixture.folder, copy.id)).writeAsStringSync('damaged');
@@ -301,7 +213,7 @@ void main() {
     test('puts back the oldest of ten copies', () async {
       for (var run = 0; run < GameSaves.kept; run++) {
         fixture.save.writeAsStringSync('save $run');
-        await _protect(copies, 'run-$run');
+        await protectFor(copies, 'run-$run');
       }
       fixture.save.writeAsStringSync('latest');
       final oldest = (await copies.read()).copies.last;
@@ -316,7 +228,7 @@ void main() {
   group('made with mods', () {
     test('a run that changed the save is recorded with its mods', () async {
       fixture.save.writeAsStringSync('before');
-      await _protect(copies, 'run-1');
+      await protectFor(copies, 'run-1');
       expect(await copies.hasUnsettledLaunches(), isTrue);
       fixture.save.writeAsStringSync('after');
       await copies.settleLaunch('run-1');
@@ -336,14 +248,14 @@ void main() {
 
     test('a run that left the save as it was records nothing', () async {
       fixture.save.writeAsStringSync('same');
-      await _protect(copies, 'run-1');
+      await protectFor(copies, 'run-1');
       await copies.settleLaunch('run-1');
       expect((await copies.read()).lastChange, isNull);
     });
 
     test('a later change makes the record stale', () async {
       fixture.save.writeAsStringSync('before');
-      await _protect(copies, 'run-1');
+      await protectFor(copies, 'run-1');
       fixture.save.writeAsStringSync('after');
       await copies.settleLaunch('run-1');
       expect((await copies.read()).lastChange, isNotNull);
@@ -353,7 +265,7 @@ void main() {
 
     test('a run whose exit went unseen is checked on the next look', () async {
       fixture.save.writeAsStringSync('before');
-      await _protect(copies, 'run-1');
+      await protectFor(copies, 'run-1');
       fixture.save.writeAsStringSync('after');
       await copies.settleUnseenExits();
       expect((await copies.read()).lastChange?.mods, [
@@ -364,7 +276,7 @@ void main() {
 
     test('a restore labels the save it copies first with those mods', () async {
       fixture.save.writeAsStringSync('before');
-      await _protect(copies, 'run-1');
+      await protectFor(copies, 'run-1');
       fixture.save.writeAsStringSync('after');
       await copies.settleLaunch('run-1');
       final before = (await copies.read()).lastChange!.copy;
