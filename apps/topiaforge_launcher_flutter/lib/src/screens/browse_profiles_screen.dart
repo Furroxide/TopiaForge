@@ -258,6 +258,8 @@ class _ProfileDetail extends StatelessWidget {
                 const SizedBox(height: 10),
                 _LaunchTargetControls(state: state),
                 const SizedBox(height: 16),
+                _GameSavesSection(state: state, profile: selected),
+                const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: state.profiles.length <= 1
                       ? null

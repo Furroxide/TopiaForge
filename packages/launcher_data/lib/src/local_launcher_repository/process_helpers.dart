@@ -92,6 +92,7 @@ extension _ProcessHelpers on LocalLauncherRepository {
     final store = LaunchStagingStore(refreshed.path);
     final launchFile = await store.writeLaunchRequest(request);
     late final Map<String, String> environment;
+    SaveCopyRecord? saveCopy;
     try {
       if (acceptance == null) {
         environment = _profileLaunchEnvironment(
@@ -145,12 +146,20 @@ extension _ProcessHelpers on LocalLauncherRepository {
         );
       }
       await _requireCurrentProfileRevision(profile);
+      // Last before the process: protect Robotopia's save from these mods.
+      saveCopy = await _protectGameSave(
+        store,
+        profile,
+        finalPreview,
+        requestId,
+      );
     } on Object {
       await store.deleteLaunchRequest(request);
       rethrow;
     }
     if (_disposed || (cancellation?.isCancelled ?? false)) {
       await store.deleteLaunchRequest(request);
+      await _withdrawSaveCopy(store, saveCopy);
       return const LaunchResult(
         started: false,
         message: 'The launch stopped before process creation.',
@@ -171,6 +180,7 @@ extension _ProcessHelpers on LocalLauncherRepository {
       );
     } on Object {
       await store.deleteLaunchRequest(request);
+      await _withdrawSaveCopy(store, saveCopy);
       return LaunchResult(
         started: false,
         requestId: requestId,
@@ -213,12 +223,16 @@ extension _ProcessHelpers on LocalLauncherRepository {
         latestActivity: activity,
       );
     }
+    final savedCopy = saveCopy?.status.hasCopy ?? false;
     final monitor = LaunchActivityMonitor(
       store: store,
       current: activity,
       processAlive: _gameProcessLiveness,
       onChanged: (value) {
         if (!_disposed) _launchActivities.add(value);
+        if (savedCopy && value.processExited) {
+          _settleGameSaveAfterExit(requestId);
+        }
       },
     );
     _launchMonitors[requestId] = monitor;

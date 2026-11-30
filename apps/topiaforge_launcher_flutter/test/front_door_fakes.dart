@@ -3,7 +3,8 @@ part of 'front_door_test.dart';
 /// A launcher repository for the front-door screens: installed mods, the
 /// player's profiles, and previews built by the real preview builder, so
 /// every decision on screen comes from the packages the launch would load.
-class _FrontDoorRepository implements LauncherRepository {
+/// It keeps copies of Robotopia's save as [saves] says.
+class _FrontDoorRepository implements LauncherRepository, GameSaveRepository {
   _FrontDoorRepository({
     List<InstalledMod> mods = const [],
     List<LauncherProfile>? profiles,
@@ -112,6 +113,34 @@ class _FrontDoorRepository implements LauncherRepository {
   }) async {
     launched.add(profile);
     return launchResult;
+  }
+
+  GameSaves saves = GameSaves();
+  final restored = <String>[];
+  var dismissed = 0;
+  GameSaveRestore? restoreAnswer;
+
+  @override
+  Future<GameSaves> loadGameSaves(GameInstall install) async => saves;
+
+  @override
+  Future<GameSaveRestore> restoreGameSave(
+    GameInstall install,
+    String copyId,
+  ) async {
+    restored.add(copyId);
+    return restoreAnswer ??
+        GameSaveRestore(
+          GameSaveRestoreOutcome.restored,
+          'Your Robotopia save is back as it was in the copy you chose.',
+          saves: GameSaves(copies: saves.copies),
+        );
+  }
+
+  @override
+  Future<GameSaves> dismissGameSaveChange() async {
+    dismissed++;
+    return saves = GameSaves(copies: saves.copies);
   }
 
   @override

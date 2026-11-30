@@ -20,6 +20,8 @@ part 'screens/developer_reachability_pane.dart';
 part 'screens/diagnostics_network_pane.dart';
 part 'screens/direct_connect_dialog.dart';
 part 'screens/diagnostics_settings_screen.dart';
+part 'screens/game_save_restore.dart';
+part 'screens/game_save_rows.dart';
 part 'screens/home_discovery.dart';
 part 'screens/home_first_run.dart';
 part 'screens/home_launch_pane.dart';

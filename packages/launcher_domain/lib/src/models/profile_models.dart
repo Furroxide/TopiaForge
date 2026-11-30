@@ -5,35 +5,51 @@ class LaunchSettings {
     this.safeMode = false,
     this.extraArguments = const [],
     this.environment = const {},
+    this.copySaveBeforeLaunch = true,
   });
 
   final bool safeMode;
   final List<String> extraArguments;
   final Map<String, String> environment;
 
+  /// Whether the launcher copies Robotopia's save before a launch whose mods
+  /// change Robotopia's own modes. On unless the player turns it off, so a
+  /// profile saved before the setting existed reads as on.
+  final bool copySaveBeforeLaunch;
+
+  static const _copySaveKey = 'copySaveBeforeLaunch';
+
   factory LaunchSettings.fromJson(Map<String, Object?> json) {
     return LaunchSettings(
       safeMode: _profileBoolean(json, 'safeMode'),
       extraArguments: _profileStrings(json, 'extraArguments'),
       environment: _profileStringMap(json, 'environment'),
+      copySaveBeforeLaunch:
+          !json.containsKey(_copySaveKey) ||
+          _profileBoolean(json, _copySaveKey),
     );
   }
 
+  /// Writes [copySaveBeforeLaunch] only when it is off, so a profile that
+  /// keeps the default is written exactly as before.
   Map<String, Object?> toJson() => {
     'safeMode': safeMode,
     if (extraArguments.isNotEmpty) 'extraArguments': extraArguments,
     if (environment.isNotEmpty) 'environment': environment,
+    if (!copySaveBeforeLaunch) _copySaveKey: false,
   };
 
   LaunchSettings copyWith({
     bool? safeMode,
     List<String>? extraArguments,
     Map<String, String>? environment,
+    bool? copySaveBeforeLaunch,
   }) {
     return LaunchSettings(
       safeMode: safeMode ?? this.safeMode,
       extraArguments: extraArguments ?? this.extraArguments,
       environment: environment ?? this.environment,
+      copySaveBeforeLaunch: copySaveBeforeLaunch ?? this.copySaveBeforeLaunch,
     );
   }
 }

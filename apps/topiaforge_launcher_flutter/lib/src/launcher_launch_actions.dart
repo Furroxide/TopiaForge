@@ -338,6 +338,10 @@ extension LauncherLaunchActions on LauncherBloc {
         clearError: !failed,
       ),
     );
+    // The run may have changed Robotopia's save: read the copies again.
+    if (accepted.processExited && current?.processExited != true) {
+      add(const GameSavesRefreshed());
+    }
   }
 
   Future<void> _onLaunchActivityMonitorFailed(

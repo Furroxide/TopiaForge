@@ -24,6 +24,10 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               StaggeredReveal(index: 0, child: _HeroLaunchPane(state: state)),
+              for (final row in _gameSaveRows(state)) ...[
+                const SizedBox(height: 16),
+                row,
+              ],
               const SizedBox(height: 24),
               StaggeredReveal(index: 1, child: _JumpBackInRow(state: state)),
               const SizedBox(height: 24),
