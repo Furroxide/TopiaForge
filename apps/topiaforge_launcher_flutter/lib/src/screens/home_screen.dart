@@ -36,19 +36,26 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-String _launchSelectionLabel(LauncherState state, LauncherProfile profile) {
-  if (profile.launchSettings.safeMode) return 'Main menu (safe mode)';
+/// Where [profile] opens Robotopia, in the player's words.
+String _opensLabel(LauncherState state, LauncherProfile profile) {
+  if (profile.launchSettings.safeMode) return 'Opens Robotopia in Safe Mode';
   final selection = _visibleLaunchSelection(state, profile);
-  if (selection.kind == LaunchSelectionKind.mainMenu) return 'Main menu';
-  if (selection.kind == LaunchSelectionKind.unresolvedLegacy) {
-    return 'Unavailable launch selection';
+  if (selection.kind == LaunchSelectionKind.mainMenu) {
+    return 'Opens the main menu';
   }
-  final id = selection.request!.targetId;
+  if (selection.kind == LaunchSelectionKind.unresolvedLegacy) {
+    return 'Choose where it starts';
+  }
+  final title = _targetTitle(state, profile, selection.request!.targetId);
+  return title == null ? 'Its game is unavailable' : 'Opens in $title';
+}
+
+String? _targetTitle(LauncherState state, LauncherProfile profile, String id) {
   for (final target
       in state.previewFor(profile)?.targets ?? const <LaunchTargetChoice>[]) {
     if (target.id == id) return target.title;
   }
-  return 'Unavailable: $id';
+  return null;
 }
 
 int _updatesAvailable(LauncherState state) {

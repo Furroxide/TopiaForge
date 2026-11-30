@@ -23,13 +23,21 @@ class _LaunchTargetPicker extends StatelessWidget {
     final unknown =
         selected != _mainMenuChoice &&
         !targets.any((target) => target.id == selected);
+    // Main menu holds more than its name says: say what the player finds.
+    final holds = selected == _mainMenuChoice && preview != null
+        ? _mainMenuHolds(preview)
+        : null;
     return DropdownButtonFormField<String>(
       key: ValueKey(
         'launch-target-${profile?.id}-${profile?.revision}-$selected',
       ),
       initialValue: selected,
       isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Launch target'),
+      decoration: InputDecoration(
+        labelText: 'Start in',
+        helperText: holds,
+        helperMaxLines: 3,
+      ),
       items: [
         const DropdownMenuItem(
           value: _mainMenuChoice,

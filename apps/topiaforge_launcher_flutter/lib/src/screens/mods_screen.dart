@@ -130,6 +130,7 @@ class _ModList extends StatelessWidget {
                 final mod = state.filteredMods[index];
                 final issues = _issuesForMod(state, mod.id);
                 final update = _availableUpdateForMod(state, mod);
+                final manifest = mod.manifest;
                 return Material(
                   color: selected?.id == mod.id
                       ? TopiaForgePalette.surfaceAlt
@@ -144,10 +145,24 @@ class _ModList extends StatelessWidget {
                           : TopiaForgePalette.mutedText,
                     ),
                     title: Text(mod.name, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(
-                      '${mod.id}  ${mod.version}',
-                      overflow: TextOverflow.ellipsis,
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${mod.id}  ${mod.version}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (manifest != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: _nativeModesChip(
+                              PackageNativeModes.of(manifest),
+                            ),
+                          ),
+                      ],
                     ),
+                    isThreeLine: manifest != null,
                     trailing: Wrap(
                       spacing: 6,
                       children: [
@@ -436,6 +451,13 @@ class _ModDetail extends StatelessWidget {
           _keyValue(
             'Category',
             manifest.category.isEmpty ? 'Uncategorized' : manifest.category,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              _nativeModesLine(PackageNativeModes.of(manifest)),
+              key: const Key('mod-native-modes-line'),
+            ),
           ),
           if (manifest.description.isNotEmpty)
             Padding(

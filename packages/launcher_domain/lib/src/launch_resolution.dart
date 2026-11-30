@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'models.dart';
 import 'multiplayer.dart';
+import 'native_modes.dart';
 import 'versioning.dart';
 
 part 'launch_resolution/launch_resolver.dart';

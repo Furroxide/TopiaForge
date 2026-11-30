@@ -193,7 +193,19 @@ class _ProfilesList extends StatelessWidget {
                   : Icons.layers,
             ),
             title: Text(profile.name, overflow: TextOverflow.ellipsis),
-            subtitle: Text(profile.id, overflow: TextOverflow.ellipsis),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(profile.id, overflow: TextOverflow.ellipsis),
+                Text(
+                  _profileOpensLine(state, profile),
+                  key: ValueKey('profiles-opens-${profile.id}'),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+            isThreeLine: true,
             onTap: () => _add(context, ProfileSelected(profile.id)),
           );
         },

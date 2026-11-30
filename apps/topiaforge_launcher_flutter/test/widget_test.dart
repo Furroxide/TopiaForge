@@ -321,7 +321,7 @@ void main() {
 
     expect(find.text('Load Order'), findsOneWidget);
     expect(find.text('Repair Runtime'), findsOneWidget);
-    expect(find.text('Launch target'), findsWidgets);
+    expect(find.text('Start in'), findsWidgets);
   });
 
   testWidgets('glow button pulses when animations are enabled', (tester) async {

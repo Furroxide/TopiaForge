@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'versioning.dart';
 import 'launch_resolution.dart';
+import 'native_modes.dart';
 import 'package:unorm_dart/unorm_dart.dart' as unicode;
 
 part 'models/common_models.dart';

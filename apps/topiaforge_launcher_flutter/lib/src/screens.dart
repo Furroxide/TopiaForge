@@ -36,6 +36,7 @@ part 'screens/join_host_served_section.dart';
 part 'screens/join_progress_view.dart';
 part 'screens/mods_screen.dart';
 part 'screens/mod_version_status.dart';
+part 'screens/native_modes_copy.dart';
 part 'screens/profile_mod_selection.dart';
 part 'screens/setup_screen.dart';
 part 'screens/published_map_source_pane.dart';
