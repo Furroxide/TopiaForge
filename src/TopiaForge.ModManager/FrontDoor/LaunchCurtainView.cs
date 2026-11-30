@@ -92,6 +92,9 @@ namespace TopiaForge.ModManager
             layer = null;
         }
 
+        /// <summary>A Cancel that was refused or failed may be pressed again.</summary>
+        internal void AllowCancel() => cancelling = false;
+
         private void Cancel()
         {
             if (cancelling) return;
@@ -99,9 +102,11 @@ namespace TopiaForge.ModManager
             cancel();
         }
 
+        private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
+
         private void Lost(GameObject root)
         {
-            if (layer == null || !ReferenceEquals(layer.Go, root)) return;
+            if (!Owns(root)) return;
             if (shown)
             {
                 shown = false;

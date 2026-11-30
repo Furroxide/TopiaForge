@@ -58,10 +58,28 @@ namespace TopiaForge.ModManager.Core
         public const string RefuseWhileStarting = "A game is starting. Wait for it, or cancel it first.";
         public const string UseTheFrontDoor = "Pick Robotopia's own modes from the TopiaForge menu.";
         public const string StartupFailedFallback = "It could not start. TopiaForge's log has the details.";
-        public const string NativeModesUnavailable =
-            "TopiaForge can't start Robotopia's own modes on this game build. Launch without mods to play them.";
-        public const string ButtonsUnchecked =
-            "On this game build, TopiaForge can't check the game's own buttons, so they start these modes without asking.";
+        public const string CancelFailed = "The start couldn't be cancelled. Try Cancel again in a moment.";
+
+        /// <summary>
+        /// Why the front door offers none of Robotopia's own modes on a build without the guard. With Restart without mods on
+        /// offer, that button is the way out; otherwise the line says how, in the launcher's own words.
+        /// </summary>
+        public static string NativeModesUnavailable(bool canRestartWithoutMods) => canRestartWithoutMods
+            ? "TopiaForge can't start Robotopia's own modes on this game build."
+            : "TopiaForge can't start Robotopia's own modes on this game build. To play them, quit and choose Launch Safe in TopiaForge.";
+
+        /// <summary>
+        /// The corner card's warning for a build where the guard covers <paramref name="guardedModes"/> of the game's three
+        /// buttons; empty when it covers all three.
+        /// </summary>
+        public static string ButtonsUnchecked(int guardedModes)
+        {
+            if (guardedModes >= 3) return string.Empty;
+            return guardedModes <= 0
+                ? "On this game build, TopiaForge can't check the game's own buttons, so they start these modes without asking."
+                : "On this game build, TopiaForge can't check every one of the game's own buttons, so some may start these modes "
+                    + "without asking.";
+        }
 
         /// <summary>"1 mod" or "14 mods".</summary>
         public static string ModCount(int count) => count == 1 ? "1 mod" : count.ToString(CultureInfo.InvariantCulture) + " mods";

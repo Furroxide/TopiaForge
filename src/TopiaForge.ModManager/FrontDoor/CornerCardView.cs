@@ -70,7 +70,7 @@ namespace TopiaForge.ModManager
                         body.Label(save, TopiaForgeTextStyle.Caption)
                             .Tone(group.SaveAtRisk ? TopiaForgeTone.Warning : TopiaForgeTone.Success).PlainText();
                     if (model.ButtonsUnchecked)
-                        body.Label(FrontDoorText.ButtonsUnchecked, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Warning);
+                        body.Label(model.UncheckedButtonsText, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Warning);
                 }
                 else
                 {
@@ -100,9 +100,11 @@ namespace TopiaForge.ModManager
             card = null;
         }
 
+        private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
+
         private void Lost(GameObject root)
         {
-            if (layer == null || !ReferenceEquals(layer.Go, root)) return;
+            if (!Owns(root)) return;
             layer = null;
             card = null;
         }

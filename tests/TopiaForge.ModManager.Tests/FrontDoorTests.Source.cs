@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -9,9 +8,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace TopiaForge.ModManager.Tests
 {
     /// <summary>
-    /// The front door's views and coordinator run only inside the game, so the parts the harness cannot run are checked in
-    /// their source, read as C# syntax: a layer the menu scene destroyed is let go of and built again, and the one-time
-    /// notice asks the gate again and closes when its question no longer stands.
+    /// The front door's views and coordinator run only inside the game. Their rules live in <c>FrontDoorRules</c> and are
+    /// tested as behaviour; what remains is wiring, checked here in the source, read as C# syntax and compared with the exact
+    /// shape each fix needs, so that a guard inverted, a check dropped or a body emptied fails.
     /// </summary>
     internal static partial class FrontDoorTests
     {
@@ -21,23 +20,35 @@ namespace TopiaForge.ModManager.Tests
             {
                 var type = FrontDoorType(view);
                 var constructor = type.Members.OfType<ConstructorDeclarationSyntax>().Single();
-                That(SubscribesLayerLost(constructor, "+="), view + " listens for its layer being destroyed");
-                That(SubscribesLayerLost(Member(type, "Dispose"), "-="), view + " stops listening when disposed");
-                var lost = Member(type, "Lost");
-                That(lost.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(assignment =>
-                        assignment.Left is IdentifierNameSyntax { Identifier.ValueText: "layer" }
-                        && assignment.Right.IsKind(SyntaxKind.NullLiteralExpression))
-                    || lost.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call =>
-                        call.Expression is IdentifierNameSyntax { Identifier.ValueText: "Forget" }),
-                    view + " lets go of a destroyed layer, so the next Show builds a new one");
-                foreach (var method in new[] { "Hide", "Dispose" })
+                That(HasStatement(constructor, "host.LayerLost += Lost;"), view + " listens for its layer being destroyed");
+                That(HasStatement(Method(type, "Dispose"), "host.LayerLost -= Lost;"), view + " stops listening when disposed");
+                That(IsExactly(ExpressionBody(type, "Owns"), "layer != null && ReferenceEquals(layer.Go, root)"),
+                    view + " forgets only its own layer, never another destroyed canvas");
+                That(IsExactly(ExpressionBody(type, "Alive"), "layer != null && layer.Go != null"),
+                    view + " knows a destroyed layer from a live one");
+
+                var lost = (MethodDeclarationSyntax)Method(type, "Lost");
+                That(IsExactly(lost.Body!.Statements.First(), "if (!Owns(root)) return;"),
+                    view + " ignores any canvas that is not its own layer");
+                // The forgetting itself: Lost's own statements, or Forget's when Lost hands over to it.
+                var forgetting = lost.Body.Statements.Skip(1).Any(statement => IsExactly(statement, "Forget();"))
+                    ? (SyntaxNode)Method(type, "Forget")
+                    : lost;
+                That(HasStatement(forgetting, "layer = null;"), view + " lets go of the destroyed layer, so the next Show builds a new one");
+                if (view != "CornerCardView")
                 {
-                    var unguarded = Member(type, method).DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                    That(forgetting.DescendantNodes().OfType<IfStatementSyntax>().Any(statement => IsExactly(statement.Condition, "shown")
+                            && HasStatement(statement.Statement, "TopiaForgeDismissStack.Remove(this);")),
+                        view + " gives back the navigation a destroyed layer held");
+                }
+
+                foreach (var name in new[] { "Hide", "Dispose" })
+                {
+                    var unguarded = Method(type, name).DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                         .Where(access => access.Name.Identifier.ValueText == "Go")
-                        .Where(access => !access.Ancestors().OfType<IfStatementSyntax>().Any(guard =>
-                            guard.Condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
-                                .Any(name => name.Identifier.ValueText == "Alive")));
-                    That(!unguarded.Any(), view + "." + method + " never touches a layer that may be destroyed");
+                        .Where(access => !access.Ancestors().OfType<IfStatementSyntax>().Any(statement =>
+                            IsExactly(statement.Condition, "Alive") && statement.Statement.Span.Contains(access.Span)));
+                    That(!unguarded.Any(), view + "." + name + " touches its layer only under if (Alive)");
                 }
             }
         }
@@ -45,24 +56,51 @@ namespace TopiaForge.ModManager.Tests
         private static void TheNoticeAsksAgainAndClosesWhenItsQuestionGoes()
         {
             var coordinator = FrontDoorType("MenuFrontDoor");
-            var body = Member(coordinator, "StartAfterNotice").DescendantNodes().OfType<InvocationExpressionSyntax>().ToList();
-            var ask = body.FindIndex(call => Named(call, "Ask"));
-            var run = body.FindIndex(call => Named(call, "RunNative"));
-            That(ask >= 0 && run > ask, "the notice's Start asks the gate again before anything starts");
+            var statements = ((MethodDeclarationSyntax)Method(coordinator, "StartAfterNotice")).Body!.Statements.ToList();
+            var ask = statements.FindIndex(statement => IsExactly(statement, "var verdict = Ask(entry, fromFrontDoor: true);"));
+            var run = statements.FindIndex(statement => IsExactly(statement, "RunNative(entry);"));
+            var refuse = statements.FindIndex(statement => statement is IfStatementSyntax check
+                && IsExactly(check.Condition, "verdict.Kind == NativeModeVerdictKind.Refuse")
+                && check.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>().Any());
+            That(ask >= 0 && refuse > ask && run > refuse,
+                "the notice's Start asks the gate again and returns on a refusal before anything starts");
 
-            var update = Member(coordinator, "Update");
-            var curtain = update.DescendantNodes().OfType<IfStatementSyntax>()
-                .First(statement => statement.Condition.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>()
-                    .Any(call => Named(call, "TrackStart")));
-            That(ClosesNotice(curtain.Statement), "the notice closes when a game starts under it");
-            That(update.DescendantNodes().OfType<IfStatementSyntax>().Any(statement =>
-                    statement.Condition.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Any(call => Named(call, "AtMenu"))
-                    && ClosesNotice(statement.Statement)),
-                "and when the menu is left");
-            That(Member(coordinator, "Render").DescendantNodes().OfType<IfStatementSyntax>().Any(statement =>
-                    statement.Condition.ToString().Contains("FrontDoorSurface.Waiting", StringComparison.Ordinal)
-                    && ClosesNotice(statement.Statement)),
-                "and when the player is now waiting in someone else's game");
+            var update = ((MethodDeclarationSyntax)Method(coordinator, "Update")).Body!.Statements;
+            That(IsExactly(update.First(), "var starting = TrackStart(out var title, out var world, out var phase);")
+                    && update.Any(statement => IsExactly(statement, "var atMenu = AtMenu();")),
+                "each frame knows whether a game starts and whether the menu is up");
+            That(IsExactly(update.Last(), "if (FrontDoorRules.NoticeMustClose(starting, atMenu, surface)) notice.Close();"),
+                "each frame, one rule closes the notice once its question no longer stands");
+            That(HasStatement(Method(coordinator, "Render"), "surface = model.Surface;"), "the rule reads the surface just drawn");
+        }
+
+        private static void DisposeRemovesTheGuardWhateverTheViewsDo()
+        {
+            var dispose = ((MethodDeclarationSyntax)Method(FrontDoorType("MenuFrontDoor"), "Dispose")).Body!.Statements;
+            That(dispose.Count == 1 && dispose[0] is TryStatementSyntax attempt && attempt.Finally != null
+                    && attempt.Finally.Block.Statements.Any(statement => IsExactly(statement, "nativeMenu?.Dispose();")),
+                "the guard's patches come off in a finally, whatever the views throw");
+        }
+
+        private static void CancelGoesThroughTheRule()
+        {
+            var cancel = Method(FrontDoorType("MenuFrontDoor"), "CancelStartAsync");
+            That(cancel.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(variable => variable.Identifier.ValueText == "action"
+                    && variable.Initializer != null && IsExactly(variable.Initializer.Value,
+                        "FrontDoorRules.Cancel(snapshot?.Phase ?? WorldSessionPhase.Idle, session != null, plugin.StartupGamePending)")),
+                "Cancel asks the rule what to do");
+            That(cancel.DescendantNodes().OfType<SwitchSectionSyntax>().Any(section =>
+                    section.Labels.Any(label => label.ToString().Contains("CurtainCancelAction.StopSession", StringComparison.Ordinal))
+                    && section.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call => IsExactly(call, "session!.StopAsync()"))),
+                "a starting session is stopped through its own handle");
+            // After the success return, the failure path itself must both tell the player and free Cancel again.
+            var body = ((MethodDeclarationSyntax)cancel).Body!.Statements.ToList();
+            var succeeded = body.FindIndex(statement => IsExactly(statement, "if (refusal == null) return;"));
+            var failurePath = body.Skip(succeeded + 1).ToList();
+            That(succeeded >= 0 && failurePath.Any(statement => IsExactly(statement, "curtain.AllowCancel();"))
+                    && failurePath.Any(statement => IsExactly(statement,
+                        "TopiaForgeToasts.ShowPlain(FrontDoorText.CancelFailed, TopiaForgeTone.Warning, 5f);")),
+                "a refused or failed Cancel says so and can be pressed again");
         }
 
         private static TypeDeclarationSyntax FrontDoorType(string name)
@@ -78,28 +116,36 @@ namespace TopiaForge.ModManager.Tests
             return parts[0].WithMembers(SyntaxFactory.List(parts.SelectMany(part => part.Members)));
         }
 
-        private static MemberDeclarationSyntax Member(TypeDeclarationSyntax type, string name)
+        private static MemberDeclarationSyntax Method(TypeDeclarationSyntax type, string name)
         {
             var found = type.Members.OfType<MethodDeclarationSyntax>().Where(method => method.Identifier.ValueText == name).ToArray();
             if (found.Length != 1) throw new InvalidOperationException(type.Identifier.ValueText + " must declare " + name + " once.");
             return found[0];
         }
 
-        private static bool SubscribesLayerLost(SyntaxNode code, string direction) =>
-            code.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(assignment =>
-                assignment.OperatorToken.ValueText == direction
-                && assignment.Left is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "LayerLost" });
-
-        private static bool Named(InvocationExpressionSyntax call, string name) => call.Expression switch
+        /// <summary>The expression a method or property named <paramref name="name"/> returns with <c>=&gt;</c>.</summary>
+        private static ExpressionSyntax ExpressionBody(TypeDeclarationSyntax type, string name)
         {
-            IdentifierNameSyntax identifier => identifier.Identifier.ValueText == name,
-            MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText == name,
-            _ => false,
-        };
+            var arrow = type.Members.Select(member => member switch
+            {
+                MethodDeclarationSyntax method when method.Identifier.ValueText == name => method.ExpressionBody,
+                PropertyDeclarationSyntax property when property.Identifier.ValueText == name => property.ExpressionBody,
+                _ => null,
+            }).SingleOrDefault(body => body != null);
+            return arrow?.Expression ?? throw new InvalidOperationException(type.Identifier.ValueText + "." + name + " must be => bodied.");
+        }
 
-        private static bool ClosesNotice(SyntaxNode code) =>
-            code.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Any(call =>
-                call.Expression is MemberAccessExpressionSyntax access && access.Name.Identifier.ValueText == "Close"
-                && access.Expression is IdentifierNameSyntax { Identifier.ValueText: "notice" });
+        private static bool HasStatement(SyntaxNode code, string expected) =>
+            code.DescendantNodesAndSelf().OfType<StatementSyntax>().Any(statement => IsExactly(statement, expected));
+
+        /// <summary>Whether the code is exactly <paramref name="expected"/>, whatever its layout, spacing or comments.</summary>
+        private static bool IsExactly(SyntaxNode code, string expected)
+        {
+            var parsed = code is StatementSyntax ? (SyntaxNode)SyntaxFactory.ParseStatement(expected) : SyntaxFactory.ParseExpression(expected);
+            return Canonical(code) == Canonical(parsed);
+        }
+
+        private static string Canonical(SyntaxNode node) =>
+            string.Concat(node.DescendantTokens().Select(token => token.ValueText));
     }
 }

@@ -44,6 +44,12 @@ namespace TopiaForge.ModManager.Tests
             StartupGameStaysPendingUntilItsDispatchEnds();
             ViewsLetGoOfALayerTheSceneDestroyed();
             TheNoticeAsksAgainAndClosesWhenItsQuestionGoes();
+            DisposeRemovesTheGuardWhateverTheViewsDo();
+            CancelGoesThroughTheRule();
+            CancelStopsAStartingSessionThroughItsHandle();
+            StartupPendingNeedsAGameAndAnArmedOrRunningDispatch();
+            CurtainShowsForStartsAndNeverWhileWaiting();
+            NoticeClosesWhenItsQuestionGoes();
             Console.WriteLine("FrontDoorTests passed.");
         }
 

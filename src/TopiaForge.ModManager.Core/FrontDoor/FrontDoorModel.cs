@@ -69,10 +69,13 @@ namespace TopiaForge.ModManager.Core
         public bool DeclaresGames { get; set; }
 
         /// <summary>
-        /// The guard covers all three of Robotopia's own modes on this build. Without it, the front door cannot start them and
-        /// the game's own buttons start them unchecked.
+        /// How many of Robotopia's three own modes the guard covers on this build. Short of all three, the front door cannot
+        /// start them, and the game's own buttons the guard misses start them unchecked.
         /// </summary>
-        public bool NativeModesGuarded { get; set; } = true;
+        public int GuardedModes { get; set; } = 3;
+
+        /// <summary>The guard covers all three of Robotopia's own modes.</summary>
+        public bool NativeModesGuarded => GuardedModes >= 3;
 
         /// <summary>A launcher started this game, so it owed the game a save-copy record.</summary>
         public bool StartedByLauncher { get; set; }
@@ -169,10 +172,14 @@ namespace TopiaForge.ModManager.Core
         public string CornerSentence => FrontDoorText.CornerSentence(Facts.Decision);
 
         /// <summary>
-        /// The corner card warns that the game's own buttons start Robotopia's own modes unchecked: the guard is missing on
-        /// this build and the profile's mods change those modes.
+        /// The corner card's warning that some or all of the game's own buttons start Robotopia's own modes unchecked, for a
+        /// profile whose mods change them; empty when every button is checked or nothing is at stake.
         /// </summary>
-        public bool ButtonsUnchecked => !Facts.NativeModesGuarded && Facts.Decision.Effect == NativeModesEffect.Modified;
+        public string UncheckedButtonsText => Facts.Decision.Effect == NativeModesEffect.Modified
+            ? FrontDoorText.ButtonsUnchecked(Facts.GuardedModes)
+            : string.Empty;
+
+        public bool ButtonsUnchecked => UncheckedButtonsText.Length != 0;
         public string SaveLine => FrontDoorText.SaveLine(Facts.SaveCopy, Facts.StartedByLauncher, Facts.NowLocal, Facts.ToLocal);
         public string WaitingLine => Facts.WaitingLine.Length != 0 ? Facts.WaitingLine : FrontDoorText.WaitingFallback;
         public string LoadingText => FrontDoorText.FindingGames(Facts.LoadedModCount);
@@ -235,12 +242,12 @@ namespace TopiaForge.ModManager.Core
                 NativeModesEffect.Modified => FrontDoorText.ChangedBy(decision.Reasons.Count),
                 _ => FrontDoorText.PlaysAsNormal,
             };
-            return new FrontDoorNativeGroup(decision.Effect, chip,
-                decision.AllowsNativeModes && !startable
-                    ? FrontDoorText.NativeModesUnavailable
-                    : FrontDoorText.GroupCaption(decision, facts.Games.Count != 0, saveLine),
-                showModes: startable,
-                showRestart: !decision.AllowsNativeModes && facts.CanRestartWithoutMods,
+            var caption = decision.AllowsNativeModes && !startable
+                ? FrontDoorText.NativeModesUnavailable(facts.CanRestartWithoutMods)
+                : FrontDoorText.GroupCaption(decision, facts.Games.Count != 0, saveLine);
+            // Restart without mods is the way out whenever the front door cannot start Robotopia's own modes.
+            var showRestart = !startable && facts.CanRestartWithoutMods;
+            return new FrontDoorNativeGroup(decision.Effect, chip, caption, showModes: startable, showRestart: showRestart,
                 saveAtRisk: decision.Effect == NativeModesEffect.Modified && FrontDoorText.SaveAtRisk(facts.SaveCopy));
         }
 

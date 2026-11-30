@@ -39,6 +39,8 @@ namespace TopiaForge.ModManager
         private string sceneName = string.Empty;
         private bool dirty = true;
         private bool curtainActive;
+        private bool cancelledByPlayer;
+        private FrontDoorSurface surface = FrontDoorSurface.Tag;
         private bool censusLogged;
         private int seenSequence = -1;
         private bool seenAvailable;
@@ -108,28 +110,31 @@ namespace TopiaForge.ModManager
 
         public void Update()
         {
-            if (TrackStart(out var title, out var world, out var phase))
+            var starting = TrackStart(out var title, out var world, out var phase);
+            var atMenu = AtMenu();
+            if (starting)
             {
-                // The notice's question no longer stands while a game starts.
-                notice.Close();
                 frontDoor.Hide();
                 cornerCard.Hide();
                 curtain.Show(title, world, plugin.LoadedManifests.Count, phase);
-                return;
             }
-
-            curtain.Hide();
-            if (!AtMenu())
+            else
             {
-                notice.Close();
-                frontDoor.Hide();
-                cornerCard.Hide();
-                return;
+                curtain.Hide();
+                if (!atMenu)
+                {
+                    frontDoor.Hide();
+                    cornerCard.Hide();
+                }
+                else if (Changed())
+                {
+                    dirty = false;
+                    Render();
+                }
             }
 
-            if (!Changed()) return;
-            dirty = false;
-            Render();
+            // One rule says when the notice's question no longer stands. Closing a notice that is not open costs nothing.
+            if (FrontDoorRules.NoticeMustClose(starting, atMenu, surface)) notice.Close();
         }
 
         public void Dispose()
@@ -172,7 +177,7 @@ namespace TopiaForge.ModManager
                 Games = FrontDoorGames.From(plugin.GetLaunchPreviews(), plugin.GetWorldNames()),
                 FindingGames = !plugin.WorldDiscoveryDone,
                 DeclaresGames = declaresGames,
-                NativeModesGuarded = NativeModesGuarded,
+                GuardedModes = nativeMenu?.GuardedCount ?? 0,
                 StartedByLauncher = plugin.StartedByLauncher,
                 PreferredGameId = lastPlayedTargetId ?? plugin.PreferredTargetId,
                 PreferredIsReplay = lastPlayedTargetId != null,
@@ -186,8 +191,7 @@ namespace TopiaForge.ModManager
                 CanRestartWithoutMods = plugin.StartedByLauncher,
             };
             var model = FrontDoorModel.Build(facts);
-            // Waiting in someone else's game answers the notice's question for the player.
-            if (model.Surface == FrontDoorSurface.Waiting) notice.Close();
+            surface = model.Surface;
             var showFrontDoor = (model.Surface == FrontDoorSurface.FrontDoor || model.Surface == FrontDoorSurface.Waiting) && !nativeScreenOpen;
             if (showFrontDoor) frontDoor.Show(model);
             else frontDoor.Hide();
@@ -207,7 +211,8 @@ namespace TopiaForge.ModManager
             var discovered = plugin.WorldDiscoveryDone;
             var pending = plugin.StartupGamePending;
             var startupFailure = plugin.StartupFailure;
-            if (!ReferenceEquals(startupFailure, seenStartupFailure) && startupFailure != null)
+            // A startup game the player cancelled did not fail.
+            if (!ReferenceEquals(startupFailure, seenStartupFailure) && startupFailure != null && !cancelledByPlayer)
             {
                 // A startup game that failed shows its reason on its card, as a failed PLAY does, until the next PLAY.
                 failedTargetId = startupFailure.TargetId;
@@ -245,18 +250,8 @@ namespace TopiaForge.ModManager
             var snapshot = plugin.GetSessionService()?.Current;
             phase = snapshot?.Phase ?? WorldSessionPhase.Idle;
             if (phase == WorldSessionPhase.Running && snapshot?.Session != null) lastPlayedTargetId = snapshot.Session.TargetId;
-            var starting = phase == WorldSessionPhase.Preparing || phase == WorldSessionPhase.LoadingWorld
-                || phase == WorldSessionPhase.StartingMode;
-            var startupPending = plugin.StartupGamePending;
-            if (overlay.WaitingInSomeoneElsesGame)
-            {
-                curtainActive = false;
-                curtainNamed = false;
-                return false;
-            }
-
-            if (!curtainActive) curtainActive = (starting && AtMenu()) || startupPending;
-            if (curtainActive && !starting && !startupPending) curtainActive = false;
+            curtainActive = FrontDoorRules.CurtainShows(curtainActive, overlay.WaitingInSomeoneElsesGame,
+                FrontDoorRules.IsStarting(phase), AtMenu(), plugin.StartupGamePending);
             if (!curtainActive)
             {
                 curtainNamed = false;
@@ -300,14 +295,58 @@ namespace TopiaForge.ModManager
         {
             failedTargetId = null;
             failureText = string.Empty;
+            cancelledByPlayer = false;
             var (ok, message) = await plugin.LaunchTarget(game.Id);
-            if (ok) return;
+            dirty = true;
+            // A start the player cancelled on the curtain did not fail.
+            if (ok || cancelledByPlayer) return;
             failedTargetId = game.Id;
             failureText = message;
-            dirty = true;
         }
 
-        private void CancelStart() => _ = plugin.ReturnToMainMenu();
+        private void CancelStart() => _ = CancelStartAsync();
+
+        /// <summary>
+        /// Cancel on the curtain. A starting session is stopped through its own handle; a startup game that has not left Idle
+        /// is cleared through the main menu. A refusal or failure says so and lets Cancel be pressed again.
+        /// </summary>
+        private async System.Threading.Tasks.Task CancelStartAsync()
+        {
+            var snapshot = plugin.GetSessionService()?.Current;
+            var session = snapshot?.Session;
+            var action = FrontDoorRules.Cancel(snapshot?.Phase ?? WorldSessionPhase.Idle, session != null, plugin.StartupGamePending);
+            string? refusal;
+            try
+            {
+                switch (action)
+                {
+                    case CurtainCancelAction.StopSession:
+                        cancelledByPlayer = true;
+                        var stopped = await session!.StopAsync();
+                        refusal = stopped.Succeeded ? null : stopped.ErrorMessage;
+                        break;
+                    case CurtainCancelAction.ClearStartup:
+                        cancelledByPlayer = true;
+                        var (ok, message) = await plugin.ReturnToMainMenu();
+                        refusal = ok ? null : message;
+                        break;
+                    default:
+                        // Nothing is starting any more; the curtain goes on its own, and Cancel stays available meanwhile.
+                        curtain.AllowCancel();
+                        return;
+                }
+            }
+            catch (Exception error)
+            {
+                refusal = error.Message;
+            }
+
+            if (refusal == null) return;
+            cancelledByPlayer = false;
+            logger.Warn("Cancel on the launch curtain did not take effect: " + refusal);
+            TopiaForgeToasts.ShowPlain(FrontDoorText.CancelFailed, TopiaForgeTone.Warning, 5f);
+            curtain.AllowCancel();
+        }
 
         private void ConfirmQuit() =>
             host.Modal.Confirm(FrontDoorText.QuitTitle, FrontDoorText.QuitBody, FrontDoorText.Quit, () =>

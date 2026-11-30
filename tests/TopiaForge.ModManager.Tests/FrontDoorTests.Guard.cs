@@ -31,27 +31,51 @@ namespace TopiaForge.ModManager.Tests
             var guarded = Model(new FrontDoorFacts(modded) { LoadedModCount = 1, Games = Games(1) });
             That(guarded.NativeGroup.ShowModes && !guarded.ButtonsUnchecked, "a guarded build offers the modes on the front door");
 
-            var unguarded = Model(new FrontDoorFacts(modded) { LoadedModCount = 1, Games = Games(1), NativeModesGuarded = false });
-            That(!unguarded.NativeGroup.ShowModes && unguarded.NativeGroup.Caption == FrontDoorText.NativeModesUnavailable,
-                "without the guard, the front door offers none of Robotopia's own modes and says why");
-            var normal = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 1, Games = Games(1), NativeModesGuarded = false });
+            foreach (var guardedModes in new[] { 0, 2 })
+            {
+                var unguarded = Model(new FrontDoorFacts(modded) { LoadedModCount = 1, Games = Games(1), GuardedModes = guardedModes });
+                That(!unguarded.NativeGroup.ShowModes && !unguarded.NativeGroup.ShowRestart
+                        && unguarded.NativeGroup.Caption == FrontDoorText.NativeModesUnavailable(false),
+                    "short of the full guard (" + guardedModes + " of 3), the front door offers none of Robotopia's own modes and says why");
+                var restartable = Model(new FrontDoorFacts(modded)
+                {
+                    LoadedModCount = 1,
+                    Games = Games(1),
+                    GuardedModes = guardedModes,
+                    CanRestartWithoutMods = true,
+                });
+                That(restartable.NativeGroup.ShowRestart && restartable.NativeGroup.Caption == FrontDoorText.NativeModesUnavailable(true),
+                    "with Restart without mods on offer, that button is the way out and the line says less");
+            }
+
+            That(FrontDoorText.NativeModesUnavailable(false).EndsWith("quit and choose Launch Safe in TopiaForge.", StringComparison.Ordinal)
+                    && FrontDoorText.RestartElsewhere.EndsWith("quit and choose Launch Safe in TopiaForge.", StringComparison.Ordinal),
+                "the way out by hand uses the launcher's own words, as the other line does");
+            var normal = Model(new FrontDoorFacts(Decision()) { LoadedModCount = 1, Games = Games(1), GuardedModes = 0 });
             That(!normal.NativeGroup.ShowModes && !normal.ButtonsUnchecked,
                 "not even modes that play as normal: the front door could not start them");
 
-            var corner = Model(new FrontDoorFacts(modded) { LoadedModCount = 1, NativeModesGuarded = false });
-            That(corner.Surface == FrontDoorSurface.CornerCard && corner.ButtonsUnchecked,
-                "the corner card warns that the game's own buttons start modded modes unchecked");
-            That(!Model(new FrontDoorFacts(Decision()) { LoadedModCount = 1, NativeModesGuarded = false }).ButtonsUnchecked,
+            var none = Model(new FrontDoorFacts(modded) { LoadedModCount = 1, GuardedModes = 0 });
+            That(none.Surface == FrontDoorSurface.CornerCard && none.ButtonsUnchecked
+                    && none.UncheckedButtonsText == FrontDoorText.ButtonsUnchecked(0) && none.UncheckedButtonsText.Contains("so they start", StringComparison.Ordinal),
+                "with no button checked, the corner card says the game's buttons start modded modes unchecked");
+            var some = Model(new FrontDoorFacts(modded) { LoadedModCount = 1, GuardedModes = 2 });
+            That(some.ButtonsUnchecked && some.UncheckedButtonsText.Contains("can't check every one", StringComparison.Ordinal)
+                    && some.UncheckedButtonsText.Contains("some may start", StringComparison.Ordinal),
+                "with one button unchecked, it says only some may start them without asking");
+            That(FrontDoorText.ButtonsUnchecked(3).Length == 0 && !Model(new FrontDoorFacts(modded) { LoadedModCount = 1 }).ButtonsUnchecked,
+                "with every button checked there is nothing to warn about");
+            That(!Model(new FrontDoorFacts(Decision()) { LoadedModCount = 1, GuardedModes = 0 }).ButtonsUnchecked,
                 "modes that play as normal need no warning");
 
             var off = Model(new FrontDoorFacts(Decision(("x.siege", "Clockwork Siege", "unsupported")))
             {
                 LoadedModCount = 1,
-                NativeModesGuarded = false,
+                GuardedModes = 0,
                 CanRestartWithoutMods = true,
             });
             That(off.Surface == FrontDoorSurface.FrontDoor && !off.NativeGroup.ShowModes && off.NativeGroup.ShowRestart
-                    && off.NativeGroup.Caption != FrontDoorText.NativeModesUnavailable,
+                    && off.NativeGroup.Caption != FrontDoorText.NativeModesUnavailable(true),
                 "a profile that turns the modes off still gets the front door, with Restart without mods, guard or not");
         }
 
@@ -175,8 +199,9 @@ namespace TopiaForge.ModManager.Tests
         {
             var members = PluginMembers();
             var pending = members.OfType<PropertyDeclarationSyntax>().Single(property => property.Identifier.ValueText == "StartupGamePending");
-            That(PluginSourceSyntax.Mentions(pending, "pendingStartupLaunch") && PluginSourceSyntax.Mentions(pending, "startupGameDispatching"),
-                "the startup game is pending while it is armed or its dispatch runs");
+            That(pending.ExpressionBody != null && IsExactly(pending.ExpressionBody.Expression,
+                    "FrontDoorRules.StartupPending(pendingStartupLaunch, startupGameDispatching, StartupCommandStartsAGame)"),
+                "the startup game is pending by the tested rule: armed or dispatching, and a game");
 
             var update = Method(members, "UpdatePendingWorldLaunch");
             var statements = update.Body!.Statements;

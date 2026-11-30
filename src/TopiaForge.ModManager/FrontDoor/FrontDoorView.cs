@@ -90,9 +90,12 @@ namespace TopiaForge.ModManager
             panel = null;
         }
 
+        private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
+
         private void Lost(GameObject root)
         {
-            if (layer != null && ReferenceEquals(layer.Go, root)) Forget();
+            if (!Owns(root)) return;
+            Forget();
         }
 
         /// <summary>Lets go of a layer the scene destroyed, so the next Show builds a new one.</summary>

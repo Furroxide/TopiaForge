@@ -47,6 +47,9 @@ namespace TopiaForge.ModManager
         /// <summary>The guard covers all three of Robotopia's own modes.</summary>
         internal bool GuardsEveryMode { get; private set; }
 
+        /// <summary>How many of Robotopia's three own modes the guard covers on this build.</summary>
+        internal int GuardedCount => starts.Count;
+
         /// <summary>The guard covers <paramref name="entry"/>, so the front door can start it and the game's button asks first.</summary>
         internal bool Guards(NativeModeEntry entry) => starts.ContainsKey(entry);
 
