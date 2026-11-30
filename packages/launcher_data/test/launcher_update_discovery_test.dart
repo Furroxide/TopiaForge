@@ -50,6 +50,113 @@ void main() {
     );
   });
 
+  test('GitHub casing and the unsigned RC1 demo do not block RC2', () async {
+    await _publishFixture(
+      transport,
+      key,
+      version: '0.2.0-rc.2',
+      gitHubRepository: 'Furroxide/topiaforge',
+      windowsOnly: true,
+      includeManualDemo: true,
+    );
+    final repository = LocalLauncherUpdateRepository(
+      dataRoot: root.path,
+      transport: transport,
+      trustStore: LauncherUpdateTrustStore([key.publicKey]),
+    );
+    addTearDown(repository.dispose);
+
+    final status = await repository.checkForUpdate(
+      currentVersion: '0.2.0-rc.1',
+      channel: LauncherUpdateChannel.beta,
+    );
+
+    expect(status.phase, LauncherUpdatePhase.available);
+    expect(status.candidate?.version, '0.2.0-rc.2');
+    expect(status.candidate?.platforms.keys, ['windows-x64']);
+  });
+
+  test('a release that lists only one signing asset fails closed', () async {
+    await _publishFixture(
+      transport,
+      key,
+      version: '0.2.0-rc.2',
+      listSignature: false,
+    );
+    final repository = LocalLauncherUpdateRepository(
+      dataRoot: root.path,
+      transport: transport,
+      trustStore: LauncherUpdateTrustStore([key.publicKey]),
+    );
+    addTearDown(repository.dispose);
+
+    final status = await repository.checkForUpdate(
+      currentVersion: '0.2.0-rc.1',
+      channel: LauncherUpdateChannel.beta,
+    );
+
+    expect(status.phase, LauncherUpdatePhase.failed);
+    expect(status.message, contains('missing topiaforge-update-v1.json.sig'));
+  });
+
+  test('Windows-only update is skipped for an installed Linux build', () async {
+    await _publishFixture(
+      transport,
+      key,
+      version: '0.2.0-rc.2',
+      windowsOnly: true,
+    );
+    final repository = LocalLauncherUpdateRepository(
+      dataRoot: root.path,
+      transport: transport,
+      trustStore: LauncherUpdateTrustStore([key.publicKey]),
+      installation: LauncherInstallationLayout(
+        platformId: 'linux-x64',
+        installLayout: 'portable-root',
+        targetRoot: root.path,
+        launcherRelativePath: 'launcher/topiaforge_launcher',
+        helperRelativePaths: const ['topiaforge'],
+        helperExecutableName: 'topiaforge-update-helper',
+      ),
+    );
+    addTearDown(repository.dispose);
+
+    final status = await repository.checkForUpdate(
+      currentVersion: '0.2.0-rc.1',
+      channel: LauncherUpdateChannel.beta,
+    );
+
+    expect(status.phase, LauncherUpdatePhase.current);
+    expect(status.candidate, isNull);
+  });
+
+  test('artifact filename casing still has to match the signed URL', () async {
+    await _publishFixture(
+      transport,
+      key,
+      version: '0.2.0-rc.2',
+      gitHubRepository: 'Furroxide/TopiaForge',
+      alterArtifactFilename: true,
+    );
+    final repository = LocalLauncherUpdateRepository(
+      dataRoot: root.path,
+      transport: transport,
+      trustStore: LauncherUpdateTrustStore([key.publicKey]),
+    );
+    addTearDown(repository.dispose);
+
+    final status = await repository.checkForUpdate(
+      currentVersion: '0.2.0-rc.1',
+      channel: LauncherUpdateChannel.beta,
+    );
+
+    expect(status.phase, LauncherUpdatePhase.failed);
+    expect(
+      status.message,
+      contains('does not match TopiaForge-windows-x64.zip'),
+    );
+  });
+
   test(
     'stable channel ignores prereleases without fetching their payload',
     () async {
@@ -176,9 +283,30 @@ Future<void> _publishFixture(
   required String version,
   String? signedTag,
   String? signedReleaseUrl,
+  String gitHubRepository = 'furroxide/TopiaForge',
+  bool windowsOnly = false,
+  bool includeManualDemo = false,
+  bool listSignature = true,
+  bool alterArtifactFilename = false,
 }) async {
   const archiveHash =
       'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  final platforms = {
+    'windows-x64': (
+      asset: 'TopiaForge-windows-x64.zip',
+      layout: 'portable-root',
+    ),
+    if (!windowsOnly) ...{
+      'linux-x64': (asset: 'TopiaForge-linux-x64.zip', layout: 'portable-root'),
+      'macos-universal': (
+        asset: 'TopiaForge-macos-universal.zip',
+        layout: 'app-bundle',
+      ),
+    },
+  };
+  Uri listedUri(String name) => Uri.parse(
+    'https://github.com/$gitHubRepository/releases/download/v$version/$name',
+  );
   final tag = 'v$version';
   final payload = utf8.encode(
     '${const JsonEncoder.withIndent('  ').convert({
@@ -191,7 +319,7 @@ Future<void> _publishFixture(
       'minimumUpdaterVersion': '0.1.0-rc.1',
       'releaseUrl': signedReleaseUrl ?? 'https://github.com/furroxide/TopiaForge/releases/tag/$tag',
       'platforms': {
-        for (final entry in const {'windows-x64': (asset: 'TopiaForge-windows-x64.zip', layout: 'portable-root'), 'linux-x64': (asset: 'TopiaForge-linux-x64.zip', layout: 'portable-root'), 'macos-universal': (asset: 'TopiaForge-macos-universal.zip', layout: 'app-bundle')}.entries) entry.key: {'assetName': entry.value.asset, 'url': _assetUri(version, entry.value.asset).toString(), 'sha256': archiveHash, 'size': 4096, 'entryCount': 10, 'expandedSize': 8192, 'installLayout': entry.value.layout},
+        for (final entry in platforms.entries) entry.key: {'assetName': entry.value.asset, 'url': _assetUri(version, entry.value.asset).toString(), 'sha256': archiveHash, 'size': 4096, 'entryCount': 10, 'expandedSize': 8192, 'installLayout': entry.value.layout},
       },
     })}\n',
   );
@@ -199,28 +327,23 @@ Future<void> _publishFixture(
   final assets = [
     {
       'name': 'topiaforge-update-v1.json',
-      'browser_download_url': _assetUri(
-        version,
-        'topiaforge-update-v1.json',
-      ).toString(),
+      'browser_download_url': listedUri('topiaforge-update-v1.json').toString(),
       'size': payload.length,
     },
-    {
-      'name': 'topiaforge-update-v1.json.sig',
-      'browser_download_url': _assetUri(
-        version,
-        'topiaforge-update-v1.json.sig',
-      ).toString(),
-      'size': signature.length,
-    },
-    for (final name in const [
-      'TopiaForge-windows-x64.zip',
-      'TopiaForge-linux-x64.zip',
-      'TopiaForge-macos-universal.zip',
-    ])
+    if (listSignature)
       {
-        'name': name,
-        'browser_download_url': _assetUri(version, name).toString(),
+        'name': 'topiaforge-update-v1.json.sig',
+        'browser_download_url': listedUri(
+          'topiaforge-update-v1.json.sig',
+        ).toString(),
+        'size': signature.length,
+      },
+    for (final platform in platforms.values)
+      {
+        'name': platform.asset,
+        'browser_download_url': listedUri(
+          alterArtifactFilename ? platform.asset.toLowerCase() : platform.asset,
+        ).toString(),
         'size': 4096,
       },
   ];
@@ -229,10 +352,19 @@ Future<void> _publishFixture(
     ..[LocalLauncherUpdateRepository.releasesApi] = Uint8List.fromList(
       utf8.encode(
         jsonEncode([
+          if (includeManualDemo)
+            {
+              'tag_name': 'v0.2.0-rc.1-internal-demo',
+              'html_url':
+                  'https://github.com/Furroxide/TopiaForge/releases/tag/v0.2.0-rc.1-internal-demo',
+              'draft': false,
+              'prerelease': true,
+              'assets': [],
+            },
           {
             'tag_name': tag,
             'html_url':
-                'https://github.com/furroxide/TopiaForge/releases/tag/$tag',
+                'https://github.com/$gitHubRepository/releases/tag/$tag',
             'draft': false,
             'prerelease': true,
             'assets': assets,
@@ -240,11 +372,10 @@ Future<void> _publishFixture(
         ]),
       ),
     )
-    ..[_assetUri(version, 'topiaforge-update-v1.json')] = Uint8List.fromList(
-      payload,
-    )
-    ..[_assetUri(version, 'topiaforge-update-v1.json.sig')] =
-        Uint8List.fromList(signature);
+    ..[listedUri('topiaforge-update-v1.json')] = Uint8List.fromList(payload)
+    ..[listedUri('topiaforge-update-v1.json.sig')] = Uint8List.fromList(
+      signature,
+    );
   transport.fetched.clear();
 }
 

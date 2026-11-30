@@ -1,5 +1,8 @@
 part of '../local_launcher_update_repository.dart';
 
+const _updatePayloadName = 'topiaforge-update-v1.json';
+const _updateSignatureName = 'topiaforge-update-v1.json.sig';
+
 final class _GitHubAsset {
   const _GitHubAsset({
     required this.name,
@@ -29,9 +32,33 @@ final class _GitHubRelease {
   final bool prerelease;
   final Map<String, _GitHubAsset> assets;
 
-  _GitHubAsset asset(String name) =>
-      assets[name] ??
-      (throw FormatException('GitHub release is missing $name.'));
+  bool get hasUpdateMetadata =>
+      assets.containsKey(_updatePayloadName) ||
+      assets.containsKey(_updateSignatureName);
+
+  _GitHubAsset asset(String name) {
+    final asset = assets[name];
+    if (asset == null) {
+      throw FormatException('GitHub release is missing $name.');
+    }
+    final expected = Uri(
+      scheme: 'https',
+      host: 'github.com',
+      pathSegments: [
+        'furroxide',
+        'TopiaForge',
+        'releases',
+        'download',
+        tag,
+        name,
+      ],
+    );
+    if (canonicalizeTopiaForgeUpdateUrl(asset.url.toString()) !=
+        expected.toString()) {
+      throw FormatException('GitHub asset URL does not match $name.');
+    }
+    return asset;
+  }
 }
 
 List<_GitHubRelease> _decodeReleaseList(List<int> bytes) {
@@ -53,7 +80,7 @@ _GitHubRelease _decodeGitHubRelease(Map<String, Object?> json) {
       'https://github.com/furroxide/TopiaForge/releases/tag/$tag';
   if (tag.length > 128 ||
       !tag.startsWith('v') ||
-      htmlUrl != expectedHtml ||
+      canonicalizeTopiaForgeUpdateUrl(htmlUrl) != expectedHtml ||
       assetsJson is! List ||
       assetsJson.length > 100) {
     throw const FormatException('GitHub release record is invalid.');

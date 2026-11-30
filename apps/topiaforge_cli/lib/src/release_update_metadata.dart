@@ -64,11 +64,13 @@ final class ReleaseUpdateMetadataBuilder {
     }
   }
 
-  Future<({String payload, String signature})> build({
+  /// Computes the exact bytes used by [build]. A rehearsal may prepare these
+  /// bytes while the release catalog is blocked and the signing key is absent.
+  Future<List<int>> preparePayload({
     required String repositoryRoot,
     required String version,
     required String assetsDirectory,
-    Map<String, String>? environment,
+    bool allowUnresolvedPolicy = false,
   }) async {
     final policy = TopiaForgeReleasePolicy.load(repositoryRoot);
     final release = TopiaForgeReleaseCatalog.load(
@@ -77,6 +79,7 @@ final class ReleaseUpdateMetadataBuilder {
     final issues = await const ReleasePolicyValidator().validate(
       policy: policy,
       release: release,
+      allowUnresolvedPolicy: allowUnresolvedPolicy,
       verifyArchiveHashes: false,
     );
     if (issues.isNotEmpty) {
@@ -84,13 +87,6 @@ final class ReleaseUpdateMetadataBuilder {
         'Release policy validation failed:\n- ${issues.join('\n- ')}',
       );
     }
-    final seed = _privateSeed(environment ?? Platform.environment);
-    final key = await LauncherUpdateKeyMaterial.fromSeed(seed);
-    final trustStoreJson = _readObject(
-      File(p.join(repositoryRoot, 'release', 'update-keys.json')),
-    );
-    final trusted = LauncherUpdateTrustStore.fromJson(trustStoreJson);
-
     final assets = Directory(assetsDirectory);
     final platforms = <String, Object?>{};
     for (final platform in policy.targetPlatforms) {
@@ -133,10 +129,28 @@ final class ReleaseUpdateMetadataBuilder {
           'https://github.com/furroxide/TopiaForge/releases/tag/${release.tag}',
       'platforms': platforms,
     };
-    final payloadBytes = utf8.encode(
+    _validateUpdateSchema(repositoryRoot, payloadJson);
+    return utf8.encode(
       '${const JsonEncoder.withIndent('  ').convert(payloadJson)}\n',
     );
-    _validateUpdateSchema(repositoryRoot, payloadJson);
+  }
+
+  Future<({String payload, String signature})> build({
+    required String repositoryRoot,
+    required String version,
+    required String assetsDirectory,
+    Map<String, String>? environment,
+  }) async {
+    final payloadBytes = await preparePayload(
+      repositoryRoot: repositoryRoot,
+      version: version,
+      assetsDirectory: assetsDirectory,
+    );
+    final seed = _privateSeed(environment ?? Platform.environment);
+    final key = await LauncherUpdateKeyMaterial.fromSeed(seed);
+    final trusted = LauncherUpdateTrustStore.fromJson(
+      _readObject(File(p.join(repositoryRoot, 'release', 'update-keys.json'))),
+    );
     final signatureBytes = await key.sign(payloadBytes);
     await trusted.verify(
       payloadBytes: payloadBytes,
@@ -144,10 +158,10 @@ final class ReleaseUpdateMetadataBuilder {
     );
 
     final payloadFile = File(
-      p.join(assets.path, launcherUpdatePayloadAssetName),
+      p.join(assetsDirectory, launcherUpdatePayloadAssetName),
     );
     final signatureFile = File(
-      p.join(assets.path, launcherUpdateSignatureAssetName),
+      p.join(assetsDirectory, launcherUpdateSignatureAssetName),
     );
     _writeBytesAtomic(payloadFile, payloadBytes);
     _writeBytesAtomic(signatureFile, signatureBytes);
