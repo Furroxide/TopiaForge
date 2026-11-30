@@ -10,7 +10,8 @@ const _gameDataFolder = 'Tomato Cake/robotopia';
 /// by file name only; its contents are never parsed. Nothing else in the
 /// game's per-user folder is ever read, copied or moved: it also holds the
 /// player's sign-in (`robo_token.json`), analytics and crash state (`PostHog`,
-/// `Sentry`, `SentryNative`) and logs (`*.log`).
+/// `Sentry`, `SentryNative`) and logs (`*.log`). The launcher lists the
+/// folder's names only to remove its own leftovers, by their exact names.
 final class GameSaveLocation {
   /// The save in [folder]; tests pass a temporary folder.
   const GameSaveLocation(String this.folder, {this.verified = true});

@@ -94,6 +94,7 @@ final class GameSaveCopies {
     }
     try {
       return await _whileLocked(folder, () async {
+        _sweep(save);
         final index = await _readForChange();
         final (copy, added) = await _keep(
           index,
@@ -235,6 +236,7 @@ final class GameSaveCopies {
     }
     try {
       return await _whileLocked(folder, () async {
+        _sweep(save);
         final index = await _readForChange();
         await _settle(index, index.pending.toList());
         final chosen = index.copies.where((copy) => copy.file == copyId);
@@ -326,6 +328,13 @@ final class GameSaveCopies {
   }
 
   File _fileOf(_CopyEntry entry) => File(p.join(folder.path, entry.file));
+
+  /// Removes what an earlier copy or restore that stopped part way left:
+  /// only this launcher's own files, by their exact names.
+  void _sweep(File save) {
+    _sweepStale(folder, _staleIncoming);
+    _sweepStale(save.parent, _staleRestore);
+  }
 
   Future<bool> _holds(_CopyEntry entry) async {
     try {

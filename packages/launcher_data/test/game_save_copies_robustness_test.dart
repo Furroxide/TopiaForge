@@ -105,6 +105,104 @@ void main() {
     expect((await fixture.copies().read()).copyFailedAt, isNull);
   });
 
+  group('leftovers', () {
+    final aged = DateTime.now().subtract(const Duration(minutes: 11));
+    File leftover(String folder, String name, {bool old = true}) {
+      final file = File(p.join(folder, name))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync('left over');
+      if (old) file.setLastModifiedSync(aged);
+      return file;
+    }
+
+    test('sweeps only its own stale files', () async {
+      fixture.writeNeighbours();
+      for (final name in GameSaveFixture.neighbours.keys) {
+        File(
+          p.joinAll([fixture.game.path, ...name.split('/')]),
+        ).setLastModifiedSync(aged);
+      }
+      fixture.save.writeAsStringSync('save');
+      final game = fixture.game.path;
+      final copiesFolder = fixture.folder;
+      final staleRestore = leftover(
+        game,
+        'player_data.json.gz.topiaforge-0123456789abcdef.tmp',
+      );
+      final staleCopy = leftover(copiesFolder, 'incoming-0123456789abcdef.tmp');
+      final kept = [
+        // Another launcher may still be writing these.
+        leftover(
+          game,
+          'player_data.json.gz.topiaforge-fedcba9876543210.tmp',
+          old: false,
+        ),
+        leftover(copiesFolder, 'incoming-fedcba9876543210.tmp', old: false),
+        // Not this launcher's names.
+        leftover(game, 'player_data.json.gz.topiaforge-other.tmp'),
+        leftover(game, 'robo_token.json.topiaforge-0123456789abcdef.tmp'),
+        leftover(copiesFolder, 'incoming-0123456789abcdef.tmp.keep'),
+      ];
+
+      expect((await protectFor(copies, 'run-1')).status, SaveCopyStatus.copied);
+      expect(staleRestore.existsSync(), isFalse);
+      expect(staleCopy.existsSync(), isFalse);
+      for (final file in kept) {
+        expect(file.existsSync(), isTrue, reason: file.path);
+      }
+      for (final name in GameSaveFixture.neighbours.keys) {
+        expect(
+          File(p.joinAll([game, ...name.split('/')])).existsSync(),
+          isTrue,
+        );
+      }
+
+      // A restore sweeps too.
+      final again = leftover(
+        game,
+        'player_data.json.gz.topiaforge-00112233445566ff.tmp',
+      );
+      final copy = (await copies.read()).copies.single;
+      expect((await copies.restore(copy.id)).restored, isTrue);
+      expect(again.existsSync(), isFalse);
+    });
+  });
+
+  test('never copies a save larger than a save can be', () async {
+    final handle = fixture.save.openSync(mode: FileMode.write);
+    try {
+      handle.truncateSync(256 * 1024 * 1024 + 1);
+    } finally {
+      handle.closeSync();
+    }
+    final result = await protectFor(copies, 'run-1');
+    expect(result.status, SaveCopyStatus.failed);
+    expect(fixture.copyFiles(), isEmpty);
+    expect(
+      Directory(fixture.folder).listSync().where(
+        (entry) => p.basename(entry.path).startsWith('incoming-'),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('never follows a save that is a link', () async {
+    final elsewhere = Directory(p.join(fixture.root.path, 'elsewhere'))
+      ..createSync();
+    File(p.join(elsewhere.path, 'secret.json')).writeAsStringSync('secret');
+    Link(fixture.save.path).createSync(elsewhere.path);
+
+    expect((await protectFor(copies, 'run-1')).status, SaveCopyStatus.failed);
+    expect(fixture.copyFiles(), isEmpty);
+    final restore = await copies.restore('save-20261130T170200Z-0123456789ab');
+    expect(restore.restored, isFalse);
+    expect(Link(fixture.save.path).targetSync(), elsewhere.path);
+    expect(
+      File(p.join(elsewhere.path, 'secret.json')).readAsStringSync(),
+      'secret',
+    );
+  });
+
   test('a failure the index cannot take still shows', () async {
     fixture.save.writeAsStringSync('save');
     File(fixture.folder)

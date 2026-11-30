@@ -92,6 +92,12 @@ Future<String> _streamSave(File source, File? target) async {
   }
   final digest = _DigestSink();
   final hashing = sha256.startChunkedConversion(digest);
+  if (await source.length() > _maxSaveBytes) {
+    throw FileSystemException(
+      'This file is larger than a Robotopia save can be.',
+      source.path,
+    );
+  }
   final input = await source.open();
   RandomAccessFile? output;
   try {
@@ -124,7 +130,7 @@ Future<String> _streamSave(File source, File? target) async {
 
 /// Replaces [save] with the bytes of [copy] in one move: the bytes go to a
 /// new file beside the save, are checked against [sha256], then take the
-/// save's name. No other file in the game's folder is opened or listed.
+/// save's name. No other file in the game's folder is opened.
 Future<void> _replaceSave(File save, File copy, String sha256) async {
   await save.parent.create(recursive: true);
   final incoming = File('${save.path}.topiaforge-${_token()}.tmp');
@@ -145,8 +151,39 @@ void _deleteQuietly(File file) {
   try {
     if (_typeOf(file) == FileSystemEntityType.file) file.deleteSync();
   } on FileSystemException {
-    // A leftover in the launcher's or the game's folder changes nothing the
-    // game reads; it is removed on a later try.
+    // A leftover changes nothing the game reads. The next copy or restore
+    // removes it once it is ten minutes old ([_sweepStale]).
+  }
+}
+
+/// A restore's file beside the save, left when it stopped part way.
+final _staleRestore = RegExp(
+  '^${RegExp.escape(GameSaveLocation.fileName)}'
+  r'\.topiaforge-[0-9a-f]{16}\.tmp$',
+);
+
+/// A copy that stopped part way, in the folder for copies.
+final _staleIncoming = RegExp(r'^incoming-[0-9a-f]{16}\.tmp$');
+
+/// Deletes this launcher's own leftovers in [folder]: regular files whose
+/// whole name matches [pattern] and that last changed over ten minutes ago,
+/// so a copy or restore another launcher is still writing keeps its file.
+/// Only the folder's names are listed; nothing else in it is opened.
+void _sweepStale(Directory folder, RegExp pattern) {
+  final cutoff = DateTime.now().subtract(const Duration(minutes: 10));
+  try {
+    if (!folder.existsSync()) return;
+    for (final entry in folder.listSync(followLinks: false)) {
+      if (entry is! File) continue;
+      if (!pattern.hasMatch(p.basename(entry.path))) continue;
+      try {
+        if (entry.lastModifiedSync().isBefore(cutoff)) entry.deleteSync();
+      } on FileSystemException {
+        // Left for the next sweep.
+      }
+    }
+  } on FileSystemException {
+    // A folder that cannot be listed is swept another time.
   }
 }
 
