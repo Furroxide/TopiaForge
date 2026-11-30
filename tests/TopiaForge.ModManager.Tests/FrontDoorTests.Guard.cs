@@ -222,6 +222,28 @@ namespace TopiaForge.ModManager.Tests
                 "a command that supersedes the startup game ends it at once");
         }
 
+        /// <summary>
+        /// Packages cancel too (a scoped lifetime ending, a package stop, a world owner stopping), so the plugin records every
+        /// startup failure; only the coordinator knows when a cancel was the player's.
+        /// </summary>
+        private static void EveryStartupFailureIsRecorded()
+        {
+            var members = PluginMembers();
+            foreach (var name in new[] { "DispatchStartupAsync", "RecordStartupFailure" })
+            {
+                foreach (var method in members.OfType<MethodDeclarationSyntax>().Where(method => method.Identifier.ValueText == name))
+                {
+                    That(!method.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(access =>
+                            access.Name.Identifier.ValueText == "Cancelled"
+                            && access.Expression.ToString().EndsWith("ModErrorCode", StringComparison.Ordinal)),
+                        name + " never drops a cancelled start as if the player had cancelled it");
+                }
+            }
+
+            That(members.OfType<MethodDeclarationSyntax>().Count(method => method.Identifier.ValueText == "RecordStartupFailure") == 1,
+                "one way to record a startup failure, with its message");
+        }
+
         private static IReadOnlyList<MemberDeclarationSyntax> PluginMembers()
         {
             var folder = Path.Combine(Program.FindRepoRoot(), "src", "TopiaForge.ModManager");

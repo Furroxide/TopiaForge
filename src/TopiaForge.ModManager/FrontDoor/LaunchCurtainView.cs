@@ -10,21 +10,27 @@ namespace TopiaForge.ModManager
     /// The launch curtain: from the menu's first frame until a game the launcher or the front door started is running, it
     /// covers Robotopia's menu, takes its input, and says what is happening. It survives the scene change into the world, and
     /// Cancel (or Back) returns to the main menu once. It keeps the game's navigation until it hides, so Back never hands the
-    /// menu back while a start is still on its way. The curtain is transient; at rest the game's identity is never covered.
+    /// menu back while a start is still on its way. When a start ends short of running outside the menu, it stays up and says
+    /// so while the game goes back to the menu. The curtain is transient; at rest the game's identity is never covered.
     /// </summary>
     internal sealed class LaunchCurtainView : ITopiaForgeDismissable
     {
         private readonly UiHost host;
         private readonly Action cancel;
         private TopiaForgeContainer? layer;
+        private TopiaForgeLabel? eyebrow;
         private TopiaForgeLabel? title;
         private TopiaForgeLabel? subtitle;
         private TopiaForgePhaseStepper? steps;
+        private TopiaForgeContainer? cancelRow;
+        private TopiaForgeLabel? cancelNote;
         private string shownTitle = string.Empty;
         private string shownWorld = string.Empty;
         private int shownStep = -1;
         private bool shown;
         private bool cancelling;
+        private bool returning;
+        private bool shownCancelled;
 
         internal LaunchCurtainView(UiHost host, Action cancel)
         {
@@ -39,13 +45,18 @@ namespace TopiaForge.ModManager
 
         TopiaForgeLayerBand ITopiaForgeDismissable.Band => TopiaForgeLayerPriority.Overlay;
 
-        // Back asks for the same Cancel as the button, once; the curtain stays on the stack until the start has stopped.
-        void ITopiaForgeDismissable.Dismiss() => Cancel();
+        // Back asks for the same Cancel as the button, once; the curtain stays on the stack until the start has stopped. On the
+        // way back to the menu there is nothing left to cancel.
+        void ITopiaForgeDismissable.Dismiss()
+        {
+            if (!returning) Cancel();
+        }
 
-        /// <summary>Shows or updates the curtain. Only a changed title, world or step touches the widgets.</summary>
+        /// <summary>Shows or updates the curtain for a start. Only a changed title, world or step touches the widgets.</summary>
         internal void Show(string gameTitle, string worldName, int loadedMods, WorldSessionPhase phase)
         {
             Build();
+            SetReturning(false);
             if (!string.Equals(gameTitle, shownTitle, StringComparison.Ordinal) || !string.Equals(worldName, shownWorld, StringComparison.Ordinal))
             {
                 shownTitle = gameTitle;
@@ -69,11 +80,26 @@ namespace TopiaForge.ModManager
                 steps!.MoveTo(step);
             }
 
-            if (shown) return;
-            shown = true;
-            cancelling = false;
-            layer!.Go.SetActive(true);
-            TopiaForgeDismissStack.Push(this, TopiaForgeInputClaim.Navigation, layer.Go, removesOnBack: false);
+            Reveal();
+        }
+
+        /// <summary>
+        /// Keeps the curtain up while the game goes back to the main menu after <paramref name="gameTitle"/> ended short of
+        /// running, saying whether the player cancelled it or it did not start. Nothing is left to cancel.
+        /// </summary>
+        internal void ShowReturning(string gameTitle, bool cancelled)
+        {
+            Build();
+            var changed = SetReturning(true);
+            if (changed || cancelled != shownCancelled || !string.Equals(gameTitle, shownTitle, StringComparison.Ordinal))
+            {
+                shownTitle = gameTitle;
+                shownCancelled = cancelled;
+                title!.SetText(gameTitle);
+                subtitle!.SetText(cancelled ? FrontDoorText.ReturningAfterCancel : FrontDoorText.ReturningAfterFailure);
+            }
+
+            Reveal();
         }
 
         internal void Hide()
@@ -102,6 +128,30 @@ namespace TopiaForge.ModManager
             cancel();
         }
 
+        private void Reveal()
+        {
+            if (shown) return;
+            shown = true;
+            cancelling = false;
+            layer!.Go.SetActive(true);
+            TopiaForgeDismissStack.Push(this, TopiaForgeInputClaim.Navigation, layer.Go, removesOnBack: false);
+        }
+
+        /// <summary>Switches between a start and the way back to the menu; returns whether it switched.</summary>
+        private bool SetReturning(bool value)
+        {
+            if (returning == value) return false;
+            returning = value;
+            eyebrow!.SetText(value ? FrontDoorText.ReturningEyebrow : FrontDoorText.Starting);
+            steps!.SetVisible(!value);
+            cancelRow!.SetVisible(!value);
+            cancelNote!.SetVisible(!value);
+            // The other mode's words are stale, so the next Show or ShowReturning writes its own.
+            shownTitle = shownWorld = string.Empty;
+            shownStep = -1;
+            return true;
+        }
+
         private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
 
         private void Lost(GameObject root)
@@ -114,11 +164,12 @@ namespace TopiaForge.ModManager
             }
 
             layer = null;
-            title = null;
-            subtitle = null;
+            eyebrow = title = subtitle = cancelNote = null;
             steps = null;
+            cancelRow = null;
             shownTitle = shownWorld = string.Empty;
             shownStep = -1;
+            returning = false;
         }
 
         private void Build()
@@ -138,15 +189,16 @@ namespace TopiaForge.ModManager
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(1040f, 560f);
-            column.Label(FrontDoorText.Starting, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Accent);
+            eyebrow = column.Label(FrontDoorText.Starting, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Accent);
             title = column.Label(string.Empty, TopiaForgeTextStyle.Banner).PlainText();
             subtitle = column.Label(string.Empty, TopiaForgeTextStyle.Body).Tone(TopiaForgeTone.Muted).PlainText();
             steps = column.PhaseStepper(FrontDoorText.ModsReady, FrontDoorText.StartingStep("the world"), FrontDoorText.StartStep("the game"));
             steps.Start();
-            var buttons = column.Row(TopiaForgeGap.Md);
-            buttons.Button(FrontDoorText.Cancel, Cancel, TopiaForgeButtonStyle.Outline).FixedWidth(200f)
+            cancelRow = column.Row(TopiaForgeGap.Md);
+            cancelRow.Button(FrontDoorText.Cancel, Cancel, TopiaForgeButtonStyle.Outline).FixedWidth(200f)
                 .FixedHeight(TopiaForgeTokens.ControlLgHeight);
-            column.Label(FrontDoorText.CurtainCancelNote, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
+            cancelNote = column.Label(FrontDoorText.CurtainCancelNote, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
+            returning = false;
 
             var tip = layer.Label(FrontDoorText.CurtainTip, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             tip.Dock(TopiaForgeCorner.Bottom, 44f);

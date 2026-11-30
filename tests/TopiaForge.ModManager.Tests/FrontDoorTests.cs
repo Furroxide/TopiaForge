@@ -50,6 +50,13 @@ namespace TopiaForge.ModManager.Tests
             StartupPendingNeedsAGameAndAnArmedOrRunningDispatch();
             CurtainShowsForStartsAndNeverWhileWaiting();
             NoticeClosesWhenItsQuestionGoes();
+            AStartThatEndsShortOfRunningFindsItsWayBack();
+            OnlyAFailureThePlayerDidNotCauseShowsOnItsCard();
+            ALeakedPressIsNeverSentToModesTheFrontDoorLacks();
+            AnEndedStartIsWiredBackToTheMenu();
+            ACancelIsNeverShownAsAFailure();
+            TheGateKnowsWhatTheFrontDoorOffers();
+            EveryStartupFailureIsRecorded();
             Console.WriteLine("FrontDoorTests passed.");
         }
 

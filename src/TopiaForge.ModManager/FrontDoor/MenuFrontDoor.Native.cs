@@ -64,6 +64,7 @@ namespace TopiaForge.ModManager
             {
                 FromFrontDoor = fromFrontDoor,
                 FrontDoorShowing = frontDoor.IsShown,
+                FrontDoorOffersModes = frontDoorOffersModes,
                 GameStarting = curtainActive || plugin.StartupGamePending,
                 WaitingInSomeoneElsesGame = overlay.WaitingInSomeoneElsesGame,
                 Consented = sessionConsent || consent.HasConsented(plugin.ProfileKey, decision),

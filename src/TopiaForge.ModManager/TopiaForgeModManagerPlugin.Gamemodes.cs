@@ -93,7 +93,7 @@ namespace TopiaForge.ModManager
                         if (!result.Succeeded)
                         {
                             managerLogger.Warn("Launcher session did not start: " + result.ErrorMessage);
-                            RecordStartupFailure(launchProfile.Plan?.TargetId, result);
+                            RecordStartupFailure(launchProfile.Plan?.TargetId, result.ErrorMessage);
                         }
                         var recoveryChanged = (startupSelection.SafeMode && !launchProfile.SafeMode)
                             || startupSelection.QuarantinedPackageId.Length != 0;
@@ -112,7 +112,7 @@ namespace TopiaForge.ModManager
                     if (!launched.Succeeded)
                     {
                         managerLogger.Warn("Remembered target did not start: " + launched.ErrorMessage);
-                        RecordStartupFailure(resolved.Request.TargetId, launched);
+                        RecordStartupFailure(resolved.Request.TargetId, launched.ErrorMessage);
                     }
                 }, requireDiscovery && !menuUnavailable);
             }

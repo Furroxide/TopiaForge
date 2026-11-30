@@ -69,9 +69,91 @@ namespace TopiaForge.ModManager.Tests
             That(IsExactly(update.First(), "var starting = TrackStart(out var title, out var world, out var phase);")
                     && update.Any(statement => IsExactly(statement, "var atMenu = AtMenu();")),
                 "each frame knows whether a game starts and whether the menu is up");
-            That(IsExactly(update.Last(), "if (FrontDoorRules.NoticeMustClose(starting, atMenu, surface)) notice.Close();"),
+            That(IsExactly(update.Last(), "if (FrontDoorRules.NoticeMustClose(covering, atMenu, surface)) notice.Close();"),
                 "each frame, one rule closes the notice once its question no longer stands");
             That(HasStatement(Method(coordinator, "Render"), "surface = model.Surface;"), "the rule reads the surface just drawn");
+        }
+
+        /// <summary>
+        /// A covered start that ends short of running outside the menu is remembered, the rule decides what follows, the way
+        /// back is asked for once with the curtain saying so, and a refused way back uncovers the game.
+        /// </summary>
+        private static void AnEndedStartIsWiredBackToTheMenu()
+        {
+            var coordinator = FrontDoorType("MenuFrontDoor");
+            var track = Method(coordinator, "TrackStart");
+            That(HasStatement(track, "var shownBefore = curtainActive;")
+                    && HasStatement(track, "curtainActive = FrontDoorRules.CurtainShows(shownBefore: shownBefore, "
+                        + "waiting: overlay.WaitingInSomeoneElsesGame, starting: FrontDoorRules.IsStarting(phase), atMenu: AtMenu(), "
+                        + "startupPending: plugin.StartupGamePending);"),
+                "the curtain's rule reads each fact by name, so no two can trade places");
+            That(track.DescendantNodes().OfType<IfStatementSyntax>().Any(statement => IsExactly(statement.Condition,
+                        "FrontDoorRules.EndedShortOfRunning(shownBefore: shownBefore, showsNow: curtainActive, phase: phase)")
+                    && HasStatement(statement.Statement, "startEnded = true;")),
+                "a covered start that ends short of running is remembered");
+
+            var update = ((MethodDeclarationSyntax)Method(coordinator, "Update")).Body!.Statements;
+            That(update.Any(statement => IsExactly(statement, "var afterStart = starting ? EndedStartAction.Nothing : AfterStart(phase, atMenu);"))
+                    && update.Any(statement => IsExactly(statement, "var covering = starting || afterStart != EndedStartAction.Nothing;"))
+                    && update.OfType<IfStatementSyntax>().Any(statement => IsExactly(statement.Condition, "covering")
+                        && HasStatement(statement.Statement, "curtain.ShowReturning(endedTitle, cancelledByPlayer);")),
+                "the curtain stays up, saying so, while the game goes back to the menu");
+
+            var after = Method(coordinator, "AfterStart");
+            That(after.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(variable => variable.Identifier.ValueText == "action"
+                    && variable.Initializer != null && IsExactly(variable.Initializer.Value, "FrontDoorRules.AfterCoveredStart(ended: startEnded, "
+                        + "waiting: overlay.WaitingInSomeoneElsesGame, phase: phase, atMenu: atMenu, returnRequested: returnRequested)")),
+                "what follows an ended start is the rule's to decide");
+            That(after.DescendantNodes().OfType<IfStatementSyntax>().Any(statement =>
+                    IsExactly(statement.Condition, "action == EndedStartAction.ReturnToMenu")
+                    && HasStatement(statement.Statement, "returnRequested = true;")
+                    && HasStatement(statement.Statement, "_ = ReturnAfterStartAsync();")),
+                "the way back is asked for once");
+
+            var back = ((MethodDeclarationSyntax)Method(coordinator, "ReturnAfterStartAsync")).Body!.Statements.ToList();
+            var returned = back.FindIndex(statement => IsExactly(statement, "if (refusal == null) return;"));
+            var refused = back.Skip(returned + 1).ToList();
+            That(Method(coordinator, "ReturnAfterStartAsync").DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Any(call => IsExactly(call, "plugin.ReturnToMainMenu()"))
+                && returned >= 0
+                && refused.Any(statement => IsExactly(statement, "TopiaForgeToasts.ShowPlain(FrontDoorText.ReturnFailed, TopiaForgeTone.Warning, 6f);"))
+                && refused.Any(statement => IsExactly(statement, "startEnded = false;"))
+                && refused.Any(statement => IsExactly(statement, "returnRequested = false;")),
+                "a refused way back says so and never keeps the player behind the curtain");
+        }
+
+        /// <summary>A start shows its failure on its card by the rule, and only Cancel marks a start as the player's doing.</summary>
+        private static void ACancelIsNeverShownAsAFailure()
+        {
+            var coordinator = FrontDoorType("MenuFrontDoor");
+            var play = ((MethodDeclarationSyntax)Method(coordinator, "PlayAsync")).Body!.Statements.ToList();
+            var reset = play.FindIndex(statement => IsExactly(statement, "cancelledByPlayer = false;"));
+            var launch = play.FindIndex(statement => IsExactly(statement, "var (ok, message) = await plugin.LaunchTarget(game.Id);"));
+            var shows = play.FindIndex(statement => IsExactly(statement,
+                "if (!FrontDoorRules.CardShowsFailure(failed: !ok, cancelledByPlayer: cancelledByPlayer)) return;"));
+            That(reset >= 0 && launch > reset && shows > launch, "PLAY starts uncancelled, and its failure shows on its card by the rule");
+
+            var sections = Method(coordinator, "CancelStartAsync").DescendantNodes().OfType<SwitchSectionSyntax>().ToList();
+            foreach (var action in new[] { "CurtainCancelAction.StopSession", "CurtainCancelAction.ClearStartup" })
+            {
+                var section = sections.Single(item => item.Labels.Any(label => label.ToString().Contains(action, StringComparison.Ordinal)));
+                That(IsExactly(section.Statements.First(), "cancelledByPlayer = true;"),
+                    action + " marks the start as cancelled by the player before it stops it");
+            }
+
+            That(Method(coordinator, "Changed").DescendantNodes().OfType<IfStatementSyntax>().Any(statement => IsExactly(statement.Condition,
+                    "!ReferenceEquals(startupFailure, seenStartupFailure) && FrontDoorRules.CardShowsFailure(failed: startupFailure != null, "
+                    + "cancelledByPlayer: cancelledByPlayer)")),
+                "a startup failure shows on its card by the same rule");
+        }
+
+        private static void TheGateKnowsWhatTheFrontDoorOffers()
+        {
+            var coordinator = FrontDoorType("MenuFrontDoor");
+            That(HasStatement(Method(coordinator, "Render"), "frontDoorOffersModes = model.NativeGroup.ShowModes;")
+                    && Method(coordinator, "Ask").DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                        .Any(assignment => IsExactly(assignment, "FrontDoorOffersModes = frontDoorOffersModes")),
+                "the gate is told whether the front door it would point to offers Robotopia's own modes");
         }
 
         private static void DisposeRemovesTheGuardWhateverTheViewsDo()

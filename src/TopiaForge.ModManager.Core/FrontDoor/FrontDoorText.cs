@@ -59,6 +59,10 @@ namespace TopiaForge.ModManager.Core
         public const string UseTheFrontDoor = "Pick Robotopia's own modes from the TopiaForge menu.";
         public const string StartupFailedFallback = "It could not start. TopiaForge's log has the details.";
         public const string CancelFailed = "The start couldn't be cancelled. Try Cancel again in a moment.";
+        public const string ReturningEyebrow = "BACK TO THE MAIN MENU";
+        public const string ReturningAfterCancel = "Cancelled. Returning to the main menu…";
+        public const string ReturningAfterFailure = "It didn't start. Returning to the main menu, where its card says why…";
+        public const string ReturnFailed = "TopiaForge couldn't return to the main menu. Press F10 to open TopiaForge.";
 
         /// <summary>
         /// Why the front door offers none of Robotopia's own modes on a build without the guard. With Restart without mods on

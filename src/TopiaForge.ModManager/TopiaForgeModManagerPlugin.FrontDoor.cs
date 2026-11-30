@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TopiaForge.ModManager.Core;
-using TopiaForge.Mods;
 using TopiaForge.Mods.UnityUi;
 
 namespace TopiaForge.ModManager
@@ -86,13 +85,6 @@ namespace TopiaForge.ModManager
             managerLogger.Info("Restart without mods requested; quitting so the launcher can start Robotopia in Safe Mode.");
             TopiaForgeToasts.ShowPlain(FrontDoorText.RestartingWithoutMods, TopiaForgeTone.Neutral, 4f);
             UnityEngine.Application.Quit();
-        }
-
-        /// <summary>Records why the startup game did not start. A start the player cancelled is not a failure to show.</summary>
-        private void RecordStartupFailure(string? targetId, OperationResult<bool> result)
-        {
-            if (result.ErrorCode == ModErrorCode.Cancelled) return;
-            RecordStartupFailure(targetId, result.ErrorMessage);
         }
 
         private void RecordStartupFailure(string? targetId, string message)

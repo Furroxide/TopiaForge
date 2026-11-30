@@ -72,6 +72,67 @@ namespace TopiaForge.ModManager.Tests
                 "it never shows while following someone else's session");
         }
 
+        private static void AStartThatEndsShortOfRunningFindsItsWayBack()
+        {
+            var phases = Enum.GetValues(typeof(WorldSessionPhase)).Cast<WorldSessionPhase>().ToArray();
+            foreach (var phase in phases)
+                foreach (var shownBefore in new[] { false, true })
+                    foreach (var showsNow in new[] { false, true })
+                    {
+                        That(FrontDoorRules.EndedShortOfRunning(shownBefore, showsNow, phase)
+                                == (shownBefore && !showsNow && phase != WorldSessionPhase.Running),
+                            "ended short of running: before " + shownBefore + ", now " + showsNow + ", " + phase);
+                    }
+
+            foreach (var phase in phases)
+                foreach (var ended in new[] { false, true })
+                    foreach (var waiting in new[] { false, true })
+                        foreach (var atMenu in new[] { false, true })
+                            foreach (var requested in new[] { false, true })
+                            {
+                                var expected = !ended || waiting || atMenu || phase == WorldSessionPhase.Running ? EndedStartAction.Nothing
+                                    : requested || phase != WorldSessionPhase.Idle ? EndedStartAction.Wait
+                                    : EndedStartAction.ReturnToMenu;
+                                That(FrontDoorRules.AfterCoveredStart(ended, waiting, phase, atMenu, requested) == expected,
+                                    "after a covered start: ended " + ended + ", waiting " + waiting + ", " + phase + ", at the menu " + atMenu
+                                    + ", return asked " + requested);
+                            }
+
+            That(FrontDoorRules.AfterCoveredStart(ended: true, waiting: false, WorldSessionPhase.Idle, atMenu: false, returnRequested: false)
+                    == EndedStartAction.ReturnToMenu,
+                "a start cancelled or failed after the world's scene replaced the menu goes back to the menu");
+            That(FrontDoorRules.AfterCoveredStart(ended: true, waiting: false, WorldSessionPhase.Stopping, atMenu: false, returnRequested: false)
+                    == EndedStartAction.Wait,
+                "while its session still cleans up, the curtain waits");
+            That(FrontDoorRules.AfterCoveredStart(ended: true, waiting: false, WorldSessionPhase.Idle, atMenu: false, returnRequested: true)
+                    == EndedStartAction.Wait,
+                "the way back is asked for once, then waited for");
+            That(FrontDoorRules.AfterCoveredStart(ended: true, waiting: false, WorldSessionPhase.Idle, atMenu: true, returnRequested: true)
+                    == EndedStartAction.Nothing,
+                "once the menu is back, the story ends");
+        }
+
+        private static void OnlyAFailureThePlayerDidNotCauseShowsOnItsCard()
+        {
+            foreach (var failed in new[] { false, true })
+                foreach (var cancelled in new[] { false, true })
+                {
+                    That(FrontDoorRules.CardShowsFailure(failed, cancelled) == (failed && !cancelled),
+                        "card shows a failure: failed " + failed + ", cancelled by the player " + cancelled);
+                }
+        }
+
+        private static void ALeakedPressIsNeverSentToModesTheFrontDoorLacks()
+        {
+            var modded = Decision(("a.gun", "Gravity Gun", "modified"));
+            var lacking = new NativeModeAttempt(modded) { FrontDoorShowing = true, FrontDoorOffersModes = false };
+            Expect(NativeModesGate.Decide(lacking), NativeModeVerdictKind.Refuse, FrontDoorText.NativeModesUnavailable(true),
+                "a press that leaked to a still-guarded button says the modes are unavailable, not to pick them from the front door");
+            var offering = new NativeModeAttempt(modded) { FrontDoorShowing = true, FrontDoorOffersModes = true };
+            Expect(NativeModesGate.Decide(offering), NativeModeVerdictKind.Refuse, FrontDoorText.UseTheFrontDoor,
+                "a front door that offers the modes is where to pick them");
+        }
+
         private static void NoticeClosesWhenItsQuestionGoes()
         {
             foreach (var surface in Enum.GetValues(typeof(FrontDoorSurface)).Cast<FrontDoorSurface>())

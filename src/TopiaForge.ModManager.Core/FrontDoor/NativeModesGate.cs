@@ -67,6 +67,12 @@ namespace TopiaForge.ModManager.Core
         /// <summary>The front door covers the game's own buttons, so a press on one of them leaked past it.</summary>
         public bool FrontDoorShowing { get; set; }
 
+        /// <summary>
+        /// The front door offers Robotopia's own modes. On a build where the guard misses one of them it offers none, so a
+        /// refusal must not point the player there.
+        /// </summary>
+        public bool FrontDoorOffersModes { get; set; } = true;
+
         /// <summary>A game the launcher or the player chose is starting.</summary>
         public bool GameStarting { get; set; }
 
@@ -92,7 +98,8 @@ namespace TopiaForge.ModManager.Core
             if (attempt.GameStarting) return NativeModeVerdict.Refuse(FrontDoorText.RefuseWhileStarting);
             if (!attempt.Decision.AllowsNativeModes)
                 return NativeModeVerdict.Refuse(FrontDoorText.ModesOffSentence(attempt.Decision));
-            if (attempt.FrontDoorShowing && !attempt.FromFrontDoor) return NativeModeVerdict.Refuse(FrontDoorText.UseTheFrontDoor);
+            if (attempt.FrontDoorShowing && !attempt.FromFrontDoor)
+                return NativeModeVerdict.Refuse(attempt.FrontDoorOffersModes ? FrontDoorText.UseTheFrontDoor : FrontDoorText.NativeModesUnavailable(true));
             if (attempt.Decision.Effect == NativeModesEffect.Modified && !attempt.Consented) return NativeModeVerdict.AskFirst;
             return NativeModeVerdict.Allow;
         }

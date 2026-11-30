@@ -16,6 +16,19 @@ namespace TopiaForge.ModManager
         StopSession = 2,
     }
 
+    /// <summary>What the coordinator does about a start the curtain covered, once that start is no longer on its way.</summary>
+    internal enum EndedStartAction
+    {
+        /// <summary>Nothing more: no covered start ended short of running, the menu is up, or the game follows someone else.</summary>
+        Nothing = 0,
+
+        /// <summary>Keep the curtain up: the session is still cleaning up, or the way back to the menu is under way.</summary>
+        Wait = 1,
+
+        /// <summary>Ask for the main menu, once, and keep the curtain up until it is back.</summary>
+        ReturnToMenu = 2,
+    }
+
     /// <summary>
     /// The front door's frame-by-frame rules, kept free of Unity so they are tested as behaviour. The coordinator only
     /// gathers the facts each one reads and acts on the answer.
@@ -50,6 +63,30 @@ namespace TopiaForge.ModManager
             if (IsStarting(phase)) return hasSession ? CurtainCancelAction.StopSession : CurtainCancelAction.Nothing;
             return phase == WorldSessionPhase.Idle && startupPending ? CurtainCancelAction.ClearStartup : CurtainCancelAction.Nothing;
         }
+
+        /// <summary>
+        /// A start the curtain covered ended short of running: the curtain was up, it no longer is, and nothing runs. A
+        /// cancel or a failure after the world's scene replaced the menu leaves the player there with nothing on screen
+        /// unless the game goes back to the menu.
+        /// </summary>
+        internal static bool EndedShortOfRunning(bool shownBefore, bool showsNow, WorldSessionPhase phase) =>
+            shownBefore && !showsNow && phase != WorldSessionPhase.Running;
+
+        /// <summary>
+        /// After a covered start ended short of running, outside the menu: wait while its session cleans up, then ask for the
+        /// main menu once and wait for it. At the menu, following someone else's session, or with a game running, there is
+        /// nothing more to do.
+        /// </summary>
+        internal static EndedStartAction AfterCoveredStart(bool ended, bool waiting, WorldSessionPhase phase, bool atMenu,
+            bool returnRequested)
+        {
+            if (!ended || waiting || atMenu || phase == WorldSessionPhase.Running) return EndedStartAction.Nothing;
+            if (returnRequested || phase != WorldSessionPhase.Idle) return EndedStartAction.Wait;
+            return EndedStartAction.ReturnToMenu;
+        }
+
+        /// <summary>A start that ended shows its failure on its game's card, unless the player cancelled it.</summary>
+        internal static bool CardShowsFailure(bool failed, bool cancelledByPlayer) => failed && !cancelledByPlayer;
 
         /// <summary>
         /// The one-time notice's question no longer stands once a game starts under it, the menu is left, or the player now
