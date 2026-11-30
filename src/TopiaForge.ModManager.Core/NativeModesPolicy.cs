@@ -23,14 +23,11 @@ namespace TopiaForge.ModManager.Core
         /// <summary>The manifest declares <c>nativeModes</c>.</summary>
         Declared = 0,
 
-        /// <summary>The package is client-local, which performs no shared-world mutation.</summary>
-        ClientLocal = 1,
-
         /// <summary>The package declares contributions, whose games start in a session.</summary>
-        Contributions = 2,
+        Contributions = 1,
 
         /// <summary>Nothing else applied, so the package counts as changing them.</summary>
-        Default = 3,
+        Default = 2,
     }
 
     /// <summary>One package's effect on Robotopia's own modes, declared or inferred.</summary>
@@ -144,8 +141,6 @@ namespace TopiaForge.ModManager.Core
             {
                 case NativeModesSource.Declared:
                     return "declared";
-                case NativeModesSource.ClientLocal:
-                    return "client-local";
                 case NativeModesSource.Contributions:
                     return "contributions";
                 default:
@@ -154,10 +149,10 @@ namespace TopiaForge.ModManager.Core
         }
 
         /// <summary>
-        /// Reads <paramref name="manifest"/>'s declared value, or infers one when it declares none. A client-local
-        /// package and a package with contributions count as unaffected. Every other package counts as modified
-        /// until its author says otherwise: a wrong "modified" costs a save copy and a label, while a wrong
-        /// "unaffected" would leave the player's save unprotected.
+        /// Reads <paramref name="manifest"/>'s declared value, or infers one when it declares none. A package with
+        /// contributions counts as unaffected, because its games start inside a session scope. Every other package
+        /// counts as modified until its author says otherwise, and so does one whose declared value is unknown: a wrong
+        /// "modified" costs a save copy and a label, while a wrong "unaffected" would leave the player's save unprotected.
         /// </summary>
         public static PackageNativeModes Of(ModManifest manifest)
         {
@@ -173,12 +168,7 @@ namespace TopiaForge.ModManager.Core
                 effect = declared;
                 source = NativeModesSource.Declared;
             }
-            else if (string.Equals(manifest.Multiplayer?.Mode, ModMultiplayerMetadata.ClientLocalMode, StringComparison.Ordinal))
-            {
-                effect = NativeModesEffect.Unaffected;
-                source = NativeModesSource.ClientLocal;
-            }
-            else if (HasContributions(manifest.Contributions))
+            else if (string.IsNullOrEmpty(manifest.NativeModes) && HasContributions(manifest.Contributions))
             {
                 effect = NativeModesEffect.Unaffected;
                 source = NativeModesSource.Contributions;
@@ -203,7 +193,7 @@ namespace TopiaForge.ModManager.Core
 
             var packages = manifests
                 .Select(Of)
-                .OrderBy(package => package.DisplayName.ToLowerInvariant(), StringComparer.Ordinal)
+                .OrderBy(package => AsciiLower(package.DisplayName), StringComparer.Ordinal)
                 .ThenBy(package => package.PackageId, StringComparer.Ordinal)
                 .ToArray();
             var effect = packages.Any(package => package.Effect == NativeModesEffect.Unsupported)
@@ -212,6 +202,20 @@ namespace TopiaForge.ModManager.Core
                     ? NativeModesEffect.Modified
                     : NativeModesEffect.Unaffected;
             return new NativeModesDecision(effect, packages);
+        }
+
+        /// <summary>
+        /// Folds only ASCII letters, so the order matches the Dart resolver whatever each runtime's Unicode tables say.
+        /// </summary>
+        private static string AsciiLower(string value)
+        {
+            var characters = value.ToCharArray();
+            for (var index = 0; index < characters.Length; index++)
+            {
+                if (characters[index] >= 'A' && characters[index] <= 'Z') characters[index] = (char)(characters[index] + 32);
+            }
+
+            return new string(characters);
         }
 
         private static bool HasContributions(ModContributions? contributions) =>

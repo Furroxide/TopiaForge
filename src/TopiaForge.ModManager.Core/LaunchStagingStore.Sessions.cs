@@ -174,9 +174,9 @@ namespace TopiaForge.ModManager.Core
         }
 
         /// <summary>
-        /// Removes this game's join and quit-request claims that a crashed take left behind, and returns how many. Only its own
-        /// claim patterns (<c>session-join-&lt;key&gt;.json.taking-&lt;milliseconds&gt;-&lt;nonce&gt;</c>, and the same for
-        /// <c>launcher-quit-</c>) are touched; a rename keeps a file's
+        /// Removes this game's join, quit-request and save-copy claims that a crashed take left behind, and returns how many.
+        /// Only its own claim patterns (<c>session-join-&lt;key&gt;.json.taking-&lt;milliseconds&gt;-&lt;nonce&gt;</c>, and the
+        /// same for <c>launcher-quit-</c> and <c>save-copy-</c>) are touched; a rename keeps a file's
         /// timestamps, so a claim is dated by the claim time in its name, and only one more than an hour old is stale. A claim
         /// another process holds open is left: the sweep removes a file only through a handle that no other one shares. It
         /// never throws.

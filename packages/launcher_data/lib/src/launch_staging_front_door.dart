@@ -17,6 +17,14 @@ extension LaunchStagingFrontDoor on LaunchStagingStore {
     LaunchTransport.writeSaveCopy(value),
   );
 
+  /// Withdraws [expected] if the game has not taken it, and says whether it
+  /// did. Called when a launch fails after the record was written but before
+  /// the game started, so no stale record stays in staging.
+  Future<bool> withdrawSaveCopy(SaveCopyRecord expected) => _withdraw(
+    _channel('save-copy', expected.requestId),
+    LaunchTransport.writeSaveCopy(expected),
+  );
+
   /// Takes the relaunch request the game launched as [requestId] left before
   /// it quit: returns it and removes it, once. A malformed or foreign request
   /// is removed without being acted on.

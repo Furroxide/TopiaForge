@@ -224,7 +224,7 @@
         "modified",
         "unsupported"
       ],
-      "description": "How the package affects Robotopia's own modes: the demo, the saved game and level select. unaffected: they play as normal while it is loaded. modified: it changes them, which may be its purpose. unsupported: they must not run while it is loaded. When omitted, client-local packages and packages with contributions count as unaffected and every other package as modified."
+      "description": "How the package affects Robotopia's own modes: the demo, the saved game and level select. unaffected: they play as normal while it is loaded. modified: it changes them, which may be its purpose. unsupported: they must not run while it is loaded. When omitted, packages with contributions count as unaffected and every other package as modified."
     },
     "ui": {
       "$ref": "#/definitions/uiCatalogue"

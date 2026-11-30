@@ -8,6 +8,7 @@ valid v6-valid-client-local.json
 valid v6-valid-server-only.json
 valid v6-valid-standalone.json
 valid v6-missing-multiplayer.json
+valid v6-valid-native-modes.json
 invalid-schema v6-missing-compatibility.json
 invalid-schema v6-unknown-field.json
 invalid-schema v6-unknown-author-field.json
@@ -50,3 +51,5 @@ invalid-schema v6-unsafe-synchronized-path.json
 invalid-semantic v6-invalid-peer-version-range.json
 invalid-semantic v6-portable-collision-synchronized-files.json
 invalid-schema v5-retired.json
+invalid-schema v6-native-modes-wrong-case.json
+invalid-schema v6-native-modes-number.json

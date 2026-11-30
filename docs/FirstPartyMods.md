@@ -23,8 +23,8 @@ class.
 
 Only Gravity Gun and Opposite Day change Robotopia's own modes, the demo, the saved game and level select, and their
 manifests declare `"nativeModes": "modified"`. Chronos, Creator Content, Multiplayer, Prompts and RobotKit serve other
-packages and declare `"unaffected"`. The client-local mods and the packages with their own games (Sandbox, Worlds and
-Zombies) are inferred as unaffected. See [Robotopia's own modes](ManifestV6.md#robotopias-own-modes).
+packages, and the four client-local mods change no gameplay, so all of them declare `"unaffected"`. The packages with
+their own games (Sandbox, Worlds and Zombies) are inferred as unaffected. See [Native modes](ManifestV6.md#native-modes).
 `NativeModesPolicyTests` checks these manifests against the shared case `first-party-release-profile`.
 
 | Package | Role and dependencies | Candidate acceptance flow |

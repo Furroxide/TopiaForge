@@ -101,7 +101,19 @@
     {
       "id": "save-copy-duplicate-field",
       "channel": "save-copy",
-      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"off\",\"status\":\"copied\"}",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\",\"status\":\"off\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-year-zero",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"0000-01-01T00:00:00Z\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\"}",
+      "valid": false
+    },
+    {
+      "id": "relaunch-duplicate-field",
+      "channel": "relaunch-request",
+      "document": "{\"mode\":\"normal\",\"mode\":\"safe\",\"relaunchId\":\"relaunch-1\",\"requestId\":\"request-1\",\"schemaVersion\":1}",
       "valid": false
     },
     {

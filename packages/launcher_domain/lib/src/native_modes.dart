@@ -12,9 +12,6 @@ enum NativeModesSource {
   /// The manifest declares `nativeModes`.
   declared('declared'),
 
-  /// The package is client-local, which performs no shared-world mutation.
-  clientLocal('client-local'),
-
   /// The package declares contributions, whose games start in a session.
   contributions('contributions'),
 
@@ -38,20 +35,19 @@ final class PackageNativeModes {
 
   /// Reads [manifest]'s declared value, or infers one when it declares none.
   ///
-  /// A client-local package and a package with contributions count as
-  /// unaffected. Every other package counts as modified until its author says
-  /// otherwise: a wrong "modified" costs a save copy and a label, while a wrong
+  /// A package with contributions counts as unaffected, because its games
+  /// start inside a session scope. Every other package counts as modified
+  /// until its author says otherwise, and so does one whose declared value is
+  /// unknown: a wrong "modified" costs a save copy and a label, while a wrong
   /// "unaffected" would leave the player's save unprotected.
   factory PackageNativeModes.of(ModManifest manifest) {
     final declared = manifest.declaredNativeModes;
     final (effect, source) = switch (declared) {
       final NativeModesEffect value => (value, NativeModesSource.declared),
-      null when manifest.multiplayer?.mode == ModMultiplayerMode.clientLocal =>
-        (NativeModesEffect.unaffected, NativeModesSource.clientLocal),
-      null when manifest.contributions?.isEmpty == false => (
-        NativeModesEffect.unaffected,
-        NativeModesSource.contributions,
-      ),
+      null
+          when manifest.nativeModes.isEmpty &&
+              manifest.contributions?.isEmpty == false =>
+        (NativeModesEffect.unaffected, NativeModesSource.contributions),
       null => (
         NativeModesEffect.modified,
         NativeModesSource.conservativeDefault,
@@ -78,10 +74,6 @@ final class PackageNativeModes {
   String get authorNote => switch (source) {
     NativeModesSource.declared =>
       "Robotopia's own modes: ${effect.wireName}, as declared.",
-    NativeModesSource.clientLocal =>
-      "Robotopia's own modes: unaffected, inferred because the package is "
-          'client-local. Declare "nativeModes" if it changes the demo, the '
-          'saved game or level select.',
     NativeModesSource.contributions =>
       "Robotopia's own modes: unaffected, inferred because the package's "
           'games start in their own sessions. Declare "nativeModes": '
@@ -93,6 +85,14 @@ final class PackageNativeModes {
           'changes the demo, the saved game or level select.',
   };
 }
+
+/// The note `topiaforge check package` prints for [manifest]: the author note,
+/// or, for a declared value that is not one of the three, that it is invalid.
+String nativeModesNote(ModManifest manifest) =>
+    manifest.nativeModes.isNotEmpty && manifest.declaredNativeModes == null
+    ? "Robotopia's own modes: the declared nativeModes value is not "
+          'unaffected, modified or unsupported.'
+    : PackageNativeModes.of(manifest).authorNote;
 
 /// The effect a whole profile has on Robotopia's own modes.
 ///
@@ -137,11 +137,18 @@ final class NativeModesDecision {
   bool get allowsNativeModes => effect != NativeModesEffect.unsupported;
 }
 
-/// Display order: case-insensitive name, then package ID, so both resolvers
-/// produce the same list for the same packages.
+/// Display order: the name with only ASCII letters folded to lower case, then
+/// the package ID, both compared by UTF-16 code unit. Folding only ASCII keeps
+/// the order identical in the C# resolver, whatever each runtime's Unicode
+/// tables say.
 int _displayOrder(PackageNativeModes left, PackageNativeModes right) {
-  final byName = left.displayName.toLowerCase().compareTo(
-    right.displayName.toLowerCase(),
-  );
+  final byName = _asciiLower(
+    left.displayName,
+  ).compareTo(_asciiLower(right.displayName));
   return byName != 0 ? byName : left.packageId.compareTo(right.packageId);
 }
+
+String _asciiLower(String value) => String.fromCharCodes([
+  for (final unit in value.codeUnits)
+    unit >= 0x41 && unit <= 0x5A ? unit + 0x20 : unit,
+]);

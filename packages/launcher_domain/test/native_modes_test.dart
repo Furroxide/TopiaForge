@@ -134,10 +134,33 @@ void main() {
       notes['a.declared'],
       "Robotopia's own modes: modified, as declared.",
     );
-    expect(notes['b.local'], contains('client-local'));
+    expect(
+      notes['b.local'],
+      notes['d.default'],
+      reason: 'client-local is a multiplayer promise, not a save promise',
+    );
     expect(notes['c.games'], contains('"nativeModes": "modified"'));
     expect(notes['d.default'], startsWith("Robotopia's own modes: modified"));
     expect(notes['d.default'], contains('"nativeModes": "unaffected"'));
+  });
+
+  test('check package says an invalid value is invalid, not inferred', () {
+    final invalid = _manifestFor({
+      'name': 'e.typo',
+      'displayName': 'E',
+      'nativeModes': 'Modified',
+    });
+    expect(
+      nativeModesNote(invalid),
+      "Robotopia's own modes: the declared nativeModes value is not "
+      'unaffected, modified or unsupported.',
+    );
+    final valid = _manifestFor({
+      'name': 'f.ok',
+      'displayName': 'F',
+      'nativeModes': 'unsupported',
+    });
+    expect(nativeModesNote(valid), PackageNativeModes.of(valid).authorNote);
   });
 
   test('a package without a display name is named by its ID', () {

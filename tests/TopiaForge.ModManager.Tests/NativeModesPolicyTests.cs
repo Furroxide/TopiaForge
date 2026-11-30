@@ -24,7 +24,32 @@ namespace TopiaForge.ModManager.Tests
             var cases = ReadCases(root);
             RunSharedCases(cases);
             FirstPartyManifestsMatchTheSharedCase(root, cases);
+            TemplatesDeclareTheirDefaults(root);
             Console.WriteLine("NativeModesPolicyTests passed (" + cases.Count + " shared cases).");
+        }
+
+        /// <summary>
+        /// A scaffolded mod starts with the right value: gameplay changes Robotopia's own modes, a framework service and a
+        /// UI window do not, and every other template, the asset one included, leaves the value to the cautious inference.
+        /// </summary>
+        private static void TemplatesDeclareTheirDefaults(string root)
+        {
+            var expected = new Dictionary<string, string?>(StringComparer.Ordinal)
+            {
+                ["gameplay"] = "modified",
+                ["service"] = "unaffected",
+                ["ui"] = "unaffected",
+            };
+            foreach (var templateFile in Directory.GetFiles(Path.Combine(root, "templates", "mod"), "template.json", SearchOption.AllDirectories))
+            {
+                var id = Path.GetFileName(Path.GetDirectoryName(templateFile)!)!;
+                using var document = JsonDocument.Parse(File.ReadAllText(templateFile));
+                var defaults = document.RootElement.GetProperty("manifestDefaults");
+                var declared = defaults.TryGetProperty("nativeModes", out var value) ? value.GetString() : null;
+                expected.TryGetValue(id, out var want);
+                Assert(declared == want, "template " + id + " declares nativeModes " + (declared ?? "nothing") + ", expected "
+                    + (want ?? "nothing"));
+            }
         }
 
         private static void DeclaredValuesRoundTrip()

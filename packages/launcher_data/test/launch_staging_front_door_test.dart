@@ -60,6 +60,35 @@ void main() {
       );
       expect(entries(), [p.basename(channel('save-copy', 'request-1').path)]);
     });
+
+    test('an untaken record is withdrawn only while unchanged', () async {
+      final staged = SaveCopyRecord(
+        requestId: 'request-1',
+        status: SaveCopyStatus.off,
+      );
+      await store.writeSaveCopy(staged);
+      final other = SaveCopyRecord(
+        requestId: 'request-1',
+        status: SaveCopyStatus.failed,
+      );
+      expect(await store.withdrawSaveCopy(other), isFalse);
+      expect(channel('save-copy', 'request-1').existsSync(), isTrue);
+      expect(await store.withdrawSaveCopy(staged), isTrue);
+      expect(entries(), isEmpty);
+      expect(await store.withdrawSaveCopy(staged), isFalse);
+    });
+
+    test("the launcher's sweep leaves the game's save-copy claims", () {
+      final key = LaunchStorageKeys.request('request-1');
+      final now = DateTime.utc(2026, 11, 30, 12);
+      final stale = now.subtract(const Duration(hours: 2));
+      final claim =
+          'save-copy-$key.json.taking-'
+          '${stale.millisecondsSinceEpoch}-${'b' * 32}';
+      File(p.join(staging.path, claim)).writeAsStringSync('{}');
+      expect(store.sweepStaleClaims(now: now), 0);
+      expect(entries(), [claim]);
+    });
   });
 
   group('relaunch request', () {

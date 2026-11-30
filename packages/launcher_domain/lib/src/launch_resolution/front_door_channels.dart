@@ -175,8 +175,9 @@ DateTime _parseUtcSecond(Object? value) {
   }
   final parsed = DateTime.parse(value);
   // DateTime.parse rolls 2026-02-30 over to March; a real time reads back
-  // exactly as written.
-  if (_formatUtcSecond(parsed) != value) {
+  // exactly as written. Year 0000 has no .NET DateTime, so neither side
+  // accepts it.
+  if (parsed.year < 1 || _formatUtcSecond(parsed) != value) {
     throw const FormatException('Expected a UTC time to the second.');
   }
   return parsed;

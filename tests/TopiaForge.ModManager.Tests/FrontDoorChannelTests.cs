@@ -19,6 +19,7 @@ namespace TopiaForge.ModManager.Tests
             SharedCases(cases);
             CopyTimesAreWholeUtcSeconds();
             StagingTakesASaveCopyOnce();
+            TheGameSweepsOnlyItsOwnStaleClaims();
             StagingWritesARelaunchRequest();
             Console.WriteLine("FrontDoorChannelTests passed (" + cases.Count + " shared cases).");
         }
@@ -104,6 +105,27 @@ namespace TopiaForge.ModManager.Tests
 
                 File.WriteAllText(store.SaveCopyPath("request-1"), "{\"status\":7}");
                 Assert(store.TakeSaveCopy("request-1") == null, "a malformed record is not believed");
+                Assert(!File.Exists(store.SaveCopyPath("request-1")), "a malformed record is removed");
+                Assert(Directory.GetFiles(Path.GetDirectoryName(store.SaveCopyPath("request-1"))!).Length == 0,
+                    "no claim is left behind");
+            });
+        }
+
+        private static void TheGameSweepsOnlyItsOwnStaleClaims()
+        {
+            WithStaging(store =>
+            {
+                var folder = Path.GetDirectoryName(store.SaveCopyPath("request-1"))!;
+                var key = LaunchStorageKeys.Request("request-1");
+                var now = new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+                var stale = now.AddHours(-2).ToUnixTimeMilliseconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var saveCopyClaim = Path.Combine(folder, "save-copy-" + key + ".json.taking-" + stale + "-" + new string('c', 32));
+                var relaunchClaim = Path.Combine(folder, "relaunch-request-" + key + ".json.taking-" + stale + "-" + new string('d', 32));
+                File.WriteAllText(saveCopyClaim, "{}");
+                File.WriteAllText(relaunchClaim, "{}");
+                Assert(store.SweepStaleClaims(now) == 1, "the game sweeps one stale claim of its own");
+                Assert(!File.Exists(saveCopyClaim), "a stale save-copy claim is the game's to sweep");
+                Assert(File.Exists(relaunchClaim), "a relaunch claim is the launcher's, so the game leaves it");
             });
         }
 

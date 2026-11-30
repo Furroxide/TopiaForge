@@ -80,7 +80,7 @@ extensions. Refer to the versioned schema for the exact ASCII regular expression
 | `builtWith` | Optional nonempty object with SemVer values for any of `sdkVersion`, `loaderVersion`, `gameVersion`, `toolVersion`; written by tooling. |
 | `apiAssemblies` | Optional unique list of up to 64 portable relative `.dll` paths exported to declared dependants. |
 | `multiplayer` | Optional admission metadata described below; absence means the mod is shared implicitly. |
-| `nativeModes` | Optional `unaffected`, `modified` or `unsupported`: how the package affects Robotopia's own modes. Absence means TopiaForge infers it; see [Robotopia's own modes](#robotopias-own-modes). |
+| `nativeModes` | Optional `unaffected`, `modified` or `unsupported`: how the package affects Robotopia's own modes. Absence means TopiaForge infers it; see [Native modes](#native-modes). |
 | `contributions` | Optional nonempty world/gamemode/launch-target declarations described below. Requires `world-service`. |
 | `x-*` | At most 32 extension properties; names match `x-[A-Za-z0-9_.-]{1,64}`; values retain their JSON types and receive no core semantics. Overall input size/depth/property bounds still apply. |
 
@@ -193,7 +193,7 @@ TopiaForge never silently disables a mod and never downloads and executes a serv
 derived profile with incompatible mods disabled or a trusted-registry install plan, but either action requires
 explicit approval.
 
-## Robotopia's own modes
+## Native modes
 
 Robotopia's main menu offers its own modes: the demo, the saved game and level select. `nativeModes` says what a
 package does to them, so TopiaForge can tell a player before they start one.
@@ -206,18 +206,18 @@ package does to them, so TopiaForge can tell a player before they start one.
 
 Most packages declare nothing, and TopiaForge infers the value:
 
-1. A `client-local` package is `unaffected`, because it performs no shared-world mutation.
-2. A package that declares `contributions` is `unaffected`, because its games start inside a session scope.
-3. Every other package is `modified` until its author says otherwise.
+1. A package that declares `contributions` is `unaffected`, because its games start inside a session scope.
+2. Every other package is `modified` until its author says otherwise, and so is one whose value is not one of the three.
 
 The rule is deliberately cautious: a wrong `modified` costs a label, while a wrong `unaffected` would hide a change to
-the player's real save. A framework that only serves other packages, such as Prompts or RobotKit, declares
-`unaffected`. A package with its own games that also changes the demo declares `modified`. `topiaforge check package`
-prints the value and whether it was declared or inferred.
+the player's real save. `client-local` does not count: it is a promise about multiplayer, not about a save. A framework
+that only serves other packages, such as Prompts or RobotKit, and a client-local package that changes no gameplay, such
+as Performance, declare `unaffected`. A package with its own games that also changes the demo declares `modified`.
+`topiaforge check package` prints the value and whether it was declared or inferred.
 
 A profile's packages roll up to one decision. One `unsupported` package turns Robotopia's own modes off; otherwise one
-`modified` package marks them as modded; otherwise they play as normal. The launcher and the runtime run the same
-resolver, checked by the shared cases in `tests/fixtures/native-modes`.
+`modified` package marks them as modded; otherwise they play as normal. The resolver exists twice, in the launcher's
+Dart and in the runtime's C#, and the shared cases in `tests/fixtures/native-modes` keep the two equal.
 
 ## Worlds, gamemodes and launch targets
 
