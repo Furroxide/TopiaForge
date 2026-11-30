@@ -57,6 +57,17 @@ DCO_PRERELEASE_TRUST = {
     ),
 }
 
+DCO_RC2_TRUST = {
+    ".github/scripts/test_pr_policy.py": (
+        "af27f067734993655bd015a7c28a0754835b501d",
+        "64857784bb4b7cf605dd946eaf45c6581621fbeb",
+    ),
+    ".github/scripts/verify_0_2_0_dco.py": (
+        "cc49df6576265c8c89ca140e3013b84d2214e9f2",
+        "61c87d96900f45e407af0bdc0f983732bc2931d7",
+    ),
+}
+
 
 def failures(
     base_ref: str,
@@ -83,7 +94,7 @@ def failures(
     dco_paths = DCO_TRUST_BOOTSTRAP.keys() & set(changed_paths)
     if dco_paths and not any(
         dco_paths == scope.keys() and dco_blobs == scope
-        for scope in (DCO_TRUST_BOOTSTRAP, DCO_PRERELEASE_TRUST)
+        for scope in (DCO_TRUST_BOOTSTRAP, DCO_PRERELEASE_TRUST, DCO_RC2_TRUST)
     ):
         errors.append("The DCO trust change requires the exact reviewed trust files together.")
     return errors

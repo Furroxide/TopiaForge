@@ -13,9 +13,16 @@ SIGNING_NAMESPACE = "topiaforge-release-dco"
 SIGNING_PRINCIPAL = "Furroxide"
 ATTESTATION = ".github/release-dco/0.2.0-attestation.txt"
 ROUTES = {("main", "release/0.2.0"), ("dev", "sync/main-v0.2.0")}
-PRERELEASE_ROUTE = ("main", "release/0.2.0-rc.1")
-PRERELEASE_ATTESTATION = ".github/release-dco/0.2.0-rc.1-attestation.txt"
-PRERELEASE_SHA256 = "51e5f60e584e03cfec2910c8af71ea4553596731847e9497550f9cc0f1dff79a"
+PRERELEASE_ATTESTATIONS = {
+    ("main", "release/0.2.0-rc.1"): (
+        ".github/release-dco/0.2.0-rc.1-attestation.txt",
+        "51e5f60e584e03cfec2910c8af71ea4553596731847e9497550f9cc0f1dff79a",
+    ),
+    ("main", "release/0.2.0-rc.2"): (
+        ".github/release-dco/0.2.0-rc.2-attestation.txt",
+        "76d383b5b2aa2590bcc3abbffaa332b58d7ccf07c3c6a1ad7464bd4118a8d939",
+    ),
+}
 SIGNOFF = re.compile(rb"Signed-off-by:[ \t].+<[^<>\s]+@[^<>\s]+>[ \t]*", re.IGNORECASE)
 
 
@@ -42,11 +49,9 @@ def unsigned_commits(base, head):
 
 def attestation_spec(base_ref, head_ref):
     route = (base_ref, head_ref)
-    if route == PRERELEASE_ROUTE:
-        return PRERELEASE_ATTESTATION, PRERELEASE_SHA256
     if route in ROUTES:
         return ATTESTATION, ATTESTATION_SHA256
-    return None
+    return PRERELEASE_ATTESTATIONS.get(route)
 
 
 def verify(base_repository, head_repository, base_ref, head_ref, missing, payload, signature, allowed_signers):
