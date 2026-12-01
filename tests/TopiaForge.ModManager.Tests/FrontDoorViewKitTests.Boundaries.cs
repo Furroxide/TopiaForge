@@ -1,0 +1,297 @@
+namespace TopiaForge.ModManager.Tests
+{
+    internal static partial class FrontDoorViewKitTests
+    {
+        /// <summary>
+        /// Unity as the kit meets it. Objects compare equal to null once destroyed, destroying an object destroys and unparents
+        /// its children, components are found and added as Unity finds and adds them, and a RectTransform keeps Unity's
+        /// geometry: anchors, pivot, anchored position and size delta, with the offsets derived from them as Unity defines them.
+        /// A RectTransform made by script starts 100 by 100 and records whether anything gave it a size. A canvas with no parent
+        /// is the screen, at the CanvasScaler's reference resolution. The cursor is two fields a kit lease writes. The layout
+        /// components and their solver are in Layout.
+        /// </summary>
+        private const string Boundaries = """
+            using System;
+            using System.Collections.Generic;
+            using System.Linq;
+            using System.Runtime.CompilerServices;
+            using UnityEngine;
+            using UnityEngine.UI;
+
+            namespace UnityEngine
+            {
+                public record struct Color(float r, float g, float b, float a)
+                {
+                    public static Color clear => default;
+                    public static Color white => new(1, 1, 1, 1);
+                }
+
+                public readonly record struct Color32(byte r, byte g, byte b, byte a)
+                {
+                    public static explicit operator Color32(Color color) =>
+                        new Color32(Channel(color.r), Channel(color.g), Channel(color.b), Channel(color.a));
+
+                    private static byte Channel(float value) => (byte)MathF.Round(Math.Clamp(value, 0f, 1f) * 255f);
+                }
+
+                public readonly record struct Vector2(float x, float y)
+                {
+                    public static Vector2 zero => default;
+                    public static Vector2 one => new(1, 1);
+                }
+
+                public readonly record struct Rect(float x, float y, float width, float height);
+                public sealed class Sprite { }
+                public enum RenderMode { ScreenSpaceOverlay }
+                public enum CursorLockMode { None, Locked, Confined }
+
+                /// <summary>The cursor a running world locks and hides, and a kit cursor lease frees.</summary>
+                public static class Cursor
+                {
+                    public static CursorLockMode lockState;
+                    public static bool visible = true;
+                }
+                public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }
+                public static class Application { public static event Action? quitting; }
+
+                public class Object
+                {
+                    private bool destroyed;
+
+                    public static void Destroy(Object target) => target.Release();
+
+                    public static void DontDestroyOnLoad(Object target) { }
+
+                    public static bool operator ==(Object? left, Object? right) =>
+                        Live(left) ? Live(right) && ReferenceEquals(left, right) : !Live(right);
+
+                    public static bool operator !=(Object? left, Object? right) => !(left == right);
+
+                    public static implicit operator bool(Object? value) => Live(value);
+
+                    public override bool Equals(object? other) => ReferenceEquals(this, other);
+
+                    public override int GetHashCode() => RuntimeHelpers.GetHashCode(this);
+
+                    internal virtual bool Gone => destroyed;
+
+                    internal virtual void Release() => destroyed = true;
+
+                    private static bool Live(Object? value) => value is not null && !value.Gone;
+                }
+
+                public class Component : Object
+                {
+                    public GameObject gameObject { get; internal set; } = null!;
+                    public Transform transform => gameObject.transform;
+                    internal override bool Gone => gameObject.Gone;
+                    public T? GetComponent<T>() where T : class => gameObject.GetComponent<T>();
+                }
+
+                public class Behaviour : Component { public bool enabled = true; }
+                public class MonoBehaviour : Behaviour { }
+
+                public sealed class Canvas : Behaviour
+                {
+                    public RenderMode renderMode;
+                    public int sortingOrder;
+                }
+
+                public sealed class CanvasGroup : Behaviour
+                {
+                    public float alpha = 1f;
+                    public bool interactable = true;
+                    public bool blocksRaycasts = true;
+                }
+
+                public class Transform : Component
+                {
+                    private readonly List<Transform> children = new();
+                    internal Transform? Parent { get; private set; }
+                    public int childCount => children.Count;
+                    public Transform GetChild(int index) => children[index];
+                    public void SetParent(Transform value, bool worldPositionStays)
+                    {
+                        Parent?.children.Remove(this);
+                        Parent = value;
+                        value.children.Add(this);
+                    }
+                    public bool IsChildOf(Transform other) => ReferenceEquals(this, other) || (Parent?.IsChildOf(other) ?? false);
+                    internal void Detach()
+                    {
+                        Parent?.children.Remove(this);
+                        Parent = null;
+                    }
+                }
+
+                public sealed class RectTransform : Transform
+                {
+                    private Vector2 size = new(100f, 100f);
+                    public Vector2 anchorMin = new(0.5f, 0.5f);
+                    public Vector2 anchorMax = new(0.5f, 0.5f);
+                    public Vector2 pivot = new(0.5f, 0.5f);
+                    public Vector2 anchoredPosition;
+
+                    public Vector2 sizeDelta { get => size; set { size = value; Sized = true; } }
+
+                    /// <summary>The lower left corner from the lower left anchor: the anchored position less the pivot's share of the size delta.</summary>
+                    public Vector2 offsetMin
+                    {
+                        get => new(anchoredPosition.x - size.x * pivot.x, anchoredPosition.y - size.y * pivot.y);
+                        set
+                        {
+                            var upper = offsetMax;
+                            size = new(upper.x - value.x, upper.y - value.y);
+                            anchoredPosition = new(value.x + size.x * pivot.x, value.y + size.y * pivot.y);
+                            Sized = true;
+                        }
+                    }
+
+                    /// <summary>The upper right corner from the upper right anchor.</summary>
+                    public Vector2 offsetMax
+                    {
+                        get => new(anchoredPosition.x + size.x * (1f - pivot.x), anchoredPosition.y + size.y * (1f - pivot.y));
+                        set
+                        {
+                            var lower = offsetMin;
+                            size = new(value.x - lower.x, value.y - lower.y);
+                            anchoredPosition = new(lower.x + size.x * pivot.x, lower.y + size.y * pivot.y);
+                            Sized = true;
+                        }
+                    }
+
+                    /// <summary>The rect around its pivot, as Unity reports it.</summary>
+                    public Rect rect
+                    {
+                        get
+                        {
+                            var bounds = Bounds();
+                            return new Rect(-pivot.x * bounds.Width, -pivot.y * bounds.Height, bounds.Width, bounds.Height);
+                        }
+                    }
+
+                    /// <summary>Whether anything gave the rect a size, directly or through its offsets.</summary>
+                    internal bool Sized { get; private set; }
+
+                    /// <summary>Left, top, width and height on the screen, measured from its top left.</summary>
+                    internal (float Left, float Top, float Width, float Height) Bounds()
+                    {
+                        if (Parent is not RectTransform parent)
+                        {
+                            var reference = gameObject.GetComponent<CanvasScaler>()?.referenceResolution ?? default;
+                            return (0f, 0f, reference.x > 0f ? reference.x : 1920f, reference.y > 0f ? reference.y : 1080f);
+                        }
+
+                        var (left, top, width, height) = parent.Bounds();
+                        var (lowX, lowY, highX, highY) = (width * anchorMin.x, height * anchorMin.y, width * anchorMax.x, height * anchorMax.y);
+                        var (spanX, spanY) = (highX - lowX + size.x, highY - lowY + size.y);
+                        var pivotX = lowX + (highX - lowX) * pivot.x + anchoredPosition.x;
+                        var pivotY = lowY + (highY - lowY) * pivot.y + anchoredPosition.y;
+                        var (minX, minY) = (pivotX - spanX * pivot.x, pivotY - spanY * pivot.y);
+                        return (left + minX, top + height - (minY + spanY), spanX, spanY);
+                    }
+
+                    /// <summary>Gives the rect a size on one axis with its anchors as they are, as a size fitter or layout group does.</summary>
+                    internal void SetSize(int axis, float value)
+                    {
+                        var parent = Parent as RectTransform;
+                        var parentSize = parent == null ? 0f : axis == 0 ? parent.Bounds().Width : parent.Bounds().Height;
+                        sizeDelta = axis == 0
+                            ? new Vector2(value - parentSize * (anchorMax.x - anchorMin.x), size.y)
+                            : new Vector2(size.x, value - parentSize * (anchorMax.y - anchorMin.y));
+                    }
+                }
+
+                public sealed class GameObject : Object
+                {
+                    private readonly List<Component> components = new();
+
+                    public GameObject(string name, params Type[] types)
+                    {
+                        this.name = name;
+                        transform = new RectTransform { gameObject = this };
+                    }
+
+                    public string name;
+                    public Transform transform { get; }
+                    public bool activeSelf { get; private set; } = true;
+                    public bool activeInHierarchy => activeSelf && (transform.Parent?.gameObject.activeInHierarchy ?? true);
+                    public void SetActive(bool value) => activeSelf = value;
+
+                    public T AddComponent<T>() where T : Component
+                    {
+                        var component = (T)Activator.CreateInstance(typeof(T), nonPublic: true)!;
+                        component.gameObject = this;
+                        components.Add(component);
+                        return component;
+                    }
+
+                    public T? GetComponent<T>() where T : class
+                    {
+                        if (transform is T own) return own;
+                        foreach (var component in components)
+                            if (component is T match) return match;
+                        return null;
+                    }
+
+                    public T? GetComponentInParent<T>(bool includeInactive) where T : class
+                    {
+                        for (var at = transform; at is not null; at = at.Parent)
+                            if (at.gameObject.GetComponent<T>() is { } found) return found;
+                        return null;
+                    }
+
+                    /// <summary>Its components of a kind, leaving out disabled behaviours, as Unity's layout does.</summary>
+                    internal IEnumerable<T> Enabled<T>() where T : class =>
+                        components.Where(component => component is not Behaviour { enabled: false }).OfType<T>();
+
+                    internal override void Release()
+                    {
+                        base.Release();
+                        for (var index = transform.childCount - 1; index >= 0; index--) transform.GetChild(index).gameObject.Release();
+                        transform.Detach();
+                    }
+                }
+            }
+
+            namespace TMPro
+            {
+                public sealed class TMP_FontAsset { }
+            }
+
+            namespace UnityEngine.UI
+            {
+                public sealed class CanvasScaler : Behaviour
+                {
+                    public enum ScaleMode { ScaleWithScreenSize }
+                    public ScaleMode uiScaleMode;
+                    public Vector2 referenceResolution;
+                    public float matchWidthOrHeight;
+                }
+
+                public sealed class GraphicRaycaster : Behaviour { }
+                public sealed class ScrollRect : Behaviour { }
+
+                public class Graphic : Behaviour
+                {
+                    public Color color = Color.white;
+                    public bool raycastTarget = true;
+                    public RectTransform rectTransform => (RectTransform)transform;
+                }
+
+                public sealed class Image : Graphic
+                {
+                    public enum Type { Simple, Sliced }
+                    public Type type;
+                    public Sprite? sprite;
+                }
+
+                public struct ColorBlock
+                {
+                    public Color normalColor, disabledColor, highlightedColor, selectedColor, pressedColor;
+                    public float colorMultiplier;
+                }
+            }
+            """;
+    }
+}

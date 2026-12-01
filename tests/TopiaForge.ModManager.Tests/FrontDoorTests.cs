@@ -43,6 +43,7 @@ namespace TopiaForge.ModManager.Tests
             ConsentKeepsTheNewestChoicesPastTheCap();
             StartupGameStaysPendingUntilItsDispatchEnds();
             ViewsLetGoOfALayerTheSceneDestroyed();
+            TheMenuLayerKeepsTheViewsOwnCalls();
             TheNoticeAsksAgainAndClosesWhenItsQuestionGoes();
             DisposeRemovesTheGuardWhateverTheViewsDo();
             CancelGoesThroughTheRule();

@@ -58,8 +58,9 @@ namespace TopiaForge.ModManager.Tests
 
         // A scene load destroyed the gallery's window while the mod kept it, so every F8 threw ObjectDisposedException. Each
         // surface the gallery keeps for later lives as long as the mod, as the SDK's own surfaces do: both scheme windows,
-        // the demo and shop windows its pages reopen, the demo HUD, and the chat layer. Only the name tags stay with their scene: every
-        // spawn makes them afresh at points in it, and a tag whose canvas a load destroyed is no longer tracked.
+        // the demo and shop windows its pages reopen, the demo HUD, the chat layer, and the front door's views, whose layers
+        // the FRONT DOOR page keeps until it detaches. Only the name tags stay with their scene: every spawn makes them
+        // afresh at points in it, and a tag whose canvas a load destroyed is no longer tracked.
         private static void GallerySurfacesSurviveSceneLoads()
         {
             var factories = new[] { "Window", "ShopWindow", "FullscreenTool", "HudLayer", "Layer" };
@@ -86,8 +87,8 @@ namespace TopiaForge.ModManager.Tests
                 }
             }
 
-            Check(kept == 5 && sceneBound == 1, "the gallery makes its scheme windows, the demo and shop windows, the demo HUD, the chat layer and the name tags, "
-                + "one call each; found " + kept + " kept and " + sceneBound + " scene-bound");
+            Check(kept == 6 && sceneBound == 1, "the gallery makes its scheme windows, the demo and shop windows, the demo HUD, the chat layer, "
+                + "the front door's layers and the name tags, one call each; found " + kept + " kept and " + sceneBound + " scene-bound");
         }
 
         private static void ViewportResizeRebindsTheProductionWatcher()

@@ -1,7 +1,6 @@
 using System;
 using TopiaForge.ModManager.Core;
 using TopiaForge.Mods.UnityUi;
-using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
@@ -19,35 +18,40 @@ namespace TopiaForge.ModManager
         private readonly UiHost host;
         private readonly Action openMods;
         private readonly Action openMultiplayer;
-        private TopiaForgeContainer? layer;
-        private TopiaForgePanel? card;
+        private readonly MenuLayers layers;
+        private MenuLayer? layer;
+        private TopiaForgeContainer? content;
 
         internal CornerCardView(UiHost host, Action openMods, Action openMultiplayer)
         {
             this.host = host;
             this.openMods = openMods;
             this.openMultiplayer = openMultiplayer;
-            host.LayerLost += Lost;
+            layers = new MenuLayers(host, Lost);
         }
 
-        internal bool IsShown => Alive && layer!.Go.activeSelf;
+        internal bool IsShown => Alive && layer!.Active;
 
-        private bool Alive => layer != null && layer.Go != null;
+        private bool Alive => layer != null && layer.Alive;
 
         internal void Show(FrontDoorModel model, bool hasMultiplayer)
         {
             if (!Alive)
             {
                 // The HUD band keeps the card under every window, modal and overlay, as the old buttons were.
-                layer = host.KitLayer("corner-card", TopiaForgeLayerBand.Hud, TopiaForgeScheme.Paper, interactive: true, persistent: false);
-                card = layer.Panel(TopiaForgePanelStyle.Card);
-                card.Dock(TopiaForgeCorner.TopLeft, Margin);
-                card.FixedWidth(Width);
+                layer = layers.Create("corner-card", TopiaForgeLayerBand.Hud, TopiaForgeScheme.Paper, persistent: false);
+                // A free panel gets no size from FixedWidth, which only a layout group reads. A column lays the card out at
+                // the top left instead: Width wide and as tall as its content. The card is a column too, and a column that
+                // stretches its content reports a flexible width, which would stretch the card across the layer: Flex(0, 0)
+                // keeps it at Width.
+                var corner = layer.Root.Column(TopiaForgeGap.None, TopiaForgeGap.None, expandChildWidth: false).Stretch(Margin, Margin);
+                var card = corner.FittedPanel(TopiaForgePanelStyle.Card).FixedWidth(Width).Flex(0f, 0f);
+                content = card.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
             }
 
-            host.Clear(card!);
-            var body = card!.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
-            body.FillWidth();
+            // Only the content goes: the panel's own fill, ring and shadow are children of the panel too.
+            var body = content!;
+            host.Clear(body);
             if (model.Surface == FrontDoorSurface.Tag)
             {
                 var tag = body.Row(TopiaForgeGap.Md);
@@ -84,29 +88,29 @@ namespace TopiaForge.ModManager
                         .FixedHeight(TopiaForgeTokens.ControlHeight);
             }
 
-            layer!.Go.SetActive(true);
+            layer!.SetActive(true);
         }
 
         internal void Hide()
         {
-            if (Alive) layer!.Go.SetActive(false);
+            if (Alive) layer!.SetActive(false);
         }
 
         internal void Dispose()
         {
-            host.LayerLost -= Lost;
+            layers.Dispose();
             Hide();
             layer = null;
-            card = null;
+            content = null;
         }
 
-        private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
+        private bool Owns(MenuLayer gone) => ReferenceEquals(layer, gone);
 
-        private void Lost(GameObject root)
+        private void Lost(MenuLayer gone)
         {
-            if (!Owns(root)) return;
+            if (!Owns(gone)) return;
             layer = null;
-            card = null;
+            content = null;
         }
     }
 }

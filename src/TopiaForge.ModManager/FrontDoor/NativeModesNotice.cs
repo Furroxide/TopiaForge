@@ -34,8 +34,7 @@ namespace TopiaForge.ModManager
             content.Label(FrontDoorText.NoticeIntro(decision), TopiaForgeTextStyle.Body).Tone(TopiaForgeTone.Muted);
             foreach (var package in decision.Reasons)
             {
-                var row = content.Panel(TopiaForgePanelStyle.Sunken).Column(TopiaForgeGap.None, TopiaForgeGap.Md);
-                row.FillWidth();
+                var row = content.FittedPanel(TopiaForgePanelStyle.Sunken).Column(TopiaForgeGap.None, TopiaForgeGap.Md);
                 row.Label(package.DisplayName, TopiaForgeTextStyle.Heading).PlainText();
                 if (descriptions.TryGetValue(package.PackageId, out var description) && description.Length != 0)
                     row.Label(description, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted).PlainText();

@@ -27,7 +27,11 @@ namespace TopiaForge.ModManager.Tests
             { MenuLoadPresentationTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--countdown-wire") { UiCountdownWireTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--native-modes")
-            { NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); FrontDoorTests.Run(); return 0; }
+            {
+                NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); FrontDoorTests.Run();
+                UiGalleryFrontDoorTests.Run(); FrontDoorViewKitTests.Run();
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--ui-epoch-lifetimes")
             {
                 PlayersRemoteContractTests.CountdownWidgets();
@@ -721,6 +725,8 @@ namespace TopiaForge.ModManager.Tests
                 NativeModesPolicyTests.Run(FindRepoRoot());
                 FrontDoorChannelTests.Run(FindRepoRoot());
                 FrontDoorTests.Run();
+                UiGalleryFrontDoorTests.Run();
+                FrontDoorViewKitTests.Run();
                 MultiplayerContractLockBoundaryTests.Run(root);
                 MultiplayerAdmissionTests.Run();
                 MultiplayerAdmissionParityTests.Run();
