@@ -58,6 +58,16 @@ namespace TopiaForge.ModManager.Tests
                                 surface + ": the panel " + Path(panel) + " covers its frame, which is as tall as its content: " + Show(Box(frame)) + ".");
                         }
 
+                        foreach (var shadow in Tree(root).Where(item => item.name == "Shadow" && Chrome(item)))
+                        {
+                            var mask = Ancestors(shadow).FirstOrDefault(item => item.name == "Viewport" && Parent(item).GetComponent<ScrollRect>() != null);
+                            if (mask == null) continue;
+                            var cast = Box(shadow);
+                            var view = Box(mask);
+                            Require(cast.Left >= view.Left - Tolerance && cast.Left + cast.Width <= view.Left + view.Width + Tolerance,
+                                surface + ": the shadow of " + Path(Parent(shadow)) + " " + Show(cast) + " lies inside its scroll view's mask " + Show(view) + ".");
+                        }
+
                         foreach (var label in Tree(root).Select(item => item.GetComponent<TextLayout>()).OfType<TextLayout>())
                         {
                             var box = Box(label.gameObject);
@@ -65,6 +75,9 @@ namespace TopiaForge.ModManager.Tests
                                 surface + ": the label " + Path(label.gameObject) + " " + Show(box) + " is as tall as its lines.");
                         }
                     }
+
+                    /// <summary>The end of the frame, when Unity destroys what Destroy was called on during it.</summary>
+                    private static void Frame() => UnityEngine.Object.EndOfFrame();
 
                     /// <summary>How tall a group's placed content is, its padding included.</summary>
                     private static float Extent(GameObject group)
@@ -123,6 +136,11 @@ namespace TopiaForge.ModManager.Tests
                         Children(parent).SelectMany(child => Descendants(child).Prepend(child));
 
                     private static GameObject Parent(GameObject child) => child.transform.Parent!.gameObject;
+
+                    private static IEnumerable<GameObject> Ancestors(GameObject child)
+                    {
+                        for (var at = child.transform.Parent; at != null; at = at.Parent) yield return at.gameObject;
+                    }
 
                     private static string Path(GameObject target) =>
                         target.transform.Parent is { } parent ? Path(parent.gameObject) + "/" + target.name : target.name;

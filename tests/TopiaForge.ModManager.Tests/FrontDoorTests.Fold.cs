@@ -55,8 +55,13 @@ namespace TopiaForge.ModManager.Tests
             var view = FrontDoorType("FrontDoorView");
             That(HasStatement(Method(view, "Tick"), "if (scale != seenScale || column != seenColumn) Refit(scale, column);"),
                 "the front door refits when the UI scale or its column's height changed, and only then");
-            That(HasStatement(Method(view, "Refit"), "var folds = FrontDoorRules.FoldsLists(scale, column, layer!.Height(content!, preferred: true), heroHeight);"),
+            That(HasStatement(Method(view, "Refit"), "var folds = FrontDoorRules.FoldsLists(scale, column, FixedParts(), heroHeight);"),
                 "and asks the rule, with the column's fixed parts and the hero as laid out");
+            That(IsExactly(ExpressionBody(view, "FixedParts"), "layer!.Height(headerRow!, preferred: true) + layer.Height(divider!, preferred: true)"
+                    + " + layer.Height(footerRow!, preferred: true) + 3 * (int)ColumnGap + 2 * (int)ColumnPadding")
+                    && !view.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call => call.ToString().Contains("Height(content!, preferred: true)")),
+                "the fixed parts are the new header, divider and footer, measured one by one, never the column, which still holds"
+                    + " the parts a repeat Show cleared until the frame ends");
             That(HasStatement(Method(view, "Show"), "if (middle != null) Refit(host.EffectiveUiScale, layer!.Height(content!));"),
                 "a new front door is fitted as it shows, so it never waits a frame to fold");
             That(IsExactly(((MethodDeclarationSyntax)Method(FrontDoorType("MenuLayer"), "Height")).Body!.Statements[1],

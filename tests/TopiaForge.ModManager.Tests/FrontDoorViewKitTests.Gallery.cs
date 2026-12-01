@@ -48,6 +48,7 @@ namespace TopiaForge.ModManager.Tests
                         Require(!Folded(door) && HasLists(door), "At UI scale 1.0 the page's front door shows its lists unfolded.");
                         host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1.5f));
                         FrontDoorPage.Tick(0f);
+                        Frame();
                         Require(Folded(door) && !HasLists(door), "At the gallery's UI scale 1.5 the page's front door folds its lists.");
                         Lives(door, null).Single(button => button.Text.StartsWith(FrontDoorText.NativeGroupTitle + " · ", StringComparison.Ordinal)).Click();
                         Live(door, FrontDoorText.StartDemo).Click();
@@ -55,6 +56,7 @@ namespace TopiaForge.ModManager.Tests
                             "Start demo from the opened list goes through the gate, which asks first in a modded profile.");
                         host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1f));
                         FrontDoorPage.Tick(0f);
+                        Frame();
                         Require(!Folded(door) && HasLists(door), "Back at UI scale 1.0 it unfolds them.");
                         FrontDoorPage.Reset();
                     }
@@ -150,6 +152,7 @@ namespace TopiaForge.ModManager.Tests
                     /// <summary>No surface, lease, selection or Back left over from an earlier step.</summary>
                     private static void Fresh()
                     {
+                        Frame();
                         FrontDoorPage.Reset();
                         TopiaForgeDismissStack.Reset();
                         TopiaForgeCursor.Reset();

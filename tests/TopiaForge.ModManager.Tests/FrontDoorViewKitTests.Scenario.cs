@@ -36,6 +36,8 @@ namespace TopiaForge.ModManager.Tests
                         EveryStateFitsEveryScreenAndScale();
                         FoldedListsOpenAndGoBack();
                         AListOpenOverAShortColumnStaysOpen();
+                        ARepeatShowMeasuresOnlyTheNewFrontDoor();
+                        AResizedScreenRefitsTheLists();
                         return "Clear takes a panel's own decoration, Dock and FixedWidth size nothing, a panel in a column takes no height "
                             + "and FixedWidth leaves a column flexible; solved, every front door surface, the corner card, the notice and "
                             + "the curtain are laid out around their content, every state fits five screens at three UI scales with its "
@@ -52,6 +54,9 @@ namespace TopiaForge.ModManager.Tests
                         Require(decoration.Count == 3 && decoration.All(Live) && panel.Go.transform.childCount == 4,
                             "A card panel makes its shadow, fill and ring as children of itself, beside its content.");
                         host.Clear(panel);
+                        Require(decoration.All(Live) && panel.Go.transform.childCount == 4,
+                            "Until the frame ends, Unity keeps what Clear destroys: the panel still holds its shadow, fill, ring and content.");
+                        Frame();
                         Require(!decoration.Any(Live) && panel.Go.transform.childCount == 0,
                             "UiHost.Clear destroys every child of the panel: its shadow, fill and ring go with its content.");
                     }
@@ -125,6 +130,7 @@ namespace TopiaForge.ModManager.Tests
                         Require(content.Count == 1 && Children(content[0]).Count > 0, "Its content is one column in the panel.");
                         var first = Children(content[0]);
                         view.Show(FrontDoorModel.Build(Facts(waiting: true)));
+                        Frame();
                         Require(decoration.All(Live), "A second Show keeps the front door panel's shadow, fill and ring.");
                         Require(Children(panel).SequenceEqual(decoration.Append(content[0])) && !first.Any(Live) && Children(content[0]).Count > 0,
                             "It replaces only the content: the first build is gone, and the panel holds its decoration and the same column.");
@@ -164,6 +170,7 @@ namespace TopiaForge.ModManager.Tests
                             }
 
                             view.Dispose();
+                            Frame();
                         }
                     }
 
@@ -193,12 +200,14 @@ namespace TopiaForge.ModManager.Tests
                         var parts = Children(frame);
                         Require(decoration.Count == 3 && decoration.All(Live), "After its first Show the corner card still has its shadow, fill and ring.");
                         corner.Show(FrontDoorModel.Build(new FrontDoorFacts(NativeModesDecision.None) { SafeMode = true }), hasMultiplayer: true);
+                        Frame();
                         LayoutPass.Solve(Root(corner));
                         Require(decoration.All(Live) && Children(frame).SequenceEqual(parts) && Children(parts[1]).Count == 1
                                 && Same(Box(frame).Width, 600f) && Same(Box(frame).Height, Extent(frame)),
                             "A second Show, the Safe Mode tag, keeps the card's shadow, fill and ring, replaces only its content, and the "
                             + "card is still 600 wide around it.");
                         corner.Dispose();
+                        Frame();
                     }
 
                     private static void TheNoticeIsLaidOutAroundItsRows()

@@ -3,13 +3,15 @@ namespace TopiaForge.ModManager.Tests
     internal static partial class FrontDoorViewKitTests
     {
         /// <summary>
-        /// Unity as the kit meets it. Objects compare equal to null once destroyed, destroying an object destroys and unparents
-        /// its children, components are found and added as Unity finds and adds them, and a RectTransform keeps Unity's
-        /// geometry: anchors, pivot, anchored position and size delta, with the offsets derived from them as Unity defines them.
-        /// A RectTransform made by script starts 100 by 100 and records whether anything gave it a size. A canvas with no parent
-        /// fills the screen, which a scenario sizes, in the units its CanvasScaler gives it: Scale With Screen Size, the width
-        /// and height matched in log space as Unity documents it. Forcing the canvases to update solves every live canvas's
-        /// layout. The cursor is two fields a kit lease writes. The layout components and their solver are in Layout.
+        /// Unity as the kit meets it. Destroy takes effect at the end of the frame, as Unity's does: until a scenario ends the
+        /// frame, the object stays, active and parented, and layouts still count it. Then it and its children are destroyed,
+        /// compare equal to null, and leave their parent. Components are found and added as Unity finds and adds them, and a
+        /// RectTransform keeps Unity's geometry: anchors, pivot, anchored position and size delta, with the offsets derived
+        /// from them as Unity defines them. A RectTransform made by script starts 100 by 100 and records whether anything gave
+        /// it a size. A canvas with no parent fills the screen, which a scenario sizes, in the units its CanvasScaler gives it:
+        /// Scale With Screen Size, the width and height matched in log space as Unity documents it. Forcing the canvases to
+        /// update solves every live canvas's layout. The cursor is two fields a kit lease writes. The layout components and
+        /// their solver are in Layout.
         /// </summary>
         private const string Boundaries = """
             using System;
@@ -57,9 +59,23 @@ namespace TopiaForge.ModManager.Tests
 
                 public class Object
                 {
+                    private static readonly List<Object> Doomed = new();
                     private bool destroyed;
 
-                    public static void Destroy(Object target) => target.Release();
+                    /// <summary>Marks the object for destruction at the end of the frame; until then nothing about it changes.</summary>
+                    public static void Destroy(Object target)
+                    {
+                        if (!Doomed.Contains(target)) Doomed.Add(target);
+                    }
+
+                    /// <summary>The end of a frame: Unity destroys, and detaches, everything Destroy was called on during it.</summary>
+                    internal static void EndOfFrame()
+                    {
+                        var due = Doomed.ToArray();
+                        Doomed.Clear();
+                        foreach (var target in due)
+                            if (!target.Gone) target.Release();
+                    }
 
                     public static void DontDestroyOnLoad(Object target) { }
 

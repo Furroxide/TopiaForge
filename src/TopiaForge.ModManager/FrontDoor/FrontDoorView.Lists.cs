@@ -41,11 +41,19 @@ namespace TopiaForge.ModManager
             seenColumn = column;
             // Unity measures nothing that is hidden, so the hero keeps the height it had while a list covers it.
             if (!heroCovered) heroHeight = layer!.Height(heroCard!, preferred: true);
-            var folds = FrontDoorRules.FoldsLists(scale, column, layer!.Height(content!, preferred: true), heroHeight);
+            var folds = FrontDoorRules.FoldsLists(scale, column, FixedParts(), heroHeight);
             if (listsBuilt && folds == folded) return;
             folded = folds;
             BuildLists();
         }
+
+        /// <summary>
+        /// The column's height outside its scroll view: the header, divider and footer, each measured by itself, with the gaps
+        /// between the column's four parts and its padding. Clear has Unity destroy the old parts only at the frame's end, so a
+        /// column shown again this frame still holds them, and measuring the column itself would count them too.
+        /// </summary>
+        private float FixedParts() => layer!.Height(headerRow!, preferred: true) + layer.Height(divider!, preferred: true)
+            + layer.Height(footerRow!, preferred: true) + 3 * (int)ColumnGap + 2 * (int)ColumnPadding;
 
         private void BuildLists()
         {
@@ -112,7 +120,8 @@ namespace TopiaForge.ModManager
         private void ForgetMiddle()
         {
             scroll = null;
-            middle = heroCard = lists = opened = null;
+            middle = heroCard = lists = opened = headerRow = footerRow = null;
+            divider = null;
             mainFocus = moreRow = modesRow = null;
             listsBuilt = heroCovered = false;
             seenScale = seenColumn = float.NaN;

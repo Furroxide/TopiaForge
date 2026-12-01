@@ -36,6 +36,14 @@ namespace TopiaForge.ModManager
         private const float TopMargin = 96f;
         private const float BottomMargin = 72f;
         private const float HeroButtonHeight = 64f;
+        private const TopiaForgeGap ColumnGap = TopiaForgeGap.Md;
+        private const TopiaForgeGap ColumnPadding = TopiaForgeGap.Lg;
+
+        /// <summary>
+        /// The scroll view's padding: room for a card's shadow, which falls <see cref="TopiaForgeTokens.ShadowCardX"/> to its
+        /// left, so the viewport's mask never cuts it. The column's own padding stays as it is.
+        /// </summary>
+        private static readonly TopiaForgeGap ShadowRoom = (TopiaForgeGap)(int)Math.Ceiling(-TopiaForgeTokens.ShadowCardX);
 
         private readonly UiHost host;
         private readonly FrontDoorActions actions;
@@ -43,6 +51,9 @@ namespace TopiaForge.ModManager
         private MenuLayer? layer;
         private TopiaForgePanel? panel;
         private TopiaForgeContainer? content;
+        private TopiaForgeContainer? headerRow;
+        private TopiaForgeWidget? divider;
+        private TopiaForgeContainer? footerRow;
         private FrontDoorModel? model;
         private bool shown;
         private float seenScale = float.NaN;
@@ -151,24 +162,24 @@ namespace TopiaForge.ModManager
             // A clear, full-screen catcher: clicks on Robotopia's own buttons beneath the front door never reach them.
             layer.CatchClicks();
             panel = layer.SidePanel(PanelWidth, SideMargin, TopMargin, BottomMargin);
-            content = panel.Column(TopiaForgeGap.Md, TopiaForgeGap.Lg);
+            content = panel.Column(ColumnGap, ColumnPadding);
             content.Stretch();
             layer.SetActive(false);
         }
 
         private void BuildFrontDoor(TopiaForgeContainer column, FrontDoorModel model)
         {
-            var header = column.Row(TopiaForgeGap.Md);
-            header.FixedHeight(56f);
-            var heading = header.Column(TopiaForgeGap.None);
+            headerRow = column.Row(TopiaForgeGap.Md);
+            headerRow.FixedHeight(56f);
+            var heading = headerRow.Column(TopiaForgeGap.None);
             heading.Flex(1f, 0f);
             heading.Label(FrontDoorText.Brand, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Muted);
             heading.Label(FrontDoorText.ModCount(model.Facts.LoadedModCount) + " loaded", TopiaForgeTextStyle.Heading);
-            header.Button(model.ModsButton, actions.OpenMods, TopiaForgeButtonStyle.Outline).FixedWidth(180f)
+            headerRow.Button(model.ModsButton, actions.OpenMods, TopiaForgeButtonStyle.Outline).FixedWidth(180f)
                 .FixedHeight(TopiaForgeTokens.ControlLgHeight);
 
             // The hero and the lists scroll between the fixed header and footer: a short column scrolls them, never squeezes.
-            scroll = column.Scroll(TopiaForgeGap.Md);
+            scroll = column.Scroll(TopiaForgeGap.Md, ShadowRoom);
             scroll.Flex(1f, 1f);
             middle = scroll.Content;
             heroCard = model.Hero != null ? BuildHero(middle, model.Hero)
@@ -229,14 +240,14 @@ namespace TopiaForge.ModManager
 
         private void BuildFooter(TopiaForgeContainer column, FrontDoorModel model)
         {
-            column.Divider();
-            var footer = column.Row(TopiaForgeGap.Sm);
-            footer.FixedHeight(TopiaForgeTokens.ControlLgHeight);
-            if (model.ShowsJoin) footer.Button(FrontDoorText.JoinAGame, actions.Join, TopiaForgeButtonStyle.Ghost);
-            footer.Button(FrontDoorText.Settings, actions.Settings, TopiaForgeButtonStyle.Ghost);
-            footer.Button(FrontDoorText.Audio, actions.Audio, TopiaForgeButtonStyle.Ghost);
-            footer.Spacer().Flex(1f, 0f);
-            footer.Button(FrontDoorText.Quit, actions.Quit, TopiaForgeButtonStyle.Ghost);
+            divider = column.Divider();
+            footerRow = column.Row(TopiaForgeGap.Sm);
+            footerRow.FixedHeight(TopiaForgeTokens.ControlLgHeight);
+            if (model.ShowsJoin) footerRow.Button(FrontDoorText.JoinAGame, actions.Join, TopiaForgeButtonStyle.Ghost);
+            footerRow.Button(FrontDoorText.Settings, actions.Settings, TopiaForgeButtonStyle.Ghost);
+            footerRow.Button(FrontDoorText.Audio, actions.Audio, TopiaForgeButtonStyle.Ghost);
+            footerRow.Spacer().Flex(1f, 0f);
+            footerRow.Button(FrontDoorText.Quit, actions.Quit, TopiaForgeButtonStyle.Ghost);
         }
 
         private void BuildWaiting(TopiaForgeContainer column, FrontDoorModel model)

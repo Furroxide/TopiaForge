@@ -50,6 +50,7 @@ namespace TopiaForge.ModManager.Tests
                                     var view = new FrontDoorView(host, new FrontDoorActions());
                                     view.Show(model);
                                     view.Tick();
+                                    Frame();
                                     var root = Root(view);
                                     LayoutPass.Solve(root);
                                     LaidOut(root, surface);
@@ -118,6 +119,7 @@ namespace TopiaForge.ModManager.Tests
                         Require(started.SequenceEqual(new[] { NativeModeEntry.StartDemo, NativeModeEntry.LevelSelect }),
                             "The opened group's buttons ask to start Robotopia's own modes as the unfolded group's do, so the gate still decides.");
                         PressBack();
+                        Frame();
                         Require(play.Go.activeInHierarchy && modes.Go.activeInHierarchy && !demo.Go && TopiaForgeInputOwnership.Selected == modes.Go,
                             "Back returns to the front door, with the focus on the row that opened the list.");
                         PressBack();
@@ -132,14 +134,17 @@ namespace TopiaForge.ModManager.Tests
                         first.Click();
                         Require(played.SequenceEqual(new[] { model.MoreGames[playable].Id }), "An opened game's Play starts that game.");
                         Live(root, FrontDoorText.Back).Click();
+                        Frame();
                         Require(play.Go.activeInHierarchy && TopiaForgeInputOwnership.Selected == more.Go, "‹ Back returns too, to the More row.");
 
                         Live(root, FrontDoorText.NativeFolded(model.NativeGroup.Chip)).Click();
                         view.Show(model);
+                        Frame();
                         Require(Live(root, FrontDoorText.StartDemo).Go.activeInHierarchy && TopiaForgeInputOwnership.Selected == Live(root, FrontDoorText.StartDemo).Go,
                             "A model change while a list is open keeps that list open, its first action focused.");
                         host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1f));
                         view.Tick();
+                        Frame();
                         Require(HasLists(root) && !Folded(root) && TopiaForgeInputOwnership.Selected == Live(root, FrontDoorText.Play).Go,
                             "Unfolding with a list open returns to the hero, unfolded, with the focus on PLAY.");
                         view.Dispose();
@@ -163,8 +168,78 @@ namespace TopiaForge.ModManager.Tests
                             Live(root, FrontDoorText.NativeFolded(model.NativeGroup.Chip)).Click();
                             host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1.3f));
                             view.Tick();
+                            Frame();
                             Require(Live(root, FrontDoorText.StartDemo).Go.activeInHierarchy && !Live(root, FrontDoorText.TryAgain.ToUpperInvariant()).Go.activeInHierarchy,
                                 "A refit with the list open keeps it open: the hero it covers keeps its height, and the column still can't hold the lists.");
+                            view.Dispose();
+                        }
+
+                        Clean(1920, 1080);
+                    }
+
+                    /// <summary>
+                    /// A repeat Show measures only the new front door. Clear has Unity destroy the old parts at the frame's end, so
+                    /// until then the column still holds them beside the new ones, and a forced layout counts both. At UI scale 1.25
+                    /// on 1920 × 1080, Finding games then Games stays unfolded, shown in one frame or in two; so does a failed start
+                    /// shown again at 2560 × 1080 and 1.0, and at 1920 × 1200 and 1.25. Measuring the column instead folds all three.
+                    /// </summary>
+                    private static void ARepeatShowMeasuresOnlyTheNewFrontDoor()
+                    {
+                        var cases = new[]
+                        {
+                            (Width: 1920, Height: 1080, Scale: 1.25f, First: FrontDoorState.FindingGames, Then: FrontDoorState.Games),
+                            (Width: 2560, Height: 1080, Scale: 1f, First: FrontDoorState.FailedStart, Then: FrontDoorState.FailedStart),
+                            (Width: 1920, Height: 1200, Scale: 1.25f, First: FrontDoorState.FailedStart, Then: FrontDoorState.FailedStart),
+                        };
+                        foreach (var shown in cases)
+                        {
+                            foreach (var sameFrame in new[] { true, false })
+                            {
+                                var surface = FormattableString.Invariant($"{shown.Then} after {shown.First} at {shown.Width} x {shown.Height}, UI scale ")
+                                    + FormattableString.Invariant($"{shown.Scale}, {(sameFrame ? "in the same frame" : "a frame later")}");
+                                Clean(shown.Width, shown.Height);
+                                using (var host = Host())
+                                {
+                                    host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: shown.Scale));
+                                    var view = new FrontDoorView(host, new FrontDoorActions());
+                                    view.Show(FrontDoorModel.Build(FrontDoorFakes.For(shown.First, startedByLauncher: true, liveMultiplayer: true)));
+                                    if (!sameFrame) Frame();
+                                    view.Show(FrontDoorModel.Build(FrontDoorFakes.For(shown.Then, startedByLauncher: true, liveMultiplayer: true)));
+                                    Frame();
+                                    view.Tick();
+                                    Frame();
+                                    var root = Root(view);
+                                    LayoutPass.Solve(root);
+                                    LaidOut(root, surface);
+                                    Require(!Folded(root) && HasLists(root), surface + ": the lists stay unfolded, with room for them under the hero.");
+                                    view.Dispose();
+                                }
+                            }
+                        }
+
+                        Clean(1920, 1080);
+                    }
+
+                    /// <summary>
+                    /// The screen changes under a shown front door at the same UI scale: a failed start folded by height at 2560 ×
+                    /// 1080 and 1.25 unfolds on the next tick once the screen is 1920 × 1200, its column's new height alone telling it.
+                    /// </summary>
+                    private static void AResizedScreenRefitsTheLists()
+                    {
+                        Clean(2560, 1080);
+                        using (var host = Host())
+                        {
+                            host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1.25f));
+                            var view = new FrontDoorView(host, new FrontDoorActions());
+                            view.Show(FrontDoorModel.Build(FrontDoorFakes.For(FrontDoorState.FailedStart, startedByLauncher: true, liveMultiplayer: true)));
+                            Frame();
+                            var root = Root(view);
+                            Require(Folded(root), "A failed start at 2560 x 1080 and UI scale 1.25 folds its lists by height.");
+                            Screen.width = 1920;
+                            Screen.height = 1200;
+                            view.Tick();
+                            Frame();
+                            Require(!Folded(root) && HasLists(root), "At 1920 x 1200 the next tick unfolds them: the taller column has room.");
                             view.Dispose();
                         }
 
@@ -174,6 +249,7 @@ namespace TopiaForge.ModManager.Tests
                     /// <summary>The screen a step lays out on, with no surface, selection or Back left from an earlier step.</summary>
                     private static void Clean(int width, int height)
                     {
+                        Frame();
                         Screen.width = width;
                         Screen.height = height;
                         TopiaForgeDismissStack.Reset();
