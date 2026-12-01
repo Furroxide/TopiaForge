@@ -42,6 +42,7 @@
     <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\CornerCardView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\LaunchCurtainView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\NativeModesNotice.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FittedPanels.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\FrontDoorModel.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\FrontDoorText.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\NativeModesGate.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />

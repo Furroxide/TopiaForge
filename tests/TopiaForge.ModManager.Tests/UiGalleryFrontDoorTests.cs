@@ -23,7 +23,10 @@ namespace TopiaForge.ModManager.Tests
         private const string Gallery = "mods/TopiaForge.UiGallery";
         private const string ManagerFrontDoor = "src/TopiaForge.ModManager/FrontDoor";
 
-        private static readonly string[] Views = { "FrontDoorView.cs", "CornerCardView.cs", "LaunchCurtainView.cs", "NativeModesNotice.cs" };
+        private static readonly string[] Views =
+        {
+            "FrontDoorView.cs", "CornerCardView.cs", "LaunchCurtainView.cs", "NativeModesNotice.cs", "FittedPanels.cs",
+        };
 
         private static readonly string[] CompiledIn =
         {
@@ -31,6 +34,7 @@ namespace TopiaForge.ModManager.Tests
             "src/TopiaForge.ModManager/FrontDoor/CornerCardView.cs",
             "src/TopiaForge.ModManager/FrontDoor/LaunchCurtainView.cs",
             "src/TopiaForge.ModManager/FrontDoor/NativeModesNotice.cs",
+            "src/TopiaForge.ModManager/FrontDoor/FittedPanels.cs",
             "src/TopiaForge.ModManager.Core/FrontDoor/FrontDoorModel.cs",
             "src/TopiaForge.ModManager.Core/FrontDoor/FrontDoorText.cs",
             "src/TopiaForge.ModManager.Core/FrontDoor/NativeModesGate.cs",

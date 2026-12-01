@@ -41,12 +41,12 @@ namespace TopiaForge.ModManager
                 // The HUD band keeps the card under every window, modal and overlay, as the old buttons were.
                 layer = layers.Create("corner-card", TopiaForgeLayerBand.Hud, TopiaForgeScheme.Paper, persistent: false);
                 // A free panel gets no size from FixedWidth, which only a layout group reads. A column lays the card out at
-                // the top left instead: Width wide and as tall as its content, with the card's own chrome stretched behind it.
+                // the top left instead: Width wide and as tall as its content. The card is a column too, and a column that
+                // stretches its content reports a flexible width, which would stretch the card across the layer: Flex(0, 0)
+                // keeps it at Width.
                 var corner = layer.Root.Column(TopiaForgeGap.None, TopiaForgeGap.None, expandChildWidth: false).Stretch(Margin, Margin);
-                var card = corner.Column(TopiaForgeGap.None).FixedWidth(Width);
-                card.Panel(TopiaForgePanelStyle.Card).Free().Stretch();
+                var card = corner.FittedPanel(TopiaForgePanelStyle.Card).FixedWidth(Width).Flex(0f, 0f);
                 content = card.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
-                content.FillWidth();
             }
 
             // Only the content goes: the panel's own fill, ring and shadow are children of the panel too.

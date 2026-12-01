@@ -132,7 +132,7 @@ namespace TopiaForge.ModManager
             var header = column.Row(TopiaForgeGap.Md);
             header.FixedHeight(56f);
             var heading = header.Column(TopiaForgeGap.None);
-            heading.Flex(1f, 1f);
+            heading.Flex(1f, 0f);
             heading.Label(FrontDoorText.Brand, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Muted);
             heading.Label(FrontDoorText.ModCount(model.Facts.LoadedModCount) + " loaded", TopiaForgeTextStyle.Heading);
             header.Button(model.ModsButton, actions.OpenMods, TopiaForgeButtonStyle.Outline).FixedWidth(180f)
@@ -157,9 +157,7 @@ namespace TopiaForge.ModManager
 
         private void BuildHero(TopiaForgeContainer column, FrontDoorHero hero)
         {
-            var card = column.Panel(TopiaForgePanelStyle.Card);
-            var body = card.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
-            body.FillWidth();
+            var body = column.FittedPanel(TopiaForgePanelStyle.Card).Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
             body.Label(hero.Eyebrow, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Accent);
             body.Label(hero.Game.Title, TopiaForgeTextStyle.Display).PlainText();
             if (hero.Game.Description.Length != 0)
@@ -186,18 +184,14 @@ namespace TopiaForge.ModManager
 
         private static void BuildLoading(TopiaForgeContainer column, FrontDoorModel model)
         {
-            var card = column.Panel(TopiaForgePanelStyle.Card);
-            var body = card.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
-            body.FillWidth();
+            var body = column.FittedPanel(TopiaForgePanelStyle.Card).Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
             // No bar: discovery reports no count to fill it with, and a bar that does not move would mislead.
             body.Label(model.LoadingText, TopiaForgeTextStyle.Heading);
         }
 
         private static void BuildNoGames(TopiaForgeContainer column, FrontDoorModel model)
         {
-            var card = column.Panel(TopiaForgePanelStyle.Card);
-            var body = card.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
-            body.FillWidth();
+            var body = column.FittedPanel(TopiaForgePanelStyle.Card).Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
             body.Label(FrontDoorText.NoGamesTitle, TopiaForgeTextStyle.Heading);
             foreach (var reason in model.NoGameReasons)
                 body.Label(reason, TopiaForgeTextStyle.Body).Tone(TopiaForgeTone.Muted).PlainText();
@@ -205,8 +199,7 @@ namespace TopiaForge.ModManager
 
         private void BuildGameRow(TopiaForgeContainer content, FrontDoorGame game)
         {
-            var row = content.Panel(TopiaForgePanelStyle.Sunken).Row(TopiaForgeGap.Md, TopiaForgeGap.Md);
-            row.FillWidth();
+            var row = content.FittedPanel(TopiaForgePanelStyle.Sunken).Row(TopiaForgeGap.Md, TopiaForgeGap.Md);
             var text = row.Column(TopiaForgeGap.None);
             text.Flex(1f, 1f);
             text.Label(game.Title, TopiaForgeTextStyle.Heading).PlainText();
@@ -222,8 +215,7 @@ namespace TopiaForge.ModManager
 
         private void BuildNativeGroup(TopiaForgeContainer content, FrontDoorNativeGroup group)
         {
-            var box = content.Panel(TopiaForgePanelStyle.Sunken).Column(TopiaForgeGap.Sm, TopiaForgeGap.Md);
-            box.FillWidth();
+            var box = content.FittedPanel(TopiaForgePanelStyle.Sunken).Column(TopiaForgeGap.Sm, TopiaForgeGap.Md);
             var title = box.Row(TopiaForgeGap.Sm);
             title.Label(FrontDoorText.NativeGroupTitle, TopiaForgeTextStyle.Heading).Flex(1f, 0f);
             title.Badge(group.Chip, group.Effect switch
@@ -259,7 +251,7 @@ namespace TopiaForge.ModManager
             if (model.ShowsJoin) footer.Button(FrontDoorText.JoinAGame, actions.Join, TopiaForgeButtonStyle.Ghost);
             footer.Button(FrontDoorText.Settings, actions.Settings, TopiaForgeButtonStyle.Ghost);
             footer.Button(FrontDoorText.Audio, actions.Audio, TopiaForgeButtonStyle.Ghost);
-            footer.Spacer();
+            footer.Spacer().Flex(1f, 0f);
             footer.Button(FrontDoorText.Quit, actions.Quit, TopiaForgeButtonStyle.Ghost);
         }
 
@@ -272,7 +264,7 @@ namespace TopiaForge.ModManager
             var row = column.Row(TopiaForgeGap.Md);
             row.Button(FrontDoorText.LeaveGame, actions.OpenSession, TopiaForgeButtonStyle.Outline)
                 .FixedHeight(TopiaForgeTokens.ControlLgHeight).Focus();
-            row.Spacer();
+            row.Spacer().Flex(1f, 0f);
             row.Button(FrontDoorText.Quit, actions.Quit, TopiaForgeButtonStyle.Ghost);
         }
     }

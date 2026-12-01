@@ -70,7 +70,8 @@ namespace TopiaForge.UiGallery.Pages
             notices.Button("SAVE AT RISK", () => Use(demo).ShowNotice(NativeModeEntry.LoadLastSave, atRisk: true), TopiaForgeButtonStyle.Outline);
             page.Label(
                 "The front door and the corner card sit under this window: close the gallery with F8 to see them alone. Back on the "
-                + "front door does nothing, as in the game; Back on the curtain cancels its start.",
+                + "front door does nothing in the game; here the first Back lets go of it, since the kit's public calls cannot keep "
+                + "it through Back, and the next closes the gallery. Back on the curtain cancels its start.",
                 TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
         }
 

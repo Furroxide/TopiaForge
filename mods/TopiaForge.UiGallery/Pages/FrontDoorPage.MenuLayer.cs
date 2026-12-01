@@ -59,7 +59,10 @@ namespace TopiaForge.ModManager
             Root.SetShown(value);
         }
 
-        /// <summary>Navigation goes to the layer while one of its controls is selected, as in a kit window; Back takes it off.</summary>
+        /// <summary>
+        /// Navigation goes to the layer while one of its controls is selected, as in a kit window. Back takes the surface off,
+        /// where the manager's layer keeps it on: the kit has no public way to keep a surface through Back.
+        /// </summary>
         internal void TakeNavigation(ITopiaForgeDismissable surface) => Root.PushDismissable(surface);
 
         /// <summary>No catcher, which needs Unity: a click beside the front door reaches what is beneath, the gallery included.</summary>
