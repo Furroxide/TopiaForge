@@ -27,7 +27,7 @@ namespace TopiaForge.ModManager.Core
         public override string ToString() => Id + "@" + Version;
     }
 
-    internal static class LaunchContractValues
+    internal static partial class LaunchContractValues
     {
         internal static readonly string[] Phases =
             { "idle", "preparing", "loading-world", "starting-mode", "running", "stopping" };
@@ -84,18 +84,6 @@ namespace TopiaForge.ModManager.Core
 
         internal static string? OptionalIdentifier(string? value, string name) =>
             value == null ? null : Identifier(value, name);
-
-        internal static string Token(string value, string name, int maximum = 128)
-        {
-            if (string.IsNullOrEmpty(value) || value.Length > maximum
-                || !AsciiAlphaNumeric(value[0])
-                || value.Any(c => !AsciiAlphaNumeric(c) && c != '.' && c != '-' && c != '_'))
-                throw new ArgumentException("Invalid safe identifier.", name);
-            return value;
-        }
-
-        private static bool AsciiAlphaNumeric(char value) =>
-            (value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z') || (value >= '0' && value <= '9');
 
         internal static string Choice(string value, string name, IEnumerable<string> choices)
         {
