@@ -30,10 +30,14 @@ namespace TopiaForge.ModManager.Tests
             "Theme/TopiaForgeResolvedTheme.Packs.cs",
         };
 
-        /// <summary>The views and the helper they share. Each run adds a MenuLayer: the manager's, or the gallery's stand-in.</summary>
+        /// <summary>
+        /// The views, the helper and the fold rule they share. Each run adds a MenuLayer: the manager's, or the gallery's
+        /// stand-in.
+        /// </summary>
         private static readonly string[] Views =
         {
-            "FittedPanels.cs", "FrontDoorView.cs", "CornerCardView.cs", "LaunchCurtainView.cs", "NativeModesNotice.cs",
+            "FittedPanels.cs", "FrontDoorRules.cs", "FrontDoorView.cs", "FrontDoorView.Lists.cs", "CornerCardView.cs",
+            "LaunchCurtainView.cs", "NativeModesNotice.cs",
         };
 
         private static readonly string[] Model =
@@ -58,12 +62,14 @@ namespace TopiaForge.ModManager.Tests
                 .Concat(Views.Select(file => Path.Combine(views, file)))
                 .Concat(Model.Select(file => Path.Combine(root, "src", "TopiaForge.ModManager.Core", file)))
                 .ToList();
-            var game = Run(Load(shared.Append(Path.Combine(views, "MenuLayer.cs")), Scenario), "Run");
             var page = Path.Combine(root, "mods", "TopiaForge.UiGallery", "Pages");
+            // The manager's run draws every state from the gallery's made-up facts, which name no gallery type.
+            var game = Run(Load(shared.Append(Path.Combine(views, "MenuLayer.cs")).Append(Path.Combine(page, "FrontDoorPage.Facts.cs")),
+                Scenario, ScenarioFits), "Run");
             var gallery = Run(Load(shared.Concat(GalleryPage.Select(file => Path.Combine(page, file))), GalleryScenario), "RunGallery");
 
             // The scenario solves every surface the views build today; a panel added later must be fitted as well.
-            foreach (var view in Views.Where(view => view != "FittedPanels.cs"))
+            foreach (var view in Views.Where(view => view is not ("FittedPanels.cs" or "FrontDoorRules.cs")))
             {
                 if (File.ReadAllText(Path.Combine(views, view)).Contains(".Panel(", StringComparison.Ordinal))
                     throw new InvalidOperationException(view + " builds a panel without FittedPanel; a bare panel takes no height in a column.");
@@ -73,14 +79,14 @@ namespace TopiaForge.ModManager.Tests
         }
 
         /// <summary>Compiles the kit, the views and their model from source with the stand-ins and a scenario; Unity is the stand-ins.</summary>
-        private static Assembly Load(IEnumerable<string> paths, string scenario)
+        private static Assembly Load(IEnumerable<string> paths, params string[] scenario)
         {
             var trees = paths.Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path))
                 .Append(CSharpSyntaxTree.ParseText(Boundaries, path: "FrontDoorKitBoundaries.cs"))
                 .Append(CSharpSyntaxTree.ParseText(Layout, path: "FrontDoorKitLayout.cs"))
                 .Append(CSharpSyntaxTree.ParseText(KitStandIns, path: "FrontDoorKitStandIns.cs"))
                 .Append(CSharpSyntaxTree.ParseText(ScenarioChecks, path: "FrontDoorKitScenario.Checks.cs"))
-                .Append(CSharpSyntaxTree.ParseText(scenario, path: "FrontDoorKitScenario.cs"));
+                .Concat(scenario.Select((part, index) => CSharpSyntaxTree.ParseText(part, path: "FrontDoorKitScenario." + index + ".cs")));
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
                 .Where(path => !Path.GetFileName(path).StartsWith("Unity", StringComparison.Ordinal)
                     && Path.GetFileName(path) is not ("TopiaForge.Mods.UnityUi.dll" or "TopiaForge.ModManager.dll" or "TopiaForge.ModManager.Core.dll"))

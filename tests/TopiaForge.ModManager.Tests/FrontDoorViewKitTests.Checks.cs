@@ -134,6 +134,31 @@ namespace TopiaForge.ModManager.Tests
 
                     private static bool Laid(GameObject target) => target.GetComponent<HorizontalOrVerticalLayoutGroup>() is { enabled: true };
 
+                    /// <summary>Whether the front door under <paramref name="root"/> shows its lists folded: the Robotopia row is up.</summary>
+                    private static bool Folded(GameObject root) =>
+                        Lives(root, null).Any(button => button.Go.activeInHierarchy && button.Text.StartsWith(FrontDoorText.NativeGroupTitle + " · ", StringComparison.Ordinal));
+
+                    /// <summary>Whether it shows the lists unfolded: the Robotopia group's own title is up.</summary>
+                    private static bool HasLists(GameObject root) => TopiaForgeLabel.Made.Any(label => label.Go && label.Go.activeInHierarchy
+                        && label.Go.transform.IsChildOf(root.transform) && label.Text == FrontDoorText.NativeGroupTitle);
+
+                    /// <summary>The live buttons under <paramref name="root"/>, in the order they were made, with <paramref name="text"/> if given.</summary>
+                    private static List<TopiaForgeButton> Lives(GameObject root, string? text) => TopiaForgeButton.Made
+                        .Where(button => button.Go && button.Go.transform.IsChildOf(root.transform) && (text == null || button.Text == text)).ToList();
+
+                    /// <summary>The first live button under <paramref name="root"/> with <paramref name="text"/>.</summary>
+                    private static TopiaForgeButton Live(GameObject root, string text) => Lives(root, text).FirstOrDefault()
+                        ?? throw new InvalidOperationException("No live button reads \"" + text + "\" under " + Path(root) + ".");
+
+                    /// <summary>A Back press as a player makes one, through the kit's own dismiss stack: held for a frame, then let go.</summary>
+                    private static void PressBack()
+                    {
+                        TopiaForgeInput.BackDown = true;
+                        TopiaForgeDismissStack.TickEscape();
+                        TopiaForgeInput.BackDown = false;
+                        TopiaForgeDismissStack.TickEscape();
+                    }
+
                     private static T Field<T>(object owner, string name) =>
                         (T)owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner)!;
 

@@ -73,6 +73,12 @@ namespace TopiaForge.ModManager
         }
 
         /// <summary>
+        /// No height: measuring needs Unity, which the gallery does not reference. The front door then folds its lists by the
+        /// UI scale alone, as the manager's does before Unity has sized its canvas.
+        /// </summary>
+        internal float Height(TopiaForgeWidget widget, bool preferred = false) => 0f;
+
+        /// <summary>
         /// Holds <paramref name="surface"/>'s place on the dismiss stack while the layer shows, as the manager's layer does (see
         /// <see cref="Place"/>). The kit's public calls take navigation only while one of the layer's controls is selected, so
         /// <paramref name="first"/> takes the focus at once, where the manager's layer leaves it to the kit's first press.

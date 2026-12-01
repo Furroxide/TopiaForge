@@ -81,7 +81,7 @@ namespace TopiaForge.ModManager.Tests
 
                     public TopiaForgeLabel Label(string text, TopiaForgeTextStyle style = TopiaForgeTextStyle.Body) => new TopiaForgeLabel(this, text, style);
                     public TopiaForgeButton Button(string text, Action onClick, TopiaForgeButtonStyle style = TopiaForgeButtonStyle.Filled) =>
-                        new TopiaForgeButton(this, text);
+                        new TopiaForgeButton(this, text, onClick);
                     public TopiaForgeBadge Badge(string text, TopiaForgeTone tone = TopiaForgeTone.Neutral) => new TopiaForgeBadge(this, text);
                     public TopiaForgeToggle Checkbox(string label, bool value, Action<bool> onChanged) => new TopiaForgeToggle(this, label);
                     public TopiaForgeToggle Toggle(string label, bool value, Action<bool> onChanged) => new TopiaForgeToggle(this, label);
@@ -126,10 +126,13 @@ namespace TopiaForge.ModManager.Tests
                 {
                     internal static readonly List<TopiaForgeButton> Made = new();
 
-                    internal TopiaForgeButton(TopiaForgeContainer parent, string text)
+                    private readonly Action onClick;
+
+                    internal TopiaForgeButton(TopiaForgeContainer parent, string text, Action onClick)
                         : base(parent.Host, parent.Scheme, parent.CreateChildGameObject("Button"))
                     {
                         Text = text;
+                        this.onClick = onClick;
                         Made.Add(this);
                         var width = TextLayout.WidthOf(text, TopiaForgeTokens.LabelSize) + 28f;
                         var layout = EnsureLayoutElement();
@@ -140,7 +143,14 @@ namespace TopiaForge.ModManager.Tests
 
                     internal string Text { get; }
                     public void Focus() => TopiaForgeInputOwnership.Selected = Go;
-                    public void SetEnabled(bool value) { }
+                    public void SetEnabled(bool value) => Enabled = value;
+                    internal bool Enabled { get; private set; } = true;
+
+                    /// <summary>A click or a submit: an enabled button calls what it was made with.</summary>
+                    internal void Click()
+                    {
+                        if (Enabled) onClick();
+                    }
                 }
 
                 public sealed class TopiaForgeBadge : TopiaForgeWidget
@@ -206,6 +216,7 @@ namespace TopiaForge.ModManager.Tests
                     }
 
                     public TopiaForgeContainer Content { get; }
+                    public void ScrollToTop() { }
                 }
 
                 public sealed class TopiaForgePhaseStepper : TopiaForgeWidget

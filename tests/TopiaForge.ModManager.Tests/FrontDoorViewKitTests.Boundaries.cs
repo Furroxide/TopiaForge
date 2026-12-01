@@ -7,8 +7,9 @@ namespace TopiaForge.ModManager.Tests
         /// its children, components are found and added as Unity finds and adds them, and a RectTransform keeps Unity's
         /// geometry: anchors, pivot, anchored position and size delta, with the offsets derived from them as Unity defines them.
         /// A RectTransform made by script starts 100 by 100 and records whether anything gave it a size. A canvas with no parent
-        /// is the screen, at the CanvasScaler's reference resolution. The cursor is two fields a kit lease writes. The layout
-        /// components and their solver are in Layout.
+        /// fills the screen, which a scenario sizes, in the units its CanvasScaler gives it: Scale With Screen Size, the width
+        /// and height matched in log space as Unity documents it. Forcing the canvases to update solves every live canvas's
+        /// layout. The cursor is two fields a kit lease writes. The layout components and their solver are in Layout.
         /// </summary>
         private const string Boundaries = """
             using System;
@@ -95,6 +96,22 @@ namespace TopiaForge.ModManager.Tests
                 {
                     public RenderMode renderMode;
                     public int sortingOrder;
+
+                    /// <summary>Lays out every live canvas now, as Unity's forced update runs the layout rebuilds it has queued.</summary>
+                    public static void ForceUpdateCanvases()
+                    {
+                        GameObject.Made.RemoveAll(made => made.Gone);
+                        foreach (var root in GameObject.Made.Where(made => made.transform is RectTransform { Parent: null }
+                            && made.GetComponent<Canvas>() != null).ToList())
+                            LayoutPass.Solve(root);
+                    }
+                }
+
+                /// <summary>The screen, in pixels: 1920 by 1080 unless a scenario says otherwise.</summary>
+                public static class Screen
+                {
+                    public static int width = 1920;
+                    public static int height = 1080;
                 }
 
                 public sealed class CanvasGroup : Behaviour
@@ -178,8 +195,14 @@ namespace TopiaForge.ModManager.Tests
                     {
                         if (Parent is not RectTransform parent)
                         {
-                            var reference = gameObject.GetComponent<CanvasScaler>()?.referenceResolution ?? default;
-                            return (0f, 0f, reference.x > 0f ? reference.x : 1920f, reference.y > 0f ? reference.y : 1080f);
+                            var scaler = gameObject.GetComponent<CanvasScaler>();
+                            float screenWidth = Screen.width, screenHeight = Screen.height;
+                            if (scaler == null || scaler.referenceResolution.x <= 0f || scaler.referenceResolution.y <= 0f)
+                                return (0f, 0f, screenWidth, screenHeight);
+                            var match = scaler.matchWidthOrHeight;
+                            var scale = MathF.Pow(screenWidth / scaler.referenceResolution.x, 1f - match)
+                                * MathF.Pow(screenHeight / scaler.referenceResolution.y, match);
+                            return (0f, 0f, screenWidth / scale, screenHeight / scale);
                         }
 
                         var (left, top, width, height) = parent.Bounds();
@@ -206,10 +229,14 @@ namespace TopiaForge.ModManager.Tests
                 {
                     private readonly List<Component> components = new();
 
+                    /// <summary>Every object made, so a forced update can find the canvases.</summary>
+                    internal static readonly List<GameObject> Made = new();
+
                     public GameObject(string name, params Type[] types)
                     {
                         this.name = name;
                         transform = new RectTransform { gameObject = this };
+                        Made.Add(this);
                     }
 
                     public string name;

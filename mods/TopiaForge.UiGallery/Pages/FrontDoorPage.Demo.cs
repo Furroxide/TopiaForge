@@ -118,7 +118,10 @@ namespace TopiaForge.UiGallery.Pages
 
         internal void Tick(float deltaTime)
         {
-            if (!disposed) start.Tick(deltaTime);
+            if (disposed) return;
+            start.Tick(deltaTime);
+            // The front door follows the gallery's UI scale: at 1.5 or more it folds its lists.
+            frontDoor.Tick();
         }
 
         public void Dispose()

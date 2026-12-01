@@ -25,12 +25,15 @@ namespace TopiaForge.ModManager.Tests
 
         private static readonly string[] Views =
         {
-            "FrontDoorView.cs", "CornerCardView.cs", "LaunchCurtainView.cs", "NativeModesNotice.cs", "FittedPanels.cs",
+            "FrontDoorView.cs", "FrontDoorView.Lists.cs", "CornerCardView.cs", "LaunchCurtainView.cs", "NativeModesNotice.cs",
+            "FittedPanels.cs",
         };
 
         private static readonly string[] CompiledIn =
         {
             "src/TopiaForge.ModManager/FrontDoor/FrontDoorView.cs",
+            "src/TopiaForge.ModManager/FrontDoor/FrontDoorView.Lists.cs",
+            "src/TopiaForge.ModManager/FrontDoor/FrontDoorRules.cs",
             "src/TopiaForge.ModManager/FrontDoor/CornerCardView.cs",
             "src/TopiaForge.ModManager/FrontDoor/LaunchCurtainView.cs",
             "src/TopiaForge.ModManager/FrontDoor/NativeModesNotice.cs",

@@ -33,9 +33,13 @@ namespace TopiaForge.ModManager.Tests
                         TheCornerCardIsLaidOutAroundItsContent();
                         TheNoticeIsLaidOutAroundItsRows();
                         TheCurtainTipIsOneCentredLine();
+                        EveryStateFitsEveryScreenAndScale();
+                        FoldedListsOpenAndGoBack();
+                        AListOpenOverAShortColumnStaysOpen();
                         return "Clear takes a panel's own decoration, Dock and FixedWidth size nothing, a panel in a column takes no height "
                             + "and FixedWidth leaves a column flexible; solved, every front door surface, the corner card, the notice and "
-                            + "the curtain are laid out around their content.";
+                            + "the curtain are laid out around their content, every state fits five screens at three UI scales with its "
+                            + "lists folded where the rule says, and a folded list opens, goes back and keeps the focus.";
                     }
 
                     private static void ClearTakesAPanelsOwnDecoration()

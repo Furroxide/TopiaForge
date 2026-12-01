@@ -21,7 +21,8 @@ namespace TopiaForge.UiGallery.Pages
             Demos.Add(demo);
             page.SectionHeader("FRONT DOOR");
             page.Label(
-                "The main menu's own views over made-up facts. Nothing here starts, quits or relaunches anything: each action shows a toast.",
+                "The main menu's own views over made-up facts. Nothing here starts, quits or relaunches anything: each action shows a toast. "
+                + "At the gallery's UI scale 1.5 or more, the front door folds its two lists into rows that open them.",
                 TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             var options = page.Row(TopiaForgeGap.Sm);
             options.Toggle("Started by TopiaForge", demo.StartedByLauncher, on => { demo.StartedByLauncher = on; demo.Redraw(); });

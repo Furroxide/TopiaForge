@@ -105,5 +105,24 @@ namespace TopiaForge.ModManager
         /// </summary>
         internal static bool NoticeMustClose(bool curtainShows, bool atMenu, FrontDoorSurface surface) =>
             curtainShows || !atMenu || surface == FrontDoorSurface.Waiting;
+
+        /// <summary>The UI scale from which the front door always folds its lists, as the design asks of scale 1.5.</summary>
+        internal const float FoldScale = 1.5f;
+
+        /// <summary>
+        /// The least room, in reference units, the lists may have under the hero before they fold: the gap above them, a
+        /// list's heading and its first full row. At the kit's sizes that is 12 + 22 + 12 + 77, about 123, rounded up.
+        /// </summary>
+        internal const float ListsMinimumHeight = 128f;
+
+        /// <summary>
+        /// Whether the front door folds its two lists into one row each. It does at a UI scale of <see cref="FoldScale"/> or
+        /// more, and wherever the column, <paramref name="column"/> high between the build label and the copyright line, leaves
+        /// the lists less than <see cref="ListsMinimumHeight"/> under its fixed parts (header, footer, gaps and padding,
+        /// <paramref name="fixedParts"/> high) and the hero, <paramref name="hero"/> high. A column with no height yet, before
+        /// Unity has sized its canvas or where it can't be measured, folds by the scale alone. Heights are in reference units.
+        /// </summary>
+        internal static bool FoldsLists(float uiScale, float column, float fixedParts, float hero) =>
+            uiScale >= FoldScale || (column > 0f && column - fixedParts - hero < ListsMinimumHeight);
     }
 }
