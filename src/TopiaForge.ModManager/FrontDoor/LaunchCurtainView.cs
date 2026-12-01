@@ -22,6 +22,7 @@ namespace TopiaForge.ModManager
         private TopiaForgeLabel? subtitle;
         private TopiaForgePhaseStepper? steps;
         private TopiaForgeContainer? cancelRow;
+        private TopiaForgeButton? cancelButton;
         private TopiaForgeLabel? cancelNote;
         private string shownTitle = string.Empty;
         private string shownWorld = string.Empty;
@@ -137,7 +138,8 @@ namespace TopiaForge.ModManager
             shown = true;
             cancelling = false;
             layer!.SetActive(true);
-            layer.TakeNavigation(this);
+            // Cancel is the curtain's first control, where navigation starts; on the way back there is nothing to cancel.
+            layer.TakeNavigation(this, returning ? null : cancelButton);
         }
 
         /// <summary>Switches between a start and the way back to the menu; returns whether it switched.</summary>
@@ -171,6 +173,7 @@ namespace TopiaForge.ModManager
             eyebrow = title = subtitle = cancelNote = null;
             steps = null;
             cancelRow = null;
+            cancelButton = null;
             shownTitle = shownWorld = string.Empty;
             shownStep = -1;
             returning = false;
@@ -191,7 +194,7 @@ namespace TopiaForge.ModManager
             steps = column.PhaseStepper(FrontDoorText.ModsReady, FrontDoorText.StartingStep("the world"), FrontDoorText.StartStep("the game"));
             steps.Start();
             cancelRow = column.Row(TopiaForgeGap.Md);
-            cancelRow.Button(FrontDoorText.Cancel, Cancel, TopiaForgeButtonStyle.Outline).FixedWidth(200f)
+            cancelButton = cancelRow.Button(FrontDoorText.Cancel, Cancel, TopiaForgeButtonStyle.Outline).FixedWidth(200f)
                 .FixedHeight(TopiaForgeTokens.ControlLgHeight);
             cancelNote = column.Label(FrontDoorText.CurtainCancelNote, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             returning = false;

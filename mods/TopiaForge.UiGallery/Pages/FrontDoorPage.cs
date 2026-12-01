@@ -69,9 +69,10 @@ namespace TopiaForge.UiGallery.Pages
             notices.Button("SAVE COPIED", () => Use(demo).ShowNotice(NativeModeEntry.StartDemo, atRisk: false), TopiaForgeButtonStyle.Outline);
             notices.Button("SAVE AT RISK", () => Use(demo).ShowNotice(NativeModeEntry.LoadLastSave, atRisk: true), TopiaForgeButtonStyle.Outline);
             page.Label(
-                "The front door and the corner card sit under this window: close the gallery with F8 to see them alone. Back on the "
-                + "front door does nothing in the game; here the first Back lets go of it, since the kit's public calls cannot keep "
-                + "it through Back, and the next closes the gallery. Back on the curtain cancels its start.",
+                "The front door and the corner card sit under this window: close the gallery with F8 to see them alone. As in the "
+                + "game, Back does nothing on the front door and cancels a start on the curtain, and neither lets a later Back through "
+                + "while it shows, so F8 is the way out. Here keys and a controller reach a view only while one of its controls has "
+                + "the focus: the curtain's Cancel takes it as the curtain opens, where the game's first press selects it.",
                 TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
         }
 

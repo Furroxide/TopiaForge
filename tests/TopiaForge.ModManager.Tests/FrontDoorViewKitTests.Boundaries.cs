@@ -7,7 +7,8 @@ namespace TopiaForge.ModManager.Tests
         /// its children, components are found and added as Unity finds and adds them, and a RectTransform keeps Unity's
         /// geometry: anchors, pivot, anchored position and size delta, with the offsets derived from them as Unity defines them.
         /// A RectTransform made by script starts 100 by 100 and records whether anything gave it a size. A canvas with no parent
-        /// is the screen, at the CanvasScaler's reference resolution. The layout components and their solver are in Layout.
+        /// is the screen, at the CanvasScaler's reference resolution. The cursor is two fields a kit lease writes. The layout
+        /// components and their solver are in Layout.
         /// </summary>
         private const string Boundaries = """
             using System;
@@ -42,6 +43,14 @@ namespace TopiaForge.ModManager.Tests
                 public readonly record struct Rect(float x, float y, float width, float height);
                 public sealed class Sprite { }
                 public enum RenderMode { ScreenSpaceOverlay }
+                public enum CursorLockMode { None, Locked, Confined }
+
+                /// <summary>The cursor a running world locks and hides, and a kit cursor lease frees.</summary>
+                public static class Cursor
+                {
+                    public static CursorLockMode lockState;
+                    public static bool visible = true;
+                }
                 public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }
                 public static class Application { public static event Action? quitting; }
 
@@ -206,6 +215,7 @@ namespace TopiaForge.ModManager.Tests
                     public string name;
                     public Transform transform { get; }
                     public bool activeSelf { get; private set; } = true;
+                    public bool activeInHierarchy => activeSelf && (transform.Parent?.gameObject.activeInHierarchy ?? true);
                     public void SetActive(bool value) => activeSelf = value;
 
                     public T AddComponent<T>() where T : Component

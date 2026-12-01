@@ -39,13 +39,23 @@ namespace TopiaForge.ModManager
         }
     }
 
-    /// <summary>One gallery layer of a front door view, with the calls the view makes on it.</summary>
+    /// <summary>
+    /// One gallery layer of a front door view, with the calls the view makes on it. While its view shows it, it holds a
+    /// cursor lease: over a running world the game locks and hides the cursor, and F8 gives back the gallery window's lease
+    /// while the views stay up. Every view shows or hides a layer it makes before it returns.
+    /// </summary>
     internal sealed class MenuLayer
     {
+        private readonly TopiaForgeCursorLease cursor = new TopiaForgeCursorLease();
+        private readonly Place place;
         private bool destroyed;
         private bool active = true;
 
-        internal MenuLayer(TopiaForgeContainer root) => Root = root;
+        internal MenuLayer(TopiaForgeContainer root)
+        {
+            Root = root;
+            place = new Place(root);
+        }
 
         internal TopiaForgeContainer Root { get; }
 
@@ -55,15 +65,23 @@ namespace TopiaForge.ModManager
 
         internal void SetActive(bool value)
         {
+            if (destroyed) return;
             active = value;
             Root.SetShown(value);
+            cursor.SetActive(value);
+            if (!value) place.GiveBack();
         }
 
         /// <summary>
-        /// Navigation goes to the layer while one of its controls is selected, as in a kit window. Back takes the surface off,
-        /// where the manager's layer keeps it on: the kit has no public way to keep a surface through Back.
+        /// Holds <paramref name="surface"/>'s place on the dismiss stack while the layer shows, as the manager's layer does (see
+        /// <see cref="Place"/>). The kit's public calls take navigation only while one of the layer's controls is selected, so
+        /// <paramref name="first"/> takes the focus at once, where the manager's layer leaves it to the kit's first press.
         /// </summary>
-        internal void TakeNavigation(ITopiaForgeDismissable surface) => Root.PushDismissable(surface);
+        internal void TakeNavigation(ITopiaForgeDismissable surface, TopiaForgeButton? first = null)
+        {
+            place.Take(surface);
+            first?.Focus();
+        }
 
         /// <summary>No catcher, which needs Unity: a click beside the front door reaches what is beneath, the gallery included.</summary>
         internal void CatchClicks()
@@ -85,7 +103,52 @@ namespace TopiaForge.ModManager
         {
             if (destroyed) return;
             destroyed = true;
+            place.GiveBack();
+            cursor.Release();
             Root.Destroy();
+        }
+
+        /// <summary>
+        /// A view's place on the dismiss stack. The manager keeps the view there through Back, which the kit's public calls
+        /// cannot: Back takes a surface off the stack, then dismisses it. So the place passes Back on to the view and, unless
+        /// the view gave its navigation back meanwhile, takes its place again before the next press. Back on the front door
+        /// then does nothing and Back on the curtain cancels it, and no later press falls through to what is beneath.
+        /// </summary>
+        private sealed class Place : ITopiaForgeDismissable
+        {
+            private readonly TopiaForgeContainer root;
+            private ITopiaForgeDismissable? surface;
+
+            internal Place(TopiaForgeContainer root) => this.root = root;
+
+            public TopiaForgeLayerBand Band => surface?.Band ?? TopiaForgeLayerBand.Window;
+
+            internal void Take(ITopiaForgeDismissable view)
+            {
+                surface = view;
+                root.PushDismissable(this);
+            }
+
+            internal void GiveBack()
+            {
+                if (surface == null) return;
+                surface = null;
+                TopiaForgeDismissStack.Remove(this);
+            }
+
+            public void Dismiss()
+            {
+                var view = surface;
+                if (view == null) return;
+                try
+                {
+                    view.Dismiss();
+                }
+                finally
+                {
+                    if (ReferenceEquals(surface, view)) root.PushDismissable(this);
+                }
+            }
         }
     }
 }

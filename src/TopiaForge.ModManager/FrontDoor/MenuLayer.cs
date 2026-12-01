@@ -73,9 +73,11 @@ namespace TopiaForge.ModManager
 
         /// <summary>
         /// Takes the game's menu navigation for <paramref name="surface"/> while this layer shows. Back never takes the surface
-        /// off the stack: it gives the navigation back when it hides.
+        /// off the stack: it gives the navigation back when it hides. The kit's navigation selects the layer's first control
+        /// at the first press; <paramref name="first"/> names that control for the UI Gallery's stand-in, which can take
+        /// navigation only while one of the layer's controls is selected.
         /// </summary>
-        internal void TakeNavigation(ITopiaForgeDismissable surface) =>
+        internal void TakeNavigation(ITopiaForgeDismissable surface, TopiaForgeButton? first = null) =>
             TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, Root.Go, removesOnBack: false);
 
         /// <summary>A clear, full-screen catcher: clicks on Robotopia's own buttons beneath the layer never reach them.</summary>

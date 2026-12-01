@@ -8,7 +8,9 @@ namespace TopiaForge.ModManager.Tests
         /// themselves as the kit's do: a button is a control's height and as wide as its label plus 14 either side, a badge 22
         /// high and its label plus 9 either side, a label as its text. The text stand-in has a fixed advance per character
         /// instead of the font's metrics. A checkbox and a phase stepper are approximate: a checkbox is a small control's
-        /// height and its label plus a box, and a stepper takes no room.
+        /// height and its label plus a box, and a stepper takes no room. The gallery page's toggles and section headers are
+        /// bare children. Unity's EventSystem is reduced to its selection, which a button's Focus sets and the dismiss stack
+        /// reads as the kit does, and Back is a key a scenario holds and lets go of.
         /// </summary>
         private const string KitStandIns = """
             using System;
@@ -82,6 +84,8 @@ namespace TopiaForge.ModManager.Tests
                         new TopiaForgeButton(this, text);
                     public TopiaForgeBadge Badge(string text, TopiaForgeTone tone = TopiaForgeTone.Neutral) => new TopiaForgeBadge(this, text);
                     public TopiaForgeToggle Checkbox(string label, bool value, Action<bool> onChanged) => new TopiaForgeToggle(this, label);
+                    public TopiaForgeToggle Toggle(string label, bool value, Action<bool> onChanged) => new TopiaForgeToggle(this, label);
+                    public TopiaForgeWidget SectionHeader(string title) => CreateChild("SectionHeader");
                     public TopiaForgeScrollView Scroll(TopiaForgeGap contentGap = TopiaForgeGap.Sm, TopiaForgeGap contentPadding = TopiaForgeGap.None) =>
                         new TopiaForgeScrollView(this, contentGap, contentPadding);
                     public TopiaForgePhaseStepper PhaseStepper(params string[] labels) => new TopiaForgePhaseStepper(this);
@@ -120,10 +124,13 @@ namespace TopiaForge.ModManager.Tests
 
                 public sealed class TopiaForgeButton : TopiaForgeWidget
                 {
+                    internal static readonly List<TopiaForgeButton> Made = new();
+
                     internal TopiaForgeButton(TopiaForgeContainer parent, string text)
                         : base(parent.Host, parent.Scheme, parent.CreateChildGameObject("Button"))
                     {
                         Text = text;
+                        Made.Add(this);
                         var width = TextLayout.WidthOf(text, TopiaForgeTokens.LabelSize) + 28f;
                         var layout = EnsureLayoutElement();
                         layout.minWidth = width;
@@ -132,7 +139,7 @@ namespace TopiaForge.ModManager.Tests
                     }
 
                     internal string Text { get; }
-                    public void Focus() { }
+                    public void Focus() => TopiaForgeInputOwnership.Selected = Go;
                     public void SetEnabled(bool value) { }
                 }
 
@@ -233,12 +240,6 @@ namespace TopiaForge.ModManager.Tests
                     public void Teardown() { }
                 }
 
-                internal sealed class TopiaForgeCursorLease
-                {
-                    internal void Acquire() { }
-                    internal void Release() { }
-                }
-
                 internal static class TopiaForgeOverlayStack { internal static void RefreshCoveredFocus() { } }
                 internal static class TopiaForgeRuntime { internal static void Ensure() { } }
 
@@ -265,14 +266,19 @@ namespace TopiaForge.ModManager.Tests
                 internal static class TopiaForgeInput
                 {
                     internal const bool LegacyAvailable = false;
-                    internal static bool BackHeld() => false;
+                    /// <summary>Whether Back (Escape or B) is held: a scenario presses it, as a player would.</summary>
+                    internal static bool BackDown;
+                    internal static bool BackHeld() => BackDown;
                     internal static bool BackPressedThisFrame() => false;
                 }
 
                 internal static class TopiaForgeInputOwnership
                 {
-                    internal static bool IsLiveRoot(object root) => root is GameObject go && go && go.activeSelf;
-                    internal static bool HoldsSelection(object root) => false;
+                    /// <summary>The EventSystem's selection, which a button's Focus sets.</summary>
+                    internal static GameObject? Selected;
+                    internal static bool IsLiveRoot(object root) => root is GameObject go && go && go.activeInHierarchy;
+                    internal static bool HoldsSelection(object root) => root is GameObject go && go && Selected is { } selected && selected
+                        && selected.activeInHierarchy && selected.transform.IsChildOf(go.transform);
                 }
 
                 internal static class TopiaForgeUi { internal static void OnHostDisposed(UiHost host) { } }
