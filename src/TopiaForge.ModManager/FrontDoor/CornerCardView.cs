@@ -1,7 +1,6 @@
 using System;
 using TopiaForge.ModManager.Core;
 using TopiaForge.Mods.UnityUi;
-using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
@@ -19,7 +18,8 @@ namespace TopiaForge.ModManager
         private readonly UiHost host;
         private readonly Action openMods;
         private readonly Action openMultiplayer;
-        private TopiaForgeContainer? layer;
+        private readonly MenuLayers layers;
+        private MenuLayer? layer;
         private TopiaForgePanel? card;
 
         internal CornerCardView(UiHost host, Action openMods, Action openMultiplayer)
@@ -27,20 +27,20 @@ namespace TopiaForge.ModManager
             this.host = host;
             this.openMods = openMods;
             this.openMultiplayer = openMultiplayer;
-            host.LayerLost += Lost;
+            layers = new MenuLayers(host, Lost);
         }
 
-        internal bool IsShown => Alive && layer!.Go.activeSelf;
+        internal bool IsShown => Alive && layer!.Active;
 
-        private bool Alive => layer != null && layer.Go != null;
+        private bool Alive => layer != null && layer.Alive;
 
         internal void Show(FrontDoorModel model, bool hasMultiplayer)
         {
             if (!Alive)
             {
                 // The HUD band keeps the card under every window, modal and overlay, as the old buttons were.
-                layer = host.KitLayer("corner-card", TopiaForgeLayerBand.Hud, TopiaForgeScheme.Paper, interactive: true, persistent: false);
-                card = layer.Panel(TopiaForgePanelStyle.Card);
+                layer = layers.Create("corner-card", TopiaForgeLayerBand.Hud, TopiaForgeScheme.Paper, persistent: false);
+                card = layer.Root.Panel(TopiaForgePanelStyle.Card);
                 card.Dock(TopiaForgeCorner.TopLeft, Margin);
                 card.FixedWidth(Width);
             }
@@ -84,27 +84,27 @@ namespace TopiaForge.ModManager
                         .FixedHeight(TopiaForgeTokens.ControlHeight);
             }
 
-            layer!.Go.SetActive(true);
+            layer!.SetActive(true);
         }
 
         internal void Hide()
         {
-            if (Alive) layer!.Go.SetActive(false);
+            if (Alive) layer!.SetActive(false);
         }
 
         internal void Dispose()
         {
-            host.LayerLost -= Lost;
+            layers.Dispose();
             Hide();
             layer = null;
             card = null;
         }
 
-        private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
+        private bool Owns(MenuLayer gone) => ReferenceEquals(layer, gone);
 
-        private void Lost(GameObject root)
+        private void Lost(MenuLayer gone)
         {
-            if (!Owns(root)) return;
+            if (!Owns(gone)) return;
             layer = null;
             card = null;
         }

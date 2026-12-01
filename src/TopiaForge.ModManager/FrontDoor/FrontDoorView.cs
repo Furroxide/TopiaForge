@@ -1,7 +1,6 @@
 using System;
 using TopiaForge.ModManager.Core;
 using TopiaForge.Mods.UnityUi;
-using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
@@ -36,7 +35,8 @@ namespace TopiaForge.ModManager
 
         private readonly UiHost host;
         private readonly FrontDoorActions actions;
-        private TopiaForgeContainer? layer;
+        private readonly MenuLayers layers;
+        private MenuLayer? layer;
         private TopiaForgePanel? panel;
         private bool shown;
 
@@ -44,12 +44,12 @@ namespace TopiaForge.ModManager
         {
             this.host = host;
             this.actions = actions;
-            host.LayerLost += Lost;
+            layers = new MenuLayers(host, Lost);
         }
 
         internal bool IsShown => shown && Alive;
 
-        private bool Alive => layer != null && layer.Go != null;
+        private bool Alive => layer != null && layer.Alive;
 
         TopiaForgeLayerBand ITopiaForgeDismissable.Band => TopiaForgeLayerBand.Window;
 
@@ -68,8 +68,8 @@ namespace TopiaForge.ModManager
             if (!shown)
             {
                 shown = true;
-                layer!.Go.SetActive(true);
-                TopiaForgeDismissStack.Push(this, TopiaForgeInputClaim.Navigation, layer.Go, removesOnBack: false);
+                layer!.SetActive(true);
+                layer.TakeNavigation(this);
                 TopiaForgeMotion.WindowIn(panel);
             }
         }
@@ -79,22 +79,22 @@ namespace TopiaForge.ModManager
             if (!shown) return;
             shown = false;
             TopiaForgeDismissStack.Remove(this);
-            if (Alive) layer!.Go.SetActive(false);
+            if (Alive) layer!.SetActive(false);
         }
 
         internal void Dispose()
         {
-            host.LayerLost -= Lost;
+            layers.Dispose();
             Hide();
             layer = null;
             panel = null;
         }
 
-        private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
+        private bool Owns(MenuLayer gone) => ReferenceEquals(layer, gone);
 
-        private void Lost(GameObject root)
+        private void Lost(MenuLayer gone)
         {
-            if (!Owns(root)) return;
+            if (!Owns(gone)) return;
             Forget();
         }
 
@@ -116,21 +116,11 @@ namespace TopiaForge.ModManager
             if (Alive) return;
             // A layer destroyed before the host could say so is let go of here.
             Forget();
-            layer = host.KitLayer("front-door", TopiaForgeLayerBand.Window, TopiaForgeScheme.Paper, interactive: true, persistent: false);
+            layer = layers.Create("front-door", TopiaForgeLayerBand.Window, TopiaForgeScheme.Paper, persistent: false);
             // A clear, full-screen catcher: clicks on Robotopia's own buttons beneath the front door never reach them.
-            var catcher = layer.FreeImage("ClickCatcher");
-            catcher.Stretch();
-            catcher.SetColor(Color.clear);
-            catcher.Image.raycastTarget = true;
-
-            panel = layer.Panel(TopiaForgePanelStyle.Card);
-            var rect = panel.Rect;
-            rect.anchorMin = new Vector2(1f, 0f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 0.5f);
-            rect.offsetMin = new Vector2(-(SideMargin + PanelWidth), BottomMargin);
-            rect.offsetMax = new Vector2(-SideMargin, -TopMargin);
-            layer.Go.SetActive(false);
+            layer.CatchClicks();
+            panel = layer.SidePanel(PanelWidth, SideMargin, TopMargin, BottomMargin);
+            layer.SetActive(false);
         }
 
         private void BuildFrontDoor(TopiaForgeContainer column, FrontDoorModel model)

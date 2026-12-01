@@ -16,20 +16,31 @@ namespace TopiaForge.ModManager.Tests
     {
         private static void ViewsLetGoOfALayerTheSceneDestroyed()
         {
+            // A view hears of a destroyed layer through its MenuLayers, which listens for as long as the view lives.
+            var layers = FrontDoorType("MenuLayers");
+            That(HasStatement(layers.Members.OfType<ConstructorDeclarationSyntax>().Single(), "host.LayerLost += Lost;"),
+                "a view's layers listen for a layer being destroyed");
+            That(HasStatement(Method(layers, "Dispose"), "host.LayerLost -= Lost;"), "and stop listening when disposed");
+            var heard = ((MethodDeclarationSyntax)Method(layers, "Lost")).Body!.Statements;
+            That(heard.Count == 5 && IsExactly(heard[0], "var index = made.FindIndex(layer => ReferenceEquals(layer.Root.Go, root));")
+                    && IsExactly(heard[1], "if (index < 0) return;") && IsExactly(heard[4], "lost(layer);"),
+                "and hand a destroyed layer to their view only when it is one they made, never another destroyed canvas");
+            That(IsExactly(ExpressionBody(FrontDoorType("MenuLayer"), "Alive"), "Root.Go != null"), "a layer knows when it was destroyed");
+
             foreach (var view in new[] { "FrontDoorView", "CornerCardView", "LaunchCurtainView" })
             {
                 var type = FrontDoorType(view);
                 var constructor = type.Members.OfType<ConstructorDeclarationSyntax>().Single();
-                That(HasStatement(constructor, "host.LayerLost += Lost;"), view + " listens for its layer being destroyed");
-                That(HasStatement(Method(type, "Dispose"), "host.LayerLost -= Lost;"), view + " stops listening when disposed");
-                That(IsExactly(ExpressionBody(type, "Owns"), "layer != null && ReferenceEquals(layer.Go, root)"),
-                    view + " forgets only its own layer, never another destroyed canvas");
-                That(IsExactly(ExpressionBody(type, "Alive"), "layer != null && layer.Go != null"),
+                That(HasStatement(constructor, "layers = new MenuLayers(host, Lost);"), view + " listens for its layer being destroyed");
+                That(HasStatement(Method(type, "Dispose"), "layers.Dispose();"), view + " stops listening when disposed");
+                That(IsExactly(ExpressionBody(type, "Owns"), "ReferenceEquals(layer, gone)"),
+                    view + " forgets only its current layer, never one it made before");
+                That(IsExactly(ExpressionBody(type, "Alive"), "layer != null && layer.Alive"),
                     view + " knows a destroyed layer from a live one");
 
                 var lost = (MethodDeclarationSyntax)Method(type, "Lost");
-                That(IsExactly(lost.Body!.Statements.First(), "if (!Owns(root)) return;"),
-                    view + " ignores any canvas that is not its own layer");
+                That(IsExactly(lost.Body!.Statements.First(), "if (!Owns(gone)) return;"),
+                    view + " ignores any layer that is not its current one");
                 // The forgetting itself: Lost's own statements, or Forget's when Lost hands over to it.
                 var forgetting = lost.Body.Statements.Skip(1).Any(statement => IsExactly(statement, "Forget();"))
                     ? (SyntaxNode)Method(type, "Forget")
@@ -45,12 +56,43 @@ namespace TopiaForge.ModManager.Tests
                 foreach (var name in new[] { "Hide", "Dispose" })
                 {
                     var unguarded = Method(type, name).DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                        .Where(access => access.Name.Identifier.ValueText == "Go")
+                        .Where(access => IsExactly(access.Expression, "layer") || IsExactly(access.Expression, "layer!"))
                         .Where(access => !access.Ancestors().OfType<IfStatementSyntax>().Any(statement =>
                             IsExactly(statement.Condition, "Alive") && statement.Statement.Span.Contains(access.Span)));
                     That(!unguarded.Any(), view + "." + name + " touches its layer only under if (Alive)");
                 }
             }
+        }
+
+        /// <summary>
+        /// The views' Unity and loader-only kit calls moved into <c>MenuLayer</c> unchanged: a kit layer, the navigation the
+        /// front door and the curtain hold until they hide, the clear click catcher and the curtain's backdrop.
+        /// </summary>
+        private static void TheMenuLayerKeepsTheViewsOwnCalls()
+        {
+            var layers = FrontDoorType("MenuLayers");
+            That(HasStatement(Method(layers, "Create"),
+                    "var layer = new MenuLayer(host.KitLayer(name, band, scheme, interactive: true, persistent: persistent));"),
+                "every view's layer is an interactive kit layer, in the scene unless it is persistent");
+            That(layers.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(variable => variable.Identifier.ValueText == "Overlay"
+                    && variable.Initializer != null && IsExactly(variable.Initializer.Value, "TopiaForgeLayerPriority.Overlay")),
+                "the curtain covers the menu in the kit's overlay band");
+            var layer = FrontDoorType("MenuLayer");
+            That(IsExactly(ExpressionBody(layer, "TakeNavigation"),
+                    "TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, Root.Go, removesOnBack: false)"),
+                "a surface takes the game's navigation while it shows, and Back never takes it off the stack");
+            That(IsExactly(ExpressionBody(layer, "SetActive"), "Root.Go.SetActive(active)")
+                    && IsExactly(ExpressionBody(layer, "Active"), "Root.Go.activeSelf"),
+                "a layer shows and hides by its own active state");
+            var catcher = Method(layer, "CatchClicks");
+            That(HasStatement(catcher, "catcher.SetColor(Color.clear);") && HasStatement(catcher, "catcher.Image.raycastTarget = true;"),
+                "the front door's catcher is clear and takes the clicks meant for Robotopia's buttons");
+            var backdrop = Method(layer, "Backdrop");
+            That(HasStatement(backdrop, "var color = Root.Host.Theme(Root.Scheme).SurfaceSunken;")
+                    && HasStatement(backdrop, "color.a = alpha;") && HasStatement(backdrop, "backdrop.Image.raycastTarget = true;"),
+                "the curtain's backdrop is its scheme's sunken surface and takes every click");
+            That(HasStatement(Method(FrontDoorType("LaunchCurtainView"), "Build"), "layer.Backdrop(0.97f);"),
+                "the curtain lets the menu show through its backdrop as before");
         }
 
         private static void TheNoticeAsksAgainAndClosesWhenItsQuestionGoes()

@@ -2,7 +2,6 @@ using System;
 using TopiaForge.ModManager.Core;
 using TopiaForge.Mods;
 using TopiaForge.Mods.UnityUi;
-using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
@@ -15,9 +14,9 @@ namespace TopiaForge.ModManager
     /// </summary>
     internal sealed class LaunchCurtainView : ITopiaForgeDismissable
     {
-        private readonly UiHost host;
         private readonly Action cancel;
-        private TopiaForgeContainer? layer;
+        private readonly MenuLayers layers;
+        private MenuLayer? layer;
         private TopiaForgeLabel? eyebrow;
         private TopiaForgeLabel? title;
         private TopiaForgeLabel? subtitle;
@@ -35,16 +34,15 @@ namespace TopiaForge.ModManager
 
         internal LaunchCurtainView(UiHost host, Action cancel)
         {
-            this.host = host;
             this.cancel = cancel;
-            host.LayerLost += Lost;
+            layers = new MenuLayers(host, Lost);
         }
 
         internal bool IsShown => shown && Alive;
 
-        private bool Alive => layer != null && layer.Go != null;
+        private bool Alive => layer != null && layer.Alive;
 
-        TopiaForgeLayerBand ITopiaForgeDismissable.Band => TopiaForgeLayerPriority.Overlay;
+        TopiaForgeLayerBand ITopiaForgeDismissable.Band => MenuLayers.Overlay;
 
         // Back asks for the same Cancel as the button, once; the curtain stays on the stack until the start has stopped. On the
         // way back to the menu there is nothing left to cancel.
@@ -113,12 +111,12 @@ namespace TopiaForge.ModManager
             shown = false;
             shownStep = -1;
             TopiaForgeDismissStack.Remove(this);
-            if (Alive) layer!.Go.SetActive(false);
+            if (Alive) layer!.SetActive(false);
         }
 
         internal void Dispose()
         {
-            host.LayerLost -= Lost;
+            layers.Dispose();
             Hide();
             layer = null;
         }
@@ -138,8 +136,8 @@ namespace TopiaForge.ModManager
             if (shown) return;
             shown = true;
             cancelling = false;
-            layer!.Go.SetActive(true);
-            TopiaForgeDismissStack.Push(this, TopiaForgeInputClaim.Navigation, layer.Go, removesOnBack: false);
+            layer!.SetActive(true);
+            layer.TakeNavigation(this);
         }
 
         /// <summary>Switches between a start and the way back to the menu; returns whether it switched.</summary>
@@ -158,11 +156,11 @@ namespace TopiaForge.ModManager
             return true;
         }
 
-        private bool Owns(GameObject root) => layer != null && ReferenceEquals(layer.Go, root);
+        private bool Owns(MenuLayer gone) => ReferenceEquals(layer, gone);
 
-        private void Lost(GameObject root)
+        private void Lost(MenuLayer gone)
         {
-            if (!Owns(root)) return;
+            if (!Owns(gone)) return;
             if (shown)
             {
                 shown = false;
@@ -181,20 +179,12 @@ namespace TopiaForge.ModManager
         private void Build()
         {
             if (Alive) return;
-            layer = host.KitLayer("launch-curtain", TopiaForgeLayerPriority.Overlay, TopiaForgeScheme.Hud, interactive: true, persistent: true);
-            var backdrop = layer.FreeImage("Backdrop");
-            backdrop.Stretch();
-            var color = host.Theme(TopiaForgeScheme.Hud).SurfaceSunken;
-            color.a = 0.97f;
-            backdrop.SetColor(color);
-            backdrop.Image.raycastTarget = true;
+            layer = layers.Create("launch-curtain", MenuLayers.Overlay, TopiaForgeScheme.Hud, persistent: true);
+            layer.Backdrop(0.97f);
 
-            var column = layer.Column(TopiaForgeGap.Md, TopiaForgeGap.None);
-            column.Free();
-            var rect = column.Rect;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(1040f, 560f);
+            var root = layer.Root;
+            var column = root.Column(TopiaForgeGap.Md, TopiaForgeGap.None);
+            column.Free().Dock(TopiaForgeCorner.Center, 0f).Size(1040f, 560f);
             eyebrow = column.Label(FrontDoorText.Starting, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Accent);
             title = column.Label(string.Empty, TopiaForgeTextStyle.Banner).PlainText();
             subtitle = column.Label(string.Empty, TopiaForgeTextStyle.Body).Tone(TopiaForgeTone.Muted).PlainText();
@@ -206,9 +196,9 @@ namespace TopiaForge.ModManager
             cancelNote = column.Label(FrontDoorText.CurtainCancelNote, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             returning = false;
 
-            var tip = layer.Label(FrontDoorText.CurtainTip, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
+            var tip = root.Label(FrontDoorText.CurtainTip, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             tip.Dock(TopiaForgeCorner.Bottom, 44f);
-            layer.Go.SetActive(false);
+            layer.SetActive(false);
         }
     }
 }
