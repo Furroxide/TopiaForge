@@ -18,6 +18,9 @@ namespace TopiaForge.ModManager
 
         internal Task Start() => attempt.Value;
 
+        /// <summary>World discovery ran to completion, whatever its result.</summary>
+        internal bool Discovered => attempt.IsValueCreated && attempt.Value.IsCompleted;
+
         internal Task<T> ExplicitAsync<T>(Func<Task<T>> command)
         {
             if (command == null) throw new ArgumentNullException(nameof(command));

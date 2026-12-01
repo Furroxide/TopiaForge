@@ -74,6 +74,12 @@ namespace TopiaForge.ModManager.Sessions
 
         public bool IsAvailable => status.IsLiveAvailable;
 
+        /// <summary>This game is joined to someone else's session.</summary>
+        internal bool IsJoined => statusRole == InternalSessionRole.Client;
+
+        /// <summary>The follow's own line for why a joined game waits at a menu, or empty.</summary>
+        internal string WaitingLine => statusWaiting;
+
         internal InSessionPresenter InSession { get; }
 
         private static bool NoCommand(string name, IReadOnlyList<string> arguments, out OperationResult<string>? result) { result = null; return false; }
