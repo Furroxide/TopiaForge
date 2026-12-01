@@ -299,10 +299,14 @@ namespace TopiaForge.ModManager.Tests
 
                     public static float GetPreferredHeight(RectTransform rect) => GetPreferredSize(rect, 1);
 
-                    /// <summary>Among the values the element's components set (zero or more), the highest priority wins, a tie the larger; none gives 0.</summary>
+                    /// <summary>
+                    /// Among the values the element's components set (zero or more), the highest priority wins, a tie the larger;
+                    /// none gives 0. An inactive object's components are not active and enabled, so it reports nothing.
+                    /// </summary>
                     private static float Property(RectTransform rect, Func<ILayoutElement, float> read)
                     {
                         var found = 0f;
+                        if (!rect.gameObject.activeInHierarchy) return found;
                         var priority = int.MinValue;
                         foreach (var element in rect.gameObject.Enabled<ILayoutElement>())
                         {

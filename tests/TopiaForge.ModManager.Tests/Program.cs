@@ -26,6 +26,7 @@ namespace TopiaForge.ModManager.Tests
             if (args.Length == 1 && args[0] == "--menu-presentation")
             { MenuLoadPresentationTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--countdown-wire") { UiCountdownWireTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--front-door-kit") { FrontDoorViewKitTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--native-modes")
             {
                 NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); FrontDoorTests.Run();

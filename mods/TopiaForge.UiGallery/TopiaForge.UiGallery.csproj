@@ -35,10 +35,13 @@
   </ItemGroup>
 
   <!-- The main menu's front door, compiled in so the FRONT DOOR page shows the real views over fake facts: the views, which
-       use the kit and a MenuLayer the page supplies itself; the model and its words; and the types they name, none of
-       which names a manifest type. FrontDoorGames is left out: the page makes its games itself. -->
+       use the kit and a MenuLayer the page supplies itself, and the Unity-free rules they fold their lists by; the model
+       and its words; and the types they name, none of which names a manifest type. FrontDoorGames is left out: the page
+       makes its games itself. -->
   <ItemGroup>
     <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FrontDoorView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FrontDoorView.Lists.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FrontDoorRules.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\CornerCardView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\LaunchCurtainView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\NativeModesNotice.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />

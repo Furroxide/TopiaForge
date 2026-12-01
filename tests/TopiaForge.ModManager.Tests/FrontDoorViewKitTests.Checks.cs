@@ -58,6 +58,16 @@ namespace TopiaForge.ModManager.Tests
                                 surface + ": the panel " + Path(panel) + " covers its frame, which is as tall as its content: " + Show(Box(frame)) + ".");
                         }
 
+                        foreach (var shadow in Tree(root).Where(item => item.name == "Shadow" && Chrome(item)))
+                        {
+                            var mask = Ancestors(shadow).FirstOrDefault(item => item.name == "Viewport" && Parent(item).GetComponent<ScrollRect>() != null);
+                            if (mask == null) continue;
+                            var cast = Box(shadow);
+                            var view = Box(mask);
+                            Require(cast.Left >= view.Left - Tolerance && cast.Left + cast.Width <= view.Left + view.Width + Tolerance,
+                                surface + ": the shadow of " + Path(Parent(shadow)) + " " + Show(cast) + " lies inside its scroll view's mask " + Show(view) + ".");
+                        }
+
                         foreach (var label in Tree(root).Select(item => item.GetComponent<TextLayout>()).OfType<TextLayout>())
                         {
                             var box = Box(label.gameObject);
@@ -65,6 +75,25 @@ namespace TopiaForge.ModManager.Tests
                                 surface + ": the label " + Path(label.gameObject) + " " + Show(box) + " is as tall as its lines.");
                         }
                     }
+
+                    private static GameObject? followed;
+                    private static (float Left, float Top, float Width, float Height) followedAt;
+
+                    /// <summary>
+                    /// The kit's scroll-follow, as far as the front door meets it: in the frame the selection moves, after the action
+                    /// that moved it and before Unity's end-of-frame layout, it reads the selected control's rect once, and never
+                    /// again while the selection stays.
+                    /// </summary>
+                    private static void FollowTick()
+                    {
+                        var selected = TopiaForgeInputOwnership.Selected;
+                        if (ReferenceEquals(selected, followed)) return;
+                        followed = selected;
+                        if (selected != null) followedAt = Box(selected);
+                    }
+
+                    /// <summary>The end of the frame, when Unity destroys what Destroy was called on during it.</summary>
+                    private static void Frame() => UnityEngine.Object.EndOfFrame();
 
                     /// <summary>How tall a group's placed content is, its padding included.</summary>
                     private static float Extent(GameObject group)
@@ -124,6 +153,11 @@ namespace TopiaForge.ModManager.Tests
 
                     private static GameObject Parent(GameObject child) => child.transform.Parent!.gameObject;
 
+                    private static IEnumerable<GameObject> Ancestors(GameObject child)
+                    {
+                        for (var at = child.transform.Parent; at != null; at = at.Parent) yield return at.gameObject;
+                    }
+
                     private static string Path(GameObject target) =>
                         target.transform.Parent is { } parent ? Path(parent.gameObject) + "/" + target.name : target.name;
 
@@ -133,6 +167,31 @@ namespace TopiaForge.ModManager.Tests
                     private static bool Live(GameObject target) => target;
 
                     private static bool Laid(GameObject target) => target.GetComponent<HorizontalOrVerticalLayoutGroup>() is { enabled: true };
+
+                    /// <summary>Whether the front door under <paramref name="root"/> shows its lists folded: the Robotopia row is up.</summary>
+                    private static bool Folded(GameObject root) =>
+                        Lives(root, null).Any(button => button.Go.activeInHierarchy && button.Text.StartsWith(FrontDoorText.NativeGroupTitle + " · ", StringComparison.Ordinal));
+
+                    /// <summary>Whether it shows the lists unfolded: the Robotopia group's own title is up.</summary>
+                    private static bool HasLists(GameObject root) => TopiaForgeLabel.Made.Any(label => label.Go && label.Go.activeInHierarchy
+                        && label.Go.transform.IsChildOf(root.transform) && label.Text == FrontDoorText.NativeGroupTitle);
+
+                    /// <summary>The live buttons under <paramref name="root"/>, in the order they were made, with <paramref name="text"/> if given.</summary>
+                    private static List<TopiaForgeButton> Lives(GameObject root, string? text) => TopiaForgeButton.Made
+                        .Where(button => button.Go && button.Go.transform.IsChildOf(root.transform) && (text == null || button.Text == text)).ToList();
+
+                    /// <summary>The first live button under <paramref name="root"/> with <paramref name="text"/>.</summary>
+                    private static TopiaForgeButton Live(GameObject root, string text) => Lives(root, text).FirstOrDefault()
+                        ?? throw new InvalidOperationException("No live button reads \"" + text + "\" under " + Path(root) + ".");
+
+                    /// <summary>A Back press as a player makes one, through the kit's own dismiss stack: held for a frame, then let go.</summary>
+                    private static void PressBack()
+                    {
+                        TopiaForgeInput.BackDown = true;
+                        TopiaForgeDismissStack.TickEscape();
+                        TopiaForgeInput.BackDown = false;
+                        TopiaForgeDismissStack.TickEscape();
+                    }
 
                     private static T Field<T>(object owner, string name) =>
                         (T)owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner)!;

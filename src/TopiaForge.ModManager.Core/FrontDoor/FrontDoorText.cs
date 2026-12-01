@@ -110,6 +110,16 @@ namespace TopiaForge.ModManager.Core
         /// <summary>"MORE IN THIS PROFILE".</summary>
         public static string MoreGames => "MORE IN THIS PROFILE";
 
+        /// <summary>The way back from a list the front door opened from its folded row.</summary>
+        public const string Back = "‹ Back";
+
+        /// <summary>The folded list of more games: "More in this profile · 1 game ›" or "· 2 games ›".</summary>
+        public static string MoreFolded(int count) =>
+            "More in this profile · " + (count == 1 ? "1 game" : count.ToString(CultureInfo.InvariantCulture) + " games") + " ›";
+
+        /// <summary>The folded group of Robotopia's own modes, with its chip: "Robotopia's own modes · Changed by 2 mods ›".</summary>
+        public static string NativeFolded(string chip) => NativeGroupTitle + " · " + chip + " ›";
+
         public static string FindingGames(int modCount) => "Finding the games in your " + ModCount(modCount) + "…";
 
         /// <summary>A list of names a person would say: "A", "A and B", "A, B and C", "A, B and 2 more".</summary>

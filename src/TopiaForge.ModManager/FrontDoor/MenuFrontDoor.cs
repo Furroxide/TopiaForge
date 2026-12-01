@@ -122,10 +122,16 @@ namespace TopiaForge.ModManager
                     frontDoor.Hide();
                     cornerCard.Hide();
                 }
-                else if (Changed())
+                else
                 {
-                    dirty = false;
-                    Render();
+                    if (Changed())
+                    {
+                        dirty = false;
+                        Render();
+                    }
+
+                    // The front door folds or unfolds its lists when the UI scale or the screen changed.
+                    frontDoor.Tick();
                 }
             }
 

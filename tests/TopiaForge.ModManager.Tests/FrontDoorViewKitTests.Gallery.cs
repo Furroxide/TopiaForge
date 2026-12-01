@@ -26,8 +26,39 @@ namespace TopiaForge.ModManager.Tests
                     {
                         ShownLayersHoldTheCursor();
                         BackStaysWithTheViewsAndCancelHasTheFocus();
+                        TheDoorPageFoldsWithTheUiScale();
                         return "In the gallery, each shown layer holds the cursor and gives it back once, Back stays with the front door "
-                            + "and the curtain while they show, and the held curtain's Cancel has the focus.";
+                            + "and the curtain while they show, the held curtain's Cancel has the focus, and the front door folds with the "
+                            + "UI scale, its opened Robotopia list still asking the gate.";
+                    }
+
+                    /// <summary>
+                    /// The DOOR page follows the gallery's UI scale: at 1.5 its front door folds its lists, and back at 1.0 it
+                    /// unfolds them. The gallery's layer cannot measure, so the scale alone decides there. Folded, Start demo in the
+                    /// opened Robotopia list still goes through the gate, which asks first in a modded profile.
+                    /// </summary>
+                    private static void TheDoorPageFoldsWithTheUiScale()
+                    {
+                        Fresh();
+                        using var host = Host();
+                        var page = Page(host);
+                        var demo = Demo(page);
+                        demo.Show(FrontDoorState.Modded);
+                        var door = ViewRoot(demo, "frontDoor");
+                        Require(!Folded(door) && HasLists(door), "At UI scale 1.0 the page's front door shows its lists unfolded.");
+                        host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1.5f));
+                        FrontDoorPage.Tick(0f);
+                        Frame();
+                        Require(Folded(door) && !HasLists(door), "At the gallery's UI scale 1.5 the page's front door folds its lists.");
+                        Lives(door, null).Single(button => button.Text.StartsWith(FrontDoorText.NativeGroupTitle + " · ", StringComparison.Ordinal)).Click();
+                        Live(door, FrontDoorText.StartDemo).Click();
+                        Require(Field<NativeModesNotice>(demo, "notice").IsOpen,
+                            "Start demo from the opened list goes through the gate, which asks first in a modded profile.");
+                        host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1f));
+                        FrontDoorPage.Tick(0f);
+                        Frame();
+                        Require(!Folded(door) && HasLists(door), "Back at UI scale 1.0 it unfolds them.");
+                        FrontDoorPage.Reset();
                     }
 
                     /// <summary>
@@ -118,23 +149,17 @@ namespace TopiaForge.ModManager.Tests
                         FrontDoorPage.Reset();
                     }
 
-                    /// <summary>A Back press as a player makes one, through the kit's own dismiss stack: held for a frame, then let go.</summary>
-                    private static void PressBack()
-                    {
-                        TopiaForgeInput.BackDown = true;
-                        TopiaForgeDismissStack.TickEscape();
-                        TopiaForgeInput.BackDown = false;
-                        TopiaForgeDismissStack.TickEscape();
-                    }
-
                     /// <summary>No surface, lease, selection or Back left over from an earlier step.</summary>
                     private static void Fresh()
                     {
+                        Frame();
                         FrontDoorPage.Reset();
                         TopiaForgeDismissStack.Reset();
                         TopiaForgeCursor.Reset();
                         TopiaForgeInputOwnership.Selected = null;
                         TopiaForgeInput.BackDown = false;
+                        TopiaForgeButton.Made.Clear();
+                        TopiaForgeLabel.Made.Clear();
                     }
 
                     private static TopiaForgeContainer Page(UiHost host)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TopiaForge.Mods.UnityUi;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TopiaForge.ModManager
 {
@@ -70,6 +71,25 @@ namespace TopiaForge.ModManager
         internal bool Active => Root.Go.activeSelf;
 
         internal void SetActive(bool active) => Root.Go.SetActive(active);
+
+        /// <summary>
+        /// How tall <paramref name="widget"/> is in this layer, in reference units: as laid out, which is 0 or less until
+        /// Unity has sized the layer's canvas, or with <paramref name="preferred"/>, as tall as its content asks, laid out
+        /// now. Unity lays out only what is active.
+        /// </summary>
+        internal float Height(TopiaForgeWidget widget, bool preferred = false)
+        {
+            if (!preferred) return widget.Rect.rect.height;
+            LayOut();
+            return LayoutUtility.GetPreferredHeight(widget.Rect);
+        }
+
+        /// <summary>
+        /// Lays out what was just built or shown now, not at the frame's end. The kit's scroll-follow reads a control's rect
+        /// in the frame the control is selected, and never again while it stays selected, so a view lays out before it moves
+        /// the focus onto a control it just built or showed.
+        /// </summary>
+        internal void LayOut() => Canvas.ForceUpdateCanvases();
 
         /// <summary>
         /// Takes the game's menu navigation for <paramref name="surface"/> while this layer shows. Back never takes the surface

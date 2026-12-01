@@ -60,6 +60,8 @@ namespace TopiaForge.ModManager.Tests
             EveryStartupFailureIsRecorded();
             TheCurtainNeverWaitsForever();
             TheReturningCurtainSaysWhereThePlayerIs();
+            ListsFoldAtUiScaleOneAndAHalfOrWhereTheyHaveNoRoom();
+            TheFrontDoorRefitsEachFrameAtTheMenu();
             Console.WriteLine("FrontDoorTests passed.");
         }
 
