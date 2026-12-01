@@ -29,7 +29,7 @@ namespace TopiaForge.ModManager.Tests
             if (args.Length == 1 && args[0] == "--native-modes")
             {
                 NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); FrontDoorTests.Run();
-                UiGalleryFrontDoorTests.Run();
+                UiGalleryFrontDoorTests.Run(); FrontDoorViewKitTests.Run();
                 return 0;
             }
             if (args.Length == 1 && args[0] == "--ui-epoch-lifetimes")
@@ -726,6 +726,7 @@ namespace TopiaForge.ModManager.Tests
                 FrontDoorChannelTests.Run(FindRepoRoot());
                 FrontDoorTests.Run();
                 UiGalleryFrontDoorTests.Run();
+                FrontDoorViewKitTests.Run();
                 MultiplayerContractLockBoundaryTests.Run(root);
                 MultiplayerAdmissionTests.Run();
                 MultiplayerAdmissionParityTests.Run();

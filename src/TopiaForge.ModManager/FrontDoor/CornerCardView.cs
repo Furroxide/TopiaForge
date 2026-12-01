@@ -20,7 +20,7 @@ namespace TopiaForge.ModManager
         private readonly Action openMultiplayer;
         private readonly MenuLayers layers;
         private MenuLayer? layer;
-        private TopiaForgePanel? card;
+        private TopiaForgeContainer? content;
 
         internal CornerCardView(UiHost host, Action openMods, Action openMultiplayer)
         {
@@ -40,14 +40,18 @@ namespace TopiaForge.ModManager
             {
                 // The HUD band keeps the card under every window, modal and overlay, as the old buttons were.
                 layer = layers.Create("corner-card", TopiaForgeLayerBand.Hud, TopiaForgeScheme.Paper, persistent: false);
-                card = layer.Root.Panel(TopiaForgePanelStyle.Card);
-                card.Dock(TopiaForgeCorner.TopLeft, Margin);
-                card.FixedWidth(Width);
+                // A free panel gets no size from FixedWidth, which only a layout group reads. A column lays the card out at
+                // the top left instead: Width wide and as tall as its content, with the card's own chrome stretched behind it.
+                var corner = layer.Root.Column(TopiaForgeGap.None, TopiaForgeGap.None, expandChildWidth: false).Stretch(Margin, Margin);
+                var card = corner.Column(TopiaForgeGap.None).FixedWidth(Width);
+                card.Panel(TopiaForgePanelStyle.Card).Free().Stretch();
+                content = card.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
+                content.FillWidth();
             }
 
-            host.Clear(card!);
-            var body = card!.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
-            body.FillWidth();
+            // Only the content goes: the panel's own fill, ring and shadow are children of the panel too.
+            var body = content!;
+            host.Clear(body);
             if (model.Surface == FrontDoorSurface.Tag)
             {
                 var tag = body.Row(TopiaForgeGap.Md);
@@ -97,7 +101,7 @@ namespace TopiaForge.ModManager
             layers.Dispose();
             Hide();
             layer = null;
-            card = null;
+            content = null;
         }
 
         private bool Owns(MenuLayer gone) => ReferenceEquals(layer, gone);
@@ -106,7 +110,7 @@ namespace TopiaForge.ModManager
         {
             if (!Owns(gone)) return;
             layer = null;
-            card = null;
+            content = null;
         }
     }
 }

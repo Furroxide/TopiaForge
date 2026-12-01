@@ -196,8 +196,9 @@ namespace TopiaForge.ModManager
             cancelNote = column.Label(FrontDoorText.CurtainCancelNote, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             returning = false;
 
-            var tip = root.Label(FrontDoorText.CurtainTip, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
-            tip.Dock(TopiaForgeCorner.Bottom, 44f);
+            // A free label gets no size of its own and wraps, so the tip takes the column's width for its one centred line.
+            var tip = root.Label(FrontDoorText.CurtainTip, TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted).AlignCenter();
+            tip.Dock(TopiaForgeCorner.Bottom, 44f).Size(1040f, 32f);
             layer.SetActive(false);
         }
     }

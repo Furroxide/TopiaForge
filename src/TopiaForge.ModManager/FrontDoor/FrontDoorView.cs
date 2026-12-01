@@ -38,6 +38,7 @@ namespace TopiaForge.ModManager
         private readonly MenuLayers layers;
         private MenuLayer? layer;
         private TopiaForgePanel? panel;
+        private TopiaForgeContainer? content;
         private bool shown;
 
         internal FrontDoorView(UiHost host, FrontDoorActions actions)
@@ -59,18 +60,17 @@ namespace TopiaForge.ModManager
         internal void Show(FrontDoorModel model)
         {
             Build();
-            host.Clear(panel!);
-            var column = panel!.Column(TopiaForgeGap.Md, TopiaForgeGap.Lg);
-            column.Stretch();
-            if (model.Surface == FrontDoorSurface.Waiting) BuildWaiting(column, model);
-            else BuildFrontDoor(column, model);
+            // Only the content goes: the panel's own fill, ring and shadow are children of the panel too.
+            host.Clear(content!);
+            if (model.Surface == FrontDoorSurface.Waiting) BuildWaiting(content!, model);
+            else BuildFrontDoor(content!, model);
 
             if (!shown)
             {
                 shown = true;
                 layer!.SetActive(true);
                 layer.TakeNavigation(this);
-                TopiaForgeMotion.WindowIn(panel);
+                TopiaForgeMotion.WindowIn(panel!);
             }
         }
 
@@ -88,6 +88,7 @@ namespace TopiaForge.ModManager
             Hide();
             layer = null;
             panel = null;
+            content = null;
         }
 
         private bool Owns(MenuLayer gone) => ReferenceEquals(layer, gone);
@@ -109,6 +110,7 @@ namespace TopiaForge.ModManager
 
             layer = null;
             panel = null;
+            content = null;
         }
 
         private void Build()
@@ -120,6 +122,8 @@ namespace TopiaForge.ModManager
             // A clear, full-screen catcher: clicks on Robotopia's own buttons beneath the front door never reach them.
             layer.CatchClicks();
             panel = layer.SidePanel(PanelWidth, SideMargin, TopMargin, BottomMargin);
+            content = panel.Column(TopiaForgeGap.Md, TopiaForgeGap.Lg);
+            content.Stretch();
             layer.SetActive(false);
         }
 
