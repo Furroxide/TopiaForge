@@ -64,9 +64,19 @@ namespace TopiaForge.ModManager.Tests
                     + " the parts a repeat Show cleared until the frame ends");
             That(HasStatement(Method(view, "Show"), "if (middle != null) Refit(host.EffectiveUiScale, layer!.Height(content!));"),
                 "a new front door is fitted as it shows, so it never waits a frame to fold");
-            That(IsExactly(((MethodDeclarationSyntax)Method(FrontDoorType("MenuLayer"), "Height")).Body!.Statements[1],
-                    "Canvas.ForceUpdateCanvases();"),
+            var layer = FrontDoorType("MenuLayer");
+            That(IsExactly(((MethodDeclarationSyntax)Method(layer, "Height")).Body!.Statements[1], "LayOut();")
+                    && IsExactly(ExpressionBody(layer, "LayOut"), "Canvas.ForceUpdateCanvases()"),
                 "the manager's layer lays out what was just built before it reads a preferred height");
+            foreach (var (name, focus) in new[] { ("OpenList", "(first ?? back).Focus();"), ("CloseList", "row?.Focus();"), ("BuildLists", "mainFocus?.Focus();") })
+            {
+                var statements = Method(view, name).DescendantNodes().OfType<StatementSyntax>().Where(statement => statement is not BlockSyntax).ToList();
+                var laid = statements.FindIndex(statement => IsExactly(statement, "layer!.LayOut();"));
+                var focused = statements.FindIndex(statement => IsExactly(statement, focus));
+                That(laid >= 0 && focused > laid,
+                    "FrontDoorView." + name + " lays the layer out before it moves the focus: the kit's scroll-follow reads the"
+                    + " focused control's rect in that frame and never again");
+            }
         }
     }
 }

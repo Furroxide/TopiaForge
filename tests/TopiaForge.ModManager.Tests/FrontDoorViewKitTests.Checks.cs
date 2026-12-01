@@ -76,6 +76,22 @@ namespace TopiaForge.ModManager.Tests
                         }
                     }
 
+                    private static GameObject? followed;
+                    private static (float Left, float Top, float Width, float Height) followedAt;
+
+                    /// <summary>
+                    /// The kit's scroll-follow, as far as the front door meets it: in the frame the selection moves, after the action
+                    /// that moved it and before Unity's end-of-frame layout, it reads the selected control's rect once, and never
+                    /// again while the selection stays.
+                    /// </summary>
+                    private static void FollowTick()
+                    {
+                        var selected = TopiaForgeInputOwnership.Selected;
+                        if (ReferenceEquals(selected, followed)) return;
+                        followed = selected;
+                        if (selected != null) followedAt = Box(selected);
+                    }
+
                     /// <summary>The end of the frame, when Unity destroys what Destroy was called on during it.</summary>
                     private static void Frame() => UnityEngine.Object.EndOfFrame();
 

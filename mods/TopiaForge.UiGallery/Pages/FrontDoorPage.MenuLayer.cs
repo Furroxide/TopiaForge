@@ -79,6 +79,14 @@ namespace TopiaForge.ModManager
         internal float Height(TopiaForgeWidget widget, bool preferred = false) => 0f;
 
         /// <summary>
+        /// Nothing: laying out now needs Unity, which the gallery does not reference. Here the kit's scroll-follow can still
+        /// read a control the front door focuses as it opens a list before Unity has laid it out, and miss it.
+        /// </summary>
+        internal void LayOut()
+        {
+        }
+
+        /// <summary>
         /// Holds <paramref name="surface"/>'s place on the dismiss stack while the layer shows, as the manager's layer does (see
         /// <see cref="Place"/>). The kit's public calls take navigation only while one of the layer's controls is selected, so
         /// <paramref name="first"/> takes the focus at once, where the manager's layer leaves it to the kit's first press.

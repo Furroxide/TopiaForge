@@ -68,8 +68,13 @@ namespace TopiaForge.ModManager
             {
                 if (shown.MoreGames.Count != 0) BuildMore(lists!, shown.MoreGames);
                 BuildNativeGroup(lists!, shown.NativeGroup);
-                // The list that had the focus is gone: the hero's own action takes it back.
-                if (closed) mainFocus?.Focus();
+                // The list that had the focus is gone: the hero's own action takes it back, once it is laid out again.
+                if (closed)
+                {
+                    layer!.LayOut();
+                    mainFocus?.Focus();
+                }
+
                 return;
             }
 
@@ -93,6 +98,8 @@ namespace TopiaForge.ModManager
             lists!.SetShown(false);
             opened.SetShown(true);
             heroCovered = true;
+            // The kit's scroll-follow reads the focused control's rect this frame and never again: lay the list out first.
+            layer!.LayOut();
             scroll!.ScrollToTop();
             (first ?? back).Focus();
         }
@@ -103,6 +110,7 @@ namespace TopiaForge.ModManager
             if (open == FrontDoorList.None || opened == null) return;
             var row = open == FrontDoorList.More ? moreRow : modesRow;
             ShowMain();
+            layer!.LayOut();
             row?.Focus();
         }
 

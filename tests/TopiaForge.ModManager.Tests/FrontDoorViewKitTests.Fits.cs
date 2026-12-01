@@ -109,11 +109,15 @@ namespace TopiaForge.ModManager.Tests
                         Require(TopiaForgeInputOwnership.Selected == play.Go, "Folded, the hero's PLAY keeps the first focus.");
 
                         modes.Click();
+                        FollowTick();
                         var demo = Live(root, FrontDoorText.StartDemo);
                         Require(!play.Go.activeInHierarchy && !modes.Go.activeInHierarchy && TopiaForgeInputOwnership.Selected == demo.Go,
                             "The Robotopia row opens its group in the hero's place, with Start demo, its first action, focused.");
                         LayoutPass.Solve(root);
                         LaidOut(root, "Robotopia's own modes, opened");
+                        Require(ReferenceEquals(followed, demo.Go) && Same(followedAt, Box(demo.Go)),
+                            "The kit's scroll-follow reads Start demo where the opened group lays it out, " + Show(Box(demo.Go))
+                            + ": the view laid the group out before it moved the focus, not " + Show(followedAt) + ".");
                         demo.Click();
                         Live(root, FrontDoorText.LevelSelect).Click();
                         Require(started.SequenceEqual(new[] { NativeModeEntry.StartDemo, NativeModeEntry.LevelSelect }),
@@ -127,10 +131,15 @@ namespace TopiaForge.ModManager.Tests
                             "A further Back does nothing: the front door keeps it.");
 
                         more.Click();
+                        FollowTick();
                         var playable = model.MoreGames.ToList().FindIndex(game => game.CanPlay);
                         var first = Lives(root, FrontDoorText.PlayRow)[playable];
                         Require(TopiaForgeInputOwnership.Selected == first.Go && !play.Go.activeInHierarchy,
                             "The More row opens its games in the hero's place, with the first playable game's Play focused.");
+                        LayoutPass.Solve(root);
+                        Require(ReferenceEquals(followed, first.Go) && Same(followedAt, Box(first.Go)),
+                            "The kit's scroll-follow reads the first playable game's Play where its row lays it out, " + Show(Box(first.Go))
+                            + ", not " + Show(followedAt) + ".");
                         first.Click();
                         Require(played.SequenceEqual(new[] { model.MoreGames[playable].Id }), "An opened game's Play starts that game.");
                         Live(root, FrontDoorText.Back).Click();
@@ -250,6 +259,7 @@ namespace TopiaForge.ModManager.Tests
                     private static void Clean(int width, int height)
                     {
                         Frame();
+                        followed = null;
                         Screen.width = width;
                         Screen.height = height;
                         TopiaForgeDismissStack.Reset();
