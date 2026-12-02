@@ -1015,7 +1015,7 @@ A host-authoritative scope can use `viewer.Nametags.Hide(targets)` for a fixed s
 
 Use `viewer.Nametags.Decorate(target, new NametagDecoration("ALLY", identity: identity, marker: UiGlyph.Star))` to attach a badge, a numbered identity swatch or a glyph. The latest active decoration for that viewer and target applies as a whole. Identities use the effective theme of the authoring scope. An unknown identity uses the neutral question-mark swatch. A nameplate hidden by a view lease stays hidden with its decorations.
 
-The [Team Name Tags sample](../samples/multiplayer/TopiaForge.Multiplayer.TeamNameTagsSample/README.md) assigns two teams, decorates teammates and uses the scoreboard to show their team names. The host presses **F2** to hold the addressed opponent hides. The viewers' line of sight still applies.
+The Team Name Tags sample in `samples/multiplayer/TopiaForge.Multiplayer.TeamNameTagsSample` assigns two teams, decorates teammates and uses the scoreboard to show their team names. The host presses **F2** to hold the addressed opponent hides. The viewers' line of sight still applies.
 
 In the F8 Gallery, open **Multiplayer** and choose **Compare distances**. View the same name and badge at 1 m, 12 m and 39 m, then repeat at UI scale 2.0. The name keeps its size and fades near the distance limit.
 

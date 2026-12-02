@@ -13,10 +13,12 @@ namespace TopiaForge
         private const string BuildFolder = "Build/Bundles";
         private const string ReceiptFolder = "Build/Receipts";
         private const string NoticePath = "LICENSES/ui-decorations-cc0.txt";
+        private const int MaxConfigurationBytes = 64 * 1024;
 
         public static void Build()
         {
-            var configuration = JsonUtility.FromJson<Configuration>(File.ReadAllText("UiDecorations.json"));
+            var configuration = JsonUtility.FromJson<Configuration>(UiSmokeAssemblyFileIo.ReadStableUtf8(
+                "UiDecorations.json", MaxConfigurationBytes, "Decoration configuration"));
             if (!string.Equals(Application.unityVersion, configuration.editorVersion, StringComparison.Ordinal))
                 throw new InvalidDataException("The decoration fixtures require the pinned Unity Editor.");
 
@@ -161,8 +163,9 @@ namespace TopiaForge
 
         private static string Hash(string path)
         {
+            using var input = File.OpenRead(path);
             using var sha = SHA256.Create();
-            return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+            return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
         }
 
         [Serializable]

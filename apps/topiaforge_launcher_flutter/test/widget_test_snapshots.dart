@@ -99,6 +99,9 @@ LauncherSnapshot _readySnapshot({
   List<InstalledMod> installedMods = const [],
   List<LauncherProfile>? profiles,
   String selectedProfileId = 'default',
+  LauncherUpdateSettings launcherUpdates = const LauncherUpdateSettings(
+    enabled: false,
+  ),
 }) {
   return LauncherSnapshot(
     gameInstall: GameInstall(
@@ -113,7 +116,7 @@ LauncherSnapshot _readySnapshot({
     registryMods: registryMods,
     packageSources: const [],
     recentLog: '',
-    launcherUpdates: const LauncherUpdateSettings(enabled: false),
+    launcherUpdates: launcherUpdates,
   );
 }
 

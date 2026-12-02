@@ -138,7 +138,7 @@ final class LocalLauncherUpdateRepository implements LauncherUpdateRepository {
         return _emit(
           const LauncherUpdateStatus(
             phase: LauncherUpdatePhase.current,
-            message: 'TopiaForge is up to date.',
+            message: 'No signed launcher update is available on this channel.',
           ),
         );
       }

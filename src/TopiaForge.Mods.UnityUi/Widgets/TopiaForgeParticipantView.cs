@@ -184,6 +184,7 @@ namespace TopiaForge.Mods.UnityUi
         private TextMeshProUGUI CreateLabel(string name)
         {
             var label = TopiaForgeTmp.Create(CreateChildGameObject(name));
+            label.text = string.Empty;
             label.raycastTarget = false;
             label.richText = false;
             label.parseCtrlCharacters = false;

@@ -94,7 +94,7 @@ extension LauncherGameInstallActions on LauncherBloc {
               : report.issues.map((issue) => issue.message).join(' '),
         ),
       );
-    });
+    }, pendingMessage: 'Installing the game runtime…');
   }
 
   Future<void> _onRecheckGameCompat(

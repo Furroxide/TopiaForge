@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 
 namespace TopiaForge
 {
@@ -8,6 +9,21 @@ namespace TopiaForge
     {
         private const int BufferBytes = 64 * 1024;
         private static readonly Action<string> Noop = delegate { };
+        private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, true);
+
+        internal static string ReadStableUtf8(string path, int maximumBytes, string label)
+        {
+            var bytes = ReadStableBytes(path, maximumBytes, label);
+            try
+            {
+                var text = StrictUtf8.GetString(bytes);
+                return text.Length > 0 && text[0] == '\uFEFF' ? text.Substring(1) : text;
+            }
+            catch (DecoderFallbackException exception)
+            {
+                throw new InvalidDataException(label + " is not valid UTF-8: " + path, exception);
+            }
+        }
 
         internal static byte[] ReadStableBytes(string path, int maximumBytes, string label)
         {
@@ -22,7 +38,7 @@ namespace TopiaForge
         {
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new ArgumentException("An assembly path is required.", nameof(path));
+                throw new ArgumentException("A file path is required.", nameof(path));
             }
 
             if (maximumBytes < 1)
@@ -65,7 +81,7 @@ namespace TopiaForge
             var after = InspectRegularFile(fullPath, label);
             if (!before.Matches(after))
             {
-                throw new IOException(label + " was replaced during assembly inspection: " + fullPath);
+                throw new IOException(label + " was replaced during inspection: " + fullPath);
             }
 
             VerifyExactContent(fullPath, bytes, label);

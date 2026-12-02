@@ -16,6 +16,7 @@ RECEIPT_NAME = digest(BUNDLE_PATH.encode("utf-8")) + ".json"
 NOTICE = "LICENSES/ui-decorations-cc0.txt"
 ATLAS_PATH = "Assets/Decoration/Atlas.png"
 SCRIPTS = ("UiDecorationFixtureBundleBuilder.cs", "UiDecorationFixtureImporter.cs")
+FILE_IO = HERE.parent / "unity-ui-bundle/Assets/Editor/UiSmokeAssemblyFileIo.cs"
 PACKAGES = tuple(map(Path, ("mods/TopiaForge.UiGallery", "mods/TopiaForge.Zombies", "templates/mod/ui")))
 
 
@@ -59,6 +60,7 @@ def prepare(project: Path) -> None:
     })
     sources = {ATLAS_PATH: atlas}
     sources.update({f"Assets/Editor/{name}": (HERE / name).read_bytes() for name in SCRIPTS})
+    sources[f"Assets/Editor/{FILE_IO.name}"] = FILE_IO.read_bytes()
     for sprite in definitions:
         path = f"Assets/Decoration/{sprite['assetName']}.uidecor"
         sources[path] = (json.dumps(sprite) + "\n").encode("utf-8")

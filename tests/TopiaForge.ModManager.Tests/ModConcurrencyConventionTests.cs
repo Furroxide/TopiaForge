@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using TopiaForge.Mods;
 
 namespace TopiaForge.ModManager.Tests
 {
@@ -18,6 +22,7 @@ namespace TopiaForge.ModManager.Tests
     {
         public static void Run()
         {
+            AwaitedTupleFieldsAreNotBlockingCalls();
             NoBlockingWaitsOnSdkTasks();
             BoundedConfigsDeclareAValidator();
             Console.WriteLine("ModConcurrencyConventionTests passed.");
@@ -324,15 +329,54 @@ namespace TopiaForge.ModManager.Tests
                 + @"|(?<recv>[)\]\w])\s*\.\s*Wait\s*\(\s*\)"
                 + @"|(?<recv>[)\]]|\w*[Tt]ask)\s*\.\s*Result\b";
 
+            SyntaxTree? tree = null;
+            SemanticModel? semantics = null;
             foreach (Match match in Regex.Matches(source, Patterns, RegexOptions.CultureInvariant))
             {
                 var receiver = match.Groups["recv"].Value;
+                if (receiver == ")" && match.Value.EndsWith("Result", StringComparison.Ordinal))
+                {
+                    tree ??= CSharpSyntaxTree.ParseText(source);
+                    var parent = tree.GetRoot().FindToken(match.Index).Parent;
+                    if (parent is ParenthesizedExpressionSyntax { Expression: AwaitExpressionSyntax } &&
+                        parent.Parent is MemberAccessExpressionSyntax access)
+                    {
+                        var framework = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+                        semantics ??= CSharpCompilation.Create("TaskConvention", new[] { tree }, new[]
+                        {
+                            MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
+                            MetadataReference.CreateFromFile(Path.Combine(framework, "netstandard.dll")),
+                            MetadataReference.CreateFromFile(Path.Combine(framework, "System.Runtime.dll")),
+                            MetadataReference.CreateFromFile(typeof(OperationResult<int>).Assembly.Location),
+                        }).GetSemanticModel(tree);
+                        if (semantics.GetSymbolInfo(access).Symbol is IFieldSymbol { ContainingType.IsTupleType: true })
+                            continue;
+                    }
+                }
                 yield return new BlockingCall(
                     LineOf(source, match.Index),
                     match.Value.Trim(),
                     receiver.EndsWith(")", StringComparison.Ordinal)
                         || receiver.EndsWith("]", StringComparison.Ordinal));
             }
+        }
+
+        private static void AwaitedTupleFieldsAreNotBlockingCalls()
+        {
+            const string tuple = """
+                using System.Threading.Tasks;
+                static class Sample {
+                    static async Task<int> Read(Task<(int Result, bool Ready)> pending) => (await pending).Result;
+                }
+                """;
+            const string task = """
+                using System.Threading.Tasks;
+                static class Sample {
+                    static async Task<int> Read(Task<Task<int>> pending) => (await pending).Result;
+                }
+                """;
+            if (FindBlockingCalls(tuple).Any() || !FindBlockingCalls(task).Any())
+                throw new InvalidOperationException("The task convention must distinguish an awaited tuple field from a nested task result.");
         }
 
         private static IEnumerable<string> EnumerateModSources(string modsRoot)

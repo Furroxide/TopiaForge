@@ -179,7 +179,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
           _updateRepository != null) {
         add(const LauncherUpdateCheckRequested(force: false));
       }
-    });
+    }, pendingMessage: 'Refreshing the launcher…');
   }
 
   Future<void> _onSectionSelected(
@@ -302,7 +302,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
           clearError: true,
         ),
       );
-    });
+    }, pendingMessage: 'Checking package dependencies…');
   }
 
   Future<void> _onPreviewedPackageInstalled(
@@ -331,22 +331,27 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
         break;
       }
     }
-    await _guard(emit, 'Installed package.', () async {
-      await _repository.installPackage(
-        packagePath,
-        install,
-        expectedSha256: state.previewedPackageSha256,
-        sourceId: sourceId,
-      );
-      emit(
-        _snapshotState(
-          await _repository.loadSnapshot(),
-          'Installed ${state.installPlan?.manifest.name ?? 'package'}.',
-          selectedModId: state.installPlan?.manifest.id,
-        ).copyWith(clearInstallPlan: true, clearPreview: true),
-      );
-      _queueLaunchPreviews();
-    });
+    await _guard(
+      emit,
+      'Installed package.',
+      () async {
+        await _repository.installPackage(
+          packagePath,
+          install,
+          expectedSha256: state.previewedPackageSha256,
+          sourceId: sourceId,
+        );
+        emit(
+          _snapshotState(
+            await _repository.loadSnapshot(),
+            'Installed ${state.installPlan?.manifest.name ?? 'package'}.',
+            selectedModId: state.installPlan?.manifest.id,
+          ).copyWith(clearInstallPlan: true, clearPreview: true),
+        );
+        _queueLaunchPreviews();
+      },
+      pendingMessage: 'Installing the selected packages…',
+    );
   }
 
   Future<void> _onInboxPackagesInstalled(

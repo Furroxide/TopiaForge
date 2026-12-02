@@ -14,6 +14,10 @@ extension LauncherUpdateActions on LauncherBloc {
       channel: state.launcherUpdates.channel,
       force: event.force,
     );
+    if (!event.force) {
+      emit(state.copyWith(launcherUpdateStatus: status));
+      return;
+    }
     emit(
       state.copyWith(
         launcherUpdateStatus: status,
@@ -62,11 +66,6 @@ extension LauncherUpdateActions on LauncherBloc {
     LauncherUpdateStatusChanged event,
     Emitter<LauncherState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        launcherUpdateStatus: event.status,
-        statusMessage: event.status.message,
-      ),
-    );
+    emit(state.copyWith(launcherUpdateStatus: event.status));
   }
 }

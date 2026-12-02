@@ -3,7 +3,7 @@
   "source": "WorldMarkerGalleryPages and FakeUiService captured observations",
   "viewer": "Gallery runs locally on each viewer with independent camera and occlusion inputs.",
   "theme": "Markers always use the viewer\u0027s HUD scheme.",
-  "packageManifestSha256": "747B15A476F736BFBC5D2874300D4DC858D458C65A510A46E434598915755F72",
+  "packageManifestSha256": "C2FA9C52231F69E1FB00E52979193C8FEA1772049895DA8986DE85D23A56C0BA",
   "kitDescriptorSha256": "4602CE2902CF9C95898AEA57EDFD9E9293DD563941CBF191240C299393D89E3A",
   "sampleDefinitionSha256": "1A1B2DCE00425049ECF3A8587CE01277BC83D38343D876BD23265CAAD883BF9F",
   "sampleDescriptorSha256": "3242443CCF573E139F57D47B8A7BA2FD5EC8CACCF5E693152D4C56E427E46BCA",

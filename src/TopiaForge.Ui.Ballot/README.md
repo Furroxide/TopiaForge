@@ -18,4 +18,4 @@ Only host code can read individual choices from the final result. Voters see ano
 
 ## Example lobby
 
-The package includes [the Example Lobby source](examples/ExampleLobby/README.md). It uses the player directory, readiness badges and a map ballot with anonymous counts. The source also lives in `samples/ui/ExampleLobby` in the repository.
+The Example Lobby uses the player directory, readiness badges and a map ballot with anonymous counts. Its source is in `examples/ExampleLobby` in the package and `samples/ui/ExampleLobby` in the repository.

@@ -6,7 +6,7 @@
   "geometry": "Shared reference layout, estimated public font metrics and verified package sprite dimensions. Native raster belongs to the visual gate.",
   "hudSurfaceAlpha": 1,
   "hudSurfaceNote": "Opaque HUD panels keep the text background independent of gameplay.",
-  "packageManifestSha256": "747B15A476F736BFBC5D2874300D4DC858D458C65A510A46E434598915755F72",
+  "packageManifestSha256": "C2FA9C52231F69E1FB00E52979193C8FEA1772049895DA8986DE85D23A56C0BA",
   "sampleDefinitionSha256": "36B7C9E19EA0B5D7534D91F86BBE473984DA76C7F469F6C83E4953FC451A62EE",
   "artDefinitionSha256": "563FA5D9B0E5C15B52FB1875E2EF66C75FEF081FBE74B820E9EFDBAEA9244192",
   "bundleSha256": "990599D76E9F7A00B08879DC413FAFDEEDC37F00FC7240B80D02C39BD67F32AE",

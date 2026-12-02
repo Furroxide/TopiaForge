@@ -13,15 +13,18 @@ namespace TopiaForge
         private const string BuildFolder = "Build/Bundles";
         private const string ReceiptFolder = "Build/Receipts";
         private const string NoticePath = "LICENSES/ui-cues-cc0.txt";
+        private const int MaxConfigurationBytes = 64 * 1024;
         private const int MaxClipBytes = 1_572_864;
+        private const int PcmHeaderBytes = 44;
 
         public static void Build()
         {
-            var configuration = JsonUtility.FromJson<Configuration>(File.ReadAllText("UiSoundCues.json"));
+            var configuration = JsonUtility.FromJson<Configuration>(UiSmokeAssemblyFileIo.ReadStableUtf8(
+                "UiSoundCues.json", MaxConfigurationBytes, "Sound cue configuration"));
             if (!string.Equals(Application.unityVersion, configuration.editorVersion, StringComparison.Ordinal))
                 throw new InvalidDataException("The UI sound fixtures require the pinned Unity Editor.");
 
-            var licenseSha256 = Hash(File.ReadAllBytes(NoticePath));
+            var licenseSha256 = HashFile(NoticePath);
             var entries = configuration.bundles.Select(PrepareBundle).ToArray();
             Directory.CreateDirectory(BuildFolder);
             Directory.CreateDirectory(ReceiptFolder);
@@ -75,7 +78,7 @@ namespace TopiaForge
                 var receipt = new Receipt
                 {
                     schema = 1,
-                    bundleSha256 = Hash(File.ReadAllBytes(path)),
+                    bundleSha256 = HashFile(path),
                     editorVersion = Application.unityVersion,
                     textures = Array.Empty<int>(),
                     sprites = Array.Empty<int>(),
@@ -103,10 +106,13 @@ namespace TopiaForge
                 clip.frequency != expected.sampleRate || Math.Abs(clip.length - clip.samples / (double)clip.frequency) > 0.00001)
                 throw new InvalidDataException($"The native clip format or duration changed for {expected.assetName}.");
 
-            var source = File.ReadAllBytes(AssetPath(expected.assetName));
-            var sourceSha256 = Hash(source);
+            var expectedSourceBytes = PcmHeaderBytes + clip.samples * clip.channels * sizeof(short);
+            var source = UiSmokeAssemblyFileIo.ReadStableBytes(
+                AssetPath(expected.assetName), expectedSourceBytes, "PCM source");
+            using var sourceStream = new MemoryStream(source, writable: false);
+            var sourceSha256 = Hash(sourceStream);
             if (sourceSha256 != expected.sourceSha256 || licenseSha256 != expected.licenseSha256 ||
-                source.Length != 44 + clip.samples * clip.channels * sizeof(short))
+                source.Length != expectedSourceBytes)
                 throw new InvalidDataException($"The PCM source or notice changed for {expected.assetName}.");
 
             var samples = new float[clip.samples * clip.channels];
@@ -114,7 +120,7 @@ namespace TopiaForge
                 throw new InvalidDataException($"Could not decode native PCM for {expected.assetName}.");
             for (var index = 0; index < samples.Length; index++)
             {
-                var offset = 44 + index * sizeof(short);
+                var offset = PcmHeaderBytes + index * sizeof(short);
                 var value = (short)(source[offset] | source[offset + 1] << 8);
                 if (!(Math.Abs(samples[index] - value / 32768f) <= 2f / 32768f))
                     throw new InvalidDataException($"The native PCM differs from its source at sample {index} of {expected.assetName}.");
@@ -135,10 +141,16 @@ namespace TopiaForge
 
         private static string AssetPath(string name) => $"Assets/Cues/{name}.wav";
 
-        private static string Hash(byte[] bytes)
+        private static string HashFile(string path)
+        {
+            using var input = File.OpenRead(path);
+            return Hash(input);
+        }
+
+        private static string Hash(Stream input)
         {
             using var sha = SHA256.Create();
-            return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
+            return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
         }
 
         [Serializable]

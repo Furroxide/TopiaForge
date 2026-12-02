@@ -186,6 +186,7 @@ extension LauncherLaunchActions on LauncherBloc {
     Emitter<LauncherState> emit, {
     required bool restart,
     LauncherProfile? selected,
+    String? pendingMessage,
   }) async {
     final install = state.gameInstall;
     final profile = selected ?? state.selectedProfile;
@@ -237,6 +238,11 @@ extension LauncherLaunchActions on LauncherBloc {
           await _onLaunchActivityUpdated(LaunchActivityUpdated(latest), emit);
         }
       },
+      pendingMessage:
+          pendingMessage ??
+          (restart
+              ? 'Preparing to restart Robotopia…'
+              : 'Launching Robotopia…'),
     );
   }
 

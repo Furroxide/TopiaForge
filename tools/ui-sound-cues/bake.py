@@ -14,6 +14,7 @@ EDITOR_REVISION = "1c4764c07fb4"
 LICENSE = "CC0-1.0"
 NOTICE = "LICENSES/ui-cues-cc0.txt"
 BUILDER = "UiSoundFixtureBundleBuilder.cs"
+FILE_IO = HERE.parent / "unity-ui-bundle/Assets/Editor/UiSmokeAssemblyFileIo.cs"
 GALLERY = Path("mods/TopiaForge.UiGallery")
 SURVIVAL_PACKAGES = (GALLERY, Path("mods/TopiaForge.Zombies"), Path("templates/mod/ui"))
 BUNDLES = (
@@ -77,9 +78,10 @@ def prepare(project: Path) -> None:
     notice, configuration, waves = source_inputs()
     write(project / NOTICE, notice)
     write_json(project / "UiSoundCues.json", configuration)
-    builder_path = f"Assets/Editor/{BUILDER}"
-    write(project / builder_path, (HERE / BUILDER).read_bytes())
-    write(project / (builder_path + ".meta"), stable_meta(builder_path))
+    for script in HERE / BUILDER, FILE_IO:
+        path = f"Assets/Editor/{script.name}"
+        write(project / path, script.read_bytes())
+        write(project / (path + ".meta"), stable_meta(path))
     for name, data in waves.items():
         path = f"Assets/Cues/{name}.wav"
         write(project / path, data)

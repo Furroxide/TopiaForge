@@ -84,7 +84,7 @@ void main() {
     }
   });
 
-  test('all 17 checked-in first-party manifests satisfy schema V6', () {
+  test('all 18 checked-in first-party manifests satisfy schema V6', () {
     final root = _repoRoot();
     final schemaJson =
         jsonDecode(
@@ -111,7 +111,7 @@ void main() {
             ),
     ];
 
-    expect(manifestFiles, hasLength(17));
+    expect(manifestFiles, hasLength(18));
     for (final file in manifestFiles) {
       final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
       final result = schema.validate(json);

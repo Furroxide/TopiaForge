@@ -58,6 +58,7 @@
   "license": "AGPL-3.0-or-later",
   "licenseFiles": [
     "LICENSE",
+    "LICENSES/ui-art.txt",
     "LICENSES/ui-cues-cc0.txt",
     "LICENSES/ui-decorations-cc0.txt"
   ],

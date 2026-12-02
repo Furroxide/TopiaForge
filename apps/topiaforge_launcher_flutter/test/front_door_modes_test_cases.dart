@@ -61,6 +61,7 @@ void _registerNativeModesTests() {
       findsOneWidget,
     );
     expect(_pillLabel(tester), "Robotopia's modes: changed by 1 mod");
+    expect(find.byKey(const Key('launch-target-details')), findsNothing);
     expect(
       find.byTooltip(
         'Gravity Gun changes the demo, the saved game and level select. '

@@ -4,7 +4,7 @@
   "fixture": "StatusGalleryPages",
   "transport": "Guest trees use the production ownership envelope, encoder, decoder, and fake receiver admission.",
   "clock": "Starts at 120 seconds and advances deterministically to warning, critical, and expiry before an epoch change.",
-  "packageManifestSha256": "747B15A476F736BFBC5D2874300D4DC858D458C65A510A46E434598915755F72",
+  "packageManifestSha256": "C2FA9C52231F69E1FB00E52979193C8FEA1772049895DA8986DE85D23A56C0BA",
   "sampleDefinitionSha256": "36B7C9E19EA0B5D7534D91F86BBE473984DA76C7F469F6C83E4953FC451A62EE",
   "kitDescriptorSha256": "4602CE2902CF9C95898AEA57EDFD9E9293DD563941CBF191240C299393D89E3A",
   "sampleDescriptorSha256": "5D50DF90ACD06D92501BDB54A2E01D4CE34F4B54C8E76EF33E3F94A774FBA0AB",

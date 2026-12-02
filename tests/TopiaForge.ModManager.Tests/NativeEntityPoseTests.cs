@@ -44,6 +44,7 @@ namespace TopiaForge.ModManager.Tests
                 Scenarios,
                 Read("mods/TopiaForge.RobotKit/RobotBodyService.cs"),
                 Read("mods/TopiaForge.RobotKit/RobotBodyWire.cs"),
+                Read("mods/TopiaForge.RobotKit/RobotReplicationWire.cs"),
                 BodyScenarios
             };
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)

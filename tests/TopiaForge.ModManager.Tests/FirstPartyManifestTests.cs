@@ -34,6 +34,7 @@ namespace TopiaForge.ModManager.Tests
         };
         private const string LoaderRange = ">=0.2.0 <0.3.0";
         private const string SdkRange = ">=0.2.0 <0.3.0";
+        private const string UiGalleryId = "io.github.furroxide.topiaforge.uigallery";
 
         // The network class WS4 of the live-multiplayer plan gives each first-party mod. Four change only the game of the
         // player who enables them: behaviour-identical engine fixes, performance and quality levers (whose physics knobs
@@ -103,13 +104,19 @@ namespace TopiaForge.ModManager.Tests
                     manifest.Id + " must declare the compatible 0.2 SDK line");
                 Assert(manifest.License == "AGPL-3.0-or-later",
                     manifest.Id + " must use the approved project license");
-                // A mod that vendors third-party source ships that source's notices beside the project license.
-                var expectedLicenseFiles = File.Exists(Path.Combine(Path.GetDirectoryName(path)!, "THIRD_PARTY_NOTICES.md"))
-                    ? new[] { "LICENSE", "THIRD_PARTY_NOTICES.md" }
-                    : new[] { "LICENSE" };
+                var modDirectory = Path.GetDirectoryName(path)!;
+                var expectedLicenseFiles = new List<string> { "LICENSE" };
+                if (File.Exists(Path.Combine(modDirectory, "THIRD_PARTY_NOTICES.md")))
+                    expectedLicenseFiles.Add("THIRD_PARTY_NOTICES.md");
+                var assetNotices = Path.Combine(modDirectory, "LICENSES");
+                if (Directory.Exists(assetNotices))
+                {
+                    expectedLicenseFiles.AddRange(Directory.EnumerateFiles(assetNotices, "*", SearchOption.AllDirectories)
+                        .Select(notice => Path.GetRelativePath(modDirectory, notice).Replace('\\', '/'))
+                        .OrderBy(notice => notice, StringComparer.Ordinal));
+                }
                 Assert(manifest.LicenseFiles.SequenceEqual(expectedLicenseFiles),
-                    manifest.Id + " must include the approved project license in its package, and its third-party " +
-                    "notices when it carries them");
+                    manifest.Id + " must declare the approved project license and all of its notices");
                 AssertDeclaredLicenseFilesResolve(repoRoot, path, manifest);
                 Assert(!manifest.Capabilities.Contains("ai", StringComparer.OrdinalIgnoreCase),
                     manifest.Id + " must use descriptive capabilities instead of the ambiguous ai alias");
@@ -376,7 +383,7 @@ namespace TopiaForge.ModManager.Tests
                 || manifest.Id == "io.github.furroxide.topiaforge.sandbox"
                 || manifest.Id == "io.github.furroxide.topiaforge.zombies"
                 || manifest.Id == "io.github.furroxide.topiaforge.opposite-day"
-                || manifest.Id == "io.github.furroxide.topiaforge.uigallery")
+                || manifest.Id == UiGalleryId)
             {
                 // Linked sources ship inside the safe consumer's own assembly, so they must clear the same
                 // bar as code that physically lives in the mod directory. The creator workbench
@@ -446,9 +453,20 @@ namespace TopiaForge.ModManager.Tests
             XDocument project,
             string source)
         {
+            var internalGallery = manifest.Id == UiGalleryId;
+            if (internalGallery)
+            {
+                Assert(manifest.Category == "DevTool" && manifest.Tags.Contains("dev-only", StringComparer.Ordinal),
+                    "The native UI Gallery must remain a development-only package");
+            }
+            else
+            {
+                Assert(!source.Contains("UnityEngine", StringComparison.Ordinal),
+                    manifest.Id + " safe consumer source must not call UnityEngine APIs");
+            }
+
             var forbiddenFragments = new[]
             {
-                "UnityEngine",
                 "GameCode",
                 "Harmony",
                 "System.Reflection",
@@ -469,10 +487,12 @@ namespace TopiaForge.ModManager.Tests
             Assert(!project.Descendants("Reference").Any(reference =>
             {
                 var include = (string?)reference.Attribute("Include") ?? string.Empty;
+                if (internalGallery && (include is "UnityEngine.CoreModule" or "UnityEngine.UI"))
+                    return false;
                 return include.StartsWith("Unity", StringComparison.OrdinalIgnoreCase)
                     || include.IndexOf("GameCode", StringComparison.OrdinalIgnoreCase) >= 0
                     || include.IndexOf("Harmony", StringComparison.OrdinalIgnoreCase) >= 0;
-            }), manifest.Id + " safe consumer project must not reference engine, game, or patch assemblies");
+            }), manifest.Id + " has an unexpected engine, game, or patch assembly reference");
         }
 
         private static void ValidateCatalogReferences(IReadOnlyDictionary<string, ModManifest> manifests)

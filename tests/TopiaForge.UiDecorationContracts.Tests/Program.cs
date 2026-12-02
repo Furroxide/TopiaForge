@@ -234,22 +234,22 @@ internal static partial class Program
         var limits = UiLayoutConstraints.Loose(240, 240);
         var style = new UiStyleRef("dots");
         var thresholds = new UiThresholds(0.5d, 0.2d);
-        var progress = new UiProgress(0.1f, string.Empty, thresholds, tone: UiTone.Neutral);
+        var progress = UiProgress.WithThresholds(0.1f, string.Empty, thresholds, tone: UiTone.Neutral);
         Check(progress.DisplayLabel == "10%" && UiStatusPresentation.For(progress).Tone == UiTone.Danger);
         LayoutReject(() => Arrange(new UiCard(progress, style: style), limits, theme),
             UiLayoutFailure.DecorationContrast, "plain and decorated fill");
         var legacyUnlabelled = new UiProgress(0.1f, string.Empty, tone: UiTone.Danger);
         Check(Arrange(new UiCard(legacyUnlabelled, style: style), limits, theme).Placements.Count == 2);
 
-        var countdown = new UiCountdown(60d, string.Empty, UiCountdownFormat.MinutesSeconds,
+        var countdown = UiCountdown.WithFormat(60d, string.Empty, UiCountdownFormat.MinutesSeconds,
             new UiThresholds(8d, 2d), tone: UiTone.Neutral);
         LayoutReject(() => Arrange(new UiCard(countdown, style: style), limits, theme),
             UiLayoutFailure.DecorationContrast, "plain and decorated fill");
-        var warningOnly = new UiCountdown(60d, string.Empty, UiCountdownFormat.MinutesSeconds,
+        var warningOnly = UiCountdown.WithFormat(60d, string.Empty, UiCountdownFormat.MinutesSeconds,
             new UiThresholds(8d, -1d), tone: UiTone.Neutral);
         LayoutReject(() => Arrange(new UiCard(warningOnly, style: style), limits, theme),
             UiLayoutFailure.DecorationContrast, "plain and decorated fill");
-        var unreachable = new UiCountdown(60d, string.Empty, UiCountdownFormat.MinutesSeconds,
+        var unreachable = UiCountdown.WithFormat(60d, string.Empty, UiCountdownFormat.MinutesSeconds,
             new UiThresholds(-1d, -2d), tone: UiTone.Neutral);
         Check(Arrange(new UiCard(unreachable, style: style), limits, theme).Placements.Count == 2);
 

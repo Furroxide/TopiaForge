@@ -309,24 +309,32 @@ namespace {{ASSEMBLY_NAME}}.Tests
             static string ReadStrictUtf8(string path) => new UTF8Encoding(false, true).GetString(Read(path));
             static string Sha256(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
-            const string bundlePath = "ui/art/preview.bundle";
-            var hash = Sha256(Read(bundlePath, 32 * 1024 * 1024));
-            var receiptPath = "ui/receipts/" + Sha256(Encoding.UTF8.GetBytes(bundlePath)) + ".json";
-            using var receipt = JsonDocument.Parse(Read(receiptPath));
-            var document = receipt.RootElement;
-            Assert.That(document.GetProperty("bundleSha256").GetString(), Is.EqualTo(hash));
-            var textures = document.GetProperty("textures");
-            foreach (var sprite in document.GetProperty("sprites").EnumerateArray())
-            {
-                var texture = textures[sprite.GetProperty("texture").GetInt32()];
-                var mask = texture.GetProperty("format").GetString() == "Alpha8";
-                var bytes = (long)texture.GetProperty("width").GetInt32() * texture.GetProperty("height").GetInt32() * (mask ? 1 : 4);
-                context.Ui.AddAssetFixture(new FakeUiAssetMetadata(bundlePath, sprite.GetProperty("assetName").GetString()!, hash,
-                    sprite.GetProperty("width").GetInt32(), sprite.GetProperty("height").GetInt32(), bytes, isMask: mask));
-            }
+            AddSprites("ui/art/preview.bundle");
+            AddSprites("ui/art/decorations.bundle");
 
             var catalogue = context.Ui.AddThemeCatalogue(ReadStrictUtf8("topiaforge.mod.json"), ReadStrictUtf8);
             Assert.That(catalogue.Succeeded, Is.True, catalogue.ErrorMessage);
+
+            void AddSprites(string bundlePath)
+            {
+                var hash = Sha256(Read(bundlePath, 32 * 1024 * 1024));
+                var receiptPath = "ui/receipts/" + Sha256(Encoding.UTF8.GetBytes(bundlePath)) + ".json";
+                using var receipt = JsonDocument.Parse(Read(receiptPath));
+                var document = receipt.RootElement;
+                Assert.That(document.GetProperty("bundleSha256").GetString(), Is.EqualTo(hash));
+                var textures = document.GetProperty("textures");
+                foreach (var sprite in document.GetProperty("sprites").EnumerateArray())
+                {
+                    var texture = textures[sprite.GetProperty("texture").GetInt32()];
+                    var mask = texture.GetProperty("format").GetString() == "Alpha8";
+                    var bytes = (long)texture.GetProperty("width").GetInt32() * texture.GetProperty("height").GetInt32() * (mask ? 1 : 4);
+                    var hasSlice = sprite.TryGetProperty("slice", out var slice);
+                    int Border(string edge) => hasSlice ? slice.GetProperty(edge).GetInt32() : 0;
+                    context.Ui.AddAssetFixture(new FakeUiAssetMetadata(bundlePath, sprite.GetProperty("assetName").GetString()!, hash,
+                        sprite.GetProperty("width").GetInt32(), sprite.GetProperty("height").GetInt32(), bytes,
+                        Border("left"), Border("top"), Border("right"), Border("bottom"), isMask: mask));
+                }
+            }
         }
 
         private static void PressToggle(FakeModContext context)

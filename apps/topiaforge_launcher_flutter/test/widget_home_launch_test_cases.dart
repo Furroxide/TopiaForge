@@ -80,6 +80,21 @@ void _registerHomeLaunchTests(_PumpHome pumpHome) {
     expect(button.onPressed, isNull);
     expect(find.text('0 of 2 mods enabled'), findsOneWidget);
   });
+
+  testWidgets('shows a rejected launch status once', (tester) async {
+    const message = 'The profile changed on disk. Reload it before launching.';
+    final repository = _FakeLauncherRepository(snapshot: _readySnapshot())
+      ..launchResult = const LaunchResult(started: false, message: message);
+    await pumpHome(tester, repository);
+
+    await tester.tap(find.text('LAUNCH'));
+    await tester.pumpAndSettle();
+
+    final status = find.text(message);
+    expect(status, findsOneWidget);
+    expect(tester.widget<Text>(status).style?.color, TopiaForgePalette.danger);
+  });
+
   testWidgets('confirms restart before relaunching TopiaForge', (tester) async {
     final repository = _FakeLauncherRepository(
       snapshot: _updateSnapshot(needsRepair: true),

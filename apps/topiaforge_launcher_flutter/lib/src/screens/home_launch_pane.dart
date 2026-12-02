@@ -183,17 +183,7 @@ class _HeroLaunchPane extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                       _SystemsCheckStrip(state: state, install: install),
-                      const SizedBox(height: 12),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: _LaunchTargetControls(
-                            state: state,
-                            showPicker: false,
-                          ),
-                        ),
-                      ),
+                      _LaunchTargetControls(state: state, showPicker: false),
                     ],
                   ),
                 ),
@@ -309,7 +299,9 @@ class _SystemsCheckStrip extends StatelessWidget {
               label: 'Runtime needs a quick fix',
               tone: runtimeMissing ? StatusTone.danger : StatusTone.warning,
               icon: Icons.build,
-              tooltip: 'One click installs the game runtime pieces for you.',
+              tooltip: state.isBusy
+                  ? null
+                  : 'One click installs the game runtime pieces for you.',
               onPressed: state.isBusy
                   ? null
                   : () => _add(context, const RuntimeRepaired()),

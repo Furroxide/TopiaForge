@@ -6,7 +6,7 @@
   "geometry": "Shared reference layout, estimated text metrics and the admitted package mask metadata.",
   "reportSource": "Source-linked IdentityGalleryReport toolkit calls and the shared captured-tree accessibility checks.",
   "reportChrome": "Kit Paper and HUD chrome with Kit or Survival comparison data, reference typography and scroll geometry.",
-  "packageManifestSha256": "747B15A476F736BFBC5D2874300D4DC858D458C65A510A46E434598915755F72",
+  "packageManifestSha256": "C2FA9C52231F69E1FB00E52979193C8FEA1772049895DA8986DE85D23A56C0BA",
   "maskBundleSha256": "990599D76E9F7A00B08879DC413FAFDEEDC37F00FC7240B80D02C39BD67F32AE",
   "palettes": [
     {

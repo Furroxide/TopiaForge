@@ -68,7 +68,7 @@ namespace TopiaForge.ModManager.Tests
 
             relay.SetPosition(new Vec3(0, 100, 20));
             var upwards = viewer.CaptureMarkers(Camera, Viewport).Single();
-            Check(upwards.Visible && upwards.OnEdge && MathF.Abs(upwards.ArrowDegrees + 90f) < .01f &&
+            Check(upwards.Visible && upwards.OnEdge && MathF.Abs(upwards.ArrowDegrees - 270f) < .01f &&
                 (upwards.X < 820f || upwards.X > 1100f),
                 "An upward edge arrow slides clear of the game build label without turning away from the target.");
 

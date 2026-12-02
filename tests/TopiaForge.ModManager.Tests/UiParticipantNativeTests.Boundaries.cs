@@ -165,7 +165,8 @@ namespace TopiaForge.ModManager.Tests
                     public TextWrappingModes textWrappingMode;
                     public TextOverflowModes overflowMode;
                     public TextAlignmentOptions alignment;
-                    public string text = "";
+                    // A dynamically added Unity TMP label has no text before its first assignment.
+                    public string text = null!;
                     public Vector2 GetPreferredValues(string value, float width, float height)
                     {
                         LayoutRequests++;

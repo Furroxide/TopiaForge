@@ -136,6 +136,17 @@ inventory covers every non-source file a user receives rather than only the ones
   template each carry the CC0 1.0 notice and a receipt for their own compiled bundle.
   The paired multiplayer acceptance fixture also carries a CC0 1.0 notice and a receipt for
   `tests/TopiaForge.MultiplayerAcceptanceMod/ui/art/preview.bundle`.
+- The Survival edge, frame, and tile use the geometric recipe in `tools/ui-decoration-art/geometry.py`
+  and are licensed under CC0 1.0 Universal. The bundles and their own notices are packaged at
+  `mods/TopiaForge.UiGallery/ui/art/decorations.bundle`, `mods/TopiaForge.Zombies/ui/art/decorations.bundle`,
+  and `templates/mod/ui/ui/art/decorations.bundle`.
+- The UI Gallery notification and feedback cues use the integer PCM recipe in `tools/ui-sound-cues/cues.py`
+  and are licensed under CC0 1.0 Universal. The cue bundles with notices are
+  `mods/TopiaForge.UiGallery/ui/audio/gallery-cues.bundle` and
+  `tests/TopiaForge.MultiplayerAcceptanceMod/ui/audio/gallery-cues.bundle`. The horn bundles with notices are
+  `mods/TopiaForge.UiGallery/ui/audio/wave-start.bundle`, `mods/TopiaForge.Zombies/ui/audio/wave-start.bundle`,
+  `templates/mod/ui/ui/audio/wave-start.bundle`, and
+  `tests/TopiaForge.MultiplayerAcceptanceMod/ui/audio/wave-start.bundle`.
 - `templates/TopiaForge.UnityWorldTemplate/Assets/HDRPDefaultResources/*.asset` are Unity YAML
   configuration assets authored by this project. They hold settings values and reference HDRP script
   GUIDs; the HDRP package itself is resolved by the consumer's Unity and is not redistributed here.

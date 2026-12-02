@@ -10,6 +10,7 @@ namespace TopiaForge
     public sealed class UiDecorationFixtureImporter : ScriptedImporter
     {
         internal const string AtlasPath = "Assets/Decoration/Atlas.png";
+        private const int MaxSpriteDefinitionBytes = 4 * 1024;
 
         public override void OnImportAsset(AssetImportContext context)
         {
@@ -18,7 +19,8 @@ namespace TopiaForge
             if (atlas == null)
                 throw new InvalidDataException("The decoration atlas could not be imported.");
 
-            var spec = JsonUtility.FromJson<UiDecorationSprite>(File.ReadAllText(context.assetPath));
+            var spec = JsonUtility.FromJson<UiDecorationSprite>(UiSmokeAssemblyFileIo.ReadStableUtf8(
+                context.assetPath, MaxSpriteDefinitionBytes, "Decoration sprite definition"));
             var sprite = Sprite.Create(atlas, spec.Rect, new Vector2(0.5f, 0.5f), 100f, 0,
                 SpriteMeshType.FullRect, spec.slice.Vector, false);
             if (sprite == null)

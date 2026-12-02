@@ -12,8 +12,7 @@ class BrowseScreen extends StatelessWidget {
       children: [
         const ScreenHeader(
           title: 'Browse',
-          subtitle:
-              'Local/static registry entries behind the repository interface.',
+          subtitle: 'Preview mods to see their dependencies and permissions.',
         ),
         Expanded(
           child: Padding(
@@ -46,8 +45,10 @@ class BrowseScreen extends StatelessWidget {
                               if (mod.manifest.category.isNotEmpty)
                                 mod.manifest.category,
                               if (mod.sourceName.isNotEmpty) mod.sourceName,
-                              if (mod.manifest.dependencies.isNotEmpty)
-                                '${mod.manifest.dependencies.length} deps',
+                              if (mod.manifest.dependencies.length == 1)
+                                '1 dependency'
+                              else if (mod.manifest.dependencies.isNotEmpty)
+                                '${mod.manifest.dependencies.length} dependencies',
                               if (mod.manifest.conflicts.isNotEmpty)
                                 '${mod.manifest.conflicts.length} conflicts',
                               if (mod.isInstalled)
