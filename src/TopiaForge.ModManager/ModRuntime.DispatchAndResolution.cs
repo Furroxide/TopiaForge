@@ -121,7 +121,8 @@ namespace TopiaForge.ModManager
         private void RefreshRuntimeCapabilities()
         {
             UnityMainThreadGuard.AssertCurrent();
-            RuntimeCapabilityProbe.Refresh(runtimeInfo, serviceRegistry);
+            var voiceAvailable = RuntimeCapabilityProbe.Refresh(runtimeInfo, serviceRegistry);
+            if (coreGameplayServices is CoreGameplayServices native) native.SetCaptionVoiceCapability(voiceAvailable);
         }
 
         private Assembly? ResolveAssembly(object sender, ResolveEventArgs args)

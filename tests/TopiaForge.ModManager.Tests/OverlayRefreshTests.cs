@@ -58,7 +58,7 @@ namespace TopiaForge.ModManager.Tests
 
         // A scene load destroyed the gallery's window while the mod kept it, so every F8 threw ObjectDisposedException. Each
         // surface the gallery keeps for later lives as long as the mod, as the SDK's own surfaces do: both scheme windows,
-        // the demo and shop windows its pages reopen, the demo HUD, the chat layer, and the front door's views, whose layers
+        // the demo and shop windows its pages reopen, the identity report, the demo HUD, the chat layer, and the front door's views, whose layers
         // the FRONT DOOR page keeps until it detaches. Only the name tags stay with their scene: every spawn makes them
         // afresh at points in it, and a tag whose canvas a load destroyed is no longer tracked.
         private static void GallerySurfacesSurviveSceneLoads()
@@ -74,7 +74,9 @@ namespace TopiaForge.ModManager.Tests
                 foreach (var call in CSharpSyntaxTree.ParseText(File.ReadAllText(file)).GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>())
                 {
                     if (!(call.Expression is MemberAccessExpressionSyntax member) || !factories.Contains(member.Name.Identifier.ValueText)) continue;
-                    if (call.ArgumentList.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax { Token.ValueText: "gallery-nametags" })
+                    if (member.Name.Identifier.ValueText == "HudLayer" &&
+                        call.ArgumentList.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax
+                            { Token.ValueText: "gallery-nametags" or "gallery-distance-tags" })
                     {
                         sceneBound++;
                         continue;
@@ -87,7 +89,7 @@ namespace TopiaForge.ModManager.Tests
                 }
             }
 
-            Check(kept == 6 && sceneBound == 1, "the gallery makes its scheme windows, the demo and shop windows, the demo HUD, the chat layer, "
+            Check(kept == 7 && sceneBound == 2, "the gallery makes its scheme windows, the demo and shop windows, the identity report, the demo HUD, the chat layer, "
                 + "the front door's layers and the name tags, one call each; found " + kept + " kept and " + sceneBound + " scene-bound");
         }
 

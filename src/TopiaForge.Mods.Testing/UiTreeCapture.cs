@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 
 #if TOPIAFORGE_NATIVE_CAPTURE
+using TopiaForge.Mods;
+
 namespace TopiaForge.ModManager
 #else
 namespace TopiaForge.Mods.Testing
@@ -33,7 +35,13 @@ namespace TopiaForge.Mods.Testing
         /// <summary>The group cannot be drawn within its layout constraints.</summary>
         InvalidLayout = 7,
         /// <summary>A later paint covers meaningful content.</summary>
-        OccludedContent = 8
+        OccludedContent = 8,
+        /// <summary>An interactive group is under an authored tilt.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        TiltedControl = 9,
+        /// <summary>Text fails contrast against its plain or decorated fill.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        DecorationContrast = 10,
     }
 
     /// <summary>Describes an accessibility issue at a stable capture path.</summary>
@@ -87,6 +95,15 @@ namespace TopiaForge.Mods.Testing
         /// <summary>Checks captured contrast, text size, labels, bounds, state cues, assets, and trust isolation.</summary>
         public IReadOnlyList<UiAccessibilityIssue> CheckAccessibility() => issues;
 
+        internal static UiCaptureNodeFlags LayoutDiagnosticFlags(UiLayoutFailure failure) =>
+            UiCaptureNodeFlags.LayoutDiagnostic | (failure switch
+            {
+                UiLayoutFailure.InvalidLayout => UiCaptureNodeFlags.InvalidLayout,
+                UiLayoutFailure.TiltedControl => UiCaptureNodeFlags.TiltedControl,
+                UiLayoutFailure.DecorationContrast => UiCaptureNodeFlags.DecorationContrast,
+                _ => UiCaptureNodeFlags.None,
+            });
+
         private static IReadOnlyList<UiAccessibilityIssue> FindIssues(IReadOnlyList<UiCapturedNode> nodes, bool highContrast,
             float minimumHitSize)
         {
@@ -94,6 +111,7 @@ namespace TopiaForge.Mods.Testing
             var hitTargets = new List<UiCapturedNode>();
             foreach (var node in nodes)
             {
+                if (node.IsInert == true) continue;
                 if (Has(node, UiCaptureNodeFlags.MissingAsset))
                     Add(node, UiAccessibilityIssueKind.MissingAsset, "The declared asset is unavailable.");
                 if (Has(node, UiCaptureNodeFlags.IncorrectTrustTheme))
@@ -101,6 +119,10 @@ namespace TopiaForge.Mods.Testing
                 if (Has(node, UiCaptureNodeFlags.InvalidLayout) || !ValidBounds(node))
                     Add(node, UiAccessibilityIssueKind.InvalidLayout, "The resolved bounds are invalid.");
                 var diagnostic = Has(node, UiCaptureNodeFlags.LayoutDiagnostic);
+                if (Has(node, UiCaptureNodeFlags.TiltedControl))
+                    Add(node, UiAccessibilityIssueKind.TiltedControl, "A tilted subtree must be presentation-only.");
+                if (Has(node, UiCaptureNodeFlags.DecorationContrast))
+                    Add(node, UiAccessibilityIssueKind.DecorationContrast, "Text must read against both its plain and decorated fill.");
                 var meaningful = node.Text.Length > 0 || Has(node, UiCaptureNodeFlags.RequiresLabel);
                 var protectedClip = !node.Decorative && (Has(node, UiCaptureNodeFlags.FocusIndicator) ||
                     (meaningful && !Has(node, UiCaptureNodeFlags.ScrollableClip)));
@@ -109,7 +131,13 @@ namespace TopiaForge.Mods.Testing
                         "The viewport clips meaningful content.");
                 if (diagnostic && node.Occluded)
                     Add(node, UiAccessibilityIssueKind.OccludedContent, "A later paint covers meaningful content.");
-                if (!node.IsRendered) continue;
+                if (node.Motion?.Sample.Waiting == true)
+                {
+                    if (Has(node, UiCaptureNodeFlags.RequiresLabel) && string.IsNullOrWhiteSpace(node.SemanticLabel))
+                        Add(node, UiAccessibilityIssueKind.MissingLabel, "A meaningful group needs a plain-text label.");
+                    continue;
+                }
+                if (!node.IsRendered && node.TransitionPhase != "entering") continue;
                 if (Has(node, UiCaptureNodeFlags.BoundaryMark)) CheckContrast(node, 3f);
                 if (Has(node, UiCaptureNodeFlags.SemanticMark)) CheckContrast(node, highContrast ? 4.5f : 3f);
                 if (node.Decorative) continue;

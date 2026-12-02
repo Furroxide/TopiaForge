@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using TopiaForge.Mods;
@@ -18,19 +17,21 @@ namespace TopiaForge.ModManager.Tests
 
         internal static void Run()
         {
-            SurvivalCopiesMatch();
+            SurvivalPacksShareTheBase();
             ZombiesHudUsesTheManifestTheme();
         }
 
-        private static void SurvivalCopiesMatch()
+        private static void SurvivalPacksShareTheBase()
         {
             var root = Program.FindRepoRoot();
             var gallery = Path.Combine(root, "mods", "TopiaForge.UiGallery");
             var zombies = Path.Combine(root, "mods", "TopiaForge.Zombies");
             var template = Path.Combine(root, "templates", "mod", "ui");
-            var canonicalHash = Hash(gallery);
-            Require(canonicalHash.SequenceEqual(Hash(zombies)), "Zombies must ship the canonical Survival theme bytes.");
-            Require(canonicalHash.SequenceEqual(Hash(template)), "The UI template must ship the canonical Survival theme bytes.");
+            var canonical = File.ReadAllBytes(Path.Combine(gallery, SurvivalPath));
+            Require(canonical.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(template, SurvivalPath))),
+                "The UI template must ship the exact canonical Survival bytes.");
+            Require(canonical.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(zombies, SurvivalPath))),
+                "Zombies must ship the same canonical Survival wave style, cue, and theme data.");
 
             using var galleryManifest = ReadJson(gallery, "topiaforge.mod.json");
             using var zombiesManifest = ReadJson(zombies, "topiaforge.mod.json");
@@ -38,8 +39,6 @@ namespace TopiaForge.ModManager.Tests
             CheckDeclaration(galleryManifest.RootElement, false);
             CheckDeclaration(zombiesManifest.RootElement, true);
             CheckDeclaration(templateDefaults.RootElement.GetProperty("manifestDefaults"), true);
-
-            static byte[] Hash(string directory) => SHA256.HashData(File.ReadAllBytes(Path.Combine(directory, SurvivalPath)));
 
             static JsonDocument ReadJson(string directory, string name) =>
                 JsonDocument.Parse(File.ReadAllBytes(Path.Combine(directory, name)));
@@ -60,13 +59,28 @@ namespace TopiaForge.ModManager.Tests
             }
         }
 
-        private static void ZombiesHudUsesTheManifestTheme()
+        internal static void RegisterZombiesTheme(FakeModContext context)
         {
             var root = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge.Zombies");
-            using var context = new FakeModContext();
             string ReadFile(string path) => StrictUtf8.GetString(File.ReadAllBytes(Path.Combine(root, path)));
+            foreach (var asset in GalleryDecorationAssets.Read(root)) context.Ui.AddAssetFixture(asset);
             var declared = context.Ui.AddThemeCatalogue(ReadFile("topiaforge.mod.json"), ReadFile);
             Require(declared.Succeeded, declared.ErrorMessage);
+            var parsed = UiThemePackParser.Parse(StrictUtf8.GetBytes(ReadFile(SurvivalPath)));
+            Require(parsed.TryGetValue(out var descriptor) && descriptor.MinimumWireVersion == UiWireCodec.PolishContractVersion,
+                "The package's Survival motion requires UI contract version 5.");
+            var standard = descriptor!.Components[UiThemeTarget.Stinger];
+            Require(descriptor.Styles.TryGetValue("stinger.wave", out var wave) && wave.Target == UiThemeTarget.Stinger &&
+                wave.Component.Enter == UiTransition.Pop && wave.Component.Exit == null &&
+                wave.Component.Radius == standard.Radius && wave.Component.Border == standard.Border &&
+                wave.Component.Shadow == standard.Shadow && wave.Fill == null && wave.Component.Cue == "wave.start",
+                "The canonical wave style uses Pop and its cue with the original stinger geometry and exit timing.");
+        }
+
+        private static void ZombiesHudUsesTheManifestTheme()
+        {
+            using var context = new FakeModContext();
+            RegisterZombiesTheme(context);
             context.Scenes.Load("Training Yard");
             var registered = context.Input.RegisterAction(new InputActionDefinition(
                 "zapper-fire", "Fire", new[] { InputBinding.Key("K") }));

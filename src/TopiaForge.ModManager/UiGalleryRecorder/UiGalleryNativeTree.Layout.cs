@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using TopiaForge.Mods;
 using TopiaForge.Mods.UnityUi;
@@ -10,6 +11,7 @@ namespace TopiaForge.ModManager
     {
         private bool Visit(UiNode fixture, RectTransform native, string path, UiThemeColor? backdrop)
         {
+            if (fixture is UiParticipant participantNode && participantNode.Id == participantNode.Participant) return false;
             path = NodePath(path, fixture.Id);
             var childRoot = native;
             switch (fixture)
@@ -33,14 +35,24 @@ namespace TopiaForge.ModManager
                     Add(path, fixture.Id, nameof(UiDivider), divider.rectTransform, State(UiCaptureNodeFlags.Decorative),
                         new UiCaptureNodePaint(ToRgb(EffectiveColor(divider)), backdrop));
                     return true;
-                case UiLayoutNode or UiPadding or UiSizedBox or UiExpanded or UiSpacer or UiPositioned or UiSplitPane:
+                case UiLayoutNode or UiPadding or UiSizedBox or UiExpanded or UiSpacer or UiPositioned or UiSplitPane or
+                    UiAnimatedSwitcher or UiStaggered:
                     Add(path, fixture.Id, fixture.GetType().Name, native, EmptyContent, default);
                     break;
+                case UiSteps steps:
+                    return CaptureSteps(steps, native, path, backdrop);
+                case UiLog log:
+                    return native.Find("Log") is RectTransform logView && CaptureLog(log, logView, path, backdrop);
                 case UiKeyGlyph or UiActionSlot:
                     return CaptureAction(fixture, native, path, backdrop);
+                case UiIdentitySwatch swatch:
+                    return onlyUnavailableImages || CaptureIdentitySwatch(swatch, native, path, backdrop);
+                case UiParticipant:
+                    return identityFixture && native.Find("Participant") is RectTransform participant &&
+                        VisitLeaf(fixture, participant, path, backdrop);
                 case UiIcon or UiImage or UiBadge or UiPips:
                     return native.Find("Artwork") is RectTransform artwork &&
-                        CaptureArt(fixture, artwork, path, backdrop);
+                        CaptureArt(fixture, native, artwork, path, backdrop);
                 default:
                     if (!SingleChild(native.Find("Widget"), out var widget)) return false;
                     var backing = native.Find("Text backing")?.GetComponent<Graphic>();
@@ -51,10 +63,41 @@ namespace TopiaForge.ModManager
             // Staging appends the authored children after the panel's own paint layers.
             var start = childRoot.childCount - children.Count;
             if (start < 0) return false;
+            var valid = true;
+            ObserveOutgoing(fixture, childRoot, path, backdrop, ref valid);
+            if (!valid) return false;
             for (var index = 0; index < children.Count; index++)
-                if (childRoot.GetChild(start + index) is not RectTransform child ||
-                    child.name != (children[index].Id ?? children[index].GetType().Name) ||
+            {
+                var child = childRoot.GetChild(start + index) as RectTransform;
+                UiCaptureMotion? motion = null;
+                UnwrapMotionSeat(ref child, ref motion);
+                var first = observations.Count;
+                if (child == null || child.name != (children[index].Id ?? children[index].GetType().Name) ||
                     !Visit(children[index], child, ChildPath(path, index), backdrop)) return false;
+                if (motion.HasValue) AnnotateMotion(first, motion.Value);
+            }
+            return true;
+        }
+
+        partial void UnwrapMotionSeat(ref RectTransform? child, ref UiCaptureMotion? motion);
+        partial void ObserveOutgoing(UiNode fixture, RectTransform native, string path, UiThemeColor? backdrop, ref bool valid);
+        partial void AnnotateMotion(int first, UiCaptureMotion motion);
+
+        private bool VisitLeaf(UiNode fixture, RectTransform native, string path, UiThemeColor? backdrop)
+        {
+            if (onlyUnavailableImages) return true;
+            var start = observations.Count;
+            var captured = fixture switch
+            {
+                UiText text when countdownFixture && text.Id?.StartsWith("timer-", StringComparison.Ordinal) == true =>
+                    CaptureRetainedZero(text, native, path, backdrop),
+                UiText text => Text(path, fixture.Id, nameof(UiText), native.GetComponent<TMP_Text>(), text.Text, text.Style, backdrop),
+                UiProgress or UiCountdown or UiStatBar => CaptureStatus(fixture, native, path, backdrop),
+                UiParticipant participant => CaptureParticipant(participant, native, path, backdrop),
+                _ => Control(fixture, native, path, backdrop),
+            };
+            if (!captured) return false;
+            RegisterGroup(start);
             return true;
         }
 
@@ -109,9 +152,13 @@ namespace TopiaForge.ModManager
             var pixels = VerticalScale(graphic.rectTransform);
             var style = fixture is UiCard card ? card.Style : ((UiBox)fixture).Style;
             var styleId = !fallback && style != null && Descriptor.Styles.ContainsKey(style.Id) ? style.Id : null;
+            var art = fixture is UiCard
+                ? VisibleDecoration(native, UiThemeDecorationMode.Frame) ?? VisibleDecoration(graphic.rectTransform)
+                : VisibleDecoration(graphic.rectTransform, UiThemeDecorationMode.Background);
             var paint = new UiCaptureNodePaint(null, fill, graphic.ResolvedCornerRadius * pixels,
                 border != null && border.isActiveAndEnabled ? border.ResolvedBorderWidth * pixels : 0,
-                paintedShadow.X - bounds.X, paintedShadow.Y - bounds.Y, styleId);
+                paintedShadow.X - bounds.X, paintedShadow.Y - bounds.Y, styleId, art,
+                ObservedTilt(native, graphic.rectTransform, bounds));
 
             var state = UiCaptureNodeFlags.None;
             if (fixture is UiCard { Disabled: true }) state |= UiCaptureNodeFlags.Disabled;

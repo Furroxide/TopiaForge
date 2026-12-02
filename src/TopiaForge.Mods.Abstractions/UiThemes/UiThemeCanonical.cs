@@ -56,13 +56,24 @@ namespace TopiaForge.Mods
                 Member(json, "target", UiThemePackParser.Targets[(int)style.Value.Target]).Append(',');
                 WriteComponent(json, style.Value.Component);
                 json.Append(',');
-                Member(json, "fill", style.Value.Fill is UiPaintRole role ? UiThemePackParser.PaintRoles[(int)role] : null).Append('}');
+                Member(json, "fill", style.Value.Fill is UiPaintRole role ? UiThemePackParser.PaintRoles[(int)role] : null);
+                if (style.Value.Decoration is { } decoration) WriteDecoration(json, decoration);
+                if (style.Value.Tilt is float tilt) NumberMember(json.Append(','), "tilt", tilt);
+                json.Append('}');
             }
 
             json.Append("],\"images\":");
             WriteAssets(json, theme.Images);
             json.Append(",\"fonts\":");
             WriteAssets(json, theme.Fonts);
+            // Versions 2 and 3 retain the embedded defaults fingerprint and canonical bytes.
+            if (theme.MinimumWireVersion >= UiWireCodec.IdentityContractVersion)
+                WriteIdentities(json, theme.Identities.Entries);
+            if (theme.Sounds.Count != 0)
+            {
+                json.Append(",\"sounds\":");
+                WriteAssets(json, theme.Sounds);
+            }
             json.Append(',');
             Member(json, "kitDefaultFingerprint", UiThemeData.Hex(defaultFingerprint)).Append('}');
 
@@ -110,6 +121,12 @@ namespace TopiaForge.Mods
             Member(json, "radius", UiThemePackParser.Radii[(int)component.Radius]).Append(',');
             Member(json, "border", UiThemePackParser.Borders[(int)component.Border]).Append(',');
             Member(json, "shadow", UiThemePackParser.Shadows[(int)component.Shadow]);
+            if (component.Enter is { } enter)
+                Member(json.Append(','), "enter", UiThemePackParser.StingerTransitions[(int)enter]);
+            if (component.Exit is { } exit)
+                Member(json.Append(','), "exit", UiThemePackParser.StingerTransitions[(int)exit]);
+            if (component.Cue != null)
+                Member(json.Append(','), "cue", component.Cue);
         }
 
         private static void WriteAssets(StringBuilder json, IEnumerable<UiThemeAsset> assets)
@@ -131,12 +148,62 @@ namespace TopiaForge.Mods
                     Name(json, "pixelWidth").Append(Integer(image.PixelWidth)).Append(',');
                     Name(json, "pixelHeight").Append(Integer(image.PixelHeight)).Append(',');
                     Name(json, "isMask").Append(image.IsMask.HasValue ? (image.IsMask.Value ? "true" : "false") : "null");
+                    if (image.Slice is { } slice) WriteSlice(json, slice);
+                }
+                if (asset is UiThemeSound sound)
+                {
+                    Member(json.Append(','), "category", UiThemePackParser.SoundCategoryNames[(int)sound.Category]).Append(',');
+                    Member(json, "label", sound.Label).Append(',');
+                    NumberMember(json, "volume", sound.Volume);
                 }
 
                 json.Append('}');
             }
 
             json.Append(']');
+        }
+
+        private static void WriteIdentities(StringBuilder json, IReadOnlyList<UiIdentityEntry> entries)
+        {
+            json.Append(",\"identities\":[");
+            for (var index = 0; index < entries.Count; index++)
+            {
+                Separate(json, index);
+                var entry = entries[index];
+                json.Append('{');
+                Member(json, "id", entry.Id).Append(',');
+                Member(json, "name", entry.Name).Append(',');
+                Name(json, "number").Append(Integer(entry.Number)).Append(',');
+                Member(json, "color", entry.Color.ToString()).Append(',');
+                Member(json, "pattern", UiThemePackParser.IdentityPatternName(entry.Pattern)).Append('}');
+            }
+            json.Append(']');
+        }
+
+        private static void WriteSlice(StringBuilder json, UiThemeSlice slice)
+        {
+            Name(json.Append(','), "slice").Append('{');
+            Name(json, "left").Append(Integer(slice.Left)).Append(',');
+            Name(json, "top").Append(Integer(slice.Top)).Append(',');
+            Name(json, "right").Append(Integer(slice.Right)).Append(',');
+            Name(json, "bottom").Append(Integer(slice.Bottom)).Append('}');
+        }
+
+        private static void WriteDecoration(StringBuilder json, UiThemeDecoration decoration)
+        {
+            Name(json.Append(','), "decoration").Append('{');
+            Member(json, "mode", UiThemePackParser.DecorationModes[(int)decoration.Mode]).Append(',');
+            Member(json, "image", decoration.Image.Id);
+            if (decoration.Edge is { } edge)
+            {
+                Member(json.Append(','), "edge", UiThemePackParser.DecorationEdges[(int)edge]);
+                NumberMember(json.Append(','), "thickness", decoration.Thickness);
+            }
+            if (decoration.Tone is { } tone)
+                Member(json.Append(','), "tone", UiThemePackParser.ToneNames[(int)tone]);
+            if (decoration.Mode == UiThemeDecorationMode.Background)
+                NumberMember(json.Append(','), "opacity", decoration.Opacity);
+            json.Append('}');
         }
 
         private static string Integer(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "null";

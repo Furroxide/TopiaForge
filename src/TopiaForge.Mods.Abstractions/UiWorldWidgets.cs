@@ -56,6 +56,7 @@ namespace TopiaForge.Mods
     {
         internal UiClockBinding.EpochIdentity? ClockIdentity { get; set; }
         internal string? ClockEpoch => ClockIdentity?.Value;
+        internal bool IsPermanentlyExpired { get; set; }
         /// <summary>Creates a countdown ending at <paramref name="endsAt"/> on <see cref="IUiService.ClockTime"/>.</summary>
         public UiCountdown(double endsAt, string label = "", UiTone tone = UiTone.Neutral, string? id = null) : base(id)
         {
@@ -88,7 +89,8 @@ namespace TopiaForge.Mods
             Thresholds = thresholds;
         }
 
-        /// <summary>Gets the original deadline in shared host timeline seconds, unchanged by replication or late joining.</summary>
+        /// <summary>Gets the deadline in shared host timeline seconds.</summary>
+        /// <remarks>A permanently expired countdown received inside a Step has a zero deadline.</remarks>
         public double EndsAt { get; }
         /// <summary>Gets the caption preceding the remaining whole seconds.</summary>
         public string Label { get; }
@@ -108,7 +110,7 @@ namespace TopiaForge.Mods
         internal double RemainingTime(double clockTime)
         {
             if (!double.IsFinite(clockTime) || clockTime < 0d) throw new ArgumentOutOfRangeException(nameof(clockTime));
-            return Math.Max(0d, EndsAt - clockTime);
+            return IsPermanentlyExpired ? 0d : Math.Max(0d, EndsAt - clockTime);
         }
     }
 

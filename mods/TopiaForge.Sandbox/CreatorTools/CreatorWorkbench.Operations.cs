@@ -198,6 +198,7 @@ namespace TopiaForge.CreatorTools.Shared
                 entry.TargetRegistration = registration;
             }
             roster.Add(entry);
+            MarkOwnedSpawn(entry);
             RecordSpawn(entry);
             SelectRoster(entry.Id);
             status = entry.DisplayName + " spawned.";
@@ -226,6 +227,7 @@ namespace TopiaForge.CreatorTools.Shared
             };
             if (robots.TryGetRobot(handle.Entity, out var agent)) entry.Robot = agent;
             roster.Add(entry);
+            MarkOwnedSpawn(entry);
             RecordSpawn(entry);
             SelectRoster(entry.Id);
             status = entry.DisplayName + " spawned.";
@@ -279,6 +281,7 @@ namespace TopiaForge.CreatorTools.Shared
                     SourceId = handle.Descriptor.ContentId
                 };
                 roster.Add(duplicate);
+                MarkOwnedSpawn(duplicate);
                 RecordSpawn(duplicate);
                 SelectRoster(duplicate.Id);
                 status = duplicate.DisplayName + " duplicated.";

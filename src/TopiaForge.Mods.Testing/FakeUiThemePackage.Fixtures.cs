@@ -76,7 +76,8 @@ namespace TopiaForge.Mods.Testing
         private static bool MatchesImage(UiThemeImage image, FakeUiAssetMetadata asset) =>
             (!image.PixelWidth.HasValue || image.PixelWidth == asset.Width) &&
             (!image.PixelHeight.HasValue || image.PixelHeight == asset.Height) &&
-            (!image.IsMask.HasValue || image.IsMask == asset.IsMask);
+            (!image.IsMask.HasValue || image.IsMask == asset.IsMask) &&
+            (image.Slice is not { } slice || slice.Equals(asset.Slice.GetValueOrDefault()));
 
         private OperationResult<UiThemeDescriptor> VerifyDefinition(FakeUiThemeRegistration registration)
         {
@@ -90,7 +91,9 @@ namespace TopiaForge.Mods.Testing
                 : UiThemePackParser.Parse(definition.Bytes, expectedId: descriptor.Id,
                     fileHash: path => bundleHashes.TryGetValue(path, out var digest) ? digest : null,
                     imageMetadata: image => assets.TryGetValue((image.BundlePath, image.AssetName), out var receipt)
-                        ? new UiThemeImageMetadata(receipt.Width, receipt.Height, receipt.IsMask) : (UiThemeImageMetadata?)null);
+                        ? new UiThemeImageMetadata(receipt.Width, receipt.Height, receipt.IsMask, receipt.Slice)
+                        : (UiThemeImageMetadata?)null,
+                    simulateUnboundAudio: true);
             if (verified.Succeeded) registration.Verified = verified;
             return verified;
         }

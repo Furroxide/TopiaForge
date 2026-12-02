@@ -18,7 +18,8 @@ namespace TopiaForge.ModManager.Tests
                 "Core/ITopiaForgeDismissable.cs", "Core/TopiaForgeDismissOrder.cs", "Core/TopiaForgeEasing.cs",
                 "Core/TopiaForgeInputClaim.cs", "Core/TopiaForgeInputGate.cs", "Core/TopiaForgeLayerBands.cs", "Core/TopiaForgeLayerLedger.cs",
                 "Core/TopiaForgeKeyCapture.cs", "Core/TopiaForgeNavigationBindings.cs", "Core/TopiaForgeNavigationDriver.cs", "Core/TopiaForgeTokens.cs", "Motion/TopiaForgeMotionPresets.cs",
-                "Motion/TopiaForgeTween.cs", "Runtime/TopiaForgeCursor.cs", "Runtime/TopiaForgeDismissStack.cs",
+                "Motion/TopiaForgeTween.cs", "Motion/TopiaForgeTransitionGroup.cs", "Motion/TopiaForgeSurfaceMotion.cs",
+                "Runtime/TopiaForgeCursor.cs", "Runtime/TopiaForgeDismissStack.cs",
                 "Runtime/TopiaForgeFocus.cs", "Runtime/TopiaForgeLayers.cs", "Runtime/TopiaForgeOverlayStack.cs",
                 "Runtime/TopiaForgeInput.cs", "Runtime/TopiaForgeInputOwnership.cs",
                 "Runtime/TopiaForgeInputOwnership.Capture.cs", "Runtime/TopiaForgeInputOwnership.PauseEscape.cs",
@@ -74,8 +75,41 @@ namespace TopiaForge.ModManager.Tests
                         ProtectedConnector();
                         GamePause();
                         ThemeMotionAndRetirement();
+                        AuthoredOverlayHasItsOwnShellMotion();
                         CanonicalComponent();
                         Console.WriteLine("UiOverlayNativeTests passed 8 scenarios through the production overlay and input stack.");
+                    }
+
+                    private static void AuthoredOverlayHasItsOwnShellMotion()
+                    {
+                        var host = new UiHost();
+                        var legacy = New(host, false);
+                        legacy.Show();
+                        Check(legacy.Go.Find("Overlay panel").Rect.anchoredPosition.y == -24f &&
+                            legacy.Go.Find("Overlay scrim").GetComponent<CanvasGroup>().alpha == 0f &&
+                            legacy.Go.GetComponent<CanvasGroup>().alpha == 1f && legacy.MotionTimeline == null,
+                            "The implicit overlay keeps the K2 panel rise and separate scrim process.");
+                        var authored = New(host, true);
+                        authored.UseTransitions((UiTransition.SlideUp, UiTransition.Fade));
+                        var control = Control(authored);
+                        authored.Show();
+                        Check(authored.Go.Find("Overlay panel").Rect.anchoredPosition.y == -16f &&
+                            authored.Go.GetComponent<CanvasGroup>().alpha == 0f && authored.MotionTimeline!.Count == 1,
+                            "Explicit SlideUp and Fade use K4 shell paint even with the same getter values.");
+                        TopiaForgeTween.Tick(.07f);
+                        Check(authored.Go.GetComponent<CanvasGroup>().alpha is > 0f and < 1f &&
+                            authored.Go.Find("Overlay panel").Rect.anchoredPosition.y > -16f && control.enabled,
+                            "Actual shell alpha and offset advance through the pooled runner.");
+                        authored.Close();
+                        Check(authored.Go.activeSelf && !Raycasts(authored) &&
+                            !authored.Go.GetComponent<CanvasGroup>().interactable,
+                            "Closing drops native input while its shell exit is still painted.");
+                        host.EffectiveReducedMotion = true;
+                        TopiaForgeTween.Tick(.001f);
+                        Check(!authored.Go.activeSelf && authored.MotionTimeline.Count == 0,
+                            "Viewer reduced motion settles the explicit exit immediately.");
+                        authored.Retire(() => { });
+                        legacy.Retire(() => { });
                     }
 
                     private static void PaintAndSafeArea()

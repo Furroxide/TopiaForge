@@ -146,7 +146,15 @@ namespace TopiaForge.Multiplayer
         /// </summary>
         public byte[] ClientContent() => EncodedOffer() ?? Array.Empty<byte>();
 
-        public byte[] ClientContent(ServerDescriptor host) => EncodedOffer(UiVersionFor(host)) ?? Array.Empty<byte>();
+        public byte[] ClientContent(ServerDescriptor host) => ClientContent(host, out _);
+
+        public byte[] ClientContent(ServerDescriptor host, out int uiContractVersion)
+        {
+            uiContractVersion = UiVersionFor(host);
+            var offer = EncodedOffer(uiContractVersion);
+            if (offer == null) uiContractVersion = InternalUiPresentationContract.LegacyVersion;
+            return offer ?? Array.Empty<byte>();
+        }
 
         private int UiVersionFor(ServerDescriptor host) => InternalUiPresentationContract.SupportsExtendedOffer(host.ProtocolVersion)
             ? (runtime?.UiContractVersion ?? InternalUiPresentationContract.LegacyVersion)

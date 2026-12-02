@@ -11,6 +11,9 @@ namespace TopiaForge.ModManager.Tests
         internal static void Run()
         {
             DefaultsAndContrastAreResolved();
+            UiIdentityPaletteTests.Run();
+            UiThemeComponentTargetTests.Run();
+            UiThemePackageVersionTests.Run();
             ControlComponentsPreserveLegacyThemeIdentity();
             StatBarComponentKeepsEarlierCanonicalFields();
             AuthoredContrastIsValidated();
@@ -299,6 +302,9 @@ namespace TopiaForge.ModManager.Tests
                 sum += scheme.ResolveForeground(UiTone.Primary, UiPaintRole.Sunken).R;
                 sum += descriptor.GetText(UiTextStyle.Mono).ReferenceSize;
                 sum += (int)descriptor.Components[UiThemeTarget.Card].Radius;
+                sum += (int)descriptor.Components[UiThemeTarget.Participant].Radius;
+                sum += (int)descriptor.Components[UiThemeTarget.Steps].Border;
+                sum += (int)descriptor.Components[UiThemeTarget.Log].Shadow;
             }
 
             return sum;

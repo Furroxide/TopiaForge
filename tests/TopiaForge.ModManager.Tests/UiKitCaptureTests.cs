@@ -52,6 +52,8 @@ namespace TopiaForge.ModManager.Tests
             TargetedBudgetsIncludeFramingWithoutEarlyClockBinding();
             UnchangedReapplicationAllocatesNothing();
             RunArtCaptureTests();
+            RunDecorationCaptureTests();
+            VerifyStandaloneIdentitySwatch();
             RunStatusCaptureTests();
             RunActionCaptureTests();
             UiGalleryNativeStatusTests.Run();

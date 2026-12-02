@@ -5,10 +5,10 @@
   "schemes": "Launcher palettes are Paper or HUD. Overlay panels and stingers use the selected HUD scheme. Toasts use the kit HUD scheme.",
   "routes": "Guest previews use FakePlayerDirectory. Role stingers and individual toasts are targeted. The announcement queue uses the fake gamemode broadcast.",
   "geometry": "Predicted text and layout at deterministic fake times. Native pixels, compositing and device navigation belong to the phase visual gate.",
-  "galleryManifestSha256": "8EC5DCEE0572F8F03CB7A2D953489B1E109BCF02FD50C0F7D14C760DC0FDE7C2",
-  "sampleDefinitionSha256": "CFA196D4BF56150EE6F24C8BE475C61EB8B329481E83FEFB5FCE78A16D75CC6F",
+  "galleryManifestSha256": "747B15A476F736BFBC5D2874300D4DC858D458C65A510A46E434598915755F72",
+  "sampleDefinitionSha256": "36B7C9E19EA0B5D7534D91F86BBE473984DA76C7F469F6C83E4953FC451A62EE",
   "kitDescriptorSha256": "4602CE2902CF9C95898AEA57EDFD9E9293DD563941CBF191240C299393D89E3A",
-  "sampleDescriptorSha256": "FBA6DB1860599F3CF81CC6FC6892B495F17A47CA8FF5D75ECE1DDC802DCF2E9F",
+  "sampleDescriptorSha256": "BED995D4D08D5E819417DA9EDCD09C7C3F8FF10012456C524D8B8C4012342B20",
   "caseCount": 384,
   "snapshots": 4992,
   "cases": {

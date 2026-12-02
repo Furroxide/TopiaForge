@@ -148,7 +148,12 @@ namespace TopiaForge.Mods.UnityUi
         {
             if (layer == null) return;
             var reflow = RefreshMeasurements();
-            if (reflow) FitHeldViews(CurrentViewport(), resume: false);
+            if (reflow)
+            {
+                var viewport = CurrentViewport();
+                FitSoundCaptions(viewport);
+                FitHeldViews(viewport, resume: false);
+            }
 
             Stack.Expire(unscaledDelta, Expired);
             for (var index = 0; index < Expired.Count; index++)
@@ -172,6 +177,7 @@ namespace TopiaForge.Mods.UnityUi
                 layer = null;
                 blockedOffer = null;
                 contrastTheme = null;
+                Array.Clear(SoundViews, 0, SoundViews.Length);
                 Stack.Clear();
                 Views.Clear();
                 queueOverflowLogged = false;
@@ -184,6 +190,7 @@ namespace TopiaForge.Mods.UnityUi
             EnsureLayer();
             RefreshMeasurements();
             var viewport = CurrentViewport();
+            FitSoundCaptions(viewport);
             blockedOffer = null;
             if (FitHeldViews(viewport, resume: true))
             {
@@ -206,11 +213,11 @@ namespace TopiaForge.Mods.UnityUi
             Restack(viewport);
         }
 
-        private static void Stage(ToastView view, Pending pending)
+        private static void Stage(ToastView view, Pending pending, string label = "Toast")
         {
             if (view.Root == null)
             {
-                var root = layer!.Stack("Toast");
+                var root = layer!.Stack(label);
                 root.Go.SetActive(false);
                 root.Rect.anchorMin = new Vector2(1f, 0f);
                 root.Rect.anchorMax = new Vector2(1f, 0f);

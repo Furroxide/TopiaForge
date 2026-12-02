@@ -146,6 +146,7 @@ namespace TopiaForge.CreatorTools.Shared
                 }
             }
             runner = new CreatorEventGraphRunner(activeProject, this);
+            eventLogRun++;
             var interactions = RegisterProjectInteractions();
             if (!interactions.Succeeded)
             {
@@ -267,6 +268,7 @@ namespace TopiaForge.CreatorTools.Shared
                     return OperationResult<string>.Failure(interactions.ErrorCode, interactions.ErrorMessage);
                 }
             }
+            MarkOwnedSpawn(entry);
             return OperationResult<string>.Success(definition.DisplayName + " spawned.");
         }
 

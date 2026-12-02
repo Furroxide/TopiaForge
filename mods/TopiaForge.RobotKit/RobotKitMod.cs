@@ -52,7 +52,8 @@ namespace TopiaForge.RobotKit
                 null,
                 Context.Identity.Id);
             Context.Lifetime.Track(objectiveService);
-            dialogueInputService = new PlayerDialogueInputService(logger, RobotDialogueMicrophone.For(Context));
+            dialogueInputService = new PlayerDialogueInputService(logger, RobotDialogueMicrophone.For(Context),
+                Context.Ui as IInternalLocalCaptionInput);
             Context.Lifetime.Track(dialogueInputService);
             conversationService = new RobotConversationService(brainService, logger);
             Context.Lifetime.Track(conversationService);

@@ -17,7 +17,8 @@ namespace TopiaForge.ModManager
             var lifetime = new OwnerModLifetime();
             try
             {
-                var ui = new OwnerUiService(GalleryInteractionOwner, dataDirectory, lifetime, logger, gameplay, hudPlacement, themePackages);
+                var ui = new OwnerUiService(GalleryInteractionOwner, dataDirectory, lifetime, logger, gameplay, hudPlacement,
+                    themePackages, new UiParticipantReadoutSource());
                 ui.FollowGalleryViewer(view);
                 // Sandbox the sample bindings so editing them cannot affect a loaded mod.
                 var registry = new UnityInputRegistry();

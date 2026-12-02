@@ -120,6 +120,10 @@ type public sealed class TopiaForge.Mods.Testing.FakeBlocker : System.Object, Sy
   property TopiaForge.Mods.Vec3 Position { get [virtual,final,newslot] [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property TopiaForge.Mods.Vec3 Size { get [virtual,final,newslot] [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
 
+type public sealed class TopiaForge.Mods.Testing.FakeCaption : System.Object [requires-topiaforge="0.2.0"]
+  property System.Double ShownAt { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.UiCaptionRequest Request { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
 type public sealed class TopiaForge.Mods.Testing.FakeCommandService : System.Object, TopiaForge.Mods.ICommandService
   method [virtual,final,newslot] System.Boolean TryExecute(System.String name, System.Collections.Generic.IReadOnlyList<System.String> arguments, out TopiaForge.Mods.OperationResult<System.String>? result)
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.ICommandRegistration> Register(TopiaForge.Mods.CommandDefinition definition, System.Func<TopiaForge.Mods.CommandInvocation, TopiaForge.Mods.OperationResult<System.String>> handler)
@@ -432,6 +436,12 @@ type public sealed class TopiaForge.Mods.Testing.FakeModLifetime : System.Object
   property System.Int32 TrackedResourceCount { get; }
   property System.Threading.CancellationToken StoppingToken { get [virtual,final,newslot]; }
 
+type public sealed class TopiaForge.Mods.Testing.FakeNametagState : System.Object [requires-topiaforge="0.2.0"]
+  property System.Boolean HiddenByLease { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Boolean Shown { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single TextScale { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.NametagDecoration? Decoration { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
 type public sealed class TopiaForge.Mods.Testing.FakePhysicsService : System.Object, TopiaForge.Mods.IPhysicsService
   constructor .ctor()
   method System.Void ResetHistory()
@@ -449,6 +459,13 @@ type public sealed class TopiaForge.Mods.Testing.FakePhysicsService : System.Obj
   property TopiaForge.Mods.PhysicsHit? RaycastHit { get; set; }
   property TopiaForge.Mods.PhysicsHit? SphereCastHit { get; set; }
   property TopiaForge.Mods.Ray LastRay { get; }
+
+type public sealed class TopiaForge.Mods.Testing.FakePlayedSound : System.Object [requires-topiaforge="0.2.0"]
+  property System.Boolean Audible { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String Category { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String PackId { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String SoundId { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String Source { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
 
 type public sealed class TopiaForge.Mods.Testing.FakePlayerControlLease : System.Object, System.IDisposable, TopiaForge.Mods.IGameplayLease, TopiaForge.Mods.IPlayerControlLease
   method [virtual,final,newslot] System.Void Dispose()
@@ -469,7 +486,9 @@ type public sealed class TopiaForge.Mods.Testing.FakePlayerDirectory : System.Ob
   method System.Boolean TryGetScore(System.String columnId, TopiaForge.Mods.ParticipantId player, out System.String displayValue, out System.Int64 sortKey) [requires-topiaforge="0.2.0"]
   method System.Void AdvanceTick() [requires-topiaforge="0.2.0"]
   method System.Void ReplaceGeneration() [requires-topiaforge="0.2.0"]
+  method System.Void SetLineOfSight(TopiaForge.Mods.ParticipantId viewer, TopiaForge.Mods.ParticipantId target, System.Boolean clear) [requires-topiaforge="0.2.0"]
   method TopiaForge.Mods.IPlayer Add(TopiaForge.Mods.ParticipantId id, System.String displayName, TopiaForge.Mods.MultiplayerPlayerKey key = null) [requires-topiaforge="0.2.0"]
+  method TopiaForge.Mods.Testing.FakeNametagState GetNametag(TopiaForge.Mods.ParticipantId viewer, TopiaForge.Mods.ParticipantId target) [requires-topiaforge="0.2.0"]
   method TopiaForge.Mods.Testing.FakePlayerState State(TopiaForge.Mods.ParticipantId id) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] System.Boolean TryGet(TopiaForge.Mods.ParticipantId id, out TopiaForge.Mods.IPlayer? player) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] System.IDisposable SubscribeJoined(System.Action<TopiaForge.Mods.IPlayer> handler) [requires-topiaforge="0.2.0"]
@@ -509,7 +528,7 @@ type public sealed class TopiaForge.Mods.Testing.FakePromptOverrideRegistry : Sy
   property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.PromptOverride> Overrides { get [virtual,final,newslot]; }
   property System.Int32 ActiveRegistrationCount { get; }
 
-type public sealed class TopiaForge.Mods.Testing.FakeRobotAgent : System.Object, System.IDisposable, TopiaForge.Mods.IEntity, TopiaForge.Mods.IRobotAgent
+type public sealed class TopiaForge.Mods.Testing.FakeRobotAgent : System.Object, System.IDisposable, TopiaForge.Mods.IEntity, TopiaForge.Mods.IRobotAgent, TopiaForge.Mods.Internal.IInternalCaptionSpeechAgent, TopiaForge.Mods.Internal.IInternalSpeechAgent
   method [virtual,final,newslot] System.Void Dispose()
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<System.Boolean> ApplyDamage(System.Single amount, TopiaForge.Mods.RobotDamageType type, System.String source)
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<System.Boolean> Chase(TopiaForge.Mods.IEntity target)
@@ -657,6 +676,23 @@ type public sealed class TopiaForge.Mods.Testing.FakeSceneService : System.Objec
   property System.Int32 PendingLoadCount { get; }
   property System.String ActiveScene { get; }
 
+type public sealed class TopiaForge.Mods.Testing.FakeScreenEffectState : System.Object [requires-topiaforge="0.2.0"]
+  property System.Boolean VignettePulse { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Int32 FlashesDropped { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Int32 FlashesShown { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<TopiaForge.Mods.UiTone> TintTone { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<TopiaForge.Mods.UiTone> VignetteTone { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single Desaturation { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single FadeOpacity { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single TintStrength { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single VignetteStrength { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
+type public enum TopiaForge.Mods.Testing.FakeScreenEffectsMode : System.Int32 [requires-topiaforge="0.2.0"]
+  field System.Int32 value__ [requires-topiaforge="0.2.0"]
+  field const TopiaForge.Mods.Testing.FakeScreenEffectsMode Full = 0 (Full) [requires-topiaforge="0.2.0"]
+  field const TopiaForge.Mods.Testing.FakeScreenEffectsMode Off = 2 (Off) [requires-topiaforge="0.2.0"]
+  field const TopiaForge.Mods.Testing.FakeScreenEffectsMode Reduced = 1 (Reduced) [requires-topiaforge="0.2.0"]
+
 type public sealed class TopiaForge.Mods.Testing.FakeSpawnedEntity : System.Object, System.IDisposable, TopiaForge.Mods.IEntity, TopiaForge.Mods.ISpawnedEntity
   method [virtual,final,newslot] System.Void Dispose()
   property System.Boolean IsAlive { get [virtual,final,newslot]; }
@@ -699,6 +735,7 @@ type public sealed class TopiaForge.Mods.Testing.FakeToast : System.Object
   property TopiaForge.Mods.UiTone Tone { get; }
 
 type public sealed class TopiaForge.Mods.Testing.FakeUiAssetMetadata : System.Object [requires-topiaforge="0.2.0"]
+  constructor .ctor(System.String bundlePath, System.String assetName, System.String contentSha256, System.Int32 width, System.Int32 height, System.Int64 decodedBytes, System.Int32 sliceLeft, System.Int32 sliceTop, System.Int32 sliceRight, System.Int32 sliceBottom, TopiaForge.Mods.Testing.FakeUiAssetOutcome outcome = 0 (Available), System.Boolean isMask = false) [requires-topiaforge="0.2.0"]
   constructor .ctor(System.String bundlePath, System.String assetName, System.String contentSha256, System.Int32 width, System.Int32 height, System.Int64 decodedBytes, System.Single ascender = 0, System.Single descender = 0, TopiaForge.Mods.Testing.FakeUiAssetOutcome outcome = 0 (Available), System.Boolean isMask = false) [requires-topiaforge="0.2.0"]
 
 type public enum TopiaForge.Mods.Testing.FakeUiAssetOutcome : System.Int32 [requires-topiaforge="0.2.0"]
@@ -716,28 +753,56 @@ type public sealed class TopiaForge.Mods.Testing.FakeUiModal : System.Object, Sy
   property System.Collections.Generic.IReadOnlyList<System.String> CallbackErrors { get; }
   property TopiaForge.Mods.UiModalRequest Request { get; }
 
-type public sealed class TopiaForge.Mods.Testing.FakeUiService : System.Object, TopiaForge.Mods.IUiClockReceiver, TopiaForge.Mods.IUiService, TopiaForge.Mods.Internal.IInternalMapNoticeUi
+type public sealed class TopiaForge.Mods.Testing.FakeUiPlayerSettings : System.Object [requires-topiaforge="0.2.0"]
+  constructor .ctor(System.Single uiVolume = 1, System.Single feedback = 1, System.Single notification = 1, System.Single alert = 1, System.Boolean soundCaptions = false, TopiaForge.Mods.Testing.FakeScreenEffectsMode screenEffects = 0 (Full), System.Boolean flashing = true, System.Single effectStrength = 1, System.Boolean reducedMotion = false) [requires-topiaforge="0.2.0"]
+  property System.Boolean Flashing { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Boolean ReducedMotion { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Boolean SoundCaptions { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single Alert { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single EffectStrength { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single Feedback { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single Notification { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single UiVolume { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.Testing.FakeScreenEffectsMode ScreenEffects { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
+type public sealed class TopiaForge.Mods.Testing.FakeUiService : System.Object, TopiaForge.Mods.IUiCaptions, TopiaForge.Mods.IUiClockReceiver, TopiaForge.Mods.IUiService, TopiaForge.Mods.IUiSoundService, TopiaForge.Mods.Internal.IInternalLocalCaptionInput, TopiaForge.Mods.Internal.IInternalMapNoticeUi
   constructor .ctor(TopiaForge.Mods.Testing.FakeModLifetime lifetime)
   constructor .ctor(TopiaForge.Mods.Testing.FakeModLifetime lifetime, TopiaForge.Mods.IGameTime clock) [requires-topiaforge="0.2.0"]
+  method System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.UiCapturedMarker> CaptureMarkers(TopiaForge.Mods.Testing.UiCaptureCamera camera, TopiaForge.Mods.Testing.UiCaptureViewport viewport) [requires-topiaforge="0.2.0"]
   method System.Void AddAssetFixture(TopiaForge.Mods.Testing.FakeUiAssetMetadata asset) [requires-topiaforge="0.2.0"]
+  method System.Void AdvanceMotion(System.Int32 milliseconds) [requires-topiaforge="0.2.0"]
   method System.Void CompletePendingThemeRegistrations() [requires-topiaforge="0.2.0"]
   method System.Void FailNextContentUpdate(System.String surfaceId, TopiaForge.Mods.ModErrorCode errorCode = 9 (External), System.String message = "The fake UI content update was rejected.")
+  method System.Void RemoveParticipant(TopiaForge.Mods.ParticipantId participant) [requires-topiaforge="0.2.0"]
+  method System.Void SetCaptionSettings(System.Boolean captions = true, System.Boolean bubbles = true, System.Boolean large = false, System.Boolean speakerNames = true) [requires-topiaforge="0.2.0"]
+  method System.Void SetHeard(TopiaForge.Mods.ParticipantId participant, System.Boolean heard) [requires-topiaforge="0.2.0"]
+  method System.Void SetLineOfSight(System.Func<TopiaForge.Mods.Vec3, TopiaForge.Mods.Vec3, System.Boolean>? blocked) [requires-topiaforge="0.2.0"]
+  method System.Void SetMutedByHost(TopiaForge.Mods.ParticipantId participant, System.Boolean muted) [requires-topiaforge="0.2.0"]
+  method System.Void SetMutedByYou(TopiaForge.Mods.ParticipantId participant, System.Boolean muted) [requires-topiaforge="0.2.0"]
+  method System.Void SetParticipant(TopiaForge.Mods.ParticipantId participant, System.String displayName, System.Boolean isLocal = false, System.Boolean isHost = false) [requires-topiaforge="0.2.0"]
+  method System.Void SetVoiceOff(System.Boolean off) [requires-topiaforge="0.2.0"]
   method System.Void UseInput(TopiaForge.Mods.Testing.FakeInputService input) [requires-topiaforge="0.2.0"]
   method TopiaForge.Mods.OperationResult<System.Boolean> AddThemeCatalogue(System.String manifestJson, System.Func<System.String, System.String> readFile) [requires-topiaforge="0.2.0"]
   method TopiaForge.Mods.OperationResult<System.Boolean> AddThemeFixture(System.String definitionJson) [requires-topiaforge="0.2.0"]
+  method TopiaForge.Mods.Testing.UiCaptionCapture CaptureCaptions(TopiaForge.Mods.Testing.UiCaptureViewport viewport) [requires-topiaforge="0.2.0"]
   method TopiaForge.Mods.Testing.UiTreeCapture Capture(System.String surfaceId, TopiaForge.Mods.Testing.UiCaptureViewport viewport) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<System.Boolean> ShowStinger(TopiaForge.Mods.UiStingerRequest request) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<System.Boolean> ShowToast(System.String message, TopiaForge.Mods.UiTone tone = 0 (Neutral))
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IUiModal> ShowModal(TopiaForge.Mods.UiModalRequest request, System.Action<System.Boolean> completed)
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IUiSurface> CreateSurface(TopiaForge.Mods.UiSurfaceRequest request)
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.UiAccessibilityPreferences> ApplyAccessibility(TopiaForge.Mods.UiAccessibilityPreferences preferences)
+  property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakeCaption> Captions { get; } [requires-topiaforge="0.2.0"]
+  property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakePlayedSound> PlayedSounds { get; } [requires-topiaforge="0.2.0"]
   property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakeStinger> Stingers { get; } [requires-topiaforge="0.2.0"]
   property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakeToast> Toasts { get; }
   property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakeUiModal> Modals { get; }
   property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakeUiSurface> Surfaces { get; }
+  property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakeWorldMarker> Markers { get; } [requires-topiaforge="0.2.0"]
   property System.Double ClockTime { get [virtual,final,newslot]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.IUiSoundService Sounds { get [virtual,final,newslot]; } [requires-topiaforge="0.2.0"]
   property TopiaForge.Mods.IUiThemeService Themes { get [virtual,final,newslot]; } [requires-topiaforge="0.2.0"]
   property TopiaForge.Mods.Testing.FakeStinger? ActiveStinger { get; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.Testing.FakeUiPlayerSettings PlayerSettings { get; set; } [requires-topiaforge="0.2.0"]
   property TopiaForge.Mods.Testing.FakeUiWorldLabels Labels { get; } [requires-topiaforge="0.2.0"]
   property TopiaForge.Mods.UiAccessibilityPreferences Accessibility { get [virtual,final,newslot]; }
   property TopiaForge.Mods.UiInputDevice LastInputDevice { get; set; } [requires-topiaforge="0.2.0"]
@@ -800,6 +865,13 @@ type public sealed class TopiaForge.Mods.Testing.FakeUiWorldLabels : System.Obje
   property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.FakeUiWorldLabel> Active { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Int32 Count { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
 
+type public sealed class TopiaForge.Mods.Testing.FakeWorldMarker : System.Object, System.IDisposable, TopiaForge.Mods.IUiWorldMarker [requires-topiaforge="0.2.0"]
+  method [virtual,final,newslot] System.Void Dispose() [requires-topiaforge="0.2.0"]
+  method [virtual,final,newslot] System.Void SetPosition(TopiaForge.Mods.Vec3 position) [requires-topiaforge="0.2.0"]
+  method [virtual,final,newslot] TopiaForge.Mods.OperationResult<System.Boolean> Update(TopiaForge.Mods.UiWorldMarkerRequest request) [requires-topiaforge="0.2.0"]
+  property System.Boolean IsAlive { get [virtual,final,newslot] [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.UiWorldMarkerRequest Request { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
 type public sealed class TopiaForge.Mods.Testing.FakeWorldPauseMenuService : System.Object, TopiaForge.Mods.IWorldPauseMenuService
   constructor .ctor(TopiaForge.Mods.Testing.FakeModLifetime lifetime)
   method System.Boolean Invoke(System.String id)
@@ -824,7 +896,9 @@ type public sealed class TopiaForge.Mods.Testing.FakeWorldView : System.Object, 
   method System.String GetEnvironment(TopiaForge.Mods.ParticipantId player) [requires-topiaforge="0.2.0"]
   method TopiaForge.Mods.IViewControls ForPlayer(TopiaForge.Mods.ParticipantId player, TopiaForge.Mods.Testing.FakeModLifetime scope, System.Boolean authoritative = true) [requires-topiaforge="0.2.0"]
   method TopiaForge.Mods.IWorldView ForScope(TopiaForge.Mods.Testing.FakeModLifetime scope, System.Boolean participant = false, TopiaForge.Mods.Testing.GamemodeSessionRole role = 0 (SinglePlayer)) [requires-topiaforge="0.2.0"]
+  method TopiaForge.Mods.Testing.FakeScreenEffectState GetEffects(TopiaForge.Mods.ParticipantId viewer) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] System.Void Dispose() [requires-topiaforge="0.2.0"]
+  method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IViewLease> Effect(TopiaForge.Mods.UiScreenEffect effect) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IViewLease> Environment(System.String preset) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IViewLease> Fog(TopiaForge.Mods.VisionFog fog) [requires-topiaforge="0.2.0"]
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IViewLease> Hide(TopiaForge.Mods.IEntity entity) [requires-topiaforge="0.2.0"]
@@ -996,15 +1070,52 @@ type public enum TopiaForge.Mods.Testing.UiAccessibilityIssueKind : System.Int32
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind ClippedContent = 4 (ClippedContent) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind ColorOnly = 3 (ColorOnly) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind Contrast = 0 (Contrast) [requires-topiaforge="0.2.0"]
+  field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind DecorationContrast = 10 (DecorationContrast) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind InvalidLayout = 7 (InvalidLayout) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind MissingAsset = 5 (MissingAsset) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind MissingLabel = 2 (MissingLabel) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind OccludedContent = 8 (OccludedContent) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind TextSize = 1 (TextSize) [requires-topiaforge="0.2.0"]
+  field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind TiltedControl = 9 (TiltedControl) [requires-topiaforge="0.2.0"]
   field const TopiaForge.Mods.Testing.UiAccessibilityIssueKind TrustTheme = 6 (TrustTheme) [requires-topiaforge="0.2.0"]
+
+type public sealed class TopiaForge.Mods.Testing.UiCaptionCapture : System.Object [requires-topiaforge="0.2.0"]
+  property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.UiCapturedCaption> Band { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.UiCapturedCaption> Bubbles { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Int32 Queued { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
+type public sealed class TopiaForge.Mods.Testing.UiCaptureCamera : System.Object [requires-topiaforge="0.2.0"]
+  constructor .ctor(TopiaForge.Mods.Vec3 position, System.Single yawDegrees, System.Single pitchDegrees, System.Single verticalFovDegrees = 60) [requires-topiaforge="0.2.0"]
 
 type public sealed class TopiaForge.Mods.Testing.UiCaptureViewport : System.Object [requires-topiaforge="0.2.0"]
   constructor .ctor(System.Int32 width, System.Int32 height) [requires-topiaforge="0.2.0"]
+
+type public sealed class TopiaForge.Mods.Testing.UiCapturedCaption : System.Object [requires-topiaforge="0.2.0"]
+  property System.Boolean Listening { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Boolean Thinking { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Collections.Generic.IReadOnlyList<System.String> Lines { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Collections.Generic.IReadOnlyList<System.String> Tags { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Double HidesAt { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Int32 Page { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Int32 Pages { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? Direction { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? Identity { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? Speaker { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.UiCaptionKind Kind { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
+type public sealed class TopiaForge.Mods.Testing.UiCapturedMarker : System.Object [requires-topiaforge="0.2.0"]
+  property System.Boolean GlyphOnly { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Boolean OnEdge { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Boolean Visible { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<System.Int32> IdentityNumber { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single ArrowDegrees { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single Opacity { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single X { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Single Y { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String Label { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? DistanceText { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? HiddenReason { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? Identity { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
 
 type public sealed class TopiaForge.Mods.Testing.UiCapturedNode : System.Object [requires-topiaforge="0.2.0"]
   property System.Boolean Clipped { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
@@ -1014,12 +1125,17 @@ type public sealed class TopiaForge.Mods.Testing.UiCapturedNode : System.Object 
   property System.Boolean Occluded { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Boolean Selected { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Boolean UsedFallback { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<System.Boolean> IsInert { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<System.Double> RemainingSeconds { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<System.Int32> IdentityNumber { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<System.Int32> VisibleCharacters { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<System.Single> BorderWidthPixels { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<System.Single> CornerRadiusPixels { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<System.Single> Fraction { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<System.Single> ShadowOffsetXPixels { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<System.Single> ShadowOffsetYPixels { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<System.Single> TiltDegrees { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.Nullable<System.Single> TransitionProgress { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<TopiaForge.Mods.UiPaintRole> EffectivePaintRole { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Nullable<TopiaForge.Mods.UiPaintRole> RequestedPaintRole { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.Single ContrastRatio { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
@@ -1034,13 +1150,19 @@ type public sealed class TopiaForge.Mods.Testing.UiCapturedNode : System.Object 
   property System.String Text { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String ThemeId { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? Announcement { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? DecorationImageId { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? DecorationMode { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? FillColor { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? Id { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? Identity { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? IdentityPattern { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? InkColor { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? KeyLabel { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? RequestedStyleId { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? State { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? StateText { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
   property System.String? StyleId { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? TransitionPhase { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
 
 type public sealed class TopiaForge.Mods.Testing.UiTreeCapture : System.Object [requires-topiaforge="0.2.0"]
   method System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.Testing.UiAccessibilityIssue> CheckAccessibility() [requires-topiaforge="0.2.0"]

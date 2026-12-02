@@ -26,6 +26,7 @@ namespace TopiaForge.Mods.UnityUi
                 changed = true;
             }
 
+            changed |= MeasureSoundCaptions(themeChanged);
             // A waiting viewer can change scale without changing the shared canvas or any placed toast.
             return changed || blockedOffer != null && !MatchesMeasurements(blockedOffer, ViewerSettings(blockedOffer));
         }
@@ -48,7 +49,7 @@ namespace TopiaForge.Mods.UnityUi
 
         private static bool FitHeldViews(ToastViewport viewport, bool resume)
         {
-            var column = new ToastColumn();
+            var column = SoundCaptionColumn();
             var fits = true;
             for (var index = 0; index < Views.Count; index++)
             {
@@ -72,7 +73,7 @@ namespace TopiaForge.Mods.UnityUi
 
         private static bool FitsPending(ToastViewport viewport, int candidate)
         {
-            var column = new ToastColumn();
+            var column = SoundCaptionColumn();
             for (var index = 0; index < Views.Count; index++)
                 if (index == candidate || Stack.IsPlaced(index)) column.Append(Views[index]);
             return viewport.Fits(column);
@@ -80,11 +81,14 @@ namespace TopiaForge.Mods.UnityUi
 
         private static void Restack(ToastViewport viewport)
         {
-            var scale = 0f;
+            var soundColumn = SoundCaptionColumn();
+            var scale = soundColumn.Scale;
             for (var index = 0; index < Views.Count; index++)
                 if (Stack.IsPlaced(index)) scale = Math.Max(scale, Views[index].Scale);
 
             var bottom = viewport.Bottom(scale);
+            PlaceSoundCaptions(bottom);
+            if (soundColumn.Height > 0f) bottom += soundColumn.Height + StackGap * soundColumn.Scale;
             for (var index = 0; index < Views.Count; index++)
             {
                 if (!Stack.TryPlace(index, out var top, out var fresh)) continue;

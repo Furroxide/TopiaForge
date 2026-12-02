@@ -159,9 +159,11 @@ namespace TopiaForge.Mods.Testing
             }
         }
 
-        private static void MarkActiveStinger(UiStingerQueue<FakeStinger> queue)
+        private void MarkActiveStinger(UiStingerQueue<FakeStinger> queue)
         {
-            if (queue.Active is { } active && double.IsNaN(active.Presentation.ShownAt)) active.Presentation.MarkShown(queue.ShownAt);
+            if (queue.Active is not { } active || !double.IsNaN(active.Presentation.ShownAt)) return;
+            active.Presentation.MarkShown(queue.ShownAt);
+            PlayStingerCue(active.Presentation);
         }
 
         internal double MotionSeconds(float milliseconds) =>

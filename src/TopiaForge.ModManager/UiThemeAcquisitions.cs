@@ -30,16 +30,19 @@ namespace TopiaForge.ModManager
             package.StoppingToken.Register(() => OnMain(Stop));
         }
 
+        internal event Action? ResidencyReleased;
+
         internal UiThemeDemand? Demand(UiThemeDescriptor descriptor, Action<OperationResult<bool>>? settled = null,
             Action<UiThemeDemand>? detached = null, bool retryFailed = true)
         {
             UnityMainThreadGuard.AssertCurrent();
-            if (stopped || package.IsStopping || !HasNativeResources(descriptor)) return null;
+            if (stopped || package.IsStopping || !RetainsResources(descriptor)) return null;
             if (!entries.TryGetValue(descriptor, out var entry))
                 entries.Add(descriptor, entry = new Entry(descriptor));
 
             var demand = new UiThemeDemand(this, descriptor, settled, detached);
             entry.Demands.Add(demand);
+            if (!HasNativeResources(descriptor)) return demand;
             switch (entry.State)
             {
                 case State.Idle:
@@ -56,6 +59,25 @@ namespace TopiaForge.ModManager
         internal static bool HasNativeResources(UiThemeDescriptor descriptor) =>
             descriptor.Images.Count != 0 || descriptor.Fonts.Count != 0;
 
+        internal static bool RetainsResources(UiThemeDescriptor descriptor) =>
+            HasNativeResources(descriptor) || descriptor.Sounds.Count != 0;
+
+        internal bool RetainsSound(UiThemeSound sound)
+        {
+            if (stopped || package.IsStopping) return false;
+            foreach (var entry in entries.Values)
+            {
+                if (entry.Demands.Count == 0) continue;
+                var sounds = entry.Descriptor.Sounds;
+                for (var index = 0; index < sounds.Count; index++)
+                {
+                    var declared = sounds[index];
+                    if (declared.BundlePath == sound.BundlePath && declared.AssetName == sound.AssetName) return true;
+                }
+            }
+            return false;
+        }
+
         internal UiThemeRegistration? Registration(UiThemeDescriptor descriptor) =>
             !stopped && !package.IsStopping && entries.TryGetValue(descriptor, out var entry) ? entry.Registration : null;
 
@@ -63,7 +85,7 @@ namespace TopiaForge.ModManager
         {
             if (stopped || package.IsStopping) return Cancelled;
             if (!entries.TryGetValue(descriptor, out var entry)) return Unavailable;
-            if (entry.Registration != null) return Ready;
+            if (entry.Registration != null || (!HasNativeResources(descriptor) && entry.Demands.Count != 0)) return Ready;
             return entry.QueuedRetry && !entry.RetirementFailed ? null : entry.Failure;
         }
 
@@ -76,6 +98,7 @@ namespace TopiaForge.ModManager
             entry.QueuedRetry = false;
             if (entry.State == State.Ready || entry.State == State.Loading)
                 BeginRetirement(entry, entry.Current!);
+            if (entry.Descriptor.Sounds.Count != 0) ResidencyReleased?.Invoke();
         }
 
         internal void OnMain(Action action)
@@ -207,6 +230,7 @@ namespace TopiaForge.ModManager
                 Notify(entry, Cancelled);
                 if (entry.Current != null) BeginRetirement(entry, entry.Current);
             }
+            ResidencyReleased?.Invoke();
         }
 
         private static void Notify(Entry entry, OperationResult<bool> outcome)

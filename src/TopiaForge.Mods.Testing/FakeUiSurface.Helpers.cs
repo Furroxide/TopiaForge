@@ -15,8 +15,11 @@ namespace TopiaForge.Mods.Testing
         internal UiWireEnvelope? Receiver { get; }
         internal void AdvanceArtwork() => artRevision++;
 
-        internal void InitializePresentation(string epoch) =>
+        internal void InitializePresentation(string epoch)
+        {
             RememberPresentation(epoch, owner.ResolveTheme(Request.Theme, Receiver), owner.Accessibility);
+            ReplaceLogViewports(Content);
+        }
 
         private bool PresentationMatches(string epoch, FakeUiThemeResolution theme, UiAccessibilityPreferences preferences) =>
             admittedArtRevision == artRevision && admittedEpoch == epoch && ReferenceEquals(admittedTheme.Descriptor, theme.Descriptor) &&
@@ -57,6 +60,7 @@ namespace TopiaForge.Mods.Testing
             }
 
             var images = Images;
+            UiLayoutResult? measured = null;
             try
             {
                 if (!retained && Request.Kind == UiSurfaceKind.Hud && UiComposition.ContainsInteractive(content))
@@ -69,11 +73,11 @@ namespace TopiaForge.Mods.Testing
                         if (!overlay.Succeeded) return OperationResult<bool>.Failure(overlay.ErrorCode, overlay.ErrorMessage);
                     }
                     if (!WireBounded && Receiver == null) owner.CheckLocalInput(content);
-                    var prepared = owner.PrepareImages(content, Receiver != null, wireBounded: WireBounded);
+                    var prepared = owner.PrepareImages(content, Request.Theme, Receiver != null, wireBounded: WireBounded);
                     if (!prepared.TryGetValue(out var staged))
                         return OperationResult<bool>.Failure(prepared.ErrorCode, prepared.ErrorMessage);
                     images = staged;
-                    FakeUiTreeCapture.VerifyComposition(owner, this, content, images);
+                    FakeUiTreeCapture.VerifyComposition(owner, this, content, images, out measured);
                     UiClockBinding.Check(content, epoch);
                 }
                 wireTarget?.Measure(owner, revision + 1, Request, Body, IsVisible, images.Presentation, epoch, retained);
@@ -93,6 +97,8 @@ namespace TopiaForge.Mods.Testing
             if (retained) return FakeUiThemePackage.Success;
 
             UiClockBinding.Commit(content, epoch);
+            ReplaceLogViewports(content);
+            var previousImages = Images;
             Content = content;
             Images = images;
             owner.ImagesChanged();
@@ -111,6 +117,7 @@ namespace TopiaForge.Mods.Testing
             CaptureState(content, previousTabs);
             RefreshGraphConnections();
             if (HudOverflowText != null && IsVisible) owner.RefreshHudLayoutNotices();
+            CommitNodeMotion(previousImages, measured);
             return FakeUiThemePackage.Success;
         }
 
@@ -159,6 +166,7 @@ namespace TopiaForge.Mods.Testing
         {
             if (!owner.AllowsOverlayInput(this)) return false;
             if (!UiLayoutTree.TryFindVisible(Content, id, ActiveTabIndex, out var disabled) || disabled) return false;
+            if (NodeMotion?.IsInputDelayed(id, owner.MotionTime) == true) return false;
             try { return FakeUiTreeCapture.VerifyComposition(owner, this, Content, Images); }
             catch (UiLayoutException) { return false; }
         }

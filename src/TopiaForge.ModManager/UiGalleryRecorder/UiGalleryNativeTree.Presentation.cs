@@ -29,6 +29,7 @@ namespace TopiaForge.ModManager
                 !Mathf.Approximately(panel.anchoredPosition.y, 0f) ||
                 scrim.GetComponent<CanvasGroup>() is not { alpha: >= 0.999f }) return false;
 
+            SelectParticipantRows(fixture.Id);
             PresentationOrder = canvas.sortingOrder;
             PresentationTakesInput = canvas.GetComponent<GraphicRaycaster>() is { isActiveAndEnabled: true };
             OverlayCovered = TopiaForgeOverlayStack.IsCovered(view);

@@ -72,6 +72,9 @@ namespace TopiaForge.ModManager
             this.paths = paths ?? throw new ArgumentNullException(nameof(paths));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.loadObserver = loadObserver;
+            CaptionSettings = new UiCaptionPlayerSettings(coreGameplayServices == null ? this.paths.Data : null, logger.Warn);
+            SoundSettings = new UiSoundPlayerSettings(coreGameplayServices == null ? this.paths.Data : null, logger.Warn);
+            ScreenEffectSettings = new UiScreenEffectPlayerSettings(coreGameplayServices == null ? this.paths.Data : null, logger.Warn);
             this.validationContext = validationContext == null
                 ? ManifestValidationContext.ForCurrentRuntime()
                 : validationContext.EnforceRuntimeCompatibility
@@ -89,13 +92,18 @@ namespace TopiaForge.ModManager
             // the first OnLoad and cannot be shadowed or removed through the public mod registry.
             var authority = new MultiplayerSceneTransitionAuthorityPolicy(serviceRegistry);
             sceneAuthority = authority;
+            var participantReadouts = new UiParticipantReadoutSource();
             if (coreGameplayServices == null)
             {
                 nativeHost = NativeTransitionHost.GetOrCreate(logger.Info, authority);
                 nativeDispatcher = nativeHost.Dispatcher;
                 nativeHost.AttachRuntime(runtimeOwnershipId, authority, logger.Info);
                 sceneCoordinator = nativeHost.Coordinator;
-                try { this.coreGameplayServices = new CoreGameplayServices(nativeHost, runtimeOwnershipId); }
+                try
+                {
+                    this.coreGameplayServices = new CoreGameplayServices(nativeHost, runtimeOwnershipId,
+                        participantReadouts, CaptionSettings, logger.Warn, SoundSettings);
+                }
                 catch
                 {
                     nativeHost.DetachRuntime(runtimeOwnershipId);
@@ -124,12 +132,15 @@ namespace TopiaForge.ModManager
                     TopiaForgeVersions.LoaderVersion,
                     multiplayerLog,
                     this.coreGameplayServices as IMultiplayerPlatform),
-                multiplayerLog)
+                multiplayerLog,
+                participantReadouts)
             {
                 SessionPhaseSource = CurrentSessionPhase,
                 CanHostWorld = () => activeSessions?.CanHostCurrentWorld ?? true
             };
             networkWorld = InstallNetworkWorld();
+            if (this.coreGameplayServices is CoreGameplayServices gameplay)
+                gameplay.BindScreenEffects(Replication.Views, ScreenEffectSettings, logger.Warn);
             presence = InstallPresence();
             InstallSessionTime();
             this.coreGameplayServices.FixedUpdate += DispatchFixedUpdate;

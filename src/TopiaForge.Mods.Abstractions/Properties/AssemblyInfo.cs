@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("TopiaForge.ModRuntime.Tests")]
 [assembly: InternalsVisibleTo("TopiaForge.Mods.Testing")]
 [assembly: InternalsVisibleTo("TopiaForge.Mods.Worlds")]
+[assembly: InternalsVisibleTo("TopiaForge.Mods.Multiplayer")]
 [assembly: InternalsVisibleTo("TopiaForge.Multiplayer")]
 [assembly: InternalsVisibleTo("TopiaForge.Chronos")]
 [assembly: InternalsVisibleTo("TopiaForge.CreatorContent")]

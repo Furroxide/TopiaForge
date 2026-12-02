@@ -20,6 +20,10 @@ namespace TopiaForge.ModManager
             private readonly Dictionary<UiNode, NativeLeaf> leaves = new Dictionary<UiNode, NativeLeaf>(NodeIdentity.Instance);
             private readonly Dictionary<UiNode, NativeArtLeaf> art = new Dictionary<UiNode, NativeArtLeaf>(NodeIdentity.Instance);
             private readonly Dictionary<UiNode, NativeStatusLeaf> status = new Dictionary<UiNode, NativeStatusLeaf>(NodeIdentity.Instance);
+            private Dictionary<UiNode, TopiaForgeSteps>? stepViews;
+            private Dictionary<UiNode, TopiaForgeLogView>? logViews;
+            private Dictionary<string, TopiaForgeLogView>? retainedLogs;
+            private readonly bool logScroll;
             private readonly NativeNode root;
             private NativeArtLeaf? unavailableImage;
             internal string? UnavailableImagePath { get; private set; }
@@ -27,8 +31,11 @@ namespace TopiaForge.ModManager
 
             private UnityUiLayoutRenderer(UiNode content, TopiaForgeContainer stage, UiThemeDescriptor? declared,
                 UiCallbackGate callbacks, UiGraphRetentionTransaction graphs, UiSurfaceArtwork? artwork,
-                UnityUiLayoutRenderer? previous, Action? pageChanged, UiSurfaceInputContext? input)
+                UnityUiLayoutRenderer? previous, Action? pageChanged, UiSurfaceInputContext? input,
+                UiParticipantReadoutSource? participantReadouts, bool logScroll)
             {
+                this.participantReadouts = participantReadouts;
+                this.logScroll = logScroll;
                 this.content = content;
                 this.stage = stage;
                 this.artwork = artwork;
@@ -41,16 +48,18 @@ namespace TopiaForge.ModManager
             internal static UnityUiLayoutRenderer Stage(UiNode content, TopiaForgeContainer stage, UiLayoutConstraints limits,
                 UiThemeDescriptor? declared, UiCallbackGate callbacks, UiGraphRetentionTransaction graphs,
                 UiSurfaceArtwork? artwork = null, UnityUiLayoutRenderer? previous = null, Action? pageChanged = null,
-                UiSurfaceInputContext? input = null)
+                UiSurfaceInputContext? input = null, UiParticipantReadoutSource? participantReadouts = null, bool logScroll = true)
             {
                 UiLayoutTree.Validate(content);
-                var renderer = new UnityUiLayoutRenderer(content, stage, declared, callbacks, graphs, artwork, previous, pageChanged, input);
-                renderer.Rearrange(limits, declared);
+                var renderer = new UnityUiLayoutRenderer(content, stage, declared, callbacks, graphs, artwork, previous, pageChanged,
+                    input, participantReadouts, logScroll);
+                renderer.Rearrange(limits, declared, previous);
                 return renderer;
             }
 
             /// <summary>Validates a dirty viewport or theme against the retained native leaves before applying geometry.</summary>
-            internal void Rearrange(UiLayoutConstraints limits, UiThemeDescriptor? declared)
+            internal void Rearrange(UiLayoutConstraints limits, UiThemeDescriptor? declared,
+                UnityUiLayoutRenderer? previous = null)
             {
                 var theme = root.Container.ResolvedTheme;
                 var effective = theme.Descriptor ?? UiThemePackParser.Default;
@@ -58,15 +67,16 @@ namespace TopiaForge.ModManager
                 var pixelsPerUnit = canvas != null && canvas.scaleFactor > 0 ? canvas.scaleFactor : 1f;
                 var protectImageLabels = true;
                 var measuredMissingImage = false;
+                var decorations = new UiDecorationLayoutContext(effective, declared, theme.Scheme == TopiaForgeScheme.Hud);
                 UiLayoutResult result;
-                try { result = UiLayoutEngine.Arrange(content, limits, Measure, pixelsPerUnit, theme.HighContrast); }
+                try { result = UiLayoutEngine.Arrange(content, limits, Measure, pixelsPerUnit, theme.HighContrast, decorations); }
                 catch (UiLayoutException error) when (measuredMissingImage && error.Failure == UiLayoutFailure.OccludedContent)
                 {
                     // If valid image paint alone fits, only the temporary label needs the kit notice.
                     protectImageLabels = false;
-                    result = UiLayoutEngine.Arrange(content, limits, Measure, pixelsPerUnit, theme.HighContrast);
+                    result = UiLayoutEngine.Arrange(content, limits, Measure, pixelsPerUnit, theme.HighContrast, decorations);
                 }
-                var positions = PreparePositions(result, effective, declared, theme.HighContrast);
+                var positions = PreparePositions(result, effective, declared, theme.HighContrast, previous);
                 var scheme = effective.SelectScheme(theme.Scheme == TopiaForgeScheme.Hud, theme.HighContrast);
                 UnavailableImagePath = null;
                 unavailableImage = null;
@@ -93,6 +103,19 @@ namespace TopiaForge.ModManager
 
                     if (status.TryGetValue(node, out var statusLeaf))
                         return statusLeaf.Measure(constraints, effective, declared, theme.HighContrast);
+                    if (node is UiSteps && stepViews!.TryGetValue(node, out var steps)) return steps.Measure(constraints, theme, effective);
+                    if (node is UiLog && logViews!.TryGetValue(node, out var log))
+                    {
+                        var size = log.Measure((float)constraints.MaxWidth);
+                        var decoration = log.Decoration((float)size.Width, (float)size.Height);
+                        return new UiLayoutLeafMeasurement(size, UiLayoutPaintKind.Protected, decoration.ShadowOutsets);
+                    }
+                    if (node is UiParticipant && participantMeasurements!.TryGetValue(node, out var participant))
+                    {
+                        var size = participant.Measure((float)constraints.MaxWidth);
+                        var decoration = participant.Decoration((float)size.Width, (float)size.Height);
+                        return new UiLayoutLeafMeasurement(size, UiLayoutPaintKind.Protected, decoration.ShadowOutsets);
+                    }
                     if (keyGlyphs.TryGetValue(node, out var glyph)) return glyph.Measure(constraints);
                     if (actionSlots.TryGetValue(node, out var slot)) return slot.Measure(effective, declared, theme.HighContrast);
                     if (!art.TryGetValue(node, out var artLeaf)) return leaves[node].Measure(node, constraints, disabled);
@@ -109,6 +132,9 @@ namespace TopiaForge.ModManager
                 var childRoot = view.Container;
                 switch (node)
                 {
+                    case UiAnimatedSwitcher or UiStaggered:
+                        RegisterMotion(node, view);
+                        break;
                     case UiCard or UiBox:
                         view.Shadow = AddGraphic<TopiaForgeRoundedImage>(view.Container, "Shadow");
                         view.Fill = AddGraphic<TopiaForgeRoundedImage>(view.Container, "Fill");
@@ -136,6 +162,10 @@ namespace TopiaForge.ModManager
                         return view;
                     case UiLayoutNode or UiPadding or UiSizedBox or UiExpanded or UiSpacer or UiPositioned or UiSplitPane or UiTooltip:
                         break;
+                    case UiIdentitySwatch swatch:
+                        view.Backplate = AddGraphic<Image>(view.Container, "Identity backing");
+                        view.IdentitySwatch = new TopiaForgeIdentitySwatchView(view.Container, swatch.Identity, backdrop);
+                        return view;
                     case UiIcon or UiBadge or UiPips or UiImage:
                         view.Backplate = AddGraphic<Image>(view.Container, "Art backing");
                         view.Backplate.enabled = false;
@@ -143,6 +173,17 @@ namespace TopiaForge.ModManager
                         TopiaForgeAnchors.Stretch(artHost.Rect);
                         view.Art = new NativeArtLeaf(artHost, node, artwork, callbacks);
                         art.TryAdd(node, view.Art);
+                        return view;
+                    case UiLog log:
+                        view.Log = new TopiaForgeLogView(view.Container, log, hud: !logScroll, backdrop: backdrop);
+                        (logViews ??= new Dictionary<UiNode, TopiaForgeLogView>(NodeIdentity.Instance)).TryAdd(node, view.Log);
+                        return view;
+                    case UiSteps steps:
+                        view.Steps = new TopiaForgeSteps(view.Container, steps, callbacks.Clock, callbacks.ClockEpoch);
+                        (stepViews ??= new Dictionary<UiNode, TopiaForgeSteps>(NodeIdentity.Instance)).TryAdd(node, view.Steps);
+                        return view;
+                    case UiParticipant participant:
+                        CreateParticipant(view, participant, backdrop);
                         return view;
                     case UiKeyGlyph keyGlyph:
                         CreateKeyGlyph(view, keyGlyph);
@@ -165,7 +206,11 @@ namespace TopiaForge.ModManager
                         }
                         var paint = node is UiKeyBindingField keyBinding ? RenderInputBinding(keyBinding, leafHost, ancestorDisabled, backdrop) :
                             RenderNode(node, leafHost, callbacks, graphs, ancestorDisabled, backdrop);
-                        if (node is UiGraphCanvas) return view;
+                        if (node is UiGraphCanvas graph)
+                        {
+                            RegisterGraphHost(graph, leafHost);
+                            return view;
+                        }
                         var leaf = new NativeLeaf(leafHost, node, backdrop, paint);
                         view.Leaf = leaf;
                         // An id-less node may occur twice. Its font, content, and sizing inputs are the same per surface.
@@ -181,6 +226,7 @@ namespace TopiaForge.ModManager
                     view.Children[index] = Create(children[index], childRoot, declared, backdrop, ancestorDisabled, callbacks, graphs,
                         previous, pageChanged);
                 }
+                view.Motion?.Prepare();
                 if (node is UiTooltip tooltip)
                     TopiaForgeScopedTooltip.Install(view.Container, tooltip.Message, !ancestorDisabled, backdrop);
                 return view;
@@ -196,7 +242,7 @@ namespace TopiaForge.ModManager
             }
 
             private NativePlacement[] PreparePositions(UiLayoutResult result, UiThemeDescriptor effective, UiThemeDescriptor? declared,
-                bool highContrast)
+                bool highContrast, UnityUiLayoutRenderer? previous)
             {
                 var positions = new NativePlacement[result.Placements.Count];
                 var indices = new Dictionary<UiLayoutPlacement, int>(positions.Length);
@@ -213,22 +259,32 @@ namespace TopiaForge.ModManager
                         ? UiLayoutDecoration.Resolve(placement.Node, effective, declared, new UiLayoutExtent(bounds.Width, bounds.Height), highContrast)
                         : default;
                     positions[index] = new NativePlacement(node, placement, bounds, backdrop, decoration, node.Leaf?.Prepare(placement));
+                    if (node.Log is { } log)
+                    {
+                        var key = UiLogScroll.ViewportKey(log.Content, placement.Path);
+                        (retainedLogs ??= new Dictionary<string, TopiaForgeLogView>(StringComparer.Ordinal))[key] = log;
+                        if (previous?.retainedLogs?.TryGetValue(key, out var retained) == true)
+                            positions[index].PreviousLog = retained;
+                    }
                     indices.Add(placement, index);
                     if (hasParent && placement.Parent!.Node is UiScroll) positions[indices[placement.Parent]].ScrollHeight = bounds.Height;
                 }
                 return positions;
             }
 
-            private static void ApplyPosition(NativePlacement position, UiThemeScheme scheme, TopiaForgeResolvedTheme theme,
+            private void ApplyPosition(NativePlacement position, UiThemeScheme scheme, TopiaForgeResolvedTheme theme,
                 UiThemeDescriptor effective, UiThemeDescriptor? declared)
             {
                 var view = position.View;
                 var bounds = position.Bounds;
-                Place(view.Container.Rect, bounds);
+                if (view.MotionPaint != null) view.MotionPaint.Place(bounds);
+                else Place(view.Container.Rect, bounds);
+                view.Motion?.FitExit();
+                PlaceTilt(view, position);
                 switch (position.Placement.Node)
                 {
                     case UiCard or UiBox:
-                        PaintDecoration(position, scheme, theme);
+                        PaintDecoration(position, scheme, theme, declared);
                         break;
                     case UiDivider divider:
                         var line = view.Divider!;
@@ -243,9 +299,29 @@ namespace TopiaForge.ModManager
                         var offset = Math.Clamp(contentRect.anchoredPosition.y, 0, canvasHeight - bounds.Height);
                         Place(contentRect, new UiLayoutRect(0, -offset, bounds.Width, canvasHeight));
                         break;
+                    case UiIdentitySwatch:
+                        const float size = UiIdentityPresentation.StandaloneSwatchSize;
+                        Place(view.Container.Rect, new UiLayoutRect(bounds.X, bounds.Y, size, size));
+                        PaintLeafBacking(view, position, scheme);
+                        view.IdentitySwatch!.ApplyBackdrop(position.Backdrop);
+                        break;
                     case UiIcon or UiBadge or UiPips or UiImage:
                         PaintLeafBacking(view, position, scheme);
-                        view.Art!.Apply(bounds, position.Backdrop, scheme, theme, effective, declared);
+                        view.Art!.Apply(bounds, position.Backdrop, scheme, theme, effective, declared, position.Placement.Artwork);
+                        break;
+                    case UiLog:
+                        view.Log!.SetBackdrop(position.Backdrop);
+                        if (!view.Log.Apply((float)bounds.Width, (float)bounds.Height, position.PreviousLog))
+                            throw new UiLayoutException(UiLayoutFailure.ClippedContent, position.Placement.Path, "The log cannot fit its allocation.");
+                        break;
+                    case UiSteps:
+                        view.Steps!.Apply(bounds, position.Backdrop, scheme, theme, effective);
+                        break;
+                    case UiParticipant:
+                        view.Participant!.SetBackdrop(position.Backdrop);
+                        if (!view.Participant.Arrange((float)bounds.Width, (float)bounds.Height))
+                            throw new UiLayoutException(UiLayoutFailure.ClippedContent, position.Placement.Path,
+                                "The participant readout cannot fit its allocation.");
                         break;
                     case UiKeyGlyph:
                         view.KeyGlyph!.Apply(bounds, position.Backdrop, position.Placement.Disabled);
@@ -271,6 +347,23 @@ namespace TopiaForge.ModManager
                 }
             }
 
+            private static void PlaceTilt(NativeNode view, NativePlacement position)
+            {
+                var degrees = position.Placement.TiltDegrees;
+                if (degrees == 0f && view.TiltDegrees == 0f) return;
+                var rect = view.Container.Rect;
+                if (degrees != 0f)
+                {
+                    var centre = rect.anchoredPosition + new Vector2((float)position.Bounds.Width / 2f,
+                        -(float)position.Bounds.Height / 2f);
+                    rect.pivot = new Vector2(.5f, .5f);
+                    rect.anchoredPosition = centre;
+                }
+                if (degrees != view.TiltDegrees)
+                    rect.localRotation = degrees == 0f ? Quaternion.identity : Quaternion.Euler(0f, 0f, -degrees);
+                view.TiltDegrees = degrees;
+            }
+
             private static void PaintLeafBacking(NativeNode view, NativePlacement position, UiThemeScheme scheme)
             {
                 var backing = view.Backplate!;
@@ -280,7 +373,8 @@ namespace TopiaForge.ModManager
                 backing.color = ColorOf(scheme.GetPair(position.Backdrop).Fill);
             }
 
-            private static void PaintDecoration(NativePlacement position, UiThemeScheme scheme, TopiaForgeResolvedTheme theme)
+            private void PaintDecoration(NativePlacement position, UiThemeScheme scheme, TopiaForgeResolvedTheme theme,
+                UiThemeDescriptor? declared)
             {
                 var view = position.View;
                 var decoration = position.Decoration;
@@ -303,6 +397,10 @@ namespace TopiaForge.ModManager
                 TopiaForgeAnchors.Stretch(view.Fill!.rectTransform);
                 view.Fill.color = ColorOf(pair.Fill);
                 view.Fill.SetShape(radius);
+                var appliedArtwork = position.Placement.Artwork;
+                var paint = NativeDecorationPaint.Apply(ref view.DecorationPaint, view.Container, view.Fill, view.Border!, artwork,
+                    declared, appliedArtwork, scheme, decoration.Fill);
+                if (paint == null && appliedArtwork is { Mode: UiThemeDecorationMode.Frame }) border = Math.Max(2f, border);
                 view.Border!.enabled = border > 0;
                 if (view.Border.enabled)
                 {
@@ -312,23 +410,28 @@ namespace TopiaForge.ModManager
                 }
                 if (view.Mark is { } mark && position.Placement.Node is UiCard card)
                 {
-                    var padding = card.Padding ?? new UiInsets(UiSpace.Lg);
-                    var room = Math.Min((int)padding.Top, (int)padding.Right) - 2 * border;
+                    var padding = UiDecorationGeometry.CardPadding(card, paint);
+                    var frame = paint?.Mode == UiThemeDecorationMode.Frame ? paint.Image.Slice : null;
+                    var top = frame?.Top ?? border;
+                    var right = frame?.Right ?? border;
+                    if (paint is { Mode: UiThemeDecorationMode.Band, Edge: UiThemeDecorationEdge.Top }) top += paint.Thickness;
+                    if (paint is { Mode: UiThemeDecorationMode.Band, Edge: UiThemeDecorationEdge.Right }) right += paint.Thickness;
+                    var room = Math.Min(padding.Top - top - border, padding.Right - right - border);
                     var size = Math.Min(12, room);
-                    mark.enabled = bounds.Width >= 12 && bounds.Height >= 2 * border;
+                    mark.enabled = bounds.Width >= 12 && bounds.Height >= 2 * top;
                     if (!mark.enabled) return;
                     if (size >= 8)
                     {
                         mark.sprite = TopiaForgeSprites.Icon(TopiaForgeIcon.Check);
                         mark.color = ColorOf(pair.On);
-                        Place(mark.rectTransform, new UiLayoutRect(bounds.Width - (int)padding.Right + border, border, size, size));
+                        Place(mark.rectTransform, new UiLayoutRect(bounds.Width - padding.Right + right, top, size, size));
                     }
                     else
                     {
                         // Leave a notch in the selected outline when the caller leaves no room for a check mark.
                         mark.sprite = null;
                         mark.color = ColorOf(pair.Fill);
-                        Place(mark.rectTransform, new UiLayoutRect((bounds.Width - 8) / 2, 0, 8, border));
+                        Place(mark.rectTransform, new UiLayoutRect((bounds.Width - 8) / 2, 0, 8, frame?.Top ?? border));
                     }
                 }
             }
@@ -380,9 +483,13 @@ namespace TopiaForge.ModManager
 
                 internal TopiaForgeContainer Container { get; }
                 internal NativeNode[] Children { get; set; } = Array.Empty<NativeNode>();
+                internal NativeMotionBinding? Motion { get; set; }
+                internal TopiaForgeTransitionPaint? MotionPaint { get; set; }
                 internal TopiaForgeRoundedImage? Shadow { get; set; }
                 internal TopiaForgeRoundedImage? Fill { get; set; }
                 internal TopiaForgeRoundedImage? Border { get; set; }
+                internal NativeDecorationPaint? DecorationPaint;
+                internal float TiltDegrees { get; set; }
                 internal Image? Mark { get; set; }
                 internal Image? Backplate { get; set; }
                 internal ScrollRect? Scroll { get; set; }
@@ -393,6 +500,10 @@ namespace TopiaForge.ModManager
                 internal NativeStatusLeaf? Status { get; set; }
                 internal NativeKeyGlyph? KeyGlyph { get; set; }
                 internal NativeActionSlot? ActionSlot { get; set; }
+                internal TopiaForgeIdentitySwatchView? IdentitySwatch { get; set; }
+                internal TopiaForgeParticipantView? Participant { get; set; }
+                internal TopiaForgeSteps? Steps { get; set; }
+                internal TopiaForgeLogView? Log { get; set; }
             }
 
             private struct NativePlacement
@@ -407,6 +518,7 @@ namespace TopiaForge.ModManager
                     Decoration = decoration;
                     Leaf = leaf;
                     ScrollHeight = 0;
+                    PreviousLog = null;
                 }
 
                 internal NativeNode View { get; }
@@ -417,6 +529,7 @@ namespace TopiaForge.ModManager
                 internal UiLayoutDecoration Decoration { get; }
                 internal LeafArrangement? Leaf { get; }
                 internal double ScrollHeight { get; set; }
+                internal TopiaForgeLogView? PreviousLog { get; set; }
             }
         }
     }

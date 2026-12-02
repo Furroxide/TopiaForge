@@ -18,11 +18,22 @@ namespace TopiaForge.ModManager.Tests
                 "src/TopiaForge.ModManager/UnityUiSurface.cs",
                 "src/TopiaForge.ModManager/UnityUiSurface.OuterScroll.cs",
                 "src/TopiaForge.ModManager/UnityUiSurface.Presence.cs",
+                "src/TopiaForge.ModManager/UnityUiSurface.Motion.cs",
                 "src/TopiaForge.ModManager/UnityUiSurface.Artwork.cs",
+                "src/TopiaForge.ModManager/UnityUiSurface.Participants.cs",
+                "src/TopiaForge.ModManager/Multiplayer/Presentation/UiParticipantReadoutSource.cs",
                 "src/TopiaForge.ModManager/UnityUiCompositionRenderer.cs",
                 "src/TopiaForge.ModManager/UnityUiGraphRetention.cs",
                 "src/TopiaForge.ModManager/UnityUiLayoutRenderer.cs",
+                "src/TopiaForge.ModManager/UnityUiLayoutRenderer.Decorations.cs",
+                "src/TopiaForge.ModManager/UnityUiLayoutRenderer.Motion.cs",
+                "src/TopiaForge.Mods.UnityUi/Core/TopiaForgeEasing.cs",
+                "src/TopiaForge.Mods.UnityUi/Motion/TopiaForgeTween.cs",
+                "src/TopiaForge.Mods.UnityUi/Motion/TopiaForgeTransitionGroup.cs",
+                "src/TopiaForge.Mods.UnityUi/Motion/TopiaForgeTransitionPaint.cs",
+                "src/TopiaForge.Mods.UnityUi/Motion/TopiaForgeSurfaceMotion.cs",
                 "src/TopiaForge.ModManager/UnityUiLayoutRenderer.KeyGlyphs.cs",
+                "src/TopiaForge.ModManager/UnityUiLayoutRenderer.Participants.cs",
                 "src/TopiaForge.ModManager/UiNativeActionBinding.cs",
                 "src/TopiaForge.ModManager/UnityUiLayoutRenderer.Leaves.cs",
                 "src/TopiaForge.ModManager/UnityUiLayoutRenderer.Tabs.cs",
@@ -51,7 +62,9 @@ namespace TopiaForge.ModManager.Tests
                 .Append(CSharpSyntaxTree.ParseText(GraphBoundaries, path: "SurfaceTestGraph.cs"))
                 .Append(CSharpSyntaxTree.ParseText(GraphScenarios, path: "SurfaceTestGraphScenarios.cs"))
                 .Append(CSharpSyntaxTree.ParseText(ArtworkScenarios, path: "SurfaceTestArtwork.cs"))
+                .Append(CSharpSyntaxTree.ParseText(DecorationLeaseScenarios, path: "SurfaceTestDecorations.cs"))
                 .Append(CSharpSyntaxTree.ParseText(OwnerBoundaries, path: "OwnerTestBoundaries.cs"))
+                .Append(CSharpSyntaxTree.ParseText(ParticipantScenarios, path: "ParticipantSurfaceTests.cs"))
                 .Append(CSharpSyntaxTree.ParseText(OwnerAdmissionSource(root), path: "OwnerSurfaceAdmission.cs"))
                 .Append(CSharpSyntaxTree.ParseText(Scenarios, path: "SurfaceTestScenarios.cs"));
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
@@ -68,6 +81,7 @@ namespace TopiaForge.ModManager.Tests
             var probe = Assembly.Load(bytes.ToArray()).GetType("TopiaForge.ModManager.OwnerUiService", throwOnError: true)!;
             ((Action)probe.GetMethod("ProbeReapply", BindingFlags.Public | BindingFlags.Static)!
                 .CreateDelegate(typeof(Action)))();
+            ProbeParticipantBindings(probe);
             Console.WriteLine("UiSurfaceReapplyTests passed for Window, FullscreenTool, HUD, Overlay, graph and tab retention, and per-scope admission.");
         }
 
@@ -77,9 +91,9 @@ namespace TopiaForge.ModManager.Tests
             var source = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
                 .DescendantNodes().OfType<ClassDeclarationSyntax>().Single(type => type.Identifier.ValueText == "OwnerUiService");
             var fields = source.Members.OfType<FieldDeclarationSyntax>().Where(field => field.Declaration.Variables
-                .Any(item => item.Identifier.ValueText is "surfaces" or "surfaceIds" or "EmptyOverlayContent"));
+                .Any(item => item.Identifier.ValueText is "surfaces" or "surfaceIds" or "EmptyOverlayContent" or "participantReadouts"));
             var methods = source.Members.OfType<MethodDeclarationSyntax>().Where(method =>
-                method.Identifier.ValueText is "CreateSurface" or "ReleaseSurface" or "AbortSurfaceCreation" or "ReportCleanupFailure");
+                method.Identifier.ValueText is "CreateSurface" or "ReleaseSurface" or "AbortSurfaceCreation" or "ReportCleanupFailure" or "BindMotionSound");
             return "using System; using System.Collections.Generic; using System.Linq; using TopiaForge.Mods; using TopiaForge.Mods.UnityUi; "
                 + "namespace TopiaForge.ModManager { internal sealed partial class OwnerUiService { "
                 + string.Join("\n", fields.Cast<MemberDeclarationSyntax>().Concat(methods)) + "} }";
@@ -124,6 +138,7 @@ namespace TopiaForge.ModManager.Tests
                         ProbeGraphAdmission();
                         ProbeTabs();
                         ProbeArtworkAdmission();
+                        ProbeDecorationLease();
                         ProbeArtworkRetries(remote: false, retryWhileDraining: false);
                         ProbeArtworkRetries(remote: true, retryWhileDraining: false);
                         ProbeArtworkRetries(remote: false, retryWhileDraining: true);

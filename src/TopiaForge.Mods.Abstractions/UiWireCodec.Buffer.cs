@@ -72,16 +72,33 @@ namespace TopiaForge.Mods
             UiNode? content, string clockEpoch, bool retained, UiWireEnvelope? envelope)
         {
             var overlay = request.Kind == UiSurfaceKind.Overlay;
-            if (overlay && envelope == null)
-                throw new ArgumentException("An overlay requires a UI ownership envelope.");
+            if (envelope == null && (overlay || request.ExplicitTransition.HasValue))
+                throw new ArgumentException("An overlay or authored surface transition requires a UI ownership envelope.");
 
             var timed = Prepare(writer, content, clockEpoch, retained, envelope);
             if (overlay) Flag(writer, request.Dismissible);
+            if (request.ExplicitTransition is { } transition)
+            {
+                writer.WriteByte((byte)transition.Enter);
+                writer.WriteByte((byte)transition.Exit);
+            }
             return timed;
         }
 
         internal static bool ReadSurfaceDismissible(IUiWireReader reader, UiSurfaceKind kind) =>
             kind != UiSurfaceKind.Overlay || Byte(reader, 1) != 0;
+
+        internal static (UiTransition Enter, UiTransition Exit)? ReadSurfaceTransition(IUiWireReader reader,
+            UiSurfaceKind kind, UiWireEnvelope? envelope)
+        {
+            if (reader.AtEnd) return null;
+            if (kind is not (UiSurfaceKind.Hud or UiSurfaceKind.Overlay) || envelope == null)
+                throw new ArgumentException("Surface transition options require an authenticated HUD or overlay.");
+            var enter = (UiTransition)Byte(reader, (byte)UiTransition.Pop);
+            var exit = (UiTransition)Byte(reader, (byte)UiTransition.Pop);
+            return kind == UiSurfaceKind.Hud && enter == UiTransition.None && exit == UiTransition.None
+                ? null : (enter, exit);
+        }
 
         private sealed class Counter : IUiWireWriter
         {

@@ -20,23 +20,26 @@ namespace TopiaForge.Mods
                 var projection = new ScrollProjection(null, viewport, height - outer.ApertureHeight);
                 clips = new PlacementClips(clip, clip, canvas, projection);
             }
-            Place(root, 0, 0, clips);
+            Place(root, 0, 0, clips, default);
         }
 
-        private void Place(Slot slot, double x, double y, PlacementClips clips)
+        private void Place(Slot slot, double x, double y, PlacementClips clips, UiDecorationRotation parentRotation)
         {
             var bounds = new UiLayoutRect(x, y, slot.Size.Width, slot.Size.Height);
             var placement = slot.Placement;
+            var rotation = parentRotation.Then(bounds, placement.TiltDegrees);
             placement.Bounds = bounds;
             placement.Clip = clips.Visible;
             placements.Add(placement);
             var protectedGroup = slot.PaintKind == UiLayoutPaintKind.Protected;
             if (protectedGroup && !clips.Content.Contains(bounds)) throw Clipped(slot);
+            if (protectedGroup && rotation.Active && clips.Scroll == null && !clips.Paint.Contains(rotation.Bounds(bounds)))
+                throw Clipped(slot);
             if (protectedGroup && clips.Scroll is { } scroll)
             {
                 // Keep existing fixed-mask clipping of outer paint. The remaining focus envelope and full
                 // hit target must fit in the scroll aperture at a legal offset.
-                var required = bounds.WithOutsets(slot.FocusOutsets).Intersect(clips.Paint);
+                var required = rotation.Bounds(bounds.WithOutsets(slot.FocusOutsets)).Intersect(clips.Paint);
                 if (!scroll.CanReveal(required, slot.ScrollLineHeight)) throw Clipped(slot);
             }
 
@@ -49,23 +52,28 @@ namespace TopiaForge.Mods
                     Math.Max(slot.PaintOutsets.Top, slot.FocusOutsets.Top),
                     Math.Max(slot.PaintOutsets.Right, slot.FocusOutsets.Right),
                     Math.Max(slot.PaintOutsets.Bottom, slot.FocusOutsets.Bottom)));
-                placement.PaintBounds = focused.Intersect(clips.Visible);
+                var paintedNormal = rotation.Bounds(normal);
+                var paintedFocus = rotation.Bounds(focused);
+                placement.PaintBounds = paintedFocus.Intersect(clips.Visible);
                 paint.Add(new PaintRecord(placement, slot.PaintKind,
-                    normal.Intersect(clips.Paint), focused.Intersect(clips.Paint), clips.Scroll));
+                    paintedNormal.Intersect(clips.Paint), paintedFocus.Intersect(clips.Paint), clips.Scroll,
+                    rotation, normal, focused));
             }
 
-            var childClips = ClipChildren(slot, bounds, clips);
+            var childClips = ClipChildren(slot, bounds, clips, rotation);
             foreach (var child in slot.Children)
             {
-                Place(child, x + child.X, y + child.Y, childClips);
+                Place(child, x + child.X, y + child.Y, childClips, rotation);
             }
         }
 
-        private static PlacementClips ClipChildren(Slot slot, UiLayoutRect bounds, PlacementClips inherited)
+        private static PlacementClips ClipChildren(Slot slot, UiLayoutRect bounds, PlacementClips inherited,
+            UiDecorationRotation rotation)
         {
             var content = inherited.Content.Intersect(bounds);
             if (!slot.ClipsChildren) return new PlacementClips(content, inherited.Visible, inherited.Paint, inherited.Scroll);
-            var visible = inherited.Visible.Intersect(bounds);
+            var paintedBounds = rotation.Bounds(bounds);
+            var visible = inherited.Visible.Intersect(paintedBounds);
             if (slot.Node is UiScroll && bounds.HasArea && inherited.Content.Contains(bounds))
             {
                 // Validate the whole vertical scroll canvas. Rows beyond the current crop can become visible together.
@@ -75,7 +83,7 @@ namespace TopiaForge.Mods
                 return new PlacementClips(canvas, visible, canvas, scroll);
             }
 
-            return new PlacementClips(content, visible, inherited.Paint.Intersect(bounds), inherited.Scroll);
+            return new PlacementClips(content, visible, inherited.Paint.Intersect(paintedBounds), inherited.Scroll);
         }
 
         private void ValidatePaint()
@@ -127,13 +135,16 @@ namespace TopiaForge.Mods
         private readonly struct PaintRecord
         {
             internal PaintRecord(UiLayoutPlacement placement, UiLayoutPaintKind kind, UiLayoutRect normal, UiLayoutRect focused,
-                ScrollProjection? scroll)
+                ScrollProjection? scroll, UiDecorationRotation rotation, UiLayoutRect unrotated, UiLayoutRect unrotatedFocus)
             {
                 Placement = placement;
                 Kind = kind;
                 Normal = normal;
                 Focused = focused;
                 Scroll = scroll;
+                Rotation = rotation;
+                Unrotated = unrotated;
+                UnrotatedFocus = unrotatedFocus;
             }
 
             internal UiLayoutPlacement Placement { get; }
@@ -141,10 +152,17 @@ namespace TopiaForge.Mods
             private UiLayoutRect Normal { get; }
             private UiLayoutRect Focused { get; }
             private ScrollProjection? Scroll { get; }
+            private UiDecorationRotation Rotation { get; }
+            private UiLayoutRect Unrotated { get; }
+            private UiLayoutRect UnrotatedFocus { get; }
 
             // Only one control has input focus. Check each possible ring against the other group's normal paint.
             internal bool Intersects(PaintRecord other)
             {
+                // Siblings moving in the same rotated coordinate system preserve their existing separation.
+                if (Rotation.Active && Rotation.SameAs(other.Rotation) && ReferenceEquals(Scroll, other.Scroll) &&
+                    !Unrotated.Intersects(other.UnrotatedFocus) && !UnrotatedFocus.Intersects(other.Unrotated))
+                    return false;
                 var common = ScrollProjection.Common(Scroll, other.Scroll);
                 var normal = ScrollProjection.Sweep(Normal, Scroll, common);
                 var focused = ScrollProjection.Sweep(Focused, Scroll, common);

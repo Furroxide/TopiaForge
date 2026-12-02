@@ -18,6 +18,8 @@ namespace TopiaForge.ModManager.Tests
                 "src/TopiaForge.ModManager/UnityUiHudPlacement.cs",
                 "src/TopiaForge.ModManager/UnityUiHudPlacement.Viewport.cs",
                 "src/TopiaForge.ModManager/UnityUiHud.cs",
+                "src/TopiaForge.ModManager/Captions/UnityUiHudPlacement.Captions.cs",
+                "src/TopiaForge.ModManager/WorldMarkers/UnityUiHudPlacement.Markers.cs",
                 "src/TopiaForge.ModManager/UnityUiSurface.Layout.cs",
                 "src/TopiaForge.ModManager/UiHudAnchors.cs",
                 "src/TopiaForge.Mods.UnityUi/Core/TopiaForgeHudLayout.cs",
@@ -117,6 +119,7 @@ namespace TopiaForge.ModManager.Tests
                 }
                 public class RectTransform
                 {
+                    public void SetParent(RectTransform parent, bool preserveWorldPosition) => throw new NotSupportedException();
                     public Vector2 anchorMin, anchorMax, pivot, anchoredPosition, sizeDelta, offsetMin, offsetMax;
                     public GameObject gameObject = new GameObject();
                     public int childCount => 0;
@@ -218,6 +221,7 @@ namespace TopiaForge.ModManager.Tests
                 }
                 internal sealed class TopiaForgeOverlay : TopiaForgeWidget
                 {
+                    internal void UseTransitions((UiTransition Enter, UiTransition Exit) transitions) => throw new NotSupportedException();
                     internal TopiaForgeContainer Content => throw new NotSupportedException();
                     internal void Show() => throw new NotSupportedException();
                     internal void Close() => throw new NotSupportedException();
@@ -250,6 +254,7 @@ namespace TopiaForge.ModManager.Tests
                 }
                 public class TopiaForgeContainer : TopiaForgeWidget
                 {
+                    internal TopiaForgeContainer CreateChild(string name) => throw new NotSupportedException();
                     public TopiaForgeContainer Column(TopiaForgeGap gap, TopiaForgeGap padding)
                     {
                         var child = new TopiaForgeContainer();
@@ -301,6 +306,11 @@ namespace TopiaForge.ModManager.Tests
 
             namespace TopiaForge.ModManager
             {
+                internal sealed class TopiaForgeSurfaceMotion
+                {
+                    internal static TopiaForgeSurfaceMotion Install(TopiaForgeWidget layer, TopiaForgeContainer aperture,
+                        TopiaForgeWidget panel, (UiTransition Enter, UiTransition Exit) transitions) => throw new NotSupportedException();
+                }
                 internal static class UnityMainThreadGuard { internal static void AssertCurrent() { } }
                 internal sealed class UiGameplayGate { internal bool IsGameplay => true; }
                 internal readonly record struct GalleryPreviewPalette(UiThemeDescriptor Descriptor, TopiaForgeScheme Scheme);
@@ -318,6 +328,7 @@ namespace TopiaForge.ModManager.Tests
                     private static readonly UiNode EmptyOverlayContent = new UiColumn();
                     private readonly UiHost host;
                     private readonly object? uiInput = null;
+                    private readonly object participantReadouts = new object();
                     private readonly UnityUiHudPlacement hudPlacement;
                     private readonly object? themeScope = null;
                     private readonly object themePackages = new object();
@@ -346,6 +357,7 @@ namespace TopiaForge.ModManager.Tests
                     private void ReleaseSurface(UnityUiSurface surface) { }
                     private void ObserveGalleryFixture(UnityUiSurface surface, UiSurfaceRequest request,
                         UiRemoteThemeSelection? selection, UiThemeDescriptor? theme, GalleryPreviewPalette? preview) { }
+                    private void BindMotionSound(UnityUiSurface surface, UiRemoteThemeSelection? theme) { }
 
                     /* service creation */
 
@@ -442,7 +454,51 @@ namespace TopiaForge.ModManager.Tests
                         NativeArtworkUsesTheNarrowOpening();
                         NativeArtworkUsesTheWideOpening();
                         NativeArtworkKeepsOneUnfitEpisode();
+                        CaptionChangesRefitRetainedHud();
+                        MarkersReserveTheGameLabels();
                         Console.WriteLine("Native HUD viewport boundary passed for retained HUD placement, 300- and 260-unit notice openings, wide artwork recovery, safe overflow episodes, 24-unit margins and 4,096 settled frames at 0 B.");
+                    }
+
+                    private static void CaptionChangesRefitRetainedHud()
+                    {
+                        using var dock = new UnityUiHudPlacement();
+                        var canvas = new Canvas();
+                        var host = new UiHost();
+                        SetScale(host, canvas, dock, 2f);
+                        var content = new UiStack(new UiNode[]
+                        {
+                            new UiPositioned(new UiText("Keep this complete"), left: 0, top: 305, width: 192, height: 24),
+                        }, width: 240, height: 330);
+                        var surface = new UnityUiSurface(dock, host, canvas, 500, 492, content, corner: TopiaForgeCorner.BottomLeft);
+                        Check(surface.ShowOriginal(), "The tall bottom HUD fits before captions appear.");
+                        var authored = surface.Bounds;
+                        var calls = surface.LayoutCalls;
+                        var caption = new UiLayoutRect(400, 730, 1120, 100);
+                        var version = dock.DockVersion;
+                        dock.SetCaptionReservation(caption);
+                        surface.Refresh();
+                        Check(dock.DockVersion != version && surface.LayoutCalls > calls,
+                            "A caption invalidates the already-admitted HUD and measures its retained content again.");
+                        Check(!surface.OriginalShown && surface.NoticeShown && !surface.Bounds.Intersects(caption),
+                            $"The retained HUD clears the caption with a readable notice. " +
+                            $"Original shown {surface.OriginalShown}, notice shown {surface.NoticeShown}, " +
+                            $"notice queued {surface.NoticeQueued}, bounds {surface.Bounds.Y} to {surface.Bounds.Bottom}.");
+                        dock.SetCaptionReservation(default);
+                        surface.Refresh();
+                        Check(surface.OriginalShown && !surface.NoticeShown && surface.Bounds.Equals(authored),
+                            "Clearing captions restores the retained content at its original dock extent.");
+                    }
+
+                    private static void MarkersReserveTheGameLabels()
+                    {
+                        using var dock = new UnityUiHudPlacement();
+                        Span<UiLayoutRect> reservations = stackalloc UiLayoutRect[3];
+                        Check(dock.MarkerReservationCapacity == reservations.Length &&
+                            dock.CopyMarkerReservations(reservations) == reservations.Length &&
+                            reservations[0].Equals(new UiLayoutRect(24, 20, 280, 48)) &&
+                            reservations[1].Equals(new UiLayoutRect(820, 16, 280, 36)) &&
+                            reservations[2].Equals(new UiLayoutRect(1456, 20, 440, 72)),
+                            "Native markers get all three protected game labels even before another mod adds a HUD.");
                     }
 
                     private static void BodyOnlySurfaceUsesMeasuredChrome()
@@ -899,7 +955,7 @@ namespace TopiaForge.ModManager.Tests
                         internal string? UnavailableImagePath { get; set; }
                         internal bool HasRetainedImageNotice => UnavailableImagePath != null;
                         internal ProbeLayoutRenderer(UiNode source) => this.source = source;
-                        internal bool RefreshKeyGlyphs()
+                        internal bool RefreshDynamicLeaves()
                         {
                             var changed = BindingChanged;
                             BindingChanged = false;
@@ -916,6 +972,11 @@ namespace TopiaForge.ModManager.Tests
 
                     private sealed partial class UnityUiSurface : IUiSurface
                     {
+                        private readonly bool hudPainted;
+                        private readonly bool hudLeaving;
+                        private void StartHudEntrance() { }
+                        private void StartHudExit() => throw new NotSupportedException();
+                        internal void AttachHudMotion(TopiaForgeSurfaceMotion motion) => throw new NotSupportedException();
                         private UnityUiHudPlacement? placement;
                         private int dockHandle;
                         private readonly TopiaForgeContainer compositionParent = new TopiaForgeContainer();
@@ -1031,9 +1092,10 @@ namespace TopiaForge.ModManager.Tests
                             throw new NotSupportedException();
                         internal void AttachLifetimeLease(IDisposable lease) { }
                         internal void InitializeTheme(UiThemeRef? theme, bool remote, UiThemeDescriptor? descriptor,
-                            object? scope, object packages, object? catalogue) { }
+                            object? scope, object packages, object? catalogue, bool useGalleryPalette) { }
                         internal void SetClock(Func<double> clock, Func<string> epoch) { }
                         internal void AttachInput(UiSurfaceInputContext input) { }
+                        internal void AttachParticipants(object source) { }
                         public OperationResult<bool> SetContent(UiNode content) => throw new NotSupportedException();
                         public void Show() => ShowNativeView();
                         public void Hide() => HideNativeView();

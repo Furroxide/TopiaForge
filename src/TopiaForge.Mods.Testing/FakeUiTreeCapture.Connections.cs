@@ -14,7 +14,7 @@ namespace TopiaForge.Mods.Testing
         private bool GraphContentFits()
         {
             if (surface.Content is not { } content) return false;
-            try { return VerifyComposition(content); }
+            try { return VerifyComposition(content, out _); }
             catch (UiLayoutException) { return false; }
         }
 

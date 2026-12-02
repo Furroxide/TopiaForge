@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using TopiaForge.Mods.Internal;
 
 namespace TopiaForge.Mods.Testing
 {
@@ -9,8 +10,10 @@ namespace TopiaForge.Mods.Testing
     public sealed class FakeRobotConversationService : IRobotConversationService
     {
         private readonly FakeModLifetime lifetime;
-        private readonly Queue<OperationResult<RobotConversationTurnResult>> turns =
-            new Queue<OperationResult<RobotConversationTurnResult>>();
+        private static readonly OperationResult<RobotConversationTurnResult> Cancelled =
+            OperationResult<RobotConversationTurnResult>.Failure(ModErrorCode.Cancelled, "The fake conversation turn was cancelled.");
+        private readonly Queue<Task<OperationResult<RobotConversationTurnResult>>> turns =
+            new Queue<Task<OperationResult<RobotConversationTurnResult>>>();
 
         /// <summary>Creates a fake conversation service.</summary>
         public FakeRobotConversationService(FakeModLifetime lifetime)
@@ -29,15 +32,17 @@ namespace TopiaForge.Mods.Testing
             string reply,
             string decision,
             IReadOnlyDictionary<string, string>? values = null) =>
-            turns.Enqueue(OperationResult<RobotConversationTurnResult>.Success(
+            turns.Enqueue(Task.FromResult(OperationResult<RobotConversationTurnResult>.Success(
                 new RobotConversationTurnResult(
                     reply,
                     decision,
-                    values ?? new Dictionary<string, string>())));
+                    values ?? new Dictionary<string, string>()))));
 
         /// <summary>Queues one failed turn for the next submit call.</summary>
         public void EnqueueFailure(ModErrorCode errorCode, string message) =>
-            turns.Enqueue(OperationResult<RobotConversationTurnResult>.Failure(errorCode, message));
+            turns.Enqueue(Task.FromResult(OperationResult<RobotConversationTurnResult>.Failure(errorCode, message)));
+
+        internal void EnqueuePendingTurn(ControlledOperation<RobotConversationTurnResult> turn) => turns.Enqueue(turn.Task);
 
         /// <inheritdoc />
         public OperationResult<IRobotConversation> BeginConversation(RobotConversationRequest request)
@@ -54,7 +59,9 @@ namespace TopiaForge.Mods.Testing
                     "The fake conversation service is unavailable.");
             }
 
-            var conversation = new Conversation(this, request.MaxTurns, () => ActiveConversationCount--);
+            var speaker = request.Speaker as FakeRobotAgent;
+            if (speaker?.BelongsTo(lifetime) != true) speaker = null;
+            var conversation = new Conversation(this, request.MaxTurns, speaker, () => ActiveConversationCount--);
             ActiveConversationCount++;
             return lifetime.TrackResult<IRobotConversation>(
                 conversation,
@@ -62,24 +69,24 @@ namespace TopiaForge.Mods.Testing
                 "The fake mod stopped before the conversation could begin.");
         }
 
-        private OperationResult<RobotConversationTurnResult> TakeTurn()
-        {
-            return turns.Count > 0
-                ? turns.Dequeue()
-                : OperationResult<RobotConversationTurnResult>.Failure(
-                    ModErrorCode.NotFound,
-                    "No fake conversation turn is queued.");
-        }
+        private Task<OperationResult<RobotConversationTurnResult>> TakeTurn() => turns.Count > 0
+            ? turns.Dequeue()
+            : Task.FromResult(OperationResult<RobotConversationTurnResult>.Failure(
+                ModErrorCode.NotFound, "No fake conversation turn is queued."));
 
         private sealed class Conversation : IRobotConversation
         {
             private readonly FakeRobotConversationService service;
+            private readonly IInternalCaptionSpeechAgent? speaker;
             private Action? release;
             private IDisposable? lifetimeLease;
+            private ControlledOperation<RobotConversationTurnResult>? pending;
+            private IDisposable? pendingThinking;
 
-            public Conversation(FakeRobotConversationService service, int maxTurns, Action release)
+            public Conversation(FakeRobotConversationService service, int maxTurns, IInternalCaptionSpeechAgent? speaker, Action release)
             {
                 this.service = service;
+                this.speaker = speaker;
                 MaxTurns = maxTurns;
                 this.release = release;
             }
@@ -100,9 +107,7 @@ namespace TopiaForge.Mods.Testing
                 if (cancellationToken.IsCancellationRequested ||
                     service.lifetime.StoppingToken.IsCancellationRequested)
                 {
-                    return Task.FromResult(OperationResult<RobotConversationTurnResult>.Failure(
-                        ModErrorCode.Cancelled,
-                        "The fake conversation turn was cancelled."));
+                    return Task.FromResult(Cancelled);
                 }
 
                 if (IsEnded)
@@ -112,7 +117,41 @@ namespace TopiaForge.Mods.Testing
                         "The fake conversation has ended."));
                 }
 
-                var result = service.TakeTurn();
+                if (Volatile.Read(ref pending) != null)
+                    return Task.FromResult(OperationResult<RobotConversationTurnResult>.Failure(
+                        ModErrorCode.Conflict, "A fake conversation turn is already pending."));
+
+                var thinking = speaker?.BeginThinkingCaption();
+                var turn = service.TakeTurn();
+                if (!turn.IsCompleted) return AwaitTurn(turn, thinking, cancellationToken);
+
+                using (thinking)
+                    return Task.FromResult(FinishTurn(turn.GetAwaiter().GetResult()));
+            }
+
+            private async Task<OperationResult<RobotConversationTurnResult>> AwaitTurn(
+                Task<OperationResult<RobotConversationTurnResult>> turn, IDisposable? thinking, CancellationToken cancellationToken)
+            {
+                using var stopped = new ControlledOperation<RobotConversationTurnResult>();
+                pendingThinking = thinking;
+                Volatile.Write(ref pending, stopped);
+                using var cancellation = cancellationToken.Register(CancelPendingTurn);
+                try
+                {
+                    var completed = await Task.WhenAny(turn, stopped.Task).ConfigureAwait(false);
+                    if (cancellationToken.IsCancellationRequested || release == null || service.lifetime.IsStopping)
+                        return Cancelled;
+                    return FinishTurn(await completed.ConfigureAwait(false));
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref pendingThinking, null)?.Dispose();
+                    Volatile.Write(ref pending, null);
+                }
+            }
+
+            private OperationResult<RobotConversationTurnResult> FinishTurn(OperationResult<RobotConversationTurnResult> result)
+            {
                 if (result.Succeeded)
                 {
                     TurnCount++;
@@ -122,13 +161,19 @@ namespace TopiaForge.Mods.Testing
                     }
                 }
 
-                return Task.FromResult(result);
+                return result;
+            }
+
+            private void CancelPendingTurn()
+            {
+                Interlocked.Exchange(ref pendingThinking, null)?.Dispose();
+                Volatile.Read(ref pending)?.Cancel();
             }
 
             public void Dispose()
             {
-                var callback = release;
-                release = null;
+                var callback = Interlocked.Exchange(ref release, null);
+                CancelPendingTurn();
                 try
                 {
                     callback?.Invoke();

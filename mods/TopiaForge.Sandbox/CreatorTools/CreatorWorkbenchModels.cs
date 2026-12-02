@@ -52,6 +52,7 @@ namespace TopiaForge.CreatorTools.Shared
         public IRobotEditTarget? RobotTarget { get; set; }
         public IRobotEditLease? RobotEdit { get; set; }
         public IRobotTargetRegistration? TargetRegistration { get; set; }
+        public IUiWorldMarker? Marker { get; set; }
         public bool NativeHidden { get; set; }
 
         public IEntity? Entity => (IEntity?)Robot ?? Spawn?.Entity ?? NativeTarget?.Entity;
@@ -60,14 +61,23 @@ namespace TopiaForge.CreatorTools.Shared
 
         public void Dispose()
         {
-            RobotEdit?.Dispose();
-            NativeEdit?.Dispose();
-            TargetRegistration?.Dispose();
-            cleanup?.Dispose();
-            RobotEdit = null;
-            NativeEdit = null;
-            TargetRegistration = null;
-            cleanup = null;
+            var marker = Marker;
+            Marker = null;
+            try
+            {
+                marker?.Dispose();
+            }
+            finally
+            {
+                RobotEdit?.Dispose();
+                NativeEdit?.Dispose();
+                TargetRegistration?.Dispose();
+                cleanup?.Dispose();
+                RobotEdit = null;
+                NativeEdit = null;
+                TargetRegistration = null;
+                cleanup = null;
+            }
         }
     }
 }

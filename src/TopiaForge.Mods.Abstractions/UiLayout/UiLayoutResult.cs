@@ -55,6 +55,8 @@ namespace TopiaForge.Mods
             Disabled = disabled;
             TabPage = parent?.Node is UiTabs tabs && index < tabs.Tabs.Count
                 ? new UiLayoutTabPage(parent, index) : parent?.TabPage;
+            UnderAuthoredTilt = parent?.UnderAuthoredTilt ?? false;
+            DecoratedBackground = parent?.DecoratedBackground;
         }
 
         internal UiNode Node { get; }
@@ -66,6 +68,10 @@ namespace TopiaForge.Mods
         internal UiLayoutRect Clip { get; set; }
         internal UiLayoutRect PaintBounds { get; set; }
         internal bool RequiresBackplate { get; set; }
+        internal UiThemeDecoration? Artwork { get; set; }
+        internal float TiltDegrees { get; set; }
+        internal bool UnderAuthoredTilt { get; set; }
+        internal UiDecoratedBackground? DecoratedBackground { get; set; }
 
         internal string Path
         {

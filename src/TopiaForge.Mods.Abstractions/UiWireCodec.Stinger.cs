@@ -33,10 +33,7 @@ namespace TopiaForge.Mods
             UiStingerFontFit fontFit, UiStingerRequest request)
         {
             if (fontFit != UiStingerFontFit.KitOnly && fontFit != UiStingerFontFit.BothMeasured) throw Bad();
-            writer.WriteString(envelope.OwnerPackageId);
-            WriteDigest(writer, envelope.PackageDigest.Span);
-            writer.WriteString(envelope.ThemeId ?? string.Empty);
-            WriteDigest(writer, envelope.DescriptorDigest.Span);
+            WriteEventEnvelope(writer, envelope);
             WriteStingerScopeToken(writer, scopeToken);
             writer.WriteByte((byte)fontFit);
             writer.WriteString(request.Title);
@@ -51,13 +48,7 @@ namespace TopiaForge.Mods
         internal static UiStingerRequest ReadStinger(IUiWireReader reader, out UiWireEventEnvelope envelope,
             out ulong scopeToken, out UiStingerFontFit fontFit)
         {
-            if (!reader.TryReadString(128, out var owner)) throw Bad();
-            Span<byte> packageDigest = stackalloc byte[32];
-            ReadDigest(reader, packageDigest);
-            if (!reader.TryReadString(64, out var theme)) throw Bad();
-            Span<byte> descriptorDigest = stackalloc byte[32];
-            ReadDigest(reader, descriptorDigest);
-            envelope = new UiWireEventEnvelope(owner, packageDigest, theme.Length == 0 ? null : theme, descriptorDigest);
+            envelope = ReadEventEnvelope(reader);
 
             scopeToken = ReadStingerScopeToken(reader);
             fontFit = (UiStingerFontFit)Byte(reader, (byte)UiStingerFontFit.BothMeasured);

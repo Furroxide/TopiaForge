@@ -24,6 +24,9 @@ namespace TopiaForge.ModManager.Tests
                 manager + "UnityUiLayoutRenderer.KeyGlyphs.cs",
                 manager + "UnityUiLayoutRenderer.PipRefill.cs",
                 manager + "UnityUiLayoutRenderer.Art.cs",
+                manager + "UnityUiLayoutRenderer.Decorations.cs",
+                "src/TopiaForge.Mods.UnityUi/Rendering/TopiaForgeDecorationGraphic.cs",
+                manager + "UnityUiLayoutRenderer.ArtIdentity.cs",
                 manager + "UnityUiSurface.Artwork.cs",
                 manager + "UiNativeActionBinding.cs",
                 "src/TopiaForge.Mods.UnityUi/Widgets/TopiaForgeActionKeyCap.cs",
@@ -33,14 +36,24 @@ namespace TopiaForge.ModManager.Tests
                 .OfType<ClassDeclarationSyntax>().Single(item => item.Identifier.Text == "UiSurfaceLayoutFrame");
             var layoutPath = Path.Combine(root, manager + "UnityUiLayoutRenderer.cs");
             var sharedPaint = CSharpSyntaxTree.ParseText(File.ReadAllText(layoutPath)).GetRoot().DescendantNodes()
-                .OfType<MethodDeclarationSyntax>().Where(item => item.Identifier.Text is "Place" or "AddGraphic" or "ColorOf");
+                .OfType<MethodDeclarationSyntax>().Where(item => item.Identifier.Text is "Place" or "AddGraphic" or "ColorOf"
+                    or "PaintDecoration" or "PlaceTilt");
+            var bundlePath = Path.Combine(root, manager + "UnityUiBundleMetadata.cs");
+            var bundleSource = CSharpSyntaxTree.ParseText(File.ReadAllText(bundlePath)).GetRoot().DescendantNodes()
+                .OfType<ClassDeclarationSyntax>().Single(item => item.Identifier.Text == "UnityUiBundleMetadata");
+            var spriteAdmission = bundleSource.Members.Where(item => item is MethodDeclarationSyntax method && method.Identifier.Text == "CheckSprite" ||
+                item is FieldDeclarationSyntax field && field.Declaration.Variables.Any(variable =>
+                    variable.Identifier.Text is "WrongSpriteType" or "WrongSpriteSlice"));
             var sources = files.Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, path)), path: path))
                 .Append(CSharpSyntaxTree.ParseText("using System; using UnityEngine; namespace TopiaForge.ModManager { " + frame + " }",
                     path: framePath))
                 .Append(CSharpSyntaxTree.ParseText(ActionBoundary.Replace("/* layout paint */", string.Join("\n", sharedPaint)),
                     path: "NativeActionBoundary.cs"))
                 .Append(CSharpSyntaxTree.ParseText(ActionScenarios, path: "NativeActionScenarios.cs"))
-                .Append(CSharpSyntaxTree.ParseText(ArtAndBindingScenarios, path: "NativeActionArtwork.cs"));
+                .Append(CSharpSyntaxTree.ParseText(ArtAndBindingScenarios, path: "NativeActionArtwork.cs"))
+                .Append(CSharpSyntaxTree.ParseText(DecorationScenarios, path: "NativeStyleDecorations.cs"))
+                .Append(CSharpSyntaxTree.ParseText(DecorationBundleBoundary.Replace("/* sprite admission */",
+                    string.Join("\n", spriteAdmission)), path: bundlePath));
             var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
             var references = platform.Append(typeof(UiNode).Assembly.Location).Append(typeof(AdmittedUiCatalogue).Assembly.Location)
                 .Append(typeof(FakeUiService).Assembly.Location)
@@ -93,6 +106,8 @@ namespace TopiaForge.ModManager.Tests
                             ReducedMotionUsesWholeSeconds();
                             RejectThreeLinesBeforeAdmittingAClock();
                             ArtworkAndRebind();
+                            IdentityMaskPaint();
+                            ProbeDecorations();
                             FakeRebindKeepsStatusInView();
                             NoManagedAllocations();
                         }

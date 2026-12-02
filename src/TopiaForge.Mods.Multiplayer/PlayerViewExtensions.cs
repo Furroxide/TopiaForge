@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TopiaForge.Mods.Internal;
 
 namespace TopiaForge.Mods
 {
     /// <summary>Captures an audience now; its membership stays on the host.</summary>
     [RequiresTopiaForge("0.2.0")]
-    public static class PlayerViewExtensions
+    public static partial class PlayerViewExtensions
     {
         /// <summary>Addresses the listed players. A failed change releases all leases already taken by that call.</summary>
         [RequiresTopiaForge("0.2.0")]
@@ -30,14 +31,33 @@ namespace TopiaForge.Mods
             public OperationResult<IViewLease> Environment(string preset) => Change(v => v.Environment(preset));
             public OperationResult<IViewLease> Fog(VisionFog fog) => Change(v => v.Fog(fog));
             public OperationResult<IViewLease> Hide(IEntity entity) => Change(v => v.Hide(entity));
+            public OperationResult<IViewLease> Effect(UiScreenEffect effect)
+            {
+                if (effect == null) return OperationResult<IViewLease>.Failure(ModErrorCode.InvalidArgument, "An effect is required.");
+                var views = new IViewControls[players.Length];
+                for (var index = 0; index < players.Length; index++)
+                {
+                    var view = players[index].View;
+                    var admitted = ViewEffectAdmission.Check(view, effect);
+                    if (!admitted.Succeeded)
+                        return OperationResult<IViewLease>.Failure(admitted.ErrorCode, admitted.ErrorMessage);
+                    views[index] = view;
+                }
+                return Change(views, view => view.Effect(effect));
+            }
+
             private OperationResult<IViewLease> Change(Func<IViewControls, OperationResult<IViewLease>> change)
+                => Change(players.Select(player => player.View), change);
+
+            private static OperationResult<IViewLease> Change(IEnumerable<IViewControls> views,
+                Func<IViewControls, OperationResult<IViewLease>> change)
             {
                 var leases = new List<IViewLease>();
                 try
                 {
-                    foreach (var player in players)
+                    foreach (var view in views)
                     {
-                        var result = change(player.View);
+                        var result = change(view);
                         if (!result.TryGetValue(out var lease))
                         { Release(leases); return OperationResult<IViewLease>.Failure(result.ErrorCode, result.ErrorMessage); }
                         leases.Add(lease);

@@ -11,6 +11,7 @@ namespace TopiaForge.Mods.Testing
         private readonly FakeGameThread gameThread;
         private readonly FakeModLifetime lifetime;
         private readonly List<FakeUiSurface> surfaces = new List<FakeUiSurface>();
+        private readonly List<FakeUiSurface> hudDockSurfaces = new List<FakeUiSurface>();
         private readonly List<FakeUiModal> modals = new List<FakeUiModal>();
         private readonly List<FakeToast> toasts = new List<FakeToast>();
         private readonly IReadOnlyList<FakeUiSurface> surfaceView;
@@ -42,6 +43,7 @@ namespace TopiaForge.Mods.Testing
 
         /// <summary>Gets active fake UI surfaces.</summary>
         public IReadOnlyList<FakeUiSurface> Surfaces => surfaceView;
+        internal IReadOnlyList<FakeUiSurface> HudDockSurfaces => hudDockSurfaces;
 
         /// <summary>Gets open fake UI modals.</summary>
         public IReadOnlyList<FakeUiModal> Modals => modalView;
@@ -102,6 +104,7 @@ namespace TopiaForge.Mods.Testing
                 foreach (var surface in surfaces) surface.RevalidateGraphConnections();
                 RefreshHudLayoutNotices();
             }
+            ApplyNodeMotionPreferences();
             return OperationResult<UiAccessibilityPreferences>.Success(accessibility);
         }
 
@@ -156,7 +159,7 @@ namespace TopiaForge.Mods.Testing
             var themeCheck = themeScope.Package.ValidateSurfaceTheme(themeScope, request.Theme, receiver);
             if (!themeCheck.Succeeded)
                 return OperationResult<IUiSurface>.Failure(themeCheck.ErrorCode, themeCheck.ErrorMessage);
-            var prepared = PrepareImages(request.Content, receiver != null, wireBounded: wireTarget.HasValue);
+            var prepared = PrepareImages(request.Content, request.Theme, receiver != null, wireBounded: wireTarget.HasValue);
             if (!prepared.TryGetValue(out var images))
                 return OperationResult<IUiSurface>.Failure(prepared.ErrorCode, prepared.ErrorMessage);
 
@@ -190,12 +193,15 @@ namespace TopiaForge.Mods.Testing
             }
 
             surfaces.Add(surface);
+            if (request.Kind == UiSurfaceKind.Hud) hudDockSurfaces.Add(surface);
             try
             {
                 surface.AttachLifetimeLease(lifetime.Track(surface));
                 themeScope.Package.AddSurface(themeScope, surface);
                 UiClockBinding.Commit(request.Content, epoch);
                 surface.InitializePresentation(epoch);
+                surface.CommitNodeMotion();
+                surface.ObserveShellVisibility();
                 if (request.Kind == UiSurfaceKind.Hud) RefreshHudLayoutNotices();
                 return OperationResult<IUiSurface>.Success(surface);
             }
@@ -285,7 +291,8 @@ namespace TopiaForge.Mods.Testing
         {
             surfaces.Remove(surface);
             themeScope.Package.RemoveSurface(themeScope, surface);
-            RememberOverlayExit(surface);
+            if (surface.IsSurfaceExiting) RememberSurfaceExit(surface);
+            else if (surface.Request.Kind == UiSurfaceKind.Hud) hudDockSurfaces.Remove(surface);
             if (surface.Request.Kind == UiSurfaceKind.Hud) RefreshHudLayoutNotices();
         }
 

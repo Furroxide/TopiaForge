@@ -4,7 +4,7 @@ using TopiaForge.Mods;
 
 namespace TopiaForge.ModManager.Tests
 {
-    internal static class UiArtWireTests
+    internal static partial class UiArtWireTests
     {
         private static readonly byte[] AssetDigest = Enumerable.Range(96, 32).Select(value => (byte)value).ToArray();
         private static readonly UiWireEnvelope Envelope = new UiWireEnvelope(
@@ -19,6 +19,11 @@ namespace TopiaForge.ModManager.Tests
             ArtRequiresTheRootEnvelope();
             MalformedArtIsRejected();
             MeasureUsesTheSameBoundedWriter();
+            IdentityWire();
+            IdentitySwatchWire();
+            LogWire();
+            CaptionWire();
+            MotionWire();
             Console.WriteLine("UI art wire tags, strict fields, image metadata, envelope routing and frame budgets passed.");
         }
 

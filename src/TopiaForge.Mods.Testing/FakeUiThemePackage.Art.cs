@@ -5,7 +5,7 @@ namespace TopiaForge.Mods.Testing
 {
     internal sealed partial class FakeUiThemePackage
     {
-        internal OperationResult<FakeUiImages> PrepareImages(FakeUiThemeScope scope, UiNode? content, bool received)
+        internal OperationResult<FakeUiImages> PrepareImages(FakeUiThemeScope scope, UiNode? content, UiThemeRef? theme, bool received)
         {
             lock (gate)
             {
@@ -14,15 +14,23 @@ namespace TopiaForge.Mods.Testing
                 Dictionary<UiActionSlot, FakeUiImage>? icons = null;
                 List<FakeUiThemeRegistration>? packs = null;
                 OperationResult<FakeUiImage>? failure = null;
+                OperationResult<FakeUiImages>? soundFailure = null;
                 try
                 {
                     UiComposition.Validate(content);
+                    if (!received)
+                    {
+                        var identity = UiIdentityAdmission.Check(content, DescriptorForWire(scope, theme));
+                        if (!identity.Succeeded) return Failure<FakeUiImages>(identity.ErrorCode, identity.ErrorMessage);
+                    }
                     var presentation = UiTreeProjection.Rewrite(content, node => node switch
                     {
                         UiImage image => Project(image),
                         UiActionSlot { Image: not null } slot => ProjectSlotIcon(slot),
+                        UiAnimatedSwitcher { Cue: { } cue } switcher => ProjectSound(switcher, cue),
                         _ => node,
                     });
+                    if (soundFailure != null) return soundFailure;
                     return failure != null
                         ? Failure<FakeUiImages>(failure.ErrorCode, failure.ErrorMessage)
                         : OperationResult<FakeUiImages>.Success(new FakeUiImages(presentation, images, packs, icons));
@@ -30,6 +38,26 @@ namespace TopiaForge.Mods.Testing
                 catch (ArgumentException error)
                 {
                     return Failure<FakeUiImages>(ModErrorCode.InvalidArgument, error.Message);
+                }
+
+                UiAnimatedSwitcher? ProjectSound(UiAnimatedSwitcher switcher, UiSoundRef cue)
+                {
+                    var registration = DescribeRegistration(cue.PackId, null);
+                    var pack = registration == null ? null : VerifyDefinition(registration).Value;
+                    if (received && pack == null) return switcher;
+                    if (!cue.DescriptorDigest.IsEmpty && (pack == null || !cue.DescriptorDigest.Span.SequenceEqual(pack.Digest.Span)))
+                    {
+                        soundFailure = Failure<FakeUiImages>(ModErrorCode.InvalidArgument, "The UI sound reference belongs to another package descriptor.");
+                        return null;
+                    }
+                    if (pack?.FindSound(cue.SoundId) == null)
+                    {
+                        soundFailure = Failure<FakeUiImages>(ModErrorCode.NotFound, "This fake package does not declare the requested UI sound.");
+                        return null;
+                    }
+                    if (!cue.DescriptorDigest.IsEmpty) return switcher;
+                    var bound = new UiSoundRef(cue.PackId, cue.SoundId, pack.Digest.Span);
+                    return new UiAnimatedSwitcher(switcher.Id!, switcher.Child, switcher.Key, switcher.Enter, switcher.Exit, bound);
                 }
 
                 UiImage? Project(UiImage image)

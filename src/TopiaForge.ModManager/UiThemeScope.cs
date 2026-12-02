@@ -58,6 +58,8 @@ namespace TopiaForge.ModManager
 
         public UiThemeRef? SelectedTheme { get; private set; }
         internal bool IsStopping => disposed || lifetime.IsStopping;
+        internal AdmittedUiCatalogue? Catalogue => catalogue;
+        internal IModLifetime PackageLifetime => parent?.PackageLifetime ?? lifetime;
 
         public OperationResult<bool> UseTheme(UiThemeRef? theme)
         {

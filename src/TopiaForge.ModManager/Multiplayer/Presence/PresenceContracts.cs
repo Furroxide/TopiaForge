@@ -92,6 +92,13 @@ namespace TopiaForge.ModManager
         /// <summary>Gets the point above its head where a nametag goes.</summary>
         NetVector3 HeadPosition { get; }
 
+        /// <summary>Gets the tag anchor and the avatar head used to test sight, in one sample.</summary>
+        void ReadNametagPoints(out NetVector3 anchor, out NetVector3 head)
+        {
+            anchor = HeadPosition;
+            head = anchor;
+        }
+
         /// <summary>Shows or suppresses the avatar visuals without changing its entity or view holds.</summary>
         void SetVisible(bool visible);
 
@@ -160,13 +167,22 @@ namespace TopiaForge.ModManager
         public override int GetHashCode() => HashCode.Combine(Red, Green, Blue);
     }
 
-    /// <summary>One nametag: a remote player's display name, and where above its avatar to draw it. It carries nothing else.</summary>
+    /// <summary>A visible remote avatar's name and local presentation points.</summary>
     internal readonly struct PresenceNametag
     {
         public PresenceNametag(string displayName, NetVector3 anchor)
+            : this(displayName, anchor, anchor, null)
+        {
+        }
+
+        internal PresenceNametag(string displayName, NetVector3 anchor, NetVector3 head, IEntity? avatar,
+            WorldNametagState presentation = default)
         {
             DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
             Anchor = anchor;
+            Head = head;
+            Avatar = avatar;
+            Presentation = presentation;
         }
 
         /// <summary>Gets the name the player chose, which the host relays; show it as a name only.</summary>
@@ -174,18 +190,25 @@ namespace TopiaForge.ModManager
 
         /// <summary>Gets the point above the avatar's head.</summary>
         public NetVector3 Anchor { get; }
+
+        internal NetVector3 Head { get; }
+
+        internal IEntity? Avatar { get; }
+
+        internal WorldNametagState Presentation { get; }
     }
 
     /// <summary>
-    /// The seam the nametag layer (WS5b) reads once a frame: every remote player's avatar that is shown, by display name
-    /// only, and where its head is. <see cref="NametagVersion"/> moves whenever the set or a name changes. Main thread;
-    /// reading allocates nothing.
+    /// Supplies visible remote avatars and their nameplate data to the viewer's tag layer.
+    /// <see cref="NametagVersion"/> moves whenever the set or a name changes. Main thread only.
     /// </summary>
     internal interface IPresenceNametagSource
     {
         int NametagCount { get; }
 
         int NametagVersion { get; }
+
+        IEntity? ViewerAvatar => null;
 
         bool TryGetNametag(int slot, out PresenceNametag nametag);
     }

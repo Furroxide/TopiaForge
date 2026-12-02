@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TopiaForge.Mods;
+using TopiaForge.Mods.Internal;
 using TopiaForge.Multiplayer.ControlPlane;
 using TopiaForge.Multiplayer.Engine;
 using TopiaForge.Multiplayer.NatTraversal;
@@ -86,6 +87,7 @@ namespace TopiaForge.Multiplayer.Network
         }
 
         internal JoinPhase Phase { get; private set; } = JoinPhase.Resolving;
+        internal int OfferedUiContractVersion { get; private set; } = InternalUiPresentationContract.LegacyVersion;
 
         internal LiveFailure Failure { get; private set; }
 
@@ -452,7 +454,9 @@ namespace TopiaForge.Multiplayer.Network
             link = attempt.Link!;
             attempt = null;
             var proof = passwordKey == null ? null : PasswordProof.Prove(passwordKey, link.ChannelBinding);
-            var joinContent = JoinContent.Encode(proof, content.ClientContent(resolved!.Descriptor!.Descriptor));
+            var offer = content.ClientContent(resolved!.Descriptor!.Descriptor, out var uiContractVersion);
+            OfferedUiContractVersion = uiContractVersion;
+            var joinContent = JoinContent.Encode(proof, offer);
             if (!engineJoined)
             {
                 // The link is up and pinned: only now does the solo session give way to the host's.

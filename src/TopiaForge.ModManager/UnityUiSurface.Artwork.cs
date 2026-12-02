@@ -10,15 +10,15 @@ namespace TopiaForge.ModManager
     {
         private sealed partial class UnityUiSurface
         {
-            private UiSurfaceArtwork? PrepareArtwork(UiNode content) =>
-                PrepareArtwork(content, remoteComposition, remoteCatalogue, remoteAcquisitions);
+            private UiSurfaceArtwork? PrepareArtwork(UiNode content, UiThemeDescriptor? declared) =>
+                PrepareArtwork(content, declared, remoteComposition, remoteCatalogue, remoteAcquisitions);
 
-            private UiSurfaceArtwork? PrepareArtwork(UiNode content, bool isRemote, AdmittedUiCatalogue? catalogue,
-                UiThemeAcquisitions? acquisitions) =>
+            private UiSurfaceArtwork? PrepareArtwork(UiNode content, UiThemeDescriptor? declared, bool isRemote,
+                AdmittedUiCatalogue? catalogue, UiThemeAcquisitions? acquisitions) =>
                 UiSurfaceArtwork.Stage(content, isRemote, localThemeScope, catalogue, acquisitions, value =>
                 {
                     if (ReferenceEquals(artwork, value) && presence.IsLive) artworkVersion++;
-                });
+                }, declared);
 
             private void RetireArtwork(UiSurfaceArtwork? previous)
             {
@@ -44,21 +44,51 @@ namespace TopiaForge.ModManager
             private readonly Dictionary<UiImage, ImageEntry> images = new Dictionary<UiImage, ImageEntry>();
             private readonly Dictionary<UiActionSlot, UiImage> slotIcons = new Dictionary<UiActionSlot, UiImage>();
             private readonly Dictionary<UiThemeDescriptor, UiThemeDemand?> demands = new Dictionary<UiThemeDescriptor, UiThemeDemand?>();
+            private readonly UiThemeScope? scope;
+            private readonly UiThemeAcquisitions? acquisitions;
+            private readonly Action<UiSurfaceArtwork> changed;
+            private readonly bool remote;
+            private UiThemeDescriptor? decorationPack;
+            private UiThemeDemand? decorationDemand;
+            private int motionHolds;
+            private bool disposed;
+
+            private UiSurfaceArtwork(bool remote, UiThemeScope? scope, UiThemeAcquisitions? acquisitions, Action<UiSurfaceArtwork> changed)
+            {
+                this.remote = remote;
+                this.scope = scope;
+                this.acquisitions = acquisitions;
+                this.changed = changed;
+            }
+
+            internal Action HoldForOutgoingPaint()
+            {
+                motionHolds++;
+                return ReleaseOutgoingPaint;
+            }
+
+            private void ReleaseOutgoingPaint()
+            {
+                if (--motionHolds == 0 && disposed) DisposeDemands();
+            }
 
             internal bool HasPendingDemand()
             {
+                if (decorationDemand is { Outcome: null }) return true;
                 foreach (var demand in demands.Values)
                     if (demand != null && demand.Outcome == null) return true;
                 return false;
             }
 
             internal static UiSurfaceArtwork? Stage(UiNode content, bool remote, UiThemeScope? scope,
-                AdmittedUiCatalogue? catalogue, UiThemeAcquisitions? acquisitions, Action<UiSurfaceArtwork> changed)
+                AdmittedUiCatalogue? catalogue, UiThemeAcquisitions? acquisitions, Action<UiSurfaceArtwork> changed,
+                UiThemeDescriptor? declared = null)
             {
                 UiSurfaceArtwork? artwork = null;
                 try
                 {
                     Visit(content);
+                    artwork?.SelectDecorations(content, declared);
                     return artwork;
                 }
                 catch
@@ -69,17 +99,18 @@ namespace TopiaForge.ModManager
 
                 void Visit(UiNode node)
                 {
+                    if (DecorationStyle(node) != null) artwork ??= new UiSurfaceArtwork(remote, scope, acquisitions, changed);
                     var image = node as UiImage;
                     if (node is UiActionSlot { Image: not null } slot)
                     {
-                        artwork ??= new UiSurfaceArtwork();
+                        artwork ??= new UiSurfaceArtwork(remote, scope, acquisitions, changed);
                         if (artwork.slotIcons.ContainsKey(slot)) return;
                         image = UiImageProjection.ForActionSlot(slot, remote);
                         artwork.slotIcons.Add(slot, image);
                     }
                     if (image != null)
                     {
-                        artwork ??= new UiSurfaceArtwork();
+                        artwork ??= new UiSurfaceArtwork(remote, scope, acquisitions, changed);
                         if (artwork.images.ContainsKey(image)) return;
                         UiThemeDescriptor? pack = null;
                         if (remote)
@@ -92,15 +123,7 @@ namespace TopiaForge.ModManager
                         if (pack != null && UiImageProjection.Find(pack, image.Image.ImageId) is { } metadata)
                         {
                             var frame = UiImageProjection.ResolveFrame(image, metadata);
-                            if (!artwork.demands.ContainsKey(pack))
-                            {
-                                var current = artwork;
-                                void Settled(OperationResult<bool> _) => changed(current);
-                                var demand = remote
-                                    ? acquisitions?.Demand(pack, Settled, retryFailed: false)
-                                    : scope?.DemandSurface(pack, Settled, retryFailed: false);
-                                artwork.demands.Add(pack, demand);
-                            }
+                            if (!artwork.demands.ContainsKey(pack)) artwork.demands.Add(pack, artwork.Demand(pack));
                             artwork.images.Add(image, new ImageEntry(pack, frame, metadata.IsMask == true));
                         }
                         else if (!remote) throw new UiImageNotDeclaredException();
@@ -118,6 +141,48 @@ namespace TopiaForge.ModManager
                 }
             }
 
+            internal void SelectDecorations(UiNode content, UiThemeDescriptor? declared)
+            {
+                var pack = declared != null && HasDecoration(content, declared) ? declared : null;
+                if (ReferenceEquals(pack, decorationPack)) return;
+                var next = pack != null && !demands.ContainsKey(pack) ? Demand(pack) : null;
+                var previous = decorationDemand;
+                decorationPack = pack;
+                decorationDemand = next;
+                previous?.Dispose();
+            }
+
+            internal Sprite? ResolveDecoration(UiThemeDescriptor? declared, UiThemeDecoration artwork)
+            {
+                if (declared == null || !ReferenceEquals(declared, decorationPack)) return null;
+                var demand = demands.TryGetValue(declared, out var shared) ? shared : decorationDemand;
+                return demand?.Registration?.Image<Sprite>(artwork.Image.Id);
+            }
+
+            private UiThemeDemand? Demand(UiThemeDescriptor pack) => remote
+                ? acquisitions?.Demand(pack, Settled, retryFailed: false)
+                : scope?.DemandSurface(pack, Settled, retryFailed: false);
+
+            private void Settled(OperationResult<bool> _) => changed(this);
+
+            private static UiStyleRef? DecorationStyle(UiNode node) => node switch
+            {
+                UiCard card => card.Style,
+                UiBadge badge => badge.Style,
+                UiBox box => box.Style,
+                _ => null,
+            };
+
+            private static bool HasDecoration(UiNode node, UiThemeDescriptor declared)
+            {
+                if (DecorationStyle(node) is { } style && declared.Styles.TryGetValue(style.Id, out var definition) &&
+                    definition.Decoration != null) return true;
+                var children = UiNodeChildren.Of(node);
+                for (var index = 0; index < children.Count; index++)
+                    if (HasDecoration(children[index], declared)) return true;
+                return false;
+            }
+
             internal BoundImage Resolve(UiImage image)
             {
                 var entry = images[image];
@@ -133,6 +198,16 @@ namespace TopiaForge.ModManager
 
             public void Dispose()
             {
+                if (disposed) return;
+                disposed = true;
+                if (motionHolds == 0) DisposeDemands();
+            }
+
+            private void DisposeDemands()
+            {
+                decorationDemand?.Dispose();
+                decorationDemand = null;
+                decorationPack = null;
                 foreach (var demand in demands.Values) demand?.Dispose();
                 demands.Clear();
                 images.Clear();

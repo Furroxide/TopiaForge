@@ -38,16 +38,20 @@ namespace TopiaForge.ModManager
             this.world = world; this.services = services; this.clock = clock;
             outgoing = new TokenBucket(4, 2, clock()); incoming = new TokenBucket(8, 4, clock());
             declines = new TokenBucket(8, 4, clock());
+            outgoingThinking = new TokenBucket(4, 2, clock());
+            incomingThinking = new TokenBucket(8, 4, clock());
             world.Channel.Register(RobotSpeechWire.Ready, this);
             world.Channel.Register(RobotSpeechWire.Line, this);
             world.Channel.Register(RobotSpeechWire.Cancel, this);
             world.Channel.Register(RobotSpeechWire.Withdraw, this);
             world.Channel.Register(RobotSpeechWire.Finished, this);
+            world.Channel.Register(RobotSpeechWire.Thinking, this);
+            world.Channel.Register(RobotSpeechWire.PresentationOffer, this);
         }
         public void Run(float deltaTime) => Tick();
 
         internal Task<OperationResult<bool>> SayAsync(RuntimeReplication context, IEntity entity, string kind,
-            string text, Func<bool> owns, CancellationToken token)
+            string text, Func<bool> owns, CancellationToken token, IReadOnlyList<string>? tags = null)
         {
             if (resetting) return Unavailable();
             Tick();
@@ -73,20 +77,29 @@ namespace TopiaForge.ModManager
             var presence = services.Players?.Presence;
             if (shared && presence != null)
             {
+                var framedPresentation = false;
                 foreach (var peer in presence.Peers)
                 {
-                    if (peer.IsLocal || !Eligible(peer.Id, entity, id) || !ready.TryGetValue(peer.Id, out var gate)
-                        || gate.World != instance || gate.Generation != world.Channel.GetGeneration(peer.Id)
-                        || clock() - gate.ReceivedAt > 2_000_000) continue;
+                    if (peer.IsLocal || !TryReadyListener(peer.Id, entity, id, started, out var gate)) continue;
+                    var enhanced = SupportsPresentation(peer.Id, gate);
+                    if (enhanced && !framedPresentation)
+                    {
+                        framedPresentation = true;
+                        StageCaption(context, entity, text, tags);
+                    }
                     RobotSpeechWire.Header(writer, RobotSpeechWire.Line, instance, gate.Challenge, operation.Nonce, id);
                     writer.WriteUInt64(gate.Stamp);
                     writer.WriteString(context.OwnerModId); writer.WriteString(kind); writer.WriteString(voice); writer.WriteString(text);
+                    if (enhanced) writer.TryAppend(captionWriter);
                     if (!world.Channel.TrySendTo(peer.Id, writer, writer.Length)) continue;
                     operation.Recipients.Add(new Recipient(peer.Id, gate, id));
                 }
             }
             if (!operation.CancellationRequested && LocalEligible(entity, id) && provider.IsSpeechVisible(entity, canonical: false))
+            {
                 operation.StartLocal(voice, text);
+                BeginLocalCaption(operation, context, text, tags);
+            }
             return operation.Completion.Task;
         }
 
@@ -133,6 +146,7 @@ namespace TopiaForge.ModManager
             internal readonly string Challenge;
             internal readonly ulong Stamp;
             internal readonly long ReceivedAt;
+            internal bool PresentationOffered;
             internal ReadyPeer(ulong generation, ulong world, string challenge, ulong stamp, long receivedAt)
             { Generation = generation; World = world; Challenge = challenge; Stamp = stamp; ReceivedAt = receivedAt; }
         }
@@ -146,7 +160,40 @@ namespace TopiaForge.ModManager
         {
             internal readonly ulong Generation;
             internal readonly TokenBucket Budget;
+            private ulong requestedWorld, requestedStamp;
+            private string? requestedChallenge;
+            private long requestedAt;
+            private bool offered;
+
             internal HandshakePace(ulong generation, long now) { Generation = generation; Budget = new TokenBucket(4, 2, now); }
+
+            internal void ObserveReady(ulong world, string challenge, ulong stamp, long now)
+            {
+                if (stamp <= requestedStamp) return;
+                if (requestedWorld != world || requestedChallenge != challenge) offered = false;
+                requestedWorld = world;
+                requestedChallenge = challenge;
+                requestedStamp = stamp;
+                requestedAt = now;
+            }
+
+            internal bool TryOffer(ulong world, string challenge, ulong stamp, long now)
+            {
+                if (offered || requestedWorld != world || requestedChallenge != challenge || requestedStamp != stamp ||
+                    now - requestedAt > 2_000_000) return false;
+                offered = true;
+                return true;
+            }
+
+            internal bool HasOfferFor(ulong world, string challenge) =>
+                offered && requestedWorld == world && requestedChallenge == challenge;
+
+            internal void Withdraw(string challenge)
+            {
+                if (requestedChallenge != challenge) return;
+                requestedChallenge = null;
+                offered = false;
+            }
         }
         private sealed class Recipient
         {
@@ -175,6 +222,7 @@ namespace TopiaForge.ModManager
             private CancellationTokenSource? localCancellation;
             private bool cancellingLocal;
             internal uint WireId;
+            internal IDisposable? Caption;
             internal Playback(IEntity entity, IInternalSpeechProvider provider, ulong nonce, long started, Func<bool> current,
                 CancellationToken caller = default, CancellationToken ownerStopping = default)
             {
@@ -201,8 +249,15 @@ namespace TopiaForge.ModManager
                     if (localCancellation == null) source.Dispose();
                 }
             }
+            internal void ReleaseCaptionHold()
+            {
+                var current = Caption;
+                Caption = null;
+                current?.Dispose();
+            }
             internal void DisposeLocal()
             {
+                ReleaseCaptionHold();
                 var source = localCancellation;
                 localCancellation = null;
                 if (!cancellingLocal) source?.Dispose();

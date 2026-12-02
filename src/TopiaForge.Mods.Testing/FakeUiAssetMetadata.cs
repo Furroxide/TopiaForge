@@ -53,6 +53,27 @@ namespace TopiaForge.Mods.Testing
             IsMask = isMask;
         }
 
+        /// <summary>Creates sprite fixture metadata with the four observed slice borders in source pixels.</summary>
+        /// <remarks>Zero borders represent an unsliced sprite.</remarks>
+        /// <exception cref="ArgumentOutOfRangeException">A border is negative.</exception>
+        /// <exception cref="ArgumentException">An opposing border pair leaves no positive sprite interior.</exception>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public FakeUiAssetMetadata(string bundlePath, string assetName, string contentSha256,
+            int width, int height, long decodedBytes, int sliceLeft, int sliceTop, int sliceRight, int sliceBottom,
+            FakeUiAssetOutcome outcome = FakeUiAssetOutcome.Available, bool isMask = false)
+            : this(bundlePath, assetName, contentSha256, width, height, decodedBytes, outcome: outcome, isMask: isMask)
+        {
+            if (sliceLeft < 0) throw new ArgumentOutOfRangeException(nameof(sliceLeft));
+            if (sliceTop < 0) throw new ArgumentOutOfRangeException(nameof(sliceTop));
+            if (sliceRight < 0) throw new ArgumentOutOfRangeException(nameof(sliceRight));
+            if (sliceBottom < 0) throw new ArgumentOutOfRangeException(nameof(sliceBottom));
+            if ((long)sliceLeft + sliceRight >= width || (long)sliceTop + sliceBottom >= height)
+                throw new ArgumentException("Slice borders must leave a positive sprite interior.");
+            if (sliceLeft != 0 || sliceTop != 0 || sliceRight != 0 || sliceBottom != 0)
+                Slice = new UiThemeSlice(sliceLeft, sliceTop, sliceRight, sliceBottom);
+        }
+
+        internal UiThemeSlice? Slice { get; }
         internal string BundlePath { get; }
         internal string AssetName { get; }
         internal byte[] ContentSha256 { get; }

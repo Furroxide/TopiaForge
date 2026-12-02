@@ -6,19 +6,25 @@ namespace TopiaForge.Mods.Testing
     internal sealed partial class FakeUiTreeCapture
     {
         private static readonly UiCaptureViewport ReferenceViewport = new UiCaptureViewport(1920, 1080);
-        internal static bool VerifyComposition(FakeUiService service, FakeUiSurface surface, UiNode? content, FakeUiImages images)
+        internal static bool VerifyComposition(FakeUiService service, FakeUiSurface surface, UiNode? content, FakeUiImages images) =>
+            VerifyComposition(service, surface, content, images, out _);
+
+        internal static bool VerifyComposition(FakeUiService service, FakeUiSurface surface, UiNode? content, FakeUiImages images,
+            out UiLayoutResult? measured)
         {
+            measured = null;
             if (content == null && surface.Request.Kind != UiSurfaceKind.Overlay) return true;
             var capture = new FakeUiTreeCapture(service, surface, ReferenceViewport, UiCaptureControlState.Rest, null, images);
             return surface.Request.Kind == UiSurfaceKind.Overlay
-                ? capture.VerifyOverlay(content)
-                : capture.VerifyComposition(content!, admitting: true);
+                ? capture.VerifyOverlay(content, out measured)
+                : capture.VerifyComposition(content!, out measured, admitting: true);
         }
 
-        private bool VerifyComposition(UiNode content, bool admitting = false)
+        private bool VerifyComposition(UiNode content, out UiLayoutResult? measured, bool admitting = false)
         {
             var (body, bodyClip, origin) = CompositionArea(SurfaceBounds());
             var (layout, placeholderOverlap) = ArrangePresentation(content, body, origin);
+            measured = layout;
             if (!placeholderOverlap && !HasUnfittingImage(layout, body.X, origin)) return true;
             if (admitting && surface.Receiver == null && !ImageNoticeFits(body, bodyClip))
                 throw new UiLayoutException(UiLayoutFailure.ClippedContent, "/fallback", "The image fallback notice cannot fit.");
@@ -75,12 +81,15 @@ namespace TopiaForge.Mods.Testing
                 ? UiLayoutConstraints.ForVerticalScroll(width, body.Height / (double)layoutScale,
                     Math.Max(0d, (top - body.Y) / (double)layoutScale))
                 : new UiLayoutConstraints(width, width, 0d, Math.Max(0, (body.Bottom - top) / (double)layoutScale));
-            return UiLayoutEngine.Arrange(content, limits, measure, layoutScale, preferences.HighContrast);
+            return UiLayoutEngine.Arrange(content, limits, measure, layoutScale, preferences.HighContrast, decorations: DecorationContext);
         }
 
         private UiLayoutLeafMeasurement MeasurePlacement(UiNode node, UiLayoutConstraints limits, bool disabled)
         {
             if (node is UiKeyGlyph or UiActionSlot) return MeasureAction(node, limits);
+            if (node is UiParticipant participant) return MeasureParticipant(participant, limits);
+            if (node is UiSteps sequence) return MeasureSteps(sequence, limits);
+            if (node is UiLog log) return MeasureLog(log, limits);
             if (node is UiIcon or UiImage or UiBadge or UiPips) return MeasureArt(node, limits);
             if (node is UiStatBar or UiCountdown { UsesStatusFormat: true } or UiProgress { Thresholds: not null })
                 return MeasureStatus(node, limits);
@@ -132,33 +141,44 @@ namespace TopiaForge.Mods.Testing
                 return;
             }
 
-            var backgrounds = new Dictionary<UiLayoutPlacement, UiPaintRole>(layout.Placements.Count);
+            PaintPlacedComposition(layout, body, clip, origin, UiPaintRole.Surface);
+        }
+
+        private void PaintPlacedComposition(UiLayoutResult layout, UiCaptureRect body, UiCaptureRect clip, float origin,
+            UiPaintRole rootBackdrop, string prefix = "", UiCaptureMotion? forcedMotion = null,
+            UiDecorationRotation inheritedRotation = default)
+        {
+            var paintContexts = new Dictionary<UiLayoutPlacement,
+                (UiPaintRole Backdrop, UiDecorationRotation Rotation, UiCaptureRect DescendantClip)>(layout.Placements.Count);
             foreach (var placement in layout.Placements)
             {
                 if (!VisibleTabPage(placement)) continue;
-                backdrop = placement.Parent == null ? UiPaintRole.Surface : backgrounds[placement.Parent];
+                currentMotion = forcedMotion ?? ObserveMotion(placement);
+                var paintParent = placement.Parent == null
+                    ? (Backdrop: rootBackdrop, Rotation: inheritedRotation, DescendantClip: clip)
+                    : paintContexts[placement.Parent];
+                backdrop = paintParent.Backdrop;
                 inheritedDisabled = placement.Disabled;
                 var node = placement.Node;
-                var path = placement.Path;
+                var path = prefix + placement.Path;
                 if (node.Id != null) path += ":" + Uri.EscapeDataString(node.Id);
                 var bounds = ScreenRect(placement.Bounds, body.X, origin);
-                var boundsClip = clip;
-                for (var ancestor = placement.Parent; ancestor != null; ancestor = ancestor.Parent)
-                {
-                    if (ancestor.Node is UiScroll or UiStack)
-                        boundsClip = boundsClip.Intersect(ScreenRect(ancestor.Bounds, body.X, origin));
-                }
+                var boundsClip = paintParent.DescendantClip;
+                currentRotation = paintParent.Rotation.Then(LayoutRect(bounds), placement.TiltDegrees);
                 if (node is UiImage image)
                 {
                     var art = images[image];
                     bounds = ScreenRect(UiImageProjection.FixedBox(placement.Bounds, art.Width, art.Height), body.X, origin);
                 }
-                if (images.HasImages && placement.RequiresBackplate && node is UiText or UiCountdown)
+                if (placement.RequiresBackplate && (images.HasImages || placement.DecoratedBackground.HasValue) &&
+                    node is UiText or UiCountdown)
                 {
                     Add(path + "/backplate", null, "TextBackplate", bounds, boundsClip,
                         new UiCaptureNodeContent(string.Empty, string.Empty, 0f, 0f, UiCaptureNodeFlags.Decorative),
                         new UiCaptureNodePaint(null, scheme.GetPair(backdrop).Fill));
                 }
+                if (forcedMotion == null && node is UiAnimatedSwitcher switcher)
+                    PaintOutgoing(switcher, path, bounds, boundsClip, body.Width, currentRotation);
                 switch (node)
                 {
                     case UiTabs:
@@ -174,13 +194,20 @@ namespace TopiaForge.Mods.Testing
                     case UiBox:
                         PaintDecoration(placement, path, bounds, boundsClip);
                         break;
-                    case UiDivider:
-                        var stroke = ScreenRect(placement.PaintBounds, body.X, origin);
+                    case UiDivider divider:
+                        var thickness = (preferences.HighContrast ? 3f : 2f) * layoutScale;
+                        var inset = (int)divider.Before * layoutScale;
+                        var stroke = currentRotation.Active
+                            ? RotatedCaptureBounds(new UiCaptureRect(bounds.X, bounds.Y + inset, bounds.Width,
+                                Math.Clamp(bounds.Height - inset, 0f, thickness)), currentRotation).Intersect(boundsClip)
+                            : ScreenRect(placement.PaintBounds, body.X, origin);
                         Add(path, node.Id, nameof(UiDivider), stroke, boundsClip, EmptyContent,
                             new UiCaptureNodePaint(scheme.ResolveBoundary(backdrop), scheme.GetPair(backdrop).Fill,
-                                borderWidth: stroke.Height));
+                                borderWidth: Math.Min(thickness, stroke.Height)), alreadyRotated: true);
                         break;
                     case UiLayoutNode:
+                    case UiAnimatedSwitcher:
+                    case UiStaggered:
                     case UiScroll:
                     case UiSplitPane:
                     case UiPadding:
@@ -195,8 +222,13 @@ namespace TopiaForge.Mods.Testing
                         break;
                 }
 
-                backgrounds.Add(placement, backdrop);
+                var descendantClip = node is UiScroll or UiStack
+                    ? boundsClip.Intersect(RotatedCaptureBounds(bounds, currentRotation))
+                    : boundsClip;
+                paintContexts.Add(placement, (backdrop, currentRotation, descendantClip));
             }
+            currentMotion = null;
+            currentRotation = default;
         }
 
         private bool VisibleTabPage(UiLayoutPlacement placement)
@@ -213,7 +245,7 @@ namespace TopiaForge.Mods.Testing
             var pair = scheme.GetPair(style.Fill);
             var paint = new UiCaptureNodePaint(null, pair.Fill, (float)(style.CornerRadius * layoutScale),
                 (float)(style.BorderWidth * layoutScale), (float)(style.ShadowX * layoutScale),
-                (float)(style.ShadowY * layoutScale), style.StyleId);
+                (float)(style.ShadowY * layoutScale), style.StyleId, placement.Artwork, placement.TiltDegrees);
             var flags = placement.Disabled ? UiCaptureNodeFlags.Disabled : UiCaptureNodeFlags.None;
             var selected = node is UiCard { Selected: true };
             if (selected) flags |= UiCaptureNodeFlags.Selected | UiCaptureNodeFlags.RequiresNonColorCue | UiCaptureNodeFlags.HasNonColorCue;
@@ -222,6 +254,9 @@ namespace TopiaForge.Mods.Testing
                 new UiCaptureNodeContent(string.Empty, selected ? "Selected" : string.Empty, 0f, 0f, flags), paint);
             if (node is UiCard) backdrop = style.Fill;
         }
+
+        private UiDecorationLayoutContext DecorationContext =>
+            new UiDecorationLayoutContext(theme.Descriptor, declaredTheme, useHudScheme);
 
         private UiLayoutDecoration ResolveDecoration(UiNode node, UiLayoutExtent size) =>
             UiLayoutDecoration.Resolve(node, theme.Descriptor, declaredTheme, size, preferences.HighContrast);
@@ -232,7 +267,7 @@ namespace TopiaForge.Mods.Testing
             if (hud) nodes.Clear();
             var clipped = failure.Failure == UiLayoutFailure.ClippedContent;
             var occluded = failure.Failure == UiLayoutFailure.OccludedContent;
-            var flags = UiCaptureNodeFlags.LayoutDiagnostic | (clipped || occluded ? 0 : UiCaptureNodeFlags.InvalidLayout);
+            var flags = UiTreeCapture.LayoutDiagnosticFlags(failure.Failure);
             nodes.Add(new UiCapturedNode(failure.Path, null, "LayoutDiagnostic", default,
                 new UiCaptureNodeContent(string.Empty, string.Empty, 0f, 0f, flags), default,
                 theme.Descriptor.Id, usedFallback: true, isRendered: false, clipped, occluded));
@@ -254,6 +289,12 @@ namespace TopiaForge.Mods.Testing
         private UiCaptureRect ScreenRect(UiLayoutRect bounds, float left, float top) => new UiCaptureRect(
             left + (float)(bounds.X * layoutScale), top + (float)(bounds.Y * layoutScale),
             (float)(bounds.Width * layoutScale), (float)(bounds.Height * layoutScale));
+
+        private static UiLayoutRect LayoutRect(UiCaptureRect bounds) =>
+            new UiLayoutRect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
+
+        private static UiCaptureRect RotatedCaptureBounds(UiCaptureRect bounds, UiDecorationRotation rotation) =>
+            rotation.Active ? CaptureRect(rotation.Bounds(LayoutRect(bounds))) : bounds;
 
         private bool Enabled(bool authored) => authored && !inheritedDisabled;
     }

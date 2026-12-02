@@ -36,7 +36,7 @@ namespace TopiaForge.Mods
             for (var index = 0; index < values.Count; index++)
             {
                 var item = UiThemeJsonObject.From(values[index], UiThemeData.Entry(pack.At("images"), index));
-                item.Allow("id", "bundlePath", "assetName", "licensePath", "pixelWidth", "pixelHeight", "isMask");
+                item.Allow("id", "bundlePath", "assetName", "licensePath", "pixelWidth", "pixelHeight", "isMask", "slice");
                 var id = ParseResourceId(item, ids);
                 var (bundle, asset, licence) = ParseResourceNames(item);
                 var width = item.Integer("pixelWidth", 1, 2048);
@@ -47,7 +47,8 @@ namespace TopiaForge.Mods
                     throw UiThemeDataException.Invalid(item.Path, "Packaged images require dimensions and a mask flag.");
                 }
 
-                var image = new UiThemeImage(id, bundle, asset, licence, assets.BundleDigest(bundle, item.At("bundlePath")), width, height, mask);
+                var slice = UiThemeSlice.Read(item, width, height);
+                var image = new UiThemeImage(id, bundle, asset, licence, assets.BundleDigest(bundle, item.At("bundlePath")), width, height, mask, slice);
                 images[index] = assets.Enrich(image, item.Path);
             }
 
@@ -78,16 +79,20 @@ namespace TopiaForge.Mods
             private readonly Func<UiThemeImage, UiThemeImageMetadata?>? imageMetadata;
             private readonly Dictionary<string, string> bundleDigests = new Dictionary<string, string>(StringComparer.Ordinal);
 
-            internal AssetInputs(bool packaged, Func<string, byte[]?>? fileHash, Func<UiThemeImage, UiThemeImageMetadata?>? imageMetadata)
+            private readonly bool simulateUnboundAudio;
+
+            internal AssetInputs(bool packaged, Func<string, byte[]?>? fileHash, Func<UiThemeImage, UiThemeImageMetadata?>? imageMetadata,
+                bool simulateUnboundAudio = false)
             {
                 Packaged = packaged;
                 this.fileHash = fileHash;
                 this.imageMetadata = imageMetadata;
+                this.simulateUnboundAudio = simulateUnboundAudio;
             }
 
             internal bool Packaged { get; }
 
-            internal string? BundleDigest(string bundle, string path)
+            internal string? BundleDigest(string bundle, string path, bool sound = false)
             {
                 if (bundleDigests.TryGetValue(bundle, out var digest))
                 {
@@ -109,6 +114,9 @@ namespace TopiaForge.Mods
                     throw UiThemeDataException.Io(path, "Could not read the bundle digest.");
                 }
 
+                // Fake audio events can be simulated without loading an audio bundle, even alongside observed sprites.
+                if (bytes == null && sound && simulateUnboundAudio && !Packaged)
+                    return null;
                 if (bytes is not { Length: 32 })
                 {
                     throw UiThemeDataException.Invalid(path, "Expected the SHA-256 digest of the referenced bundle.");
@@ -148,6 +156,10 @@ namespace TopiaForge.Mods
                 {
                     throw UiThemeDataException.Invalid(path, "Declared image metadata differs from the referenced bundle.");
                 }
+
+                if (image.Slice is { } slice && (!slice.Equals(metadata.Slice.GetValueOrDefault()) ||
+                    !slice.Fits(metadata.PixelWidth, metadata.PixelHeight)))
+                    throw UiThemeDataException.Invalid(path + ".slice", "Declared slice borders differ from the referenced sprite.");
 
                 return image.WithMetadata(metadata);
             }

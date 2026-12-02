@@ -11,6 +11,16 @@ namespace TopiaForge.CreatorTools.Shared
 
         OperationResult<bool> ICreatorEventRuntime.Execute(CreatorGraphNode node)
         {
+            var currentRun = runner;
+            var step = currentRun?.TotalSteps ?? 0;
+            var result = ExecuteGraphAction(node);
+            if (HasEventLog && currentRun != null && ReferenceEquals(currentRun, runner))
+                RecordEventAction(node.Kind, step, result);
+            return result;
+        }
+
+        private OperationResult<bool> ExecuteGraphAction(CreatorGraphNode node)
+        {
             var allowed = EnsureMutationAllowed();
             if (!allowed.Succeeded) return allowed;
             if (node.Kind == CreatorGraphNodeKind.StateCondition) return EvaluateStateCondition(node);

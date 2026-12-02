@@ -16,9 +16,8 @@ namespace TopiaForge.ModManager
             var label = notice.Find("LayoutNoticeMessage")?.GetComponent<TMP_Text>();
             if (background == null || label == null) return false;
             var rendered = label.isActiveAndEnabled;
-            var flags = UiCaptureNodeFlags.LayoutDiagnostic;
-            if (failure.Failure == UiLayoutFailure.InvalidLayout || (!rendered && queuedNotice == null))
-                flags |= UiCaptureNodeFlags.InvalidLayout;
+            var flags = UiTreeCapture.LayoutDiagnosticFlags(failure.Failure);
+            if (!rendered && queuedNotice == null) flags |= UiCaptureNodeFlags.InvalidLayout;
             observations.Add(new Observation(failure.Path, null, "LayoutDiagnostic", default, default,
                 new UiCaptureNodeContent(string.Empty, string.Empty, 0f, 0f, flags), default, rendered: false,
                 clipped: failure.Failure == UiLayoutFailure.ClippedContent,

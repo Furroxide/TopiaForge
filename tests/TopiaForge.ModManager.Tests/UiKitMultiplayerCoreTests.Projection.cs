@@ -76,7 +76,7 @@ namespace TopiaForge.ModManager.Tests
 
         private static void NametagFalloffAndPlacement()
         {
-            var falloff = new TopiaForgeNametagFalloff(nearDistance: 1f, nearFadeLength: 1f, farDistance: 21f, farFadeLength: 5f, nearScale: 1f, farScale: 0.5f);
+            var falloff = new TopiaForgeNametagFalloff(nearDistance: 1f, nearFadeLength: 1f, farDistance: 21f, farFadeLength: 5f);
             AssertNear(falloff.Alpha(0.5f), 0f, "inside the near distance is hidden");
             AssertNear(falloff.Alpha(1f), 0f, "exactly at the near distance is hidden");
             AssertNear(falloff.Alpha(1.5f), 0.5f, "fading in");
@@ -86,10 +86,6 @@ namespace TopiaForge.ModManager.Tests
             AssertNear(falloff.Alpha(21f), 0f, "exactly at the far distance is hidden");
             AssertNear(falloff.Alpha(500f), 0f, "beyond the far distance is hidden");
             AssertNear(falloff.Alpha(float.NaN), 0f, "a NaN distance is hidden");
-            AssertNear(falloff.Scale(0f), 1f, "near scale below the range");
-            AssertNear(falloff.Scale(11f), 0.75f, "scale interpolates across the range");
-            AssertNear(falloff.Scale(1000f), 0.5f, "far scale beyond the range");
-            AssertNear(falloff.Scale(float.NaN), 1f, "a NaN distance uses the near scale");
 
             var sharp = new TopiaForgeNametagFalloff(0f, 0f, 10f, 0f);
             AssertNear(sharp.Alpha(0.01f), 1f, "zero fade lengths switch on immediately");
@@ -101,7 +97,6 @@ namespace TopiaForge.ModManager.Tests
             AssertThrows<ArgumentOutOfRangeException>(() => _ = new TopiaForgeNametagFalloff(-1f, 0f, 5f, 0f), "a negative near distance is rejected");
             AssertThrows<ArgumentOutOfRangeException>(() => _ = new TopiaForgeNametagFalloff(0f, 3f, 5f, 3f), "overlapping fades are rejected");
             AssertThrows<ArgumentOutOfRangeException>(() => _ = new TopiaForgeNametagFalloff(0f, 0f, float.PositiveInfinity, 0f), "an infinite far distance is rejected");
-            AssertThrows<ArgumentOutOfRangeException>(() => _ = new TopiaForgeNametagFalloff(0f, 0f, 5f, 0f, 0f, 1f), "a zero scale is rejected");
             AssertThrows<ArgumentOutOfRangeException>(() => _ = new TopiaForgeNametagFalloff(0f, float.NaN, 5f, 0f), "a NaN fade is rejected");
             Assert(TopiaForgeNametagFalloff.Default.FarDistance > TopiaForgeNametagFalloff.Default.NearDistance, "the default falloff is valid");
 
@@ -111,7 +106,19 @@ namespace TopiaForge.ModManager.Tests
             Assert(placed.Visible, "a point ahead within range is visible");
             AssertNear(placed.ScreenX, 960f, "placed at the projected x", 0.01f);
             AssertNear(placed.Alpha, 1f, "fully opaque mid-range");
-            AssertNear(placed.Scale, 0.775f, "scaled for its distance", 0.0001f);
+            AssertNear(placed.Scale, 1f, "the tag retains the viewer's Label size");
+
+            var stock = TopiaForgeNametagFalloff.Default;
+            AssertNear(stock.Alpha(0.6f), 0f, "the near boundary hides");
+            AssertNear(stock.Alpha(0.8f), 0.5f, "the near ramp changes opacity");
+            AssertNear(stock.Alpha(1f), 1f, "the near ramp ends at one meter");
+            AssertNear(stock.Alpha(30f), 1f, "the far ramp starts at thirty meters");
+            var nearTag = Place(frame, viewport, stock, 0f, 0f, 1f);
+            var farTag = Place(frame, viewport, stock, 0f, 0f, 35f);
+            Assert(nearTag.Visible && farTag.Visible, "both distances still draw readable Labels");
+            AssertNear(farTag.Alpha, 0.5f, "the far ramp changes opacity");
+            AssertNear(nearTag.Scale, farTag.Scale, "distance does not change the projected text size");
+            Assert(!Place(frame, viewport, stock, 0f, 0f, 40f).Visible, "the far boundary hides");
 
             AssertEqual(Place(frame, viewport, falloff, 0f, 0f, -10f).Visibility, TopiaForgeNametagVisibility.BehindCamera, "a point behind the camera is hidden");
             AssertEqual(Place(frame, viewport, falloff, 0f, 0f, 0.1f, minimumDepth: 0.3f).Visibility, TopiaForgeNametagVisibility.BehindCamera, "a point inside the near clip plane is hidden");

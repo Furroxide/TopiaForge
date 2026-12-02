@@ -385,13 +385,13 @@ namespace TopiaForge.ModManager
         private bool HasRectangularRaycast(Image image) => image.isActiveAndEnabled && image.raycastTarget &&
             image.canvas == canvas && image.raycastPadding == Vector4.zero && image.alphaHitTestMinimumThreshold <= 0f;
 
-        private UiCaptureNodePaint Decoration(RectTransform rect, Graphic? fill, string borderName = "Ring")
+        private UiCaptureNodePaint Decoration(RectTransform rect, Graphic? fill, string borderName = "Ring", string shadowName = "Shadow")
         {
             if (fill is not TopiaForgeRoundedImage rounded || rounded.ResolvedCornerRadius is not float radius) return default;
             var scale = VerticalScale(rounded.rectTransform);
             var local = rounded.rectTransform.rect;
             var border = Named<TopiaForgeRoundedImage>(rect, borderName);
-            var shadow = Named<TopiaForgeRoundedImage>(rect, "Shadow");
+            var shadow = Named<TopiaForgeRoundedImage>(rect, shadowName);
             var body = Bounds(rounded.rectTransform);
             var hasShadow = shadow != null && shadow.isActiveAndEnabled && EffectiveColor(shadow).a > 0.001f;
             var shadowBounds = hasShadow ? Bounds(shadow!.rectTransform) : body;

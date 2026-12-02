@@ -110,6 +110,11 @@ namespace TopiaForge.ModManager.Tests
                     private readonly UnityUiThemePackages themePackages = new UnityUiThemePackages();
                     internal OwnerUiService(UiHost host, IModLifetime lifetime, UiThemeScope? theme = null)
                     { this.host = host; this.lifetime = lifetime; themeScope = theme; }
+
+                    // Audio routing and scope retirement are exercised by the sound scheduler and provider suites.
+                    private Action? StingerCue(UiStingerRequest request, UiThemeDescriptor? descriptor,
+                        AdmittedUiCatalogue? catalogue = null, string? owner = null, ulong generation = 0) => null;
+                    private void RetireReceivedSound(string owner, ulong generation) { }
                 }
             }
             """;

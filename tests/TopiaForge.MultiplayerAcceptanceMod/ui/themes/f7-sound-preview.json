@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "f7-sound-preview",
+  "styles": [{
+    "id": "stinger.f7-wave",
+    "target": "stinger",
+    "radius": "card",
+    "enter": "pop",
+    "exit": "fade",
+    "cue": "wave.start"
+  }],
+  "sounds": [
+    {
+      "id": "switch.click",
+      "bundlePath": "ui/audio/gallery-cues.bundle",
+      "assetName": "switch-click",
+      "licensePath": "LICENSES/ui-cues-cc0.txt",
+      "category": "feedback",
+      "label": "soft click",
+      "volume": 0.65
+    },
+    {
+      "id": "wave.start",
+      "bundlePath": "ui/audio/wave-start.bundle",
+      "assetName": "horn",
+      "licensePath": "LICENSES/ui-cues-cc0.txt",
+      "category": "notification",
+      "label": "horn",
+      "volume": 0.8
+    },
+    {
+      "id": "alert.chime",
+      "bundlePath": "ui/audio/gallery-cues.bundle",
+      "assetName": "alert-chime",
+      "licensePath": "LICENSES/ui-cues-cc0.txt",
+      "category": "alert",
+      "label": "warning chime",
+      "volume": 0.75
+    }
+  ]
+}

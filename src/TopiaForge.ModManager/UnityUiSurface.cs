@@ -198,6 +198,15 @@ namespace TopiaForge.ModManager
                 bodyVersion++;
             }
 
+            private Action<UiSoundRef>? playMotionCue;
+            private Func<UiNode, OperationResult<bool>>? validateMotionCues;
+
+            internal void AttachMotionSound(Action<UiSoundRef> play, Func<UiNode, OperationResult<bool>>? validate = null)
+            {
+                playMotionCue = play;
+                validateMotionCues = validate;
+            }
+
             public OperationResult<bool> SetContent(UiNode content)
             {
                 var result = SetComposition(content, declaredTheme, remoteComposition);
@@ -249,7 +258,7 @@ namespace TopiaForge.ModManager
                     var retained = ReferenceEquals(content, admitted);
                     if (retained && prepareTheme == null && ReferenceEquals(scopedInput, inputContext))
                     {
-                        if (layoutRenderer?.RefreshKeyGlyphs() == true || !committedStamp.Matches(stamp))
+                        if (layoutRenderer?.RefreshDynamicLeaves() == true || !committedStamp.Matches(stamp))
                         {
                             RefreshRetainedComposition(compositionRoot!, stamp.ClockEpoch);
                             committedStamp = stamp;
@@ -269,9 +278,16 @@ namespace TopiaForge.ModManager
                         if (window == null && fullscreen == null && UiComposition.ContainsInteractive(content))
                             return OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "HUD surfaces are presentation-only.");
                     }
-                    if (!remote && !retained) scopedInput?.Validate(content);
+                    if (!remote && !retained)
+                    {
+                        var identity = UiIdentityAdmission.Check(content, descriptor);
+                        if (!identity.Succeeded) return identity;
+                        var sounds = validateMotionCues?.Invoke(content);
+                        if (sounds?.Succeeded == false) return sounds;
+                        scopedInput?.Validate(content);
+                    }
                     if (!retained) UiClockBinding.Check(content, stamp.ClockEpoch);
-                    nextArtwork = prepareArtwork == null ? PrepareArtwork(content) : prepareArtwork(content);
+                    nextArtwork = prepareArtwork == null ? PrepareArtwork(content, descriptor) : prepareArtwork(content);
                     next = parent.Column(TopiaForgeGap.Sm, TopiaForgeGap.None);
                     next.SetShown(false);
                     prepareTheme?.Invoke(next);
@@ -279,11 +295,11 @@ namespace TopiaForge.ModManager
                     var area = MeasureContentArea(parent, view);
                     nextLayout = UnityUiLayoutRenderer.Stage(content, next, area,
                         descriptor ?? (remote ? null : UiThemePackParser.Default), callbacks, graphTransaction, nextArtwork,
-                        layoutRenderer, RefreshTabbedPage, scopedInput);
+                        layoutRenderer, RefreshTabbedPage, scopedInput, participantReadouts, logScroll: window != null || fullscreen != null);
                     needsImageNoticeRoom = nextLayout.UnavailableImagePath != null && !CanShowImageNotice(next, area);
                     if (!remote && needsImageNoticeRoom)
                         throw new ArgumentException("The image unavailable notice cannot fit this surface at " + nextLayout.UnavailableImagePath + ".");
-                    graphTransaction.Transfer(next);
+                    graphTransaction.Transfer(next, nextLayout.GraphExitHost(layoutRenderer));
                     if (!retained) UiClockBinding.Commit(content, stamp.ClockEpoch);
                 }
                 catch (ArgumentException exception)
@@ -305,6 +321,7 @@ namespace TopiaForge.ModManager
 
                 var previous = compositionRoot;
                 var previousArtwork = artwork;
+                var previousLayout = layoutRenderer;
                 compositionRoot = next;
                 artwork = nextArtwork;
                 layoutRenderer = nextLayout;
@@ -324,7 +341,13 @@ namespace TopiaForge.ModManager
                 }
                 try
                 {
-                    previous?.Destroy();
+                    try { nextLayout!.CommitMotion(previousLayout, hudMotion?.Timeline ?? overlay?.MotionTimeline, playMotionCue); }
+                    catch
+                    {
+                        nextLayout!.RetireMotion();
+                        throw;
+                    }
+                    finally { previous?.Destroy(); }
                 }
                 catch (Exception exception)
                 {

@@ -15,16 +15,26 @@ namespace TopiaForge.ModManager
             {
                 // Check depth and node count before walking either the styles or the image references.
                 UiComposition.Validate(content);
+                var identity = UiIdentityAdmission.Check(content, theme);
+                if (!identity.Succeeded) return identity;
                 var styles = UiPresentationTheme.StylesValid(content, theme);
                 if (!styles.Succeeded) return styles;
                 if (content == null) return UiPresentationTheme.Allowed;
-                presentation = UiTreeProjection.Rewrite(content, node => node switch
+                var soundResult = UiPresentationTheme.Allowed;
+                presentation = UiTreeProjection.Rewrite(content, Project);
+                return !soundResult.Succeeded ? soundResult : presentation == null ? ImageMissing : UiPresentationTheme.Allowed;
+
+                UiNode? Project(UiNode candidate)
                 {
-                    UiImage image => NormalizeImage(image, scope),
-                    UiActionSlot { Image: not null } slot => NormalizeSlot(slot, scope),
-                    _ => node,
-                });
-                return presentation == null ? ImageMissing : UiPresentationTheme.Allowed;
+                    if (candidate is UiImage image) return NormalizeImage(image, scope);
+                    if (candidate is UiActionSlot { Image: not null } slot) return NormalizeSlot(slot, scope);
+                    if (candidate is not UiAnimatedSwitcher { Cue: { } cue } switcher) return candidate;
+                    soundResult = UiPresentationSounds.Resolve(scope, cue, out var pack, out _);
+                    if (!soundResult.Succeeded) return null;
+                    if (!cue.DescriptorDigest.IsEmpty) return candidate;
+                    var exact = new UiSoundRef(cue.PackId, cue.SoundId, pack!.Digest.Span);
+                    return new UiAnimatedSwitcher(switcher.Id!, switcher.Child, switcher.Key, switcher.Enter, switcher.Exit, exact);
+                }
             }
             catch (ArgumentException error)
             {
@@ -63,6 +73,8 @@ namespace TopiaForge.ModManager
         private static bool Admits(UiNode? node, AdmittedUiCatalogue catalogue)
         {
             if (node == null) return true;
+            if (node is UiAnimatedSwitcher { Cue: { } cue } && !UiPresentationSounds.Resolve(catalogue, cue, out _).Succeeded)
+                return false;
             if (node is UiImage image) return AdmitsImage(image, catalogue);
             if (node is UiActionSlot { Image: not null } slot)
                 return AdmitsImage(UiImageProjection.ForActionSlot(slot, remote: true), catalogue);

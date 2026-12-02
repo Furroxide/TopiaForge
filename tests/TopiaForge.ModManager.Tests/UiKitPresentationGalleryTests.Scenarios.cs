@@ -236,6 +236,7 @@ namespace TopiaForge.ModManager.Tests
             {
                 Require(ui.ApplyAccessibility(preferences));
                 if (theme == null) return;
+                GalleryDecorationAssets.Install(ui);
                 Require(ui.AddThemeFixture(definition));
                 Require(ui.Themes.UseTheme(theme));
                 ui.CompletePendingThemeRegistrations();

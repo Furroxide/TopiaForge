@@ -8,7 +8,7 @@ namespace TopiaForge.Mods.Testing
 {
     /// <summary>A world view fake using the runtime's lease derivation and lifetime rules.</summary>
     [RequiresTopiaForge("0.2.0")]
-    public sealed class FakeWorldView : IWorldView, IDisposable
+    public sealed partial class FakeWorldView : IWorldView, IDisposable
     {
         private readonly Renderer renderer;
         private readonly WorldViewLeases leases;
@@ -23,6 +23,7 @@ namespace TopiaForge.Mods.Testing
                 throw new ArgumentException("Supply at most 256 valid preset keys.", nameof(presets));
             renderer = new Renderer(keys, originalEnvironment ?? throw new ArgumentNullException(nameof(originalEnvironment)));
             leases = new WorldViewLeases(renderer, () => "local");
+            ConfigureEffects();
             controls = leases.Bind(lifetime, () => ModErrorCode.None, () => { });
         }
         /// <summary>Creates controls for one player with the supplied scope and authority.</summary>
@@ -31,6 +32,7 @@ namespace TopiaForge.Mods.Testing
         {
             if (!player.IsValid) throw new ArgumentException("A player is required.", nameof(player));
             if (scope == null) throw new ArgumentNullException(nameof(scope));
+            if (IsAvailable) EffectViewerFor(player.Value!);
             return leases.Bind(scope, () => authoritative ? ModErrorCode.None : ModErrorCode.NotAuthoritative, () => { }, player.Value);
         }
         /// <summary>Gets one player's derived environment, including shared leases.</summary>
@@ -42,7 +44,11 @@ namespace TopiaForge.Mods.Testing
         /// <summary>Gets one player's union of hidden entities.</summary>
         [RequiresTopiaForge("0.2.0")]
         public IReadOnlyList<IEntity> GetHiddenEntities(ParticipantId player) => leases.HiddenFor(player.Value);
-        internal void RemovePlayer(ParticipantId player) => leases.RemovePlayer(player.Value);
+        internal void RemovePlayer(ParticipantId player)
+        {
+            leases.RemovePlayer(player.Value);
+            if (effectViewers.TryGetValue(player.Value!, out var viewer)) viewer.Reset();
+        }
         /// <summary>Gets the effective environment, or the world's original when no environment lease remains.</summary>
         [RequiresTopiaForge("0.2.0")]
         public string EffectiveEnvironment => renderer.Environment;
@@ -81,8 +87,12 @@ namespace TopiaForge.Mods.Testing
         public OperationResult<IViewLease> Hide(IEntity entity) => controls.Hide(entity);
         /// <summary>Ends the world, restoring every view and invalidating every lease.</summary>
         [RequiresTopiaForge("0.2.0")]
-        public void Dispose() { try { renderer.Dispose(); } finally { lifetime.Dispose(); } }
-        private sealed class Scoped : IWorldView
+        public void Dispose()
+        {
+            try { renderer.Dispose(); }
+            finally { try { DisconnectEffectViewers(); } finally { lifetime.Dispose(); } }
+        }
+        private sealed partial class Scoped : IWorldView, IInternalViewEffectAdmission
         {
             private readonly FakeWorldView owner;
             private readonly FakeModLifetime lifetime;
@@ -96,20 +106,36 @@ namespace TopiaForge.Mods.Testing
             public OperationResult<IViewLease> Environment(string preset) => shadow ? Shadow() : controls.Environment(preset);
             public OperationResult<IViewLease> Fog(VisionFog fog) => shadow ? Shadow() : controls.Fog(fog);
             public OperationResult<IViewLease> Hide(IEntity entity) => shadow ? Shadow() : controls.Hide(entity);
-            private OperationResult<IViewLease> Shadow() => lifetime.IsStopping || !owner.IsAvailable
+            private OperationResult<IViewLease> Shadow(bool flash = false) => lifetime.IsStopping || !owner.IsAvailable
                 ? OperationResult<IViewLease>.Failure(ModErrorCode.Cancelled, "The view's scope or world is stopping.")
-                : OperationResult<IViewLease>.Success(new ShadowLease(lifetime, owner.renderer));
+                : OperationResult<IViewLease>.Success(new ShadowLease(lifetime, owner.renderer, flash ? owner : null));
         }
         private sealed class ShadowLease : IViewLease
         {
             private readonly Renderer renderer;
+            private readonly FakeWorldView? flashClock;
+            private readonly long issuedAt;
             private IDisposable? tracking;
             private bool disposed;
-            internal ShadowLease(FakeModLifetime lifetime, Renderer renderer)
-            { this.renderer = renderer; tracking = lifetime.Track(this); renderer.Stopped += Dispose; }
+            internal ShadowLease(FakeModLifetime lifetime, Renderer renderer, FakeWorldView? flashClock)
+            {
+                this.renderer = renderer; this.flashClock = flashClock;
+                issuedAt = flashClock?.effectTime ?? 0L;
+                tracking = lifetime.Track(this);
+                if (disposed) { tracking.Dispose(); tracking = null; return; }
+                renderer.Stopped += Dispose;
+                if (flashClock != null) flashClock.EffectTimeAdvanced += Expire;
+            }
             public bool IsActive => !disposed && renderer.IsAlive;
             public void Dispose()
-            { if (disposed) return; disposed = true; renderer.Stopped -= Dispose; var hold = tracking; tracking = null; hold?.Dispose(); }
+            {
+                if (disposed) return;
+                disposed = true;
+                if (flashClock != null) flashClock.EffectTimeAdvanced -= Expire;
+                renderer.Stopped -= Dispose;
+                var hold = tracking; tracking = null; hold?.Dispose();
+            }
+            private void Expire(long at) { if (at - issuedAt >= UiScreenEffects.LogicalFlashMicros) Dispose(); }
         }
 
         private sealed class Renderer : IInternalWorldViewRenderer

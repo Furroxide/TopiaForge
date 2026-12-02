@@ -178,7 +178,7 @@ namespace TopiaForge.RobotKit
             private static bool IsScopeCurrent(IModLifetime lifetime, IInternalNativeEntityReadScope? readScope) =>
                 !lifetime.IsStopping && (readScope == null || readScope.IsCurrent(lifetime));
 
-            private sealed class OwnerRobotAgent : IRobotAgent, IInternalOwnedNativeEntity, IInternalSpeechAgent
+            private sealed class OwnerRobotAgent : IRobotAgent, IInternalOwnedNativeEntity, IInternalSpeechAgent, IInternalCaptionSpeechAgent
             {
                 private readonly RobotAgentService service;
                 private readonly IRobotAgent agent;
@@ -202,6 +202,26 @@ namespace TopiaForge.RobotKit
                     var refusal = ScopeRefusal();
                     return refusal != null ? Task.FromResult(refusal) : agent.SayAsync(text, token);
                 }
+                public OperationResult<bool> SetCaptionSpeaker(UiSpeaker? speaker) => ScopeRefusal() ??
+                    (agent as IInternalCaptionSpeechAgent)?.SetCaptionSpeaker(speaker) ??
+                    (replication as IInternalEntityCaptionSpeech)?.SetCaptionSpeaker(agent, RobotReplicationWire.Kind, speaker) ??
+                    OperationResult<bool>.Failure(ModErrorCode.Unavailable, "Robot caption metadata is unavailable.");
+
+                public IDisposable? BeginThinkingCaption()
+                {
+                    if (ScopeRefusal() != null) return null;
+                    return agent is IInternalCaptionSpeechAgent captions ? captions.BeginThinkingCaption()
+                        : (replication as IInternalEntityCaptionSpeech)?.BeginThinkingCaption(agent, RobotReplicationWire.Kind);
+                }
+
+                public Task<OperationResult<bool>> SayWithCaptionTagsAsync(string text, IReadOnlyList<string> tags, CancellationToken token)
+                {
+                    if (ScopeRefusal() is { } refusal) return Task.FromResult(refusal);
+                    return (agent as IInternalCaptionSpeechAgent)?.SayWithCaptionTagsAsync(text, tags, token) ??
+                        (replication as IInternalEntityCaptionSpeech)?.SayWithCaptionTagsAsync(agent, RobotReplicationWire.Kind, text, tags, token) ??
+                        Task.FromResult(OperationResult<bool>.Failure(ModErrorCode.Unavailable, "Robot caption metadata is unavailable."));
+                }
+
                 public string Id => agent.Id;
                 public IInternalNativeEntityReadScope? NativeReadScope { get; }
                 public object? NativeObject => IsAlive ? (agent as IInternalNativeObjectEntity)?.NativeObject : null;

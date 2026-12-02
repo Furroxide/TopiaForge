@@ -1,5 +1,6 @@
 using TopiaForge.Mods;
 using TopiaForge.Mods.UnityUi;
+using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
@@ -32,7 +33,17 @@ namespace TopiaForge.ModManager
                 lifetime,
                 logger,
                 ReleaseSurface);
-            surface.AttachDock(hudPlacement, hudPlacement.Add(host, panel.Rect, corner, column.PanelHeight), title, request.Title);
+            var dockRect = panel.Rect;
+            if (request.ExplicitTransition is { } transitions)
+            {
+                var aperture = layer.CreateChild("HUD motion aperture");
+                aperture.Rect.sizeDelta = new Vector2(column.PanelWidth, column.PanelHeight);
+                panel.Rect.SetParent(aperture.Rect, false);
+                TopiaForgeAnchors.Stretch(panel.Rect);
+                dockRect = aperture.Rect;
+                surface.AttachHudMotion(TopiaForgeSurfaceMotion.Install(layer, aperture, panel, transitions));
+            }
+            surface.AttachDock(hudPlacement, hudPlacement.Add(host, dockRect, corner, column.PanelHeight), title, request.Title);
             surface.SetHudNoticeSource(packageName, request.HudAnchor, request.HudVisibility);
             return surface;
         }

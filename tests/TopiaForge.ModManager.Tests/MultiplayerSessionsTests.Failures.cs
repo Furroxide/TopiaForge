@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TopiaForge.ModManager.Sessions;
+using TopiaForge.Mods;
 using TopiaForge.Mods.Internal;
 using static TopiaForge.ModManager.Tests.SessionAssert;
 
@@ -75,6 +76,7 @@ namespace TopiaForge.ModManager.Tests
                 var steps = rig.Presenter.Connecting.Steps;
                 That(rig.Presenter.Connecting.HasFailed && steps.Failed == (int)stop && steps.SkippedMask == skipped,
                     failure + "/" + code + " after " + reached + " stops at " + stop + " with " + skipped + " skipped (" + steps.Failed + ", " + steps.SkippedMask + ")");
+                var content = new ConnectingStepProgress().Read(rig.Presenter.Connecting);
                 var replay = new TopiaForge.Mods.UnityUi.TopiaForgePhaseStepperState(ConnectingSteps.Count);
                 ConnectingStepReplay.Apply(steps, new StateOperations(replay));
                 That(replay.FailedIndex == (int)stop, "the stepper shows the failure at " + stop);
@@ -85,6 +87,15 @@ namespace TopiaForge.ModManager.Tests
                         : step < (int)stop ? TopiaForge.Mods.UnityUi.TopiaForgeStepStatus.Done
                         : TopiaForge.Mods.UnityUi.TopiaForgeStepStatus.Pending;
                     That(replay.StatusOf(step) == expected, failure + ": step " + step + " shows " + expected + " (" + replay.StatusOf(step) + ")");
+                    var expectedStep = expected switch
+                    {
+                        TopiaForge.Mods.UnityUi.TopiaForgeStepStatus.Failed => UiStepStatus.Failed,
+                        TopiaForge.Mods.UnityUi.TopiaForgeStepStatus.Skipped => UiStepStatus.Skipped,
+                        TopiaForge.Mods.UnityUi.TopiaForgeStepStatus.Done => UiStepStatus.Done,
+                        _ => UiStepStatus.Pending,
+                    };
+                    That(content.Steps[step].Status == expectedStep,
+                        "The connection Steps show the live failure and skipped stages: " + failure + ", step " + step);
                 }
             }
         }

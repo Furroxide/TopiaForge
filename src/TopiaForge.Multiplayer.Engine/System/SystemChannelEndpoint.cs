@@ -121,7 +121,7 @@ namespace TopiaForge.Multiplayer.Engine
         /// Takes one message that arrived on <paramref name="stream"/>, or drops and counts it when the channel is closed or
         /// refuses the sender. Either way a dropped message leaves the stream, so the sender's window opens again.
         /// </summary>
-        internal void Deliver(ParticipantId sender, byte[] payload, SystemStream stream)
+        internal void Deliver(ParticipantId sender, byte[] payload, SystemStream stream, MultiplayerSessionSnapshot? arrivalRoster = null)
         {
             if (!open || (Admit != null && !Admit(sender)))
             {
@@ -130,7 +130,7 @@ namespace TopiaForge.Multiplayer.Engine
                 return;
             }
 
-            inbox.Enqueue(new Pending(new InternalSystemMessage(sender, payload), stream));
+            inbox.Enqueue(new Pending(new InternalSystemMessage(sender, payload, arrivalRoster), stream));
             received++;
         }
 

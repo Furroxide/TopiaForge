@@ -10,7 +10,7 @@ namespace TopiaForge.ModManager.Core
         {
             const string path = "$.uiReceipt";
             var root = UiThemeJson.Read(bytes, path, MaxBytes, maximumItems: 512);
-            root.Allow("schema", "bundleSha256", "editorVersion", "textures", "sprites", "fonts");
+            root.Allow("schema", "bundleSha256", "editorVersion", "textures", "sprites", "fonts", "sounds");
             root.RequiredInteger("schema", 1, 1);
             var expected = Sha256(root, "bundleSha256");
             if (!string.Equals(expected, bundleSha256, StringComparison.Ordinal))
@@ -26,7 +26,12 @@ namespace TopiaForge.ModManager.Core
                     throw UiThemeDataException.Invalid(path, "An asset cannot be both a Sprite and a font.");
             }
 
-            return new UiBundleReceipt(Array.AsReadOnly(textures), sprites, fonts);
+            var sounds = ReadSounds(root, out var decodedSoundBytes);
+            foreach (var sound in sounds.Keys)
+                if (sprites.ContainsKey(sound) || fonts.ContainsKey(sound))
+                    throw UiThemeDataException.Invalid(path, "An AudioClip cannot also be a Sprite or a font.");
+
+            return new UiBundleReceipt(Array.AsReadOnly(textures), sprites, fonts, sounds, decodedSoundBytes);
         }
 
         private static UiBundleTexture[] ReadTextures(UiThemeJsonObject root)
@@ -61,13 +66,14 @@ namespace TopiaForge.ModManager.Core
             for (var index = 0; index < records.Count; index++)
             {
                 var item = UiThemeJsonObject.From(records[index], UiThemeData.Entry(root.At("sprites"), index));
-                item.Allow("assetName", "width", "height", "texture", "sourceSha256", "license", "licenseSha256");
+                item.Allow("assetName", "width", "height", "texture", "sourceSha256", "license", "licenseSha256", "slice");
                 var assetName = ReadText(item, "assetName", 256);
                 var texture = item.RequiredInteger("texture", 0, textures.Length - 1);
                 var width = item.RequiredInteger("width", 1, Math.Min(2048, textures[texture].Width));
                 var height = item.RequiredInteger("height", 1, Math.Min(2048, textures[texture].Height));
                 var notice = ReadProvenance(item);
-                if (!sprites.TryAdd(assetName, new UiBundleSprite(width, height, texture, notice)))
+                var slice = UiThemeSlice.Read(item, width, height);
+                if (!sprites.TryAdd(assetName, new UiBundleSprite(width, height, texture, notice, slice)))
                     throw UiThemeDataException.Invalid(item.At("assetName"), "Sprite entry is already recorded.");
             }
             return sprites;
@@ -106,6 +112,31 @@ namespace TopiaForge.ModManager.Core
                     throw UiThemeDataException.Invalid(item.At("assetName"), "Font entry is already recorded.");
             }
             return fonts;
+        }
+
+        private static Dictionary<string, UiBundleSound> ReadSounds(UiThemeJsonObject root, out long decodedBytes)
+        {
+            var records = root.Array("sounds", 512);
+            var sounds = new Dictionary<string, UiBundleSound>(StringComparer.Ordinal);
+            decodedBytes = 0;
+            for (var index = 0; index < records.Count; index++)
+            {
+                var item = UiThemeJsonObject.From(records[index], UiThemeData.Entry(root.At("sounds"), index));
+                item.Allow("assetName", "sampleCount", "channels", "sampleRate", "decodedBytes",
+                    "sourceSha256", "license", "licenseSha256");
+                var name = ReadText(item, "assetName", 256);
+                var sampleCount = item.RequiredInteger("sampleCount", 1, UiSoundClipInfo.MaximumSampleRate * UiSoundClipInfo.MaximumSeconds);
+                var channels = item.RequiredInteger("channels", 1, 2);
+                var sampleRate = item.RequiredInteger("sampleRate", UiSoundClipInfo.MinimumSampleRate, UiSoundClipInfo.MaximumSampleRate);
+                var asserted = item.RequiredInteger("decodedBytes", 1, UiSoundClipInfo.MaximumClipBytes);
+                if (!UiSoundClipInfo.TryCreate(sampleCount, channels, sampleRate, out var clip) || clip.DecodedBytes != asserted)
+                    throw UiThemeDataException.Invalid(item.Path, "AudioClip duration or decoded size is outside the limit or inconsistent with the receipt.");
+                var notice = ReadProvenance(item);
+                if (!sounds.TryAdd(name, new UiBundleSound(clip, notice)))
+                    throw UiThemeDataException.Invalid(item.At("assetName"), "AudioClip entry is already recorded.");
+                decodedBytes += clip.DecodedBytes;
+            }
+            return sounds;
         }
 
         private static string ReadProvenance(UiThemeJsonObject item)

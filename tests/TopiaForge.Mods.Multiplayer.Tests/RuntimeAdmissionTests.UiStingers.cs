@@ -20,6 +20,7 @@ internal static partial class RuntimeAdmissionTests
         StingerRetirementRetriesOnlyItsOwnStream();
         StingerReservationsUseTheLongerExit();
         FullReceivedQueuesEmitBoundedDiagnostics();
+        RunK4MotionWire();
         Console.WriteLine("K2 stinger delivery passed for negotiated routes, scope quotas, target incarnation, authentication and one-shot retirement.");
     }
 

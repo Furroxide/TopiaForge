@@ -22,9 +22,14 @@ namespace TopiaForge.ModManager.Tests
     {
         private static void TheOverlayKeepsLongStepsReadable(string root)
         {
-            var open = OverlayMethod(root, "Open").ToString();
-            That(open.Contains("scroll.Content.VerticalPhaseStepper(ToArray(screen.StepLabels))", StringComparison.Ordinal),
-                "seven full step names and progress details use full-width rows, not narrow columns");
+            var open = OverlayMethod(root, "Open", loader: true).ToString();
+            var bind = OverlayMethod(root, "Bind", loader: true).ToString();
+            That(open.Contains("new ConnectingOverlaySteps(scroll.Content)", StringComparison.Ordinal) &&
+                bind.Contains("stepper!.Bind(screen, opened.TrustedScrollContentWidth, opened.ResolvedTheme)", StringComparison.Ordinal),
+                "the trusted connection overlay binds actual Steps to the live presenter and panel width");
+            That(OverlayMethod(root, "Open").ToString().Contains(
+                "scroll.Content.VerticalPhaseStepper(ToArray(screen.StepLabels))", StringComparison.Ordinal),
+                "the ordinary Gallery preview keeps its public phase stepper");
             That(open.Contains("scroll.FixedHeight(PreferredScrollHeight)", StringComparison.Ordinal)
                 && open.Contains("body = scroll.Content.Column", StringComparison.Ordinal)
                 && open.Contains("actions = opened.Content.Row", StringComparison.Ordinal)
@@ -33,6 +38,7 @@ namespace TopiaForge.ModManager.Tests
             That(open.Contains("host.TrustOverlay(screen.Title, 680f)", StringComparison.Ordinal)
                 && open.Contains("opened.TitleLabel.PlainText()", StringComparison.Ordinal),
                 "the connecting presentation uses the loader's protected Paper overlay and literal title");
+            UiStepsNativeTests.RunConnectionConsumer(root);
         }
 
         /// <summary>
@@ -54,13 +60,14 @@ namespace TopiaForge.ModManager.Tests
 
             static float Line(int size) => size * 1.5f;
             const float Gap = (float)TopiaForgeGap.Sm;
+            var preview = Read(overlay, @"#else\s+internal const float PreferredScrollHeight = ([0-9.]+)f;");
             var preferred = Read(overlay, @"const float PreferredScrollHeight = ([0-9.]+)f;");
             var rows = ConnectingSteps.Count * Read(rail, @"RowHeight = ([0-9.]+)f;") + (ConnectingSteps.Count - 1) * Read(rail, @"RowSpacing = ([0-9.]+)f;");
             var failure = Line(TopiaForgeTokens.HeadingSize) + Gap + 2 * Line(TopiaForgeTokens.BodySize);
             var password = TopiaForgeTokens.ControlHeight + (float)TopiaForgeGap.Xs + Line(TopiaForgeTokens.CaptionSize);
             var needed = rows + Gap + Line(TopiaForgeTokens.BodySize) + Gap + Math.Max(failure, password);
-            That(preferred >= needed,
-                "the full-height body shows the rail, status line and failure advice or password field (" + needed + " of " + preferred + ")");
+            That(preview >= needed,
+                "the full-height preview shows the rail, status line and failure advice or password field (" + needed + " of " + preview + ")");
 
             var largest = Read(profile, @"ClampFinite\(uiScale, [0-9.]+f, ([0-9.]+)f");
             var chrome = 2 * (float)TopiaForgeGap.Xl + Line(TopiaForgeTokens.TitleSize) +
@@ -157,10 +164,12 @@ namespace TopiaForge.ModManager.Tests
         }
 
         /// <summary>The connecting overlay's one method named <paramref name="name"/>, parsed from its source.</summary>
-        private static MethodDeclarationSyntax OverlayMethod(string root, string name)
+        private static MethodDeclarationSyntax OverlayMethod(string root, string name, bool loader = false)
         {
             var path = Path.Combine(root, "src", "TopiaForge.ModManager", "Overlay", "Multiplayer", "ConnectingOverlay.cs");
-            var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path), CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview));
+            var options = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
+            if (loader) options = options.WithPreprocessorSymbols("TOPIAFORGE_LOADER_TRUST_DIALOGS");
+            var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path), options);
             var error = tree.GetDiagnostics().FirstOrDefault(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
             That(error == null, "the connecting overlay's source reads as C# (" + error + ")");
             var methods = tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()

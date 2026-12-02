@@ -64,7 +64,8 @@ namespace TopiaForge.ModManager
         }
 
         internal OperationResult<bool> Show(UiStingerRequest request, UiThemeDescriptor? declared, UiThemeScope? local,
-            UiThemeAcquisitions? remote, bool allowMissingStyle, out bool acceptedNew, Action<TopiaForgeStinger, double>? capture = null,
+            UiThemeAcquisitions? remote, bool allowMissingStyle, out bool acceptedNew,
+            Action<TopiaForgeStinger, double>? capture = null, Action? playCue = null,
             UiStingerFontFit fontFit = UiStingerFontFit.BothMeasured)
         {
             acceptedNew = false;
@@ -85,11 +86,11 @@ namespace TopiaForge.ModManager
             {
                 demand = LeaseTheme(declared, local, remote);
                 view = Stage(EnsureLayer(), request, declared, demand, fontFit);
-                var presentation = new Presentation(view, demand, capture);
-                if (decision == UiStingerQueueResult.Started) view.Show();
+                var presentation = new Presentation(view, demand, capture, playCue);
+                var painted = decision == UiStingerQueueResult.Started && view.Show();
                 queue.EnqueueRetained(request, presentation, Time.unscaledTimeAsDouble);
                 acceptedNew = true;
-                if (decision == UiStingerQueueResult.Started) ObserveShown(presentation);
+                if (painted) ObserveShown(presentation);
                 return Success;
             }
             catch (Exception error)
@@ -138,7 +139,12 @@ namespace TopiaForge.ModManager
             try
             {
                 active.Presentation.View.RefreshViewport();
-                if (exiting || !queue.IsExpired(Time.unscaledTimeAsDouble)) return;
+                if (exiting) return;
+                if (!queue.IsExpired(Time.unscaledTimeAsDouble))
+                {
+                    if (active.Presentation.View.BeginVisiblePaint()) ObserveShown(active.Presentation);
+                    return;
+                }
                 exiting = true;
                 active.Presentation.View.Exit(completeExit);
             }
@@ -179,6 +185,7 @@ namespace TopiaForge.ModManager
 
         private void CompleteExit()
         {
+            if (IsDisposed) return;
             exiting = false;
             if (!queue.Advance(Time.unscaledTimeAsDouble, out var expired)) return;
             Release(expired!.Value.Presentation);
@@ -186,8 +193,7 @@ namespace TopiaForge.ModManager
             {
                 if (queue.Active is { } next)
                 {
-                    next.Presentation.View.Show();
-                    ObserveShown(next.Presentation);
+                    if (next.Presentation.View.Show()) ObserveShown(next.Presentation);
                 }
                 else ReleaseLayer();
             }
@@ -196,8 +202,14 @@ namespace TopiaForge.ModManager
 
         private void ObserveShown(Presentation presentation)
         {
+            try { presentation.PlayCue?.Invoke(); }
+            catch (Exception error)
+            {
+                try { logger.Warn("The UI stinger could not play its cue (" + error.GetType().Name + ")."); }
+                catch { }
+            }
             if (presentation.Capture == null) return;
-            try { presentation.Capture(presentation.View, queue.ShownAt); }
+            try { presentation.Capture(presentation.View, Time.unscaledTimeAsDouble); }
             catch (Exception error)
             {
                 try { logger.Warn("Gallery stinger capture could not attach (" + error.GetType().Name + ")."); }
@@ -223,6 +235,7 @@ namespace TopiaForge.ModManager
         {
             try
             {
+                presentation.View.CancelMotion();
                 if (presentation.View.Go != null) presentation.View.SetShown(false);
                 presentation.View.Destroy();
             }
@@ -251,11 +264,18 @@ namespace TopiaForge.ModManager
 
         private readonly struct Presentation
         {
-            internal Presentation(TopiaForgeStinger view, UiThemeDemand? theme, Action<TopiaForgeStinger, double>? capture = null)
-            { View = view; Theme = theme; Capture = capture; }
+            internal Presentation(TopiaForgeStinger view, UiThemeDemand? theme,
+                Action<TopiaForgeStinger, double>? capture = null, Action? playCue = null)
+            {
+                View = view;
+                Theme = theme;
+                Capture = capture;
+                PlayCue = playCue;
+            }
             internal TopiaForgeStinger View { get; }
             internal UiThemeDemand? Theme { get; }
             internal Action<TopiaForgeStinger, double>? Capture { get; }
+            internal Action? PlayCue { get; }
         }
     }
 

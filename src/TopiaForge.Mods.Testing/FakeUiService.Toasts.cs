@@ -54,7 +54,7 @@ namespace TopiaForge.Mods.Testing
             lastToastFrame = frame;
             lastToastTime = now;
             var exit = MotionSeconds(UiThemePackParser.Default.Motion.BaseMs);
-            var bottom = frame.Bottom;
+            var bottom = StackSoundCaptions(frame);
             var room = frame.Width > 0f;
             for (var index = 0; index < shownToasts!.Count;)
             {
@@ -100,8 +100,9 @@ namespace TopiaForge.Mods.Testing
             gameThread.AssertCurrent();
             toastViewport = viewport;
             var draws = new List<UiCapturedNode>();
-            if (shownToasts == null) return new UiTreeCapture(draws, Accessibility.HighContrast);
             var frame = ToastViewport();
+            var bottom = StackSoundCaptions(frame, draws);
+            if (shownToasts == null) return new UiTreeCapture(draws, Accessibility.HighContrast);
             AdvanceToasts(ClockTime, frame);
 
             var theme = UiThemePackParser.Default;
@@ -109,7 +110,6 @@ namespace TopiaForge.Mods.Testing
             var scale = frame.Scale;
             var readableScale = frame.ReadableScale;
             var screen = new UiCaptureRect(0, 0, viewport.Width, viewport.Height);
-            var bottom = frame.Bottom;
 
             for (var index = 0; index < shownToasts.Count; index++)
             {
@@ -163,10 +163,10 @@ namespace TopiaForge.Mods.Testing
             var bottom = viewport.Height - margin;
             var safe = UiHudViewport.SafeArea(new UiLayoutRect(0d, 0d, viewport.Width, viewport.Height), scale);
             var used = 0d;
-            foreach (var surface in surfaces)
+            foreach (var surface in hudDockSurfaces)
             {
                 var request = surface.Request;
-                if (request.Kind != UiSurfaceKind.Hud || request.HudAnchor != UiHudAnchor.BottomRight || !surface.IsVisible) continue;
+                if (request.HudAnchor != UiHudAnchor.BottomRight || !surface.HoldsHudDock) continue;
                 var height = request.Height * scale;
                 var bounds = UiHudViewport.Fit(safe, safe.Right, safe.Bottom - used, 1d, 1d,
                     new UiLayoutExtent(request.Width * scale, height));

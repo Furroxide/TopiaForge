@@ -20,13 +20,22 @@ namespace TopiaForge.ModManager.Sessions
     internal sealed class ConnectingOverlay
     {
         /// <summary>The body height on roomy screens. The kit caps it to keep the title and actions visible.</summary>
+#if TOPIAFORGE_LOADER_TRUST_DIALOGS
+        internal const float PreferredScrollHeight = 680f;
+#else
         internal const float PreferredScrollHeight = 456f;
+#endif
 
         private readonly UiHost host;
         private readonly IConnectingScreen screen;
-        private readonly StepperOperations operations = new StepperOperations();
         private ConnectingPanel? overlay;
+#if TOPIAFORGE_LOADER_TRUST_DIALOGS
+        private ConnectingOverlaySteps? stepper;
+#else
+        private readonly StepperOperations operations = new StepperOperations();
         private TopiaForgePhaseStepper? stepper;
+        private int appliedVersion = -1;
+#endif
         private TopiaForgeLabel? title;
         private TopiaForgeLabel? status;
         private TopiaForgeContainer? body;
@@ -44,7 +53,6 @@ namespace TopiaForge.ModManager.Sessions
         private TopiaForgeButton? trust;
         private TopiaForgeButton? defaultAction;
         private IReadOnlyList<string>? shownLines;
-        private int appliedVersion = -1;
         private int shownShape = -1;
 
         internal ConnectingOverlay(UiHost host, IConnectingScreen screen)
@@ -86,6 +94,7 @@ namespace TopiaForge.ModManager.Sessions
             if (open == null) return;
 #if TOPIAFORGE_LOADER_TRUST_DIALOGS
             if (!open.IsRetired) password?.SetText(string.Empty);
+            stepper = null;
             open.Retire(static () => { });
 #else
             password?.SetText(string.Empty);
@@ -108,9 +117,13 @@ namespace TopiaForge.ModManager.Sessions
             overlay = opened;
             var scroll = opened.Content.Scroll(TopiaForgeGap.Sm);
             scroll.FixedHeight(PreferredScrollHeight);
+#if TOPIAFORGE_LOADER_TRUST_DIALOGS
+            stepper = new ConnectingOverlaySteps(scroll.Content);
+#else
             stepper = scroll.Content.VerticalPhaseStepper(ToArray(screen.StepLabels));
             operations.Stepper = stepper;
             appliedVersion = -1;
+#endif
             status = scroll.Content.Label(string.Empty, TopiaForgeTextStyle.Body).PlainText();
             body = scroll.Content.Column(TopiaForgeGap.Sm);
             actions = opened.Content.Row(TopiaForgeGap.Sm);
@@ -192,6 +205,10 @@ namespace TopiaForge.ModManager.Sessions
         {
             title!.SetText(screen.Title);
             status!.SetText(screen.StatusText);
+#if TOPIAFORGE_LOADER_TRUST_DIALOGS
+            var opened = overlay!;
+            stepper!.Bind(screen, opened.TrustedScrollContentWidth, opened.ResolvedTheme);
+#else
             var steps = screen.Steps;
             if (steps.Version != appliedVersion)
             {
@@ -200,6 +217,7 @@ namespace TopiaForge.ModManager.Sessions
             }
 
             for (var step = 0; step < ConnectingSteps.Count; step++) stepper!.SetDetail(step, screen.DetailOf(step));
+#endif
             passwordError?.SetText(screen.PasswordError);
 
             // A RETRY that fails at once replaces one failure with another before the layout changes: the heading and the
@@ -231,6 +249,7 @@ namespace TopiaForge.ModManager.Sessions
             screen.SubmitPassword(typed);
         }
 
+#if !TOPIAFORGE_LOADER_TRUST_DIALOGS
         private static string[] ToArray(IReadOnlyList<string> labels)
         {
             var array = new string[labels.Count];
@@ -253,5 +272,6 @@ namespace TopiaForge.ModManager.Sessions
 
             public bool Complete() => Stepper != null && Stepper.Complete();
         }
+#endif
     }
 }

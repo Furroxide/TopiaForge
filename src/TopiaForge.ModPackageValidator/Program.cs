@@ -51,8 +51,8 @@ internal static class Program
             if (uiOnly || prepareUi)
             {
                 var uiErrors = prepareUi
-                    ? UiThemePackage.Prepare(packageRoot, manifest)
-                    : ManifestContentValidator.ValidateUiThemes(packageRoot, manifest);
+                    ? UiThemePackage.Prepare(packageRoot, manifest, Console.WriteLine)
+                    : ManifestContentValidator.ValidateUiThemes(packageRoot, manifest, Console.WriteLine);
                 foreach (var error in uiErrors)
                     Console.Error.WriteLine(ErrorCode + ": " + error);
                 return uiErrors.Count == 0 ? 0 : 1;

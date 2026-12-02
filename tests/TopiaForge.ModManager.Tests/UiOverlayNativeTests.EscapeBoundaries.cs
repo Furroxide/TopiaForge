@@ -66,7 +66,6 @@ namespace TopiaForge.ModManager.Tests
                 {
                     public bool Visible => Go.activeSelf;
                     public TopiaForgeResolvedTheme Theme => ResolvedTheme;
-                    public TopiaForgeContainer CreateChild(string name) => Stack(name);
                     public TopiaForgeContainer Row(TopiaForgeGap gap = TopiaForgeGap.None) => Stack("Row");
                     public TopiaForgeImage Image(string name) => new(Host, Scheme, CreateChildGameObject(name));
                     public TopiaForgeButton Button(string label, Action pressed, TopiaForgeButtonStyle style) =>

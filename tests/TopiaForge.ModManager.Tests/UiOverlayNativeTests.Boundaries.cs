@@ -31,14 +31,34 @@ namespace TopiaForge.ModManager.Tests
                 }
                 public class Transform : Component
                 {
-                    public Vector3 localScale;
+                    public Vector3 localScale = Vector3.one;
                     internal Transform? Parent;
                     internal readonly List<GameObject> Children = new List<GameObject>();
+                    public Transform? parent => Parent;
                     public bool IsChildOf(Transform candidate) => this == candidate || Parent?.IsChildOf(candidate) == true;
+                    public void SetParent(Transform target, bool worldPositionStays)
+                    {
+                        Parent?.Children.Remove(gameObject);
+                        Parent = target;
+                        target.Children.Add(gameObject);
+                    }
+                    public int GetSiblingIndex() => Parent?.Children.IndexOf(gameObject) ?? 0;
+                    public void SetSiblingIndex(int index)
+                    {
+                        if (Parent == null) return;
+                        Parent.Children.Remove(gameObject);
+                        Parent.Children.Insert(index, gameObject);
+                    }
+                    public void SetAsFirstSibling() => SetSiblingIndex(0);
+                    public bool TryGetComponent<T>(out T value) where T : Component
+                    {
+                        value = GetComponent<T>();
+                        return value != null;
+                    }
                 }
                 public sealed class RectTransform : Transform
                 {
-                    public Vector2 anchorMin, anchorMax, offsetMin, offsetMax, sizeDelta, anchoredPosition;
+                    public Vector2 anchorMin, anchorMax, offsetMin, offsetMax, sizeDelta, anchoredPosition, pivot;
                 }
                 public sealed partial class GameObject : Object
                 {
@@ -77,6 +97,20 @@ namespace TopiaForge.ModManager.Tests
                         for (GameObject? current = this; current != null; current = current.Rect.Parent?.gameObject)
                             if (current.GetComponent<T>() is { } component) return component;
                         return null;
+                    }
+                    public T? GetComponentInChildren<T>(bool includeInactive) where T : Component
+                    {
+                        if (!includeInactive && !activeInHierarchy) return null;
+                        if (GetComponent<T>() is { } component) return component;
+                        foreach (var child in Rect.Children)
+                            if (child.GetComponentInChildren<T>(includeInactive) is { } found) return found;
+                        return null;
+                    }
+                    public T[] GetComponentsInChildren<T>(bool includeInactive) where T : Component
+                    {
+                        var results = new List<T>();
+                        Collect(includeInactive, results);
+                        return results.ToArray();
                     }
                     public void GetComponentsInChildren<T>(bool includeInactive, List<T> results) where T : Component
                     {
@@ -130,7 +164,11 @@ namespace TopiaForge.ModManager.Tests
                 }
                 public enum RenderMode { ScreenSpaceOverlay }
                 public sealed partial class Canvas : Component { public RenderMode renderMode; public int sortingOrder; }
-                public sealed class CanvasGroup : Component { public float alpha = 1f; public bool interactable = true; }
+                public sealed class CanvasGroup : Component
+                {
+                    public float alpha = 1f;
+                    public bool interactable = true, blocksRaycasts = true, ignoreParentGroups;
+                }
                 public enum CursorLockMode { None, Locked }
                 public static class Cursor { public static CursorLockMode lockState; public static bool visible; }
                 public static partial class Time { public static float unscaledTime; public static double unscaledTimeAsDouble; }
@@ -156,7 +194,7 @@ namespace TopiaForge.ModManager.Tests
                     public RectTransform rectTransform => gameObject.Rect; public Sprite? sprite;
                 }
                 public sealed class GraphicRaycaster : MonoBehaviour { }
-                public sealed class RectMask2D : Component { }
+                public sealed class RectMask2D : MonoBehaviour { }
                 public sealed class LayoutElement : Component { public bool ignoreLayout; }
                 public sealed class ContentSizeFitter : Component
                 {
@@ -181,6 +219,7 @@ namespace TopiaForge.ModManager.Tests
 
             namespace UnityEngine.EventSystems
             {
+                public interface IEventSystemHandler { }
                 public sealed class EventSystem
                 {
                     public static EventSystem? current = new EventSystem();
@@ -203,12 +242,26 @@ namespace TopiaForge.ModManager.Tests
                             ? Fallback?.AdvanceFor(glyph, fallback) ?? fallback : Advance > 0f ? Advance : fallback;
                 }
                 [Flags] public enum FontStyles { UpperCase = 1 }
-                public sealed class TMP_TextInfo { public int lineCount; }
+                public readonly record struct TMP_CharacterInfo(int index);
+                public sealed class TMP_TextInfo
+                {
+                    public int lineCount, characterCount;
+                    public TMP_CharacterInfo[] characterInfo = Array.Empty<TMP_CharacterInfo>();
+                }
                 public enum TextOverflowModes { Ellipsis }
                 public sealed class TextMeshProUGUI : TMP_Text { public TextOverflowModes overflowMode; }
                 public partial class TMP_Text : Component
                 {
                     public string text = string.Empty;
+                    public int maxVisibleCharacters;
+                    public readonly TMP_TextInfo textInfo = new TMP_TextInfo();
+                    public void ForceMeshUpdate(bool ignoreActiveState)
+                    {
+                        textInfo.characterCount = text.Length;
+                        textInfo.characterInfo = new TMP_CharacterInfo[text.Length];
+                        for (var index = 0; index < text.Length; index++)
+                            textInfo.characterInfo[index] = new TMP_CharacterInfo(index);
+                    }
                     internal bool richText = true;
                     internal Color color;
                     public TMP_FontAsset? font = new TMP_FontAsset();
@@ -318,6 +371,7 @@ namespace TopiaForge.ModManager.Tests
                 {
                     public TopiaForgeContainer(UiHost host, TopiaForgeScheme scheme, GameObject go) : base(host, scheme, go) { }
                     public GameObject CreateChildGameObject(string name) => Go.Child(name);
+                    internal TopiaForgeContainer CreateChild(string name) => Stack(name);
                     public TopiaForgeContainer Stack(string name) => new TopiaForgeContainer(Host, Scheme, CreateChildGameObject(name));
                     public TopiaForgeLabel Label(string value, TopiaForgeTextStyle style)
                     {
@@ -367,8 +421,13 @@ namespace TopiaForge.ModManager.Tests
                 }
                 internal sealed class TopiaForgeModalColumn : Component
                 {
+                    internal readonly ModalPadding padding = new ModalPadding();
                     internal float MotionReserve;
                     internal void LimitScrollBody(RectTransform viewport, float motionReserve) => MotionReserve = motionReserve;
+                }
+                internal sealed class ModalPadding
+                {
+                    internal int horizontal => 48;
                 }
                 internal static class TopiaForgeAnchors
                 {

@@ -14,6 +14,7 @@ namespace TopiaForge.Zombies
             CancelSpawnSearch();
             CancelReturnToMenu();
             RestoreNativeHealth();
+            ClearIntegrityEffect();
             conversation.Close();
             hordeMotionSuspendedForConversation = false;
             ClearEnemies();
@@ -86,6 +87,7 @@ namespace TopiaForge.Zombies
             shop.Close();
             CancelSpawnSearch();
             phase = ZombiesPhase.GameOver;
+            ClearUplinkMarker();
             charging = false;
             foreach (var enemy in enemies)
             {

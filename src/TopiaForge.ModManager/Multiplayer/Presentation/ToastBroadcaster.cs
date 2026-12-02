@@ -66,7 +66,7 @@ namespace TopiaForge.ModManager
                 if (!peer.IsLocal && peer.IsConnected) _ = SendEvent(peer.Id, payload);
         }
 
-        internal OperationResult<bool> SendEvent(ParticipantId peer, ArraySegment<byte> payload)
+        internal OperationResult<bool> SendEvent(ParticipantId peer, ArraySegment<byte> payload, string? captionOwner = null)
         {
             var generation = players.Channel?.GetGeneration(peer) ?? 0;
             if (!Hosting || generation == 0) return PlayerDirectory.Unavailable<bool>();
@@ -75,11 +75,16 @@ namespace TopiaForge.ModManager
             if (delivery.Events.MicrosUntilAvailable(now) != 0 ||
                 delivery.EventBytes.MicrosUntilAvailable(now, payload.Count) != 0)
                 return OperationResult<bool>.Failure(ModErrorCode.RateLimited, "This player's presentation events are too frequent.");
+            var captions = captionOwner == null ? null : delivery.CaptionLimit(captionOwner, now);
+            if (captions != null && captions.MicrosUntilAvailable(now) != 0)
+                return OperationResult<bool>.Failure(ModErrorCode.RateLimited, "This package's captions for the player are too frequent.");
+
             var sent = players.Send(peer, payload);
             if (sent.Succeeded)
             {
                 delivery.Events.TryTake(now);
                 delivery.EventBytes.TryTake(now, payload.Count);
+                captions?.TryTake(now);
             }
             return sent;
         }

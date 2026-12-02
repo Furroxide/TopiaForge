@@ -110,11 +110,16 @@ namespace TopiaForge.ModManager.Core
         }
 
         /// <summary>Checks packaged UI definitions without inspecting the mod's managed assembly.</summary>
-        public static IReadOnlyList<string> ValidateUiThemes(string packageRoot, ModManifest manifest)
+        public static IReadOnlyList<string> ValidateUiThemes(string packageRoot, ModManifest manifest) =>
+            ValidateUiThemes(packageRoot, manifest, report: null);
+
+        internal static IReadOnlyList<string> ValidateUiThemes(string packageRoot, ModManifest manifest, Action<string>? report)
         {
             if (manifest.Ui == null) return Array.Empty<string>();
             var result = UiThemePackage.Read(packageRoot, manifest);
-            return result.Succeeded ? Array.Empty<string>() : new[] { result.ErrorMessage };
+            if (!result.TryGetValue(out var admitted)) return new[] { result.ErrorMessage };
+            if (report != null) admitted.ReportWeakIdentityPairs(report);
+            return Array.Empty<string>();
         }
 
         internal static bool TryResolveOrdinaryFile(

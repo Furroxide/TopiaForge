@@ -17,8 +17,8 @@ namespace TopiaForge.Mods.Testing
             {
                 if (surface.Id == surfaceId) return surface.Capture(viewport);
             }
-            PruneOverlayExits();
-            foreach (var surface in exitingOverlays)
+            PruneSurfaceExits();
+            foreach (var surface in exitingSurfaces)
                 if (surface.Id == surfaceId) return surface.Capture(viewport);
             throw new KeyNotFoundException("There is no live fake surface with that id.");
         }
@@ -41,7 +41,8 @@ namespace TopiaForge.Mods.Testing
             if (viewport == null) throw new ArgumentNullException(nameof(viewport));
             if (scrollOffset < 0 || float.IsNaN(scrollOffset) || float.IsInfinity(scrollOffset))
                 throw new ArgumentOutOfRangeException(nameof(scrollOffset));
-            if (!IsOverlayExiting) EnsureActive();
+            if (!IsSurfaceExiting) EnsureActive();
+            ObserveNodeMotion();
             return new FakeUiTreeCapture(owner, this, viewport, state, hudScheme).Capture(scrollOffset);
         }
 

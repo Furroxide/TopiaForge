@@ -52,7 +52,9 @@ namespace TopiaForge.ModManager.Tests
             RequireSource(hud, "var column = TopiaForgeHudColumn.For(request.Width, request.Height);", "The HUD must be laid out by the column math.");
             RequireSource(hud, ".Size(column.PanelWidth, column.PanelHeight);", "The HUD panel must take the size the column math gives it.");
             RequireSource(hud, ".Column(TopiaForgeGap.Sm, TopiaForgeGap.Md).Stretch();", "The HUD's text column must fill its panel.");
-            RequireSource(hud, "hudPlacement.Add(host, panel.Rect, corner, column.PanelHeight)", "The HUD must dock through the shared placement, which stacks HUDs.");
+            RequireSource(hud, "var dockRect = panel.Rect;", "A legacy HUD docks its panel directly.");
+            RequireSource(hud, "dockRect = aperture.Rect;", "An animated HUD docks its fixed aperture.");
+            RequireSource(hud, "hudPlacement.Add(host, dockRect, corner, column.PanelHeight)", "Both HUD variants must dock through the shared placement, which stacks HUDs.");
         }
 
         // A window a scene destroyed was still reported visible.

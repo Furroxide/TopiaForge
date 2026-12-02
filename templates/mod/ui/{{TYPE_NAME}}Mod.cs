@@ -36,9 +36,11 @@ namespace {{ASSEMBLY_NAME}}
         private const float MaximumUiScale = 2f;
         private const int UiScaleDivisions = 5;
         private static readonly UiThemeRef PreviewTheme = new UiThemeRef("controls-preview");
+        private static readonly UiThemeRef SurvivalTheme = new UiThemeRef("survival");
         private static readonly UiImageRef PreviewCard = new UiImageRef("preview-art", "card");
         private static readonly UiImageRef PreviewMark = new UiImageRef("preview-art", "mark");
         private IUiSurface? window;
+        private IUiSurface? decorations;
         private IInputAction? panelAction;
         private string selectedTab = GeneralTabId;
         private string greeting = "Hello from {{DISPLAY_NAME}}.";
@@ -141,7 +143,28 @@ namespace {{ASSEMBLY_NAME}}
             return new UiColumn(
                 new UiText("General", UiTextStyle.Title, UiTone.Primary, PaletteHeadingId),
                 new UiGrid(new UiNode[] { appearance, BuildNotificationPreview() }, minimumCellWidth: 300f,
-                    maximumColumns: 2, spacing: UiSpace.Lg, id: SettingsGridId));
+                    maximumColumns: 2, spacing: UiSpace.Lg, id: SettingsGridId),
+                new UiButton("show-decorations", "Preview Survival decorations", ShowDecorations, UiButtonStyle.Secondary));
+        }
+
+        private void ShowDecorations()
+        {
+            if (decorations != null)
+            {
+                decorations.Show();
+                return;
+            }
+
+            var content = new UiColumn(
+                new UiCard(new UiText("The band adds space around the card's content."), new UiText("Survival panel", UiTextStyle.Title),
+                    new UiStyleRef("card.band"), id: "preview-banded-card"),
+                new UiBadge("Framed status", UiPaintRole.Success, UiBadgeStyle.Outlined, UiGlyph.Check,
+                    style: new UiStyleRef("badge.frame"), id: "preview-framed-status"));
+            var request = new UiSurfaceRequest("survival-decorations", "Survival decorations", string.Empty,
+                width: 540f, height: 320f, content: content).WithTheme(SurvivalTheme);
+            var opened = Context.Ui.CreateSurface(request);
+            if (opened.TryGetValue(out decorations)) return;
+            Context.Ui.ShowToast(opened.ErrorMessage, UiTone.Warning);
         }
 
         private UiNode BuildControls()

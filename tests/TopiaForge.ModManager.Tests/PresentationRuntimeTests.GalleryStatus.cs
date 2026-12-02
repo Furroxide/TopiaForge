@@ -29,6 +29,7 @@ namespace TopiaForge.ModManager.Tests
 
             using var gallery = new Author(rig.Host.Node, ModExecutionContext.Process, ModNetworkClass.ClientLocal);
             var root = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge.UiGallery");
+            GalleryDecorationAssets.Install(gallery.LocalUi);
             var manifest = File.ReadAllText(Path.Combine(root, "topiaforge.mod.json"));
             Assert(gallery.LocalUi.AddThemeCatalogue(manifest, path => File.ReadAllText(Path.Combine(root, path))).Succeeded,
                 "The local epoch fixture uses the ordinary Gallery package.");

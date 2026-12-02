@@ -11,7 +11,8 @@ namespace TopiaForge.Mods.Testing
             var screen = new UiCaptureRect(0f, 0f, viewport.Width, viewport.Height);
             var fill = scheme.GetPair(UiPaintRole.Surface).Fill;
             var progress = (float)surface.OverlayMotionProgress;
-            var opacity = overlayState switch
+            var authored = surface.Request.ExplicitTransition.HasValue;
+            var opacity = authored ? 1f : overlayState switch
             {
                 "entering" => EaseOverlay(progress),
                 "exiting" => 1f - progress,
@@ -23,7 +24,8 @@ namespace TopiaForge.Mods.Testing
                 new UiCaptureNodePaint(null, fill), fillOpacity: OverlayScrimOpacity * opacity);
 
             var panel = SurfaceBounds();
-            if (overlayState == "entering")
+            shellAperture = panel;
+            if (!authored && overlayState == "entering")
             {
                 var slack = Math.Max(0f, viewport.Height - 18f * layoutScale - panel.Bottom);
                 panel = new UiCaptureRect(panel.X, panel.Y + Math.Min(slack, 24f * layoutScale * (1f - opacity)),
@@ -52,8 +54,9 @@ namespace TopiaForge.Mods.Testing
             return new UiTreeCapture(nodes, preferences.HighContrast, ControlHeight);
         }
 
-        private bool VerifyOverlay(UiNode? content)
+        private bool VerifyOverlay(UiNode? content, out UiLayoutResult? measured)
         {
+            measured = null;
             var interior = OverlayInterior(SurfaceBounds());
             var title = OverlayTitle(interior);
             var body = OverlayBody(interior, title);
@@ -62,6 +65,7 @@ namespace TopiaForge.Mods.Testing
             if (content == null) return true;
             var placement = OverlayContent(interior, title, body);
             var (layout, placeholderOverlap) = ArrangePresentation(content, placement, placement.Y);
+            measured = layout;
             if (!placeholderOverlap && !HasUnfittingImage(layout, placement.X, placement.Y)) return true;
             if (surface.Receiver == null && !ImageNoticeFits(placement, placement))
                 throw new UiLayoutException(UiLayoutFailure.ClippedContent, "/fallback", "The image fallback notice cannot fit.");

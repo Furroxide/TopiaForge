@@ -6,6 +6,31 @@ namespace TopiaForge.Zombies
 {
     internal sealed partial class ZombiesController
     {
+        private static readonly UiScreenEffect DamageFlash = UiScreenEffect.Flash(UiTone.Danger);
+        private static readonly UiScreenEffect LowIntegrity = UiScreenEffect.Vignette(UiTone.Danger, .45f, pulse: true);
+        private IViewLease? lowIntegrityEffect;
+
+        private IViewControls? DamageView() =>
+            context.TryGetMultiplayer(out var multiplayer) ? multiplayer?.Players.Local?.View : null;
+
+        private void RefreshIntegrityEffect(IViewControls? local)
+        {
+            if (integrity <= 0f || maximumIntegrity <= 0f || integrity > maximumIntegrity * .25f)
+            {
+                ClearIntegrityEffect();
+                return;
+            }
+            if (lowIntegrityEffect?.IsActive == true) return;
+            if (local?.Effect(LowIntegrity).TryGetValue(out var lease) == true) lowIntegrityEffect = lease;
+        }
+
+        private void ClearIntegrityEffect()
+        {
+            var current = lowIntegrityEffect;
+            lowIntegrityEffect = null;
+            current?.Dispose();
+        }
+
         private void CaptureNativeHealth()
         {
             if (startingNativeHealth != null
@@ -60,7 +85,14 @@ namespace TopiaForge.Zombies
 
         private void DamagePlayer(float damage)
         {
+            var previous = integrity;
             integrity = Math.Max(0f, integrity - damage);
+            if (integrity < previous)
+            {
+                var local = DamageView();
+                local?.Effect(DamageFlash);
+                RefreshIntegrityEffect(local);
+            }
             CaptureNativeHealth();
             if (TryGetOwnedNativeHealth(out var native) && native != null)
             {
@@ -139,6 +171,7 @@ namespace TopiaForge.Zombies
         private void ClearEnemies()
         {
             var failures = new System.Collections.Generic.List<Exception>();
+            TryCleanup(failures, ClearUplinkMarker);
             for (var index = enemies.Count - 1; index >= 0; index--)
                 TryCleanup(failures, enemies[index].Dispose);
             enemies.Clear();

@@ -46,7 +46,7 @@ retrying a fresh line. Missing receiver assets never cause historical speech to 
 
 The existing world channel's version 1 permits additive message types. Private speech schema 3 uses
 72 (readiness), 73 (line), 74 (cancel), 75 (withdrawal) and 76 (finished). Schema 3 adds a terminal decline
-status that older hosts cannot interpret. All five message types require an exact schema match, including
+status that older hosts cannot interpret. Speech frames require an exact schema match, including
 readiness: schema 1 or 2 peers cannot exchange readiness with schema 3 peers. Mixed versions can still
 join the session, but exchange no robot speech; they are never admitted to each other's speech operations.
 Existing spawn/command payloads and public interfaces keep their signatures. The extension
@@ -58,9 +58,9 @@ field for the recipient's monotonic timestamp, has entity id zero, and appends i
 Lines append that timestamp, consuming mod, provider kind, 64-character lowercase voice digest and text.
 Cancellation identifies the same entity/line without text; withdrawal has zero nonce/entity fields.
 Finished identifies the same entity/line and appends exactly one status byte: 0 for playback failure,
-1 for native task completion, or 2 for decline before playback. No other values or trailing fields are
-accepted. A decline carries no reason, text or visibility flag. A receiver emits a finished report on
-the frame thread after playback completion/cancellation, or immediately when it declines a valid line.
+1 for native task completion, or 2 for decline before playback. Other values and trailing fields are refused. A decline
+carries no reason, text or visibility flag. A receiver emits a finished report on the frame thread after
+playback completion or cancellation, or immediately when it declines a valid line.
 Decoding requires minimal integers, strict UTF-8, bounded fields and complete payload consumption before effects.
 
 The authenticated transport supplies the sender. Only the host can send lines/cancellation. The receiver
@@ -70,11 +70,37 @@ duplicates and older lines without a reply. Malformed frames, future echoed time
 unauthenticated senders also receive no reply. A well-formed current-host line with a fresh nonce may be
 declined for an expired timestamp, receiver budget/cap, missing replica, local earshot or visibility refusal.
 The nonce is consumed even when the line is declined; retrying it cannot solicit another response.
-Challenges are replaced on stream, world or scene changes; readiness withdrawal removes the previous host
-gate. Readiness heartbeats
-run at most once a second. Readiness and withdrawal share a per-peer burst-four, sustained-two-per-second
-budget that withdrawal cannot reset; accepted readiness updates are at least 200 milliseconds apart. The echoed
-recipient timestamp expires after two seconds, bounding transport backlog age without synchronized clocks.
+
+### Caption capability and thinking
+
+UI contract 4 permits the additional speech-presentation offer, WorldReplication type 78. A guest sends it
+once per challenge after sending Ready. It repeats the world, challenge and timestamp from Ready, with entity
+id zero and an empty body. The host checks both the admitted UI contract and the exact Ready on the same
+participant stream. When the matching Ready is paced, the host can admit the exact offer and wait for
+a later Ready to establish that challenge. Withdrawal, a new challenge, or stream retirement clears it.
+Earlier UI v4 readers receive the exact legacy line until they make this offer.
+
+An enhanced line keeps the legacy prefix and appends the K1 package id and SHA-256, optional theme id and
+descriptor SHA-256, speaker name, optional identity id, and up to two tags. The text and source come from the
+same admitted playback. The author defaults to Robot. The viewer checks the package against the authenticated
+roster and resolves an exact local theme where available. When the selected pack is missing, differs, or
+no longer includes the identity, the viewer retains the readable speaker name and tags. If the host cannot stage the caption, it sends the legacy audible
+line. The complete speech frame remains bounded to 2,560 bytes, including a caption suffix of at most 568 bytes.
+
+WorldReplication type 77 carries a thinking occurrence on the same established gate. The header names the
+robot and an occurrence nonce. A byte value of 1 starts it and is followed by the ready timestamp, provider kind
+and caption suffix with zero tags. A value of 0 ends it with an empty body. Starts have their own high-water nonce,
+receiver eligibility checks and 30-second lifetime. The host records the listeners whose start was sent, and
+sends ends only to those streams while their original challenge remains current. Late joins or entry into earshot
+start receiving the next occurrence. Each process keeps at most 32 remote thinking occurrences. Starts use
+independent burst-four/two-per-second host and burst-eight/four-per-second receiver allowance. Aged, hidden or
+retired occurrences are released locally even if an end cannot be delivered.
+
+Stream, world or scene changes replace the challenge. Withdrawal clears the previous host gate.
+Ready heartbeats run at most once a second. Ready and withdrawal share the existing per-peer burst-four,
+sustained-two-per-second budget. The offer is bound to one observed Ready and one challenge in that peer's
+existing entry. It uses the same transport limits. Accepted Ready updates are at least 200 milliseconds apart.
+The echoed timestamp expires after two seconds, bounding transport backlog age without synchronized clocks.
 
 ## Bounds and lifetime
 

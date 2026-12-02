@@ -50,6 +50,18 @@ namespace TopiaForge.ModManager
             Apply();
         }
 
+        internal void HoldMotionPosition(int handle, bool hold)
+        {
+            var panel = Find(handle);
+            if (panel == null || panel.HoldsMotionPosition == hold) return;
+            panel.HoldsMotionPosition = hold;
+            if (!hold)
+            {
+                appliedVersion = int.MinValue;
+                Apply();
+            }
+        }
+
         /// <summary>Removes a panel from its stack.</summary>
         public void Remove(int handle)
         {
@@ -103,14 +115,18 @@ namespace TopiaForge.ModManager
 
             appliedVersion = dock.Version;
             const TopiaForgeCorner corner = TopiaForgeCorner.BottomRight;
-            TopiaForgeToasts.SetBottomRightHudTop(dock.GetShownTop(corner), UiHudAnchors.SubtitleReserve(corner));
+            TopiaForgeToasts.SetBottomRightHudTop(dock.GetShownTop(corner), UiHudAnchors.SubtitleReserve(corner) + captionDockOffset);
             foreach (var panel in panels)
             {
-                if (panel.Rect == null || panel.Notice.HasValue || !dock.TryGetPosition(panel.Handle, out var x, out var y))
+                if (panel.Rect == null || panel.HoldsMotionPosition || panel.Notice.HasValue ||
+                    !dock.TryGetPosition(panel.Handle, out var x, out var y))
                 {
                     continue;
                 }
 
+                var anchor = EffectiveDockAnchor(panel);
+                if (panel.Rect.anchorMin != anchor || panel.Rect.anchorMax != anchor)
+                    panel.Rect.anchorMin = panel.Rect.anchorMax = anchor;
                 var position = new Vector2(x, y);
                 if (panel.Rect.anchoredPosition != position)
                 {
@@ -139,6 +155,7 @@ namespace TopiaForge.ModManager
             internal Vector2 AuthoredSize { get; }
             internal Vector2 AuthoredAnchor { get; }
             internal Vector2 AuthoredPivot { get; }
+            internal bool HoldsMotionPosition { get; set; }
             internal TopiaForge.Mods.UiLayoutRect? Notice { get; set; }
         }
     }

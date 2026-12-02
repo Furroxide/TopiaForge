@@ -190,6 +190,9 @@ namespace TopiaForge.ModManager
             ClearReceived();
             ResetEffects();
             ResetRemoteStingers();
+            ResetRemoteMarkers();
+            ResetRemoteCaptions();
+            ResetRemoteSounds();
             version++;
         }
 
@@ -218,6 +221,16 @@ namespace TopiaForge.ModManager
             internal readonly TokenBucket BaselineBytes;
             internal readonly TokenBucket Events;
             internal readonly TokenBucket EventBytes;
+            private Dictionary<string, TokenBucket>? captionsByOwner;
+            private Dictionary<string, UiSoundAdmission>? soundsByOwner;
+
+            internal UiSoundAdmission SoundLimit(string owner)
+            {
+                soundsByOwner ??= new Dictionary<string, UiSoundAdmission>(StringComparer.Ordinal);
+                if (!soundsByOwner.TryGetValue(owner, out var budget))
+                    soundsByOwner.Add(owner, budget = new UiSoundAdmission());
+                return budget;
+            }
 
             internal Delivery(ulong generation, long now)
             {
@@ -227,6 +240,14 @@ namespace TopiaForge.ModManager
                 // The receiving byte bucket covers both baselines and one-shot effects.
                 EventBytes = new TokenBucket(ReceiveBurstBytes - BaselineBurstBytes,
                     ReceiveBytesPerSecond - BaselineBytesPerSecond, now);
+            }
+
+            internal TokenBucket CaptionLimit(string owner, long now)
+            {
+                captionsByOwner ??= new Dictionary<string, TokenBucket>(StringComparer.Ordinal);
+                if (!captionsByOwner.TryGetValue(owner, out var budget))
+                    captionsByOwner.Add(owner, budget = new TokenBucket(UiCaptionDelivery.Burst, UiCaptionDelivery.PerSecond, now));
+                return budget;
             }
         }
     }

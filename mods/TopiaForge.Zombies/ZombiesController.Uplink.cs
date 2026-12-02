@@ -6,6 +6,9 @@ namespace TopiaForge.Zombies
     /// <summary>Deterministic and opt-in live-brain uplink mechanics.</summary>
     internal sealed partial class ZombiesController
     {
+        private ZombieEnemy? uplinkTarget;
+        private IUiWorldMarker? uplinkMarker;
+
         private void TryJackIn()
         {
             if (!config.OverrideEnabled || phase != ZombiesPhase.Wave)
@@ -41,7 +44,7 @@ namespace TopiaForge.Zombies
 
             if (enemy.IsAlly)
             {
-                SpendUplinkCharge();
+                SpendUplinkCharge(enemy);
                 enemy.AddLoyalty(0.25f, config);
                 context.Ui.ShowToast("Ally uplink stabilized.", UiTone.Success);
                 return;
@@ -52,14 +55,14 @@ namespace TopiaForge.Zombies
                 var opened = conversation.Open(enemy, wave);
                 if (opened.Succeeded)
                 {
-                    SpendUplinkCharge();
+                    SpendUplinkCharge(enemy);
                     return;
                 }
 
                 context.Logger.Warn("Zombies live JACK IN could not open: " + opened.ErrorMessage);
             }
 
-            SpendUplinkCharge();
+            SpendUplinkCharge(enemy);
             var resolution = OverrideDecision.Resolve(
                 OverrideCommand.JoinMe,
                 enemy.Mind,
@@ -73,10 +76,37 @@ namespace TopiaForge.Zombies
             ApplyOverride(enemy, resolution, standDown: false);
         }
 
-        private void SpendUplinkCharge()
+        private void SpendUplinkCharge(ZombieEnemy enemy)
         {
             uplinkCharges = Math.Max(0, uplinkCharges - 1);
             uplinkRegenTimer = 0f;
+            MarkUplinkTarget(enemy);
+        }
+
+        private void MarkUplinkTarget(ZombieEnemy enemy)
+        {
+            if (ReferenceEquals(enemy, uplinkTarget) && uplinkMarker?.IsAlive == true) return;
+            ClearUplinkMarker();
+
+            var request = UiWorldMarkerRequest.For(enemy.Agent, "Uplink target", UiGlyph.Signal)
+                .WithTone(UiTone.Accent)
+                .WithMaximumDistance(config.ZapperRange)
+                .WithThroughWalls(true);
+            if (context.Ui.Markers.Add(request).TryGetValue(out uplinkMarker)) uplinkTarget = enemy;
+        }
+
+        private void PruneUplinkMarker()
+        {
+            if (uplinkTarget != null && (phase != ZombiesPhase.Wave || !uplinkTarget.IsActive || uplinkMarker?.IsAlive != true))
+                ClearUplinkMarker();
+        }
+
+        private void ClearUplinkMarker()
+        {
+            var marker = uplinkMarker;
+            uplinkMarker = null;
+            uplinkTarget = null;
+            marker?.Dispose();
         }
 
         private void ResolveConversation(

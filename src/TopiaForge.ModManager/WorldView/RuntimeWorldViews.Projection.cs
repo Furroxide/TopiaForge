@@ -19,6 +19,7 @@ namespace TopiaForge.ModManager
             var renderer = binding?.Renderer;
             if (renderer == null || !renderer.IsAlive) return;
             if (received.World != binding!.WorldId) { ClearProjection(); return; }
+            ApplyPersistentEffects();
             if (projectedEnvironment != received.Environment && renderer.SetEnvironment(received.Environment).Succeeded)
                 projectedEnvironment = received.Environment;
             if (!Nullable.Equals(projectedFog, received.Fog) && renderer.SetFog(received.Fog).Succeeded)
@@ -118,6 +119,7 @@ namespace TopiaForge.ModManager
         }
         private void ClearProjection()
         {
+            ClearEffectPaint();
             listedPlayers.Clear(); observedRoster = null;
             if (projected.Count == 0 && projectedEnvironment == null && projectedFog == null) return;
             var failures = new List<Exception>();

@@ -87,7 +87,7 @@ namespace TopiaForge.ModManager
 
         public string RuntimeVersion { get; }
 
-        public int UiContractVersion => InternalUiPresentationContract.ControlsVersion;
+        public int UiContractVersion => InternalUiPresentationContract.PolishVersion;
 
         internal Func<OperationResult<bool>>? ValidateSharedUiHosting { get; set; }
         internal Func<int>? RequiredSharedUiVersion { get; set; }

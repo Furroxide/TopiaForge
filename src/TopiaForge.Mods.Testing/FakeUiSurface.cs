@@ -23,7 +23,7 @@ namespace TopiaForge.Mods.Testing
         private readonly Func<bool>? gameplay;
         private ModErrorCode nextContentErrorCode;
         private string nextContentErrorMessage = string.Empty;
-        private bool shown = true;
+        private bool shown;
         private ulong revision = 1;
 
         internal FakeUiSurface(UiSurfaceRequest request, FakeUiService owner, Action<FakeUiSurface> release,
@@ -35,6 +35,7 @@ namespace TopiaForge.Mods.Testing
             Request = request;
             if (request.Kind == UiSurfaceKind.Hud)
                 HudOverflowText = UiHudOverflowNotice.Text(owner.HudPackageDisplayName, request.HudAnchor, request.HudVisibility);
+            shown = !request.StartsHidden;
             Body = request.Body;
             Content = request.Content;
             Images = images;
@@ -91,8 +92,10 @@ namespace TopiaForge.Mods.Testing
         {
             EnsureActive();
             if (shown) return;
+            HeldHudNotice = null;
             StartOverlayTransition(entering: true);
             shown = true;
+            ObserveNodeMotion();
             if (HudOverflowText != null && IsVisible) owner.RefreshHudLayoutNotices();
         }
 
@@ -104,6 +107,7 @@ namespace TopiaForge.Mods.Testing
             if (wasVisible) StartOverlayTransition(entering: false);
             shown = false;
             CloseGraphConnections();
+            ObserveNodeMotion();
             if (wasVisible && HudOverflowText != null) owner.RefreshHudLayoutNotices();
             if (wasVisible) InvokeDismissed();
         }
@@ -363,9 +367,20 @@ namespace TopiaForge.Mods.Testing
         public void Dispose()
         {
             CloseGraphConnections();
+            var wasVisible = IsVisible;
             if (IsShown) StartOverlayTransition(entering: false);
             shown = false;
             Dismissed = null;
+            if (Request.ExplicitTransition.HasValue && wasVisible)
+            {
+                SettleNodeMotion();
+                ObserveShellVisibility();
+            }
+            if (!Request.ExplicitTransition.HasValue || !IsSurfaceExiting)
+            {
+                SettleNodeMotion();
+                NodeMotion = null;
+            }
             var callback = release;
             release = null;
             callback?.Invoke(this);

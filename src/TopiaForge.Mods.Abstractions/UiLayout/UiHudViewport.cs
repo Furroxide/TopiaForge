@@ -9,6 +9,7 @@ namespace TopiaForge.Mods
         internal const double SubtitleFraction = 0.12d;
         internal const float SafeMargin = 24f;
         internal const float SlotGap = 8f;
+        internal const int GameHudReservationCount = 3;
 
         internal static float ScreenScale(double width, double height) =>
             (float)Math.Sqrt((width / 1920d) * (height / 1080d));
@@ -22,14 +23,21 @@ namespace TopiaForge.Mods
 
         internal static void AddGameHudReservations(UiLayoutRect screen, List<UiLayoutRect> occupied)
         {
+            Span<UiLayoutRect> reservations = stackalloc UiLayoutRect[GameHudReservationCount];
+            WriteGameHudReservations(screen, reservations);
+            foreach (var reservation in reservations) occupied.Add(reservation);
+        }
+
+        internal static void WriteGameHudReservations(UiLayoutRect screen, Span<UiLayoutRect> destination)
+        {
             // LibSurfaces records the game HUD at 1920 × 1080. Use the screen scale independently of the mod's scale.
             var scale = ScreenScale(screen.Width, screen.Height);
-            occupied.Add(new UiLayoutRect(screen.X + 24d * scale, screen.Y + 20d * scale,
-                280d * scale, 48d * scale).Intersect(screen));
-            occupied.Add(new UiLayoutRect(screen.X + (screen.Width - 280d * scale) / 2d, screen.Y + 16d * scale,
-                280d * scale, 36d * scale).Intersect(screen));
-            occupied.Add(new UiLayoutRect(screen.Right - 464d * scale, screen.Y + 20d * scale,
-                440d * scale, 72d * scale).Intersect(screen));
+            destination[0] = new UiLayoutRect(screen.X + 24d * scale, screen.Y + 20d * scale,
+                280d * scale, 48d * scale).Intersect(screen);
+            destination[1] = new UiLayoutRect(screen.X + (screen.Width - 280d * scale) / 2d, screen.Y + 16d * scale,
+                280d * scale, 36d * scale).Intersect(screen);
+            destination[2] = new UiLayoutRect(screen.Right - 464d * scale, screen.Y + 20d * scale,
+                440d * scale, 72d * scale).Intersect(screen);
         }
 
         internal static UiHudAnchor Anchor(UiHudAnchor anchor, UiHudVisibility visibility) => anchor != UiHudAnchor.Default

@@ -306,6 +306,8 @@ namespace TopiaForge.Mods.Internal
         internal const int LegacyVersion = 1;
         internal const int FoundationVersion = 2;
         internal const int ControlsVersion = 3;
+        internal const int IdentityVersion = UiWireCodec.IdentityContractVersion;
+        internal const int PolishVersion = UiWireCodec.PolishContractVersion;
 
         // Only a verified descriptor from this provider protocol line may request an extended content offer.
         internal static bool SupportsExtendedOffer(string protocolVersion) =>

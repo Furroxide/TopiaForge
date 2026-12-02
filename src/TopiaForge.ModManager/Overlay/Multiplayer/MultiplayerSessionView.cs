@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TopiaForge.Mods.UnityUi;
 
@@ -9,8 +10,12 @@ namespace TopiaForge.ModManager.Sessions
     /// </summary>
     internal sealed class MultiplayerSessionView : IMultiplayerSubView
     {
+        private const float ParticipantRowHeight = 48f; // The readout's height plus both table row insets.
+
         private readonly UiHost host;
         private readonly ISessionScreen screen;
+        private readonly CreateMultiplayerParticipantRow? participants;
+        private readonly List<IMultiplayerParticipantRow> participantCells = new List<IMultiplayerParticipantRow>();
         private readonly TopiaForgeLabel title;
         private readonly TopiaForgeLabel subtitle;
         private readonly TopiaForgeLabel invite;
@@ -26,10 +31,12 @@ namespace TopiaForge.ModManager.Sessions
         private IReadOnlyList<PlayerRow>? shownPlayers;
         private bool shownVisible;
 
-        internal MultiplayerSessionView(UiHost host, TopiaForgeContainer parent, ISessionScreen screen)
+        internal MultiplayerSessionView(UiHost host, TopiaForgeContainer parent, ISessionScreen screen,
+            CreateMultiplayerParticipantRow? participants = null)
         {
             this.host = host;
             this.screen = screen;
+            this.participants = participants;
             title = parent.Label(screen.Title, TopiaForgeTextStyle.Heading).PlainText().Ellipsis();
             subtitle = MultiplayerViewKit.Note(parent, screen.Subtitle);
             invite = MultiplayerViewKit.Note(parent, screen.InviteText);
@@ -73,6 +80,13 @@ namespace TopiaForge.ModManager.Sessions
                 table.SetItems(shownPlayers);
             }
 
+            var selected = table?.SelectedItem?.Key;
+            for (var index = 0; index < participantCells.Count; index++)
+            {
+                var cell = participantCells[index];
+                cell.Refresh(selected != null && cell.ParticipantKey == selected);
+            }
+
             note?.SetText(screen.PlayersNote);
             kick.SetEnabled(screen.CanKick);
             ban.SetEnabled(screen.CanBan);
@@ -91,25 +105,38 @@ namespace TopiaForge.ModManager.Sessions
             table = null;
             note = null;
             shownPlayers = null;
+            participantCells.Clear();
             if (!shownVisible)
             {
                 note = MultiplayerViewKit.Note(list, screen.PlayersNote);
                 return;
             }
 
+            var name = participants == null
+                ? TopiaForgeTableColumn<PlayerRow>.Text("NAME", row => row.Name).Sortable()
+                : TopiaForgeTableColumn<PlayerRow>.Custom("NAME", AddParticipantCell, (cell, row) => cell.Bind(row.Key))
+                    .SortBy(row => row.Name, StringComparer.OrdinalIgnoreCase);
             var columns = new[]
             {
-                TopiaForgeTableColumn<PlayerRow>.Text("NAME", row => row.Name).Flex(2f).Sortable(),
+                name.Flex(2f),
                 TopiaForgeTableColumn<PlayerRow>.Text("ROLE", row => row.RoleText).Width(96f).Sortable(),
                 TopiaForgeTableColumn<PlayerRow>.Custom("PING", cell => cell.SignalBars().ShowMilliseconds(), BindPing).Width(120f).SortBy(row => row.PingMilliseconds ?? int.MaxValue),
                 TopiaForgeTableColumn<PlayerRow>.Text("MUTED", row => row.Muted ? "Muted" : string.Empty).Width(96f)
             };
-            table = list.TableView(columns).Keyed(row => row.Key).EmptyText("No other players yet.");
+            var rowHeight = participants == null ? TopiaForgeTokens.ListRowHeight : ParticipantRowHeight;
+            table = list.TableView(columns, rowHeight).Keyed(row => row.Key).EmptyText("No other players yet.");
             table.OnSelected(index =>
             {
                 var players = screen.Players;
                 screen.Select(index >= 0 && index < players.Count ? players[index].Key : null);
             });
+        }
+
+        private IMultiplayerParticipantRow AddParticipantCell(TopiaForgeContainer parent)
+        {
+            var cell = participants!(parent, pooled: true);
+            participantCells.Add(cell);
+            return cell;
         }
 
         private static void BindPing(TopiaForgeSignalBars bars, PlayerRow row)

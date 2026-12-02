@@ -11,7 +11,7 @@ namespace TopiaForge.UiGallery
     /// a scheme switch), page tabs, and host-scoped accessibility toggles that exercise
     /// the live theme-refresh path without changing another mod's UI.
     /// </summary>
-    internal sealed class GalleryWindow : IDisposable
+    internal sealed partial class GalleryWindow : IDisposable
     {
         private static readonly string[] PreviewPalettes = { "Kit", "Survival" };
         private readonly UiHost ui;
@@ -43,6 +43,7 @@ namespace TopiaForge.UiGallery
             hudWindow = Build(TopiaForgeScheme.Hud);
             active = paperWindow;
             ui.AccessibilityProfileChanged += SyncAccessibilityControls;
+            TopiaForgeTheme.Changed += RefreshIdentityReports;
         }
 
         /// <summary>Drives the animated demos (synthetic voice, auto-walking stepper, orbiting tag).</summary>
@@ -50,7 +51,10 @@ namespace TopiaForge.UiGallery
         {
             if (!disposed)
             {
-                if (preview != null && !preview.IsVisible)
+                if ((preview != null && !motionHudPreview && !preview.IsVisible) ||
+                    (identityReport != null && !identityReport.IsOpen) ||
+                    (identityFallback != null && !identityFallback.IsVisible) ||
+                    (worldMarkers != null && !worldMarkers.IsShowing) || LobbyPreviewClosed)
                 {
                     ReturnToGallery();
                 }
@@ -70,7 +74,15 @@ namespace TopiaForge.UiGallery
         {
             if (disposed) return;
 
-            if (preview != null || presentation != null)
+            if (identityFallback?.SwitchOnce() == true || worldMarkers?.SwitchOnce() == true) return;
+
+            if (motionHudPreview && preview?.IsVisible == true)
+            {
+                preview.Hide();
+                return;
+            }
+
+            if (HasPreview)
             {
                 ReturnToGallery();
                 return;
@@ -95,7 +107,9 @@ namespace TopiaForge.UiGallery
 
             disposed = true;
             ui.AccessibilityProfileChanged -= SyncAccessibilityControls;
+            TopiaForgeTheme.Changed -= RefreshIdentityReports;
             ClosePreview();
+            identityReports.Clear();
             Pages.HudPage.Reset();
             Pages.OverlaysPage.Reset();
             Pages.ShopPage.Reset();
@@ -110,18 +124,9 @@ namespace TopiaForge.UiGallery
             demos.Button("Stingers", () => ShowPresentation(PresentationPage.Stingers), TopiaForgeButtonStyle.Outline);
             demos.Button("Overlay examples", () => ShowPresentation(PresentationPage.Overlays), TopiaForgeButtonStyle.Outline);
             demos.Button("Kit toasts", () => ShowPresentation(PresentationPage.Toasts), TopiaForgeButtonStyle.Outline);
+            page.Button("Captions", () => ShowPresentation(PresentationPage.Captions), TopiaForgeButtonStyle.Outline);
             Pages.OverlaysPage.Build(page);
         }
-
-        private void ShowPresentation(PresentationPage page)
-        {
-            if (disposed || preview != null || presentation != null) return;
-            presentation = GalleryPresentation.Open(context, page, PreviewTheme, PreviewPreferences(ui.AccessibilityProfile));
-            if (presentation != null) active.Close();
-        }
-
-        private static UiAccessibilityPreferences PreviewPreferences(TopiaForgeAccessibilityProfile profile) =>
-            new UiAccessibilityPreferences(profile.HighContrast, profile.UiScale, profile.ReducedMotion, profile.MotionIntensity);
 
         private TopiaForgeWindow Build(TopiaForgeScheme scheme)
         {
@@ -176,7 +181,8 @@ namespace TopiaForge.UiGallery
             artPages.Button("Icons", () => ShowFoundation(FoundationPage.Icons, previewKind));
             artPages.Button("Images", () => ShowFoundation(FoundationPage.Images, previewKind));
             artPages.Button("Badges and pips", () => ShowFoundation(FoundationPage.BadgesAndPips, previewKind));
-            artPages.Button("Foundation integration", () => ShowFoundation(FoundationPage.FoundationIntegration, previewKind));
+            artPages.Button("Identities", () => ShowIdentityReport(previewKind, scheme));
+            artPages.Button("Integration", () => ShowFoundation(FoundationPage.FoundationIntegration, previewKind));
             artPages.Button("Trust and fallback", () => ShowFoundation(FoundationPage.TrustAndFallback, previewKind));
 
             if (previewKind == UiSurfaceKind.Window)
@@ -202,14 +208,21 @@ namespace TopiaForge.UiGallery
             var pages = new System.Action<TopiaForgeContainer>[]
             {
                 Pages.WidgetsPage.Build,
-                Pages.StatesPage.Build,
-                Pages.ListsPage.Build,
+                BuildStates,
+                page => BuildLists(page, previewKind),
                 Pages.GraphPage.Build,
                 Pages.ShopPage.Build,
                 BuildOverlays,
-                Pages.HudPage.Build,
-                Pages.MotionPage.Build,
-                page => Pages.MultiplayerPage.Build(page, player),
+                BuildHud,
+                BuildMotion,
+                page =>
+                {
+                    page.Button("Participants", () => ShowSafePreview(
+                        IdentityGalleryPages.Participants(previewKind, IsSurvivalPreview, CurrentParticipantIds())));
+                    BuildLobbyPreviews(page, scheme);
+                    Pages.MultiplayerPage.Build(page, player,
+                        () => ShowSafePreview(NametagGalleryPages.Local(previewKind, PreviewTheme)));
+                },
                 page => Pages.SessionsPage.Build(page, ui),
                 page => Pages.FrontDoorPage.Build(page, ui),
             };
@@ -229,105 +242,6 @@ namespace TopiaForge.UiGallery
             return window;
         }
 
-        private void ShowFoundation(FoundationPage page, UiSurfaceKind kind) =>
-            ShowSafePreview(FoundationPages.CreateRequest(page, kind, PreviewTheme, ReportInteraction));
-
-        private void ShowControls(ControlGalleryPage page) =>
-            ShowSafePreview(ControlGalleryPages.Create(page, report: ReportInteraction));
-
-        private void ShowStatus(StatusGalleryPage page, UiSurfaceKind kind) =>
-            ShowSafePreview(StatusGalleryPages.CreateRequest(page, kind, previewUi.ClockTime));
-
-        private void ShowActions(ActionGalleryPage page, UiSurfaceKind kind) =>
-            ShowSafePreview(ActionGalleryPages.CreateRequest(page, kind, previewUi.ClockTime));
-
-        private void ShowSafePreview(UiSurfaceRequest request)
-        {
-            var profile = ui.AccessibilityProfile;
-            if (preview != null || presentation != null) return;
-            var theme = request.Theme ?? PreviewTheme;
-            var previous = previewUi.Accessibility;
-            var clearedTheme = theme == null ? previewUi.Themes.SelectedTheme : null;
-            if (clearedTheme != null)
-            {
-                var cleared = previewUi.Themes.UseTheme(null);
-                if (!cleared.Succeeded)
-                {
-                    logger.Warn("Gallery preview could not select Kit (" + cleared.ErrorCode + "): " + cleared.ErrorMessage);
-                    return;
-                }
-            }
-
-            priorPreviewSettings = (previous, clearedTheme);
-            try
-            {
-                var applied = previewUi.ApplyAccessibility(PreviewPreferences(profile));
-                if (!applied.Succeeded)
-                {
-                    logger.Warn("Gallery preview settings could not be applied (" + applied.ErrorCode + "): " + applied.ErrorMessage);
-                    return;
-                }
-
-                var result = previewUi.CreateSurface(theme == null ? request : request.WithTheme(theme));
-                if (!result.TryGetValue(out preview) || preview == null)
-                {
-                    logger.Warn("Gallery preview could not be opened (" + result.ErrorCode + "): " + result.ErrorMessage);
-                    return;
-                }
-
-                active.Close();
-            }
-            finally
-            {
-                if (preview == null) RestorePreviewSettings();
-            }
-        }
-
-        private void ReturnToGallery()
-        {
-            ClosePreview();
-            active.Show();
-        }
-
-        private void ClosePreview()
-        {
-            try { preview?.Dispose(); }
-            finally
-            {
-                preview = null;
-                RestorePreviewSettings();
-            }
-            presentation?.Dispose();
-            presentation = null;
-        }
-
-        private void RestorePreviewSettings()
-        {
-            var previous = priorPreviewSettings;
-            priorPreviewSettings = null;
-            if (!previous.HasValue || context.Lifetime.IsStopping) return;
-            if (previous.Value.ClearedTheme != null)
-            {
-                var selected = previewUi.Themes.UseTheme(previous.Value.ClearedTheme);
-                if (!selected.Succeeded)
-                    logger.Warn("Gallery preview theme could not be restored (" + selected.ErrorCode + "): " + selected.ErrorMessage);
-            }
-            var restored = previewUi.ApplyAccessibility(previous.Value.Accessibility);
-            if (!restored.Succeeded)
-                logger.Warn("Gallery preview settings could not be restored (" + restored.ErrorCode + "): " + restored.ErrorMessage);
-        }
-
-        private void ReportInteraction(string message) => preview?.SetBody(message);
-
-        private UiThemeRef? PreviewTheme => previewPalette == 1 ? FoundationPages.SurvivalTheme : null;
-
-        private void SelectPreviewPalette(int index)
-        {
-            previewPalette = index;
-            foreach (var control in paletteControls)
-                control.SetValue(index);
-        }
-
         private void SyncAccessibilityControls()
         {
             for (var index = 0; index < highContrastControls.Count; index++)
@@ -344,6 +258,8 @@ namespace TopiaForge.UiGallery
             {
                 uiScaleControls[index].SetValue(ui.AccessibilityProfile.UiScale);
             }
+
+            RefreshIdentityReports();
         }
 
         private void SetHighContrast(bool value)

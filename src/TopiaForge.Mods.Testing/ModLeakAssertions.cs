@@ -30,6 +30,7 @@ namespace TopiaForge.Mods.Testing
             Add(leaks, "audio playbacks", context.Audio.ActivePlaybacks.Count);
             Add(leaks, "UI surfaces", context.Ui.Surfaces.Count);
             Add(leaks, "UI modals", context.Ui.Modals.Count);
+            Add(leaks, "world markers", context.Ui.Markers.Count);
             Add(leaks, "localization catalogs", context.Localization.ActiveCatalogCount);
             Add(leaks, "commands", context.Commands.ActiveCommandCount);
             Add(leaks, "extension providers", context.Extensions.ActiveProviderCount);

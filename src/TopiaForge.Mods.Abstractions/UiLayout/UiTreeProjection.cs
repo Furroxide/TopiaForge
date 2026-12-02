@@ -45,6 +45,10 @@ namespace TopiaForge.Mods
             UiSplitPane split => new UiSplitPane(children[0], children[1], split.Orientation, split.PrimaryFraction),
             UiTabs tabs => WithTabChildren(tabs, children),
             UiTooltip tooltip => new UiTooltip(children[0], tooltip.Message, tooltip.Id),
+            UiAnimatedSwitcher switcher => new UiAnimatedSwitcher(switcher.Id!, children[0], switcher.Key,
+                switcher.Enter, switcher.Exit, switcher.Cue),
+            UiStaggered stagger when children[0] is UiLayoutNode layout => new UiStaggered(stagger.Id!, layout,
+                stagger.Key, stagger.Transition, stagger.IntervalMs),
             _ => throw new ArgumentException("This UI container cannot be projected into a remote composition."),
         };
 

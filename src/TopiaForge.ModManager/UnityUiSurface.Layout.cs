@@ -43,13 +43,13 @@ namespace TopiaForge.ModManager
             {
                 var view = widget;
                 var root = compositionRoot;
-                if (view == null || (root == null && placement == null) || !presence.IsLive || lifetime.IsStopping) return;
+                if (view == null || (root == null && placement == null) || !presence.IsLive || lifetime.IsStopping || hudLeaving) return;
                 overlay?.RefreshViewport();
                 var stamp = new ContentStamp(view, callbacks.ClockEpoch(), bodyVersion, artworkVersion, placement?.DockVersion ?? 0,
                     OuterScrollViewport, overlay?.ViewportRevision ?? 0);
                 var occupancyChanged = layoutFallback != null && placement is { } dock && dock.Version != noticeDockVersion;
-                var bindingsChanged = layoutRenderer?.RefreshKeyGlyphs() == true;
-                if (!bindingsChanged && committedStamp.Matches(stamp) && !occupancyChanged) return;
+                var dynamicLeavesChanged = layoutRenderer?.RefreshDynamicLeaves() == true;
+                if (!dynamicLeavesChanged && committedStamp.Matches(stamp) && !occupancyChanged) return;
 
                 try
                 {

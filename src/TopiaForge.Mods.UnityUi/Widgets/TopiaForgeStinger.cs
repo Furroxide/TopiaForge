@@ -10,6 +10,9 @@ namespace TopiaForge.Mods.UnityUi
     {
         private readonly UiStingerRequest request;
         private readonly UiThemeDescriptor? declared;
+        private readonly UiThemeComponent component;
+        private readonly TopiaForgeTransitionGroup? transitions;
+        private readonly TopiaForgeTransitionPaint? motionPaint;
         private readonly TopiaForgeLabel title;
         private readonly TopiaForgeLabel? subtitle;
         private readonly Image? glyph;
@@ -22,26 +25,35 @@ namespace TopiaForge.Mods.UnityUi
         private int lastHeight;
         private float lastScale;
         private bool shown;
+        private bool painted;
 
         private TopiaForgeStinger(TopiaForgeContainer layer, GameObject root, UiStingerRequest request,
-            UiThemeDescriptor? declared) : base(layer.Host, layer.Scheme, root)
+            UiThemeDescriptor? declared, UiThemeDescriptor effective) : base(layer.Host, layer.Scheme, root)
         {
             this.request = request;
             this.declared = declared;
-            shadow = Plate("Shadow");
-            fill = Plate("Surface");
-            edge = Plate("Boundary");
+            component = UiLayoutDecoration.ResolveStingerComponent(request, effective, declared, out _);
+            var content = (TopiaForgeContainer)this;
+            if (component.HasMotion)
+            {
+                content = CreateChild("Stinger content");
+                motionPaint = TopiaForgeTransitionPaint.Wrap(this, content);
+                transitions = new TopiaForgeTransitionGroup(Host);
+            }
+            shadow = Plate(content, "Shadow");
+            fill = Plate(content, "Surface");
+            edge = Plate(content, "Boundary");
             if (request.Glyph is UiGlyph icon)
             {
-                glyph = CreateChildGameObject("Glyph").AddComponent<Image>();
+                glyph = content.CreateChildGameObject("Glyph").AddComponent<Image>();
                 glyph.sprite = TopiaForgeSprites.Glyph(icon);
                 glyph.raycastTarget = false;
             }
-            title = Label(request.Title, TopiaForgeTextStyle.Banner).PlainText().AlignCenter();
+            title = content.Label(request.Title, TopiaForgeTextStyle.Banner).PlainText().AlignCenter();
             title.Go.name = "Title";
             if (request.Subtitle.Length != 0)
             {
-                subtitle = Label(request.Subtitle, TopiaForgeTextStyle.Title).PlainText().AlignCenter();
+                subtitle = content.Label(request.Subtitle, TopiaForgeTextStyle.Title).PlainText().AlignCenter();
                 subtitle.Go.name = "Subtitle";
             }
             Announcement = subtitle == null ? request.Title : request.Title + ". " + request.Subtitle;
@@ -61,7 +73,7 @@ namespace TopiaForge.Mods.UnityUi
             {
                 var slot = root.AddComponent<TopiaForgeLayerSlot>();
                 slot.SelectTheme(effective);
-                var view = new TopiaForgeStinger(layer, root, request, declared);
+                var view = new TopiaForgeStinger(layer, root, request, declared, effective);
                 var typography = declared ?? UiThemePackParser.Default;
                 if (measureDelivery && !ReferenceEquals(typography, UiThemePackParser.Default))
                     view.MeasureTypography(UiThemePackParser.Default, null, null);
@@ -88,19 +100,60 @@ namespace TopiaForge.Mods.UnityUi
             ValidateSupportedViewport();
         }
 
-        internal void Show()
+        internal bool Show()
         {
             shown = true;
             SetShown(RefreshViewport());
+            return BeginVisiblePaint();
+        }
+
+        internal bool BeginVisiblePaint()
+        {
+            if (!shown || painted || !Go.activeInHierarchy) return false;
+            painted = true;
             EnsureCanvasGroup().alpha = 1f;
-            TopiaForgeMotion.StingerIn(this);
+            if (component.Enter is { } enter)
+                StartMotion(enter, entering: true);
+            else
+                TopiaForgeMotion.StingerIn(this);
             TopiaForgeStingerAnnouncements.Record(Announcement);
+            return true;
         }
 
         internal void Exit(Action complete)
         {
+            if (!painted)
+            {
+                complete();
+                return;
+            }
             TopiaForgeTween.Cancel(this);
-            TopiaForgeMotion.StingerOut(this, complete);
+            CancelMotion();
+            if (component.Exit is { } exit)
+            {
+                Rect.localScale = Vector3.one;
+                motionPaint!.MakeOutgoing(complete);
+                StartMotion(exit, entering: false);
+            }
+            else
+            {
+                if (motionPaint is TopiaForgeTransitionTarget target) target.Apply(UiTransitionSample.Visible);
+                TopiaForgeMotion.StingerOut(this, complete);
+            }
+        }
+
+        internal void CancelMotion()
+        {
+            if (motionPaint == null) return;
+            transitions!.Cancel(motionPaint);
+            motionPaint.DiscardRetirement();
+        }
+
+        private void StartMotion(UiTransition preset, bool entering)
+        {
+            var theme = ResolvedTheme.Descriptor ?? UiThemePackParser.Default;
+            var plan = new UiTransitionPlan(preset, entering, theme.Motion);
+            transitions!.Start(motionPaint!, plan);
         }
 
         internal bool RefreshViewport()
@@ -141,6 +194,7 @@ namespace TopiaForge.Mods.UnityUi
             Rect.anchorMin = Rect.anchorMax = anchor;
             Rect.anchoredPosition = Vector2.zero;
             Rect.sizeDelta = new Vector2((float)size.Width, (float)size.Height);
+            motionPaint?.Place(new UiLayoutRect(0d, 0d, size.Width, size.Height));
             ApplyTheme(ResolvedTheme);
             SetShown(shown);
             return true;
@@ -218,9 +272,9 @@ namespace TopiaForge.Mods.UnityUi
                 ? Mathf.Ceil(preferred.y) : -1f;
         }
 
-        private TopiaForgeRoundedImage Plate(string name)
+        private static TopiaForgeRoundedImage Plate(TopiaForgeContainer content, string name)
         {
-            var image = Stack(name).Go.AddComponent<TopiaForgeRoundedImage>();
+            var image = content.Stack(name).Go.AddComponent<TopiaForgeRoundedImage>();
             image.raycastTarget = false;
             return image;
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TopiaForge.Mods.Internal;
@@ -9,6 +10,46 @@ namespace TopiaForge.Mods
     [RequiresTopiaForge("0.2.0")]
     public static class RobotSpeechExtensions
     {
+        /// <summary>Sets the speaker used for the current robot's subsequent captions.</summary>
+        /// <param name="agent">The robot owned by the calling host context.</param>
+        /// <param name="speaker">The caption speaker, or null to restore the ordinary Robot label.</param>
+        /// <returns>Success when the speaker changed or was already current, or a refusal when the caller lacks authority.</returns>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public static OperationResult<bool> SetCaptionSpeaker(this IRobotAgent agent, UiSpeaker? speaker)
+        {
+            if (agent == null) throw new ArgumentNullException(nameof(agent));
+            return agent is IInternalCaptionSpeechAgent captions ? captions.SetCaptionSpeaker(speaker)
+                : OperationResult<bool>.Failure(ModErrorCode.Unavailable,
+                    "Robot caption metadata is unavailable; resolve a current RobotKit agent and retry.");
+        }
+
+        /// <summary>Speaks the line and includes up to two short plain-text tags in its automatic caption.</summary>
+        /// <param name="agent">The robot owned by the calling host context.</param>
+        /// <param name="text">The spoken line, up to 512 plain-text characters.</param>
+        /// <param name="captionTags">Up to two tags of 1 to 24 UTF-16 units each after sanitization.</param>
+        /// <param name="cancellationToken">Cancels the exact line.</param>
+        /// <returns>The ordinary speech result, with any invalid caption tags refused before playback.</returns>
+        /// <exception cref="ArgumentNullException">The agent or tag sequence is null.</exception>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public static Task<OperationResult<bool>> SayAsync(this IRobotAgent agent, string text,
+            IEnumerable<string> captionTags, CancellationToken cancellationToken = default)
+        {
+            if (agent == null) throw new ArgumentNullException(nameof(agent));
+            if (captionTags == null) throw new ArgumentNullException(nameof(captionTags));
+            if (agent is not IInternalCaptionSpeechAgent speech)
+                return Task.FromResult(OperationResult<bool>.Failure(ModErrorCode.Unavailable,
+                    "Robot caption metadata is unavailable; resolve a current RobotKit agent and retry."));
+            IReadOnlyList<string> tags;
+            try { tags = UiCaptionRequest.SnapshotTags(captionTags); }
+            catch (ArgumentException)
+            {
+                return Task.FromResult(OperationResult<bool>.Failure(ModErrorCode.InvalidArgument,
+                    "Robot captions accept up to two nonempty tags of at most 24 UTF-16 units each."));
+            }
+
+            return speech.SayWithCaptionTagsAsync(text, tags, cancellationToken);
+        }
+
         /// <summary>
         /// Speaks up to 512 plain-text characters using the robot's bound native voice. Only the owning host context
         /// may speak. Listeners within 20 metres in the current world receive the line; late joiners do not.

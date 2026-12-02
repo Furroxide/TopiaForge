@@ -20,6 +20,7 @@ namespace TopiaForge.ModManager.Core
         private readonly Dictionary<string, string> licenseHashes = new Dictionary<string, string>(StringComparer.Ordinal);
         private long encodedBytes;
         private long decodedBytes;
+        private long decodedSoundBytes;
         private int textures;
 
         internal UiThemePackageFiles(string root) => this.root = Path.GetFullPath(root);
@@ -46,6 +47,10 @@ namespace TopiaForge.ModManager.Core
             if (decodedBytes > UiBundleReceipt.MaxDecodedBytes)
                 throw UiThemeDataException.Limit("$.uiReceipt.textures", "The decoded UI texture budget exceeds 64 MiB.");
 
+            decodedSoundBytes += receipt.DecodedSoundBytes;
+            if (decodedSoundBytes > UiSoundClipInfo.MaximumPackageBytes)
+                throw UiThemeDataException.Limit("$.uiReceipt.sounds", "The decoded UI audio budget exceeds 12 MiB.");
+
             encodedBytes += length;
             bundleHashes.Add(path, digest);
             bundles.Add(path, new UiAdmittedBundle(root, path, bundle.Name, sha256, receipt));
@@ -58,7 +63,7 @@ namespace TopiaForge.ModManager.Core
                 return null;
             CheckLicense(asset.LicensePath, sprite.LicenseSha256);
             var texture = bundles[asset.BundlePath].Receipt.Textures[sprite.Texture];
-            return new UiThemeImageMetadata(sprite.Width, sprite.Height, texture.IsMask);
+            return new UiThemeImageMetadata(sprite.Width, sprite.Height, texture.IsMask, sprite.Slice);
         }
 
         internal void CheckFonts(UiThemeDescriptor descriptor)
@@ -68,6 +73,16 @@ namespace TopiaForge.ModManager.Core
                 if (!bundles[font.BundlePath].Receipt.TryGetFont(font.AssetName, out var native))
                     throw UiThemeDataException.Invalid("$.fonts", "Expected a static font asset in the referenced bundle receipt.");
                 CheckLicense(font.LicensePath, native.LicenseSha256);
+            }
+        }
+
+        internal void CheckSounds(UiThemeDescriptor descriptor)
+        {
+            foreach (var sound in descriptor.Sounds)
+            {
+                if (!bundles[sound.BundlePath].Receipt.TryGetSound(sound.AssetName, out var native))
+                    throw UiThemeDataException.Invalid("$.sounds", "Expected an AudioClip in the referenced bundle receipt.");
+                CheckLicense(sound.LicensePath, native.LicenseSha256);
             }
         }
 

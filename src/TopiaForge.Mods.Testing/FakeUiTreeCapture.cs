@@ -21,6 +21,7 @@ namespace TopiaForge.Mods.Testing
         private readonly UiThemeDescriptor? declaredTheme;
         private readonly FakeUiImages images;
         private readonly List<UiCapturedNode> nodes = new List<UiCapturedNode>();
+        private UiDecorationRotation currentRotation;
         private UiPaintRole backdrop = UiPaintRole.Surface;
         private bool inheritedDisabled;
 
@@ -33,6 +34,7 @@ namespace TopiaForge.Mods.Testing
             this.controlState = controlState;
             preferences = service.Accessibility;
             images = stagedImages ?? surface.Images;
+            shellMotion = surface.CaptureShellMotion();
             theme = service.ResolveTheme(surface.Request.Theme, surface.Receiver);
             declaredTheme = service.DeclaredTheme(surface.Request.Theme, surface.Receiver);
             if (surface.Receiver == null) declaredTheme ??= UiThemePackParser.Default;
@@ -48,6 +50,7 @@ namespace TopiaForge.Mods.Testing
         {
             if (surface.Request.Kind == UiSurfaceKind.Overlay) return CaptureOverlay(scrollOffset);
             var bounds = SurfaceBounds();
+            shellAperture = bounds;
             var screen = new UiCaptureRect(0, 0, viewport.Width, viewport.Height);
             var clip = bounds.Intersect(screen);
             var surfacePair = scheme.GetPair(UiPaintRole.Surface);
@@ -114,6 +117,18 @@ namespace TopiaForge.Mods.Testing
                 case UiActionSlot slot:
                     PaintActionSlot(slot, path, bounds, clip);
                     return;
+                case UiLog log:
+                    PaintLog(log, path, bounds, clip);
+                    return;
+                case UiSteps sequence:
+                    PaintSteps(sequence, path, bounds, clip);
+                    return;
+                case UiParticipant participant:
+                    PaintParticipant(participant, path, bounds, clip);
+                    return;
+                case UiIdentitySwatch swatch:
+                    PaintIdentitySwatch(swatch, path, bounds, clip);
+                    return;
                 case UiIcon or UiImage or UiBadge or UiPips:
                     PaintArt(node, path, bounds, clip);
                     return;
@@ -141,17 +156,35 @@ namespace TopiaForge.Mods.Testing
         }
 
         private void Add(string path, string? id, string kind, UiCaptureRect bounds, UiCaptureRect clip,
-            UiCaptureNodeContent content, UiCaptureNodePaint paint, bool usedFallback = false, bool? render = null, float? fillOpacity = null)
+            UiCaptureNodeContent content, UiCaptureNodePaint paint, bool usedFallback = false, bool? render = null,
+            float? fillOpacity = null, bool allowHorizontalClip = false, bool alreadyRotated = false,
+            UiThemeDescriptor? paintTheme = null, int? insertAt = null)
         {
-            if ((content.Flags & UiCaptureNodeFlags.ScrollableClip) != 0 &&
+            if (!alreadyRotated) bounds = RotatedCaptureBounds(bounds, currentRotation);
+            if (!allowHorizontalClip && (content.Flags & UiCaptureNodeFlags.ScrollableClip) != 0 &&
                 (bounds.X < clip.X - 0.001f || bounds.Right > clip.Right + 0.001f))
             {
                 content = content.WithFlags(content.Flags & ~UiCaptureNodeFlags.ScrollableClip);
             }
-            var shown = surface.Request.Kind == UiSurfaceKind.Overlay ? overlayState != null : surface.IsVisible;
+            var shown = surface.Request.Kind == UiSurfaceKind.Overlay ? overlayState != null : surface.IsVisible || shellMotion.HasValue;
+            var motion = ApplyShellMotion(path, ref bounds, ref clip);
             var rendered = render ?? (shown && bounds.Overlaps(clip));
-            nodes.Add(new UiCapturedNode(path, id, kind, bounds, content, paint, theme.Descriptor.Id,
-                usedFallback || theme.UsedFallback, rendered, rendered && !clip.Contains(bounds), occluded: false, fillOpacity: fillOpacity));
+            if (motion is { } observed)
+            {
+                rendered &= !observed.Sample.Waiting && observed.Sample.Opacity > 0f;
+                fillOpacity = (fillOpacity ?? 1f) * observed.Sample.Opacity;
+                if (observed.Inert)
+                {
+                    if (!rendered) return;
+                    bounds = bounds.Intersect(clip);
+                    id = null;
+                }
+            }
+            var captured = new UiCapturedNode(path, id, kind, bounds, content, paint, (paintTheme ?? theme.Descriptor).Id,
+                usedFallback || theme.UsedFallback, rendered, rendered && !clip.Contains(bounds), occluded: false,
+                fillOpacity: fillOpacity, motion: motion);
+            if (insertAt is int index) nodes.Insert(Math.Min(nodes.Count, index), captured);
+            else nodes.Add(captured);
         }
 
         private string CountdownText(UiCountdown countdown) =>

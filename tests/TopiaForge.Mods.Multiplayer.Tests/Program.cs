@@ -17,6 +17,19 @@ internal static class Program
             if (args.Length == 1 && args[0] == "--ui-epoch-lifetimes") { UiEpochLifetimeTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k2-overlay-wire") { RuntimeAdmissionTests.RunOverlayWire(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k2-stinger-wire") { RuntimeAdmissionTests.RunStingerWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k3-steps-wire") { RuntimeAdmissionTests.RunStepsWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-motion-wire") { RuntimeAdmissionTests.RunK4MotionWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-sound-wire") { RuntimeAdmissionTests.RunSoundWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-identity-swatch") { RuntimeAdmissionTests.RunK4IdentitySwatch(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-paired-ballot") { RuntimeAdmissionTests.RunPairedBallot(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-paired-lobby") { RuntimeAdmissionTests.RunPairedLobby(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k3-log-wire") { RuntimeAdmissionTests.RunLogWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k3-marker-wire") { RuntimeAdmissionTests.RunMarkerWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k3-caption-wire") { RuntimeAdmissionTests.RunCaptionWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k3-robot-caption-wire") { RuntimeAdmissionTests.RunRobotCaptionWire(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-screen-effects") { RuntimeAdmissionTests.RunScreenEffects(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-nametags") { RuntimeAdmissionTests.RunNametags(); return 0; }
+            if (args.Length == 1 && args[0] == "--team-nametag-sample") { RuntimeAdmissionTests.RunTeamNametagSample(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k1-delivery")
             {
                 RuntimeAdmissionTests.UiCapabilityNegotiatesAndBlocksLegacyOnlyWhenRequired();
@@ -710,7 +723,11 @@ internal static class Program
             RuntimeAdmissionTests.SessionModsAtCompatibleVersionsJoin();
             RuntimeAdmissionTests.UiCapabilityNegotiatesAndBlocksLegacyOnlyWhenRequired();
             RuntimeAdmissionTests.RunOverlayWire();
+            RuntimeAdmissionTests.RunPairedBallot();
+            RuntimeAdmissionTests.RunPairedLobby();
+            RuntimeAdmissionTests.RunK4IdentitySwatch();
             RuntimeAdmissionTests.RunStingerWire();
+            RuntimeAdmissionTests.RunRobotCaptionWire();
             RuntimeAdmissionTests.ContentOffersRoundTripAndRefuseMalformedBytes();
             RuntimeAdmissionTests.TheContentSeamRefusesWithoutARuntime();
             RuntimeAdmissionTests.TheOfferFollowsTheLoadedPackages();
@@ -797,6 +814,9 @@ internal static class Program
             VoiceSessionChangeTests.AClientWhoseSessionIsReplacedInPlaceDropsItsJitterBuffersButKeepsItsStreams();
             ParticipantLifetimeTests.Run();
             WorldViewLifetimeRefreshTests.Run();
+            RuntimeAdmissionTests.RunScreenEffects();
+            RuntimeAdmissionTests.RunNametags();
+            RuntimeAdmissionTests.RunTeamNametagSample();
             ParticipantListTests.TheListGenerationMovesOnlyWhenTheListIsLetGo();
             EnginePlayersTests.CancelBeforeJoinFlush();
             ParticipantListFuzzTests.EverySnapshotShowsTheListOfTheHostThatSentIt();

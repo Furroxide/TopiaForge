@@ -18,13 +18,15 @@ namespace TopiaForge.Mods.Testing
     {
         internal UiCapturedNode(string path, string? id, string kind, UiCaptureRect bounds,
             UiCaptureNodeContent content, UiCaptureNodePaint paint, string themeId, bool usedFallback,
-            bool isRendered, bool clipped, bool occluded, string? announcement = null, float? fillOpacity = null)
+            bool isRendered, bool clipped, bool occluded, string? announcement = null, float? fillOpacity = null,
+            UiCaptureMotion? motion = null)
         {
             Path = path;
             Id = id;
             Kind = kind;
             Text = content.Text;
-            SemanticLabel = content.SemanticLabel;
+            SemanticLabel = motion?.Inert == true ? string.Empty : content.SemanticLabel;
+            Motion = motion;
             Decorative = (content.Flags & UiCaptureNodeFlags.Decorative) != 0;
             Disabled = (content.Flags & UiCaptureNodeFlags.Disabled) != 0;
             Selected = (content.Flags & UiCaptureNodeFlags.Selected) != 0;
@@ -43,7 +45,20 @@ namespace TopiaForge.Mods.Testing
             RequestedStyleId = paint.RequestedStyleId;
             RequestedPaintRole = paint.RequestedPaintRole;
             EffectivePaintRole = paint.EffectivePaintRole;
+            TiltDegrees = paint.TiltDegrees == 0f ? null : paint.TiltDegrees;
+            DecorationMode = paint.Artwork?.Mode switch
+            {
+                UiThemeDecorationMode.Frame => "frame",
+                UiThemeDecorationMode.Band => "band",
+                UiThemeDecorationMode.Background => "background",
+                _ => null,
+            };
+            DecorationImageId = paint.Artwork?.Image.Id;
             State = content.State;
+            StateText = content.StateText;
+            Identity = content.Identity;
+            IdentityNumber = content.IdentityNumber;
+            IdentityPattern = content.IdentityPattern;
             KeyLabel = content.KeyLabel;
             Announcement = announcement;
             FillOpacity = fillOpacity;
@@ -67,7 +82,7 @@ namespace TopiaForge.Mods.Testing
         public string? Id { get; }
         /// <summary>Gets the kind of semantic or paint group.</summary>
         public string Kind { get; }
-        /// <summary>Gets the resolved visible plain text.</summary>
+        /// <summary>Gets the resolved plain text, including the complete text of an active reveal.</summary>
         public string Text { get; }
         /// <summary>Gets the original accessible label, including its authored case.</summary>
         public string SemanticLabel { get; }
@@ -102,6 +117,18 @@ namespace TopiaForge.Mods.Testing
         /// <summary>Gets the resolved control state when the captured group exposes one.</summary>
         [RequiresTopiaForge(UiKitRelease.K2)]
         public string? State { get; }
+        /// <summary>Gets the visible state word for a participant or step, when applicable.</summary>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public string? StateText { get; }
+        /// <summary>Gets the palette identity associated with this capture group, when present.</summary>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public string? Identity { get; }
+        /// <summary>Gets the resolved number shown for its palette identity, when present.</summary>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public int? IdentityNumber { get; }
+        /// <summary>Gets the visible palette pattern, when present.</summary>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public string? IdentityPattern { get; }
         /// <summary>Gets the captured group's remaining time in seconds, when applicable.</summary>
         [RequiresTopiaForge(UiKitRelease.K2)]
         public double? RemainingSeconds { get; }
@@ -135,9 +162,51 @@ namespace TopiaForge.Mods.Testing
         /// <summary>Gets whether a later paint covers the group.</summary>
         public bool Occluded { get; }
 
+        /// <summary>Gets the current entering or exiting phase, or null when settled.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public string? TransitionPhase => Motion is { } phase ? phase.Inert ? "exiting" : "entering" : null;
+
+        /// <summary>Gets normalized elapsed progress from zero to one, or null when settled.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public float? TransitionProgress => Motion?.Sample.Progress;
+
+        /// <summary>Gets whether this transition row is an inert outgoing copy, or null when settled.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public bool? IsInert => Motion?.Inert;
+
+        /// <summary>Gets the grapheme count visible in an active typed reveal. The captured text remains whole.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public int? VisibleCharacters => Motion?.Sample.VisibleCharacters;
+
+        /// <summary>Gets this group's applied clockwise tilt in degrees, or null when untilted.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public float? TiltDegrees { get; }
+
+        /// <summary>Gets the applied frame, band, or background mode, or null without decoration.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public string? DecorationMode { get; }
+
+        /// <summary>Gets the applied decoration's image identifier, or null without decoration.</summary>
+        [RequiresTopiaForge(UiKitRelease.K4)]
+        public string? DecorationImageId { get; }
+
+        internal UiCaptureMotion? Motion { get; }
+
         internal UiCaptureNodeFlags Flags { get; }
         internal float ExpectedTextHeight { get; }
         internal float? FillOpacity { get; }
+    }
+
+    internal readonly struct UiCaptureMotion
+    {
+        internal UiCaptureMotion(UiTransitionSample sample, bool inert)
+        {
+            Sample = sample;
+            Inert = inert;
+        }
+
+        internal UiTransitionSample Sample { get; }
+        internal bool Inert { get; }
     }
 
     [Flags]
@@ -159,13 +228,16 @@ namespace TopiaForge.Mods.Testing
         FocusIndicator = 4096,
         LayoutDiagnostic = 8192,
         BoundaryMark = 16384,
+        TiltedControl = 32768,
+        DecorationContrast = 65536,
     }
 
     internal readonly struct UiCaptureNodeContent
     {
         internal UiCaptureNodeContent(string text, string label, float textHeight, float expectedTextHeight,
             UiCaptureNodeFlags flags, string? state = null, string? keyLabel = null,
-            double? remainingSeconds = null, float? fraction = null)
+            double? remainingSeconds = null, float? fraction = null, string? stateText = null,
+            string? identity = null, int? identityNumber = null, string? identityPattern = null)
         {
             Text = text;
             SemanticLabel = label;
@@ -176,6 +248,10 @@ namespace TopiaForge.Mods.Testing
             KeyLabel = keyLabel;
             RemainingSeconds = remainingSeconds;
             Fraction = fraction;
+            StateText = stateText;
+            Identity = identity;
+            IdentityNumber = identityNumber;
+            IdentityPattern = identityPattern;
         }
 
         internal string Text { get; }
@@ -187,19 +263,26 @@ namespace TopiaForge.Mods.Testing
         internal string? KeyLabel { get; }
         internal double? RemainingSeconds { get; }
         internal float? Fraction { get; }
+        internal string? StateText { get; }
+        internal string? Identity { get; }
+        internal int? IdentityNumber { get; }
+        internal string? IdentityPattern { get; }
 
         internal UiCaptureNodeContent WithFlags(UiCaptureNodeFlags flags) =>
-            new UiCaptureNodeContent(Text, SemanticLabel, TextHeight, ExpectedTextHeight, flags, State, KeyLabel, RemainingSeconds, Fraction);
+            new UiCaptureNodeContent(Text, SemanticLabel, TextHeight, ExpectedTextHeight, flags, State, KeyLabel,
+                RemainingSeconds, Fraction, StateText, Identity, IdentityNumber, IdentityPattern);
 
         internal UiCaptureNodeContent WithStatus(string state, double? remainingSeconds = null, float? fraction = null) =>
-            new UiCaptureNodeContent(Text, SemanticLabel, TextHeight, ExpectedTextHeight, Flags, state, KeyLabel, remainingSeconds, fraction);
+            new UiCaptureNodeContent(Text, SemanticLabel, TextHeight, ExpectedTextHeight, Flags, state, KeyLabel,
+                remainingSeconds, fraction, StateText, Identity, IdentityNumber, IdentityPattern);
     }
 
     internal readonly struct UiCaptureNodePaint
     {
         internal UiCaptureNodePaint(UiThemeColor? ink, UiThemeColor? fill, float? cornerRadius = null,
             float? borderWidth = null, float? shadowX = null, float? shadowY = null, string? styleId = null,
-            string? requestedStyleId = null, UiPaintRole? requestedPaintRole = null, UiPaintRole? effectivePaintRole = null)
+            UiThemeDecoration? artwork = null, float tiltDegrees = 0f, string? requestedStyleId = null,
+            UiPaintRole? requestedPaintRole = null, UiPaintRole? effectivePaintRole = null)
         {
             Ink = ink;
             Fill = fill;
@@ -211,6 +294,8 @@ namespace TopiaForge.Mods.Testing
             RequestedStyleId = requestedStyleId;
             RequestedPaintRole = requestedPaintRole;
             EffectivePaintRole = effectivePaintRole;
+            Artwork = artwork;
+            TiltDegrees = tiltDegrees;
         }
 
         internal UiThemeColor? Ink { get; }
@@ -223,5 +308,7 @@ namespace TopiaForge.Mods.Testing
         internal string? RequestedStyleId { get; }
         internal UiPaintRole? RequestedPaintRole { get; }
         internal UiPaintRole? EffectivePaintRole { get; }
+        internal UiThemeDecoration? Artwork { get; }
+        internal float TiltDegrees { get; }
     }
 }

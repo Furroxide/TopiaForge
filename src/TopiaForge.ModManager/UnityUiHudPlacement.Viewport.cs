@@ -12,7 +12,7 @@ namespace TopiaForge.ModManager
         private RectTransform? protectedNoticeArea;
         private int occupancyVersion;
 
-        internal int DockVersion => dock.Version;
+        internal int DockVersion => unchecked(dock.Version + captionDockVersion);
         internal int Version => unchecked(DockVersion + occupancyVersion);
 
         internal void SetProtectedNoticeArea(RectTransform? area)
@@ -66,6 +66,7 @@ namespace TopiaForge.ModManager
                 if (region.HasArea) occupied.Add(region);
             }
             if (protectedNoticeArea != null && TryProject(protectedNoticeArea, out var blocked)) occupied.Add(blocked);
+            if (captionReservation.HasArea) occupied.Add(captionReservation);
             UiHudViewport.AddGameHudReservations(new UiLayoutRect(0, 0, Screen.width, Screen.height), occupied);
 
             var origin = (X: viewport.DockX, Y: viewport.DockY, PivotX: (double)panel.AuthoredPivot.x, PivotY: 1d - panel.AuthoredPivot.y);
@@ -107,7 +108,7 @@ namespace TopiaForge.ModManager
         {
             var rect = panel.Rect;
             var size = viewport.ContentSize;
-            rect.anchorMin = rect.anchorMax = panel.AuthoredAnchor;
+            rect.anchorMin = rect.anchorMax = EffectiveDockAnchor(panel);
             rect.pivot = panel.AuthoredPivot;
             rect.sizeDelta = new Vector2((float)size.Width, (float)size.Height);
             rect.anchoredPosition = viewport.Position;
@@ -136,7 +137,7 @@ namespace TopiaForge.ModManager
             if (scale <= 0f) return false;
             var screen = new UiLayoutRect(0, 0, Screen.width, Screen.height);
             var safe = UiHudViewport.SafeArea(screen, scale).Intersect(bounds);
-            var anchor = panel.AuthoredAnchor;
+            var anchor = EffectiveDockAnchor(panel);
             var pivot = panel.AuthoredPivot;
             var dockX = bounds.X + anchor.x * bounds.Width + x * scale;
             var dockY = bounds.Y + (1d - anchor.y) * bounds.Height - y * scale;

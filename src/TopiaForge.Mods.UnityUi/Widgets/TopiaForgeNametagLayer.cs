@@ -8,7 +8,7 @@ namespace TopiaForge.Mods.UnityUi
     /// Persistent world-space name tags. Unlike the time-limited floaters, a tag stays until it is
     /// removed and follows an anchor (any <see cref="ITopiaForgeNametagAnchor"/>) plus a vertical
     /// offset. Every frame the layer projects each anchor through the camera, hides tags behind the
-    /// camera, offscreen or out of range, and fades and scales the rest by distance; that math is
+    /// camera, offscreen or out of range, and fades the rest by distance. That math is
     /// unit-tested in <see cref="TopiaForgeCameraFrame"/> and <see cref="TopiaForgeNametagMath"/>.
     /// A tag has a name, an optional secondary line, a badge (for example HOST) and a talking glyph
     /// slot. Tags are pooled, the layer sits on its own canvas, and the per-frame pass writes only
@@ -35,6 +35,7 @@ namespace TopiaForge.Mods.UnityUi
         private int activeCount;
         private bool fullWarned;
         private bool anchorFailureWarned;
+        internal Action<Vec3?, int, double, float>? PrepareSight { get; set; }
 
         internal TopiaForgeNametagLayer(TopiaForgeContainer parent, int maxTags)
             : base(parent.Host, parent.Scheme, parent.CreateChildGameObject("NametagLayer"))
@@ -179,11 +180,17 @@ namespace TopiaForge.Mods.UnityUi
             var camera = ResolveCamera();
             if (camera == null)
             {
+                PrepareSightForPaint(null);
                 HideAll();
                 return;
             }
 
             var frame = FrameOf(camera);
+            if (!PrepareSightForPaint(new Vec3(frame.CameraX, frame.CameraY, frame.CameraZ)))
+            {
+                HideAll();
+                return;
+            }
             var minimumDepth = camera.nearClipPlane;
             var viewport = frame.Viewport;
             for (var index = 0; index < slots.Count; index++)
@@ -214,8 +221,22 @@ namespace TopiaForge.Mods.UnityUi
                 }
 
                 // The kit's canvas scaler already applies accessibility scale.
-                slot.Show(local, placement.Scale, placement.Alpha);
+                var sightOpacity = (presentation as ITopiaForgeNametagSightOpacity)?.SightOpacity ?? 1f;
+                slot.Show(local, placement.Alpha * sightOpacity);
             }
+        }
+
+        private bool PrepareSightForPaint(Vec3? camera)
+        {
+            if (PrepareSight == null) return true;
+            try
+            {
+                var fade = Host.EffectiveReducedMotion || Host.EffectiveMotion <= 0f ? 0f :
+                    Theme.Descriptor?.Motion.FastMs / 1000f ?? TopiaForgeTokens.DurationFast;
+                PrepareSight(camera, Time.frameCount, Time.unscaledTimeAsDouble, fade);
+                return true;
+            }
+            catch (Exception) { return false; }
         }
 
         private static bool CanPresent(ITopiaForgeNametagPresentation presentation, TopiaForgeCameraFrame frame, Vec3 anchor)

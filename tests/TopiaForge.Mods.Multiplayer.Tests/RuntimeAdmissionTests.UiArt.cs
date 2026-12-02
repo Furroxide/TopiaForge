@@ -228,19 +228,31 @@ internal static partial class RuntimeAdmissionTests
     {
         internal readonly Dictionary<string, ArtCanvas> Surfaces = new(StringComparer.Ordinal);
 
-        internal OperationResult<IUiSurface> Create(UiSurfaceRequest request, UiRemoteThemeSelection theme)
+        internal OperationResult<IUiSurface> Create(UiSurfaceRequest request, UiRemoteThemeSelection theme,
+            bool allowReplacementTitleOverlap = false)
         {
-            var canvas = new ArtCanvas(request, theme, () => Surfaces.Remove(request.Title));
+            var canvas = new ArtCanvas(request, theme, Release);
+            if (allowReplacementTitleOverlap && Surfaces.TryGetValue(request.Title, out var prior) &&
+                prior.Id != request.Id && prior.SurfaceKind != request.Kind)
+                Surfaces[request.Title] = canvas;
+            else
             Surfaces.Add(request.Title, canvas);
             lifetime.Track(canvas);
             return OperationResult<IUiSurface>.Success(canvas);
+
+            void Release(ArtCanvas released)
+            {
+                if (Surfaces.TryGetValue(request.Title, out var current) && ReferenceEquals(current, released))
+                    Surfaces.Remove(request.Title);
+            }
         }
     }
 
-    private sealed class ArtCanvas(UiSurfaceRequest request, UiRemoteThemeSelection theme, Action release) : IUiSurface, IRemoteThemedSurface
+    private sealed class ArtCanvas(UiSurfaceRequest request, UiRemoteThemeSelection theme, Action<ArtCanvas> release) : IUiSurface, IRemoteThemedSurface
     {
         private bool disposed;
         public string Id => request.Id;
+        internal UiSurfaceKind SurfaceKind => request.Kind;
         public bool IsVisible { get; private set; } = true;
         internal string Body { get; private set; } = request.Body;
         internal UiNode? Content { get; private set; } = request.Content;
@@ -260,7 +272,7 @@ internal static partial class RuntimeAdmissionTests
             if (disposed) return;
             disposed = true;
             IsVisible = false;
-            release();
+            release(this);
         }
     }
 }

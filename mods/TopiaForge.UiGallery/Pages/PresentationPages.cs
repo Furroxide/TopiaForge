@@ -4,7 +4,7 @@ using TopiaForge.Mods;
 
 namespace TopiaForge.UiGallery.Pages
 {
-    internal enum PresentationPage { Stingers, Overlays, Toasts }
+    internal enum PresentationPage { Stingers, Overlays, Toasts, Captions }
 
     internal enum PresentationOverlay { Passive, Dismissible, ButtonOnly }
 

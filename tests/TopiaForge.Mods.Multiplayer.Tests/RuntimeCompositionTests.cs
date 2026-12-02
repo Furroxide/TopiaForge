@@ -2,6 +2,7 @@ extern alias provider;
 
 using System.Runtime.CompilerServices;
 using TopiaForge.ModManager;
+using TopiaForge.Mods;
 using TopiaForge.Mods.Internal;
 using provider::TopiaForge.Multiplayer.Network;
 using static TopiaForge.Mods.Multiplayer.Tests.TransportAssert;
@@ -78,6 +79,8 @@ internal static class RuntimeCompositionTests
                 Frame(solo);
             });
             That(allocated == 0, "the solo frame allocates nothing (" + allocated + " bytes)");
+            var local = UiParticipants.For(new ParticipantId(Provider.LocalParticipantId));
+            That(solo.Read(local).IsLocal, "the zero-allocation solo frame still resolves the local participant");
         }
 
         // Live sessions switched on but idle cost nothing per frame either, once the identity has loaded. Only the frame is

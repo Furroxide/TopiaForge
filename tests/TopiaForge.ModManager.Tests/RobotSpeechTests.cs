@@ -9,7 +9,7 @@ using TopiaForge.RobotKit;
 
 namespace TopiaForge.ModManager.Tests
 {
-    internal static class RobotSpeechTests
+    internal static partial class RobotSpeechTests
     {
         internal static void Run()
         {
@@ -21,6 +21,7 @@ namespace TopiaForge.ModManager.Tests
             NativeSpeechContextTests.Run();
             NativeSpeechOwnershipTests.Run();
             PlaybackAssociations();
+            LocalSpeechCaptions();
             OwnerStop();
             PrivateEarshot(); Ownership(); MalformedAndDuplicates(); Lifetimes(); Recovery(); Quotas();
             WorldAndStream(); FreshJoin(); NativeRouting(); WorldWithdrawal(); Offline(); ProviderLifetime(); ExpiryAndBackpressure();

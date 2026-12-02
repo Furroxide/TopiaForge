@@ -18,7 +18,7 @@ namespace TopiaForge.ModManager.Tests
             const string receiver = UiPresentationTheme.ReceiverOwner;
             var package = new AcceptanceGalleryPackage();
             var registered = package.Descriptor;
-            var survival = package.Survival;
+            var survival = package.SurvivalDescriptor;
             var galleryPath = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge.UiGallery");
             var catalogue = UiThemeCatalogueParser.ParseManifest(File.ReadAllBytes(Path.Combine(galleryPath, "topiaforge.mod.json")));
             Check(catalogue.TryGetValue(out var gallery) && gallery!.Default == null &&

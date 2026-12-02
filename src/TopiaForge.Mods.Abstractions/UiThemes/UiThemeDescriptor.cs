@@ -15,7 +15,7 @@ namespace TopiaForge.Mods
         internal UiThemeDescriptor(string id, UiThemeScheme paper, UiThemeScheme hud, UiThemeTextRole[] typography,
             UiThemeShape shape, UiThemeMotion motion, Dictionary<UiThemeTarget, UiThemeComponent> components,
             Dictionary<string, UiThemeNamedStyle> styles, UiThemeImage[] images, UiThemeFont[] fonts, int minimumWireVersion,
-            int canonicalComponentCount, ReadOnlyMemory<byte> defaultsFingerprint)
+            int canonicalComponentCount, ReadOnlyMemory<byte> defaultsFingerprint, UiIdentityPalette identities, UiThemeSound[] sounds)
         {
             Id = id;
             this.paper = paper;
@@ -29,6 +29,8 @@ namespace TopiaForge.Mods
             Styles = new ReadOnlyDictionary<string, UiThemeNamedStyle>(styles);
             Images = Array.AsReadOnly(images);
             Fonts = Array.AsReadOnly(fonts);
+            Sounds = Array.AsReadOnly(sounds);
+            Identities = identities;
             MinimumWireVersion = minimumWireVersion;
             CanonicalComponentCount = canonicalComponentCount;
             Digest = UiThemeCanonical.ComputeDigest(this, defaultsFingerprint.Span);
@@ -44,6 +46,22 @@ namespace TopiaForge.Mods
         internal IReadOnlyDictionary<string, UiThemeNamedStyle> Styles { get; }
         internal IReadOnlyList<UiThemeImage> Images { get; }
         internal IReadOnlyList<UiThemeFont> Fonts { get; }
+        internal IReadOnlyList<UiThemeSound> Sounds { get; }
+        internal UiIdentityPalette Identities { get; }
+
+        internal UiThemeSound? FindStingerSound(UiStingerRequest request)
+        {
+            var cue = request.Style == null ? Components[UiThemeTarget.Stinger].Cue
+                : Styles.TryGetValue(request.Style.Id, out var style) && style.Target == UiThemeTarget.Stinger ? style.Component.Cue : null;
+            return cue == null ? null : FindSound(cue);
+        }
+
+        internal UiThemeSound? FindSound(string id)
+        {
+            for (var index = 0; index < Sounds.Count; index++)
+                if (string.Equals(Sounds[index].Id, id, StringComparison.Ordinal)) return Sounds[index];
+            return null;
+        }
 
         internal UiThemeScheme SelectScheme(bool hud, bool highContrast) => hud
             ? (highContrast ? hudHighContrast : this.hud)
@@ -156,7 +174,7 @@ namespace TopiaForge.Mods
     internal enum UiThemeRadius { None, Small, Medium, Control, Card, Pill }
     internal enum UiThemeBorder { None, Thin, Standard, Strong }
     internal enum UiThemeShadow { None, Small, Card }
-    internal enum UiThemeTarget { Card, Box, Badge, Pips, Button, Input, Tabs, Tooltip, StatBar, KeyGlyph, ActionSlot, Overlay, Stinger }
+    internal enum UiThemeTarget { Card, Box, Badge, Pips, Button, Input, Tabs, Tooltip, StatBar, KeyGlyph, ActionSlot, Overlay, Stinger, Participant, Steps, Log }
     internal enum UiThemeEase { OutCubic, OutBack }
 
     internal readonly struct UiThemeShape
@@ -204,29 +222,45 @@ namespace TopiaForge.Mods
 
     internal readonly struct UiThemeComponent
     {
-        internal UiThemeComponent(UiThemeRadius radius, UiThemeBorder border, UiThemeShadow shadow)
+        internal UiThemeComponent(UiThemeRadius radius, UiThemeBorder border, UiThemeShadow shadow,
+            UiTransition? enter = null, UiTransition? exit = null, string? cue = null)
         {
             Radius = radius;
             Border = border;
             Shadow = shadow;
+            Enter = enter;
+            Exit = exit;
+            Cue = cue;
         }
 
         internal UiThemeRadius Radius { get; }
         internal UiThemeBorder Border { get; }
         internal UiThemeShadow Shadow { get; }
+        internal UiTransition? Enter { get; }
+        internal UiTransition? Exit { get; }
+        internal string? Cue { get; }
+        internal bool HasMotion => Enter.HasValue || Exit.HasValue;
+        internal bool RequiresPolish => HasMotion || Cue != null;
     }
 
     internal readonly struct UiThemeNamedStyle
     {
-        internal UiThemeNamedStyle(UiThemeTarget target, UiThemeComponent component, UiPaintRole? fill)
+        internal UiThemeNamedStyle(UiThemeTarget target, UiThemeComponent component, UiPaintRole? fill,
+            UiThemeDecoration? decoration = null, float? tilt = null)
         {
             Target = target;
             Component = component;
             Fill = fill;
+            Decoration = decoration;
+            Tilt = tilt;
         }
 
         internal UiThemeTarget Target { get; }
         internal UiThemeComponent Component { get; }
         internal UiPaintRole? Fill { get; }
+        internal UiThemeDecoration? Decoration { get; }
+        internal float? Tilt { get; }
+        internal float TiltDegrees => Tilt.GetValueOrDefault();
+        internal bool RequiresPolish => Decoration != null || Tilt.HasValue || Component.RequiresPolish;
     }
 }

@@ -13,8 +13,12 @@ namespace TopiaForge.ModManager
     {
         private static readonly OperationResult<bool> WrongSpriteType =
             OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "$.images: Expected a Sprite with a texture.");
+        private static readonly OperationResult<bool> WrongSpriteSlice =
+            OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "$.images: Sprite borders differ from the admitted slice.");
         private static readonly OperationResult<bool> WrongFontType =
             OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "$.fonts: Expected a static font asset with usable atlas pages.");
+        private static readonly OperationResult<bool> WrongSound =
+            OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "$.sounds: Expected the admitted AudioClip metadata.");
 
         private readonly UiAdmittedBundle bundle;
         private readonly AssetBundle native;
@@ -47,9 +51,30 @@ namespace TopiaForge.ModManager
             audit.Belongs(declared) && assetNames.Contains(declared.AssetName) && bundle.Receipt.TryGetFont(declared.AssetName, out _)
                 ? native.LoadAssetAsync<TMP_FontAsset>(declared.AssetName) : null;
 
+        internal AssetBundleRequest? BeginSound(UiThemeSound declared) =>
+            audit.Belongs(declared) && assetNames.Contains(declared.AssetName) && bundle.Receipt.TryGetSound(declared.AssetName, out _)
+                ? native.LoadAssetAsync<AudioClip>(declared.AssetName) : null;
+
+        internal OperationResult<bool> CheckSound(UiThemeSound declared, AudioClip? loaded)
+        {
+            if (loaded == null || !audit.Belongs(declared) || !bundle.Receipt.TryGetSound(declared.AssetName, out var admitted) ||
+                !UiSoundClipInfo.TryCreate(loaded.samples, loaded.channels, loaded.frequency, out var observed) ||
+                observed.SampleCount != admitted.Clip.SampleCount || observed.Channels != admitted.Clip.Channels ||
+                observed.SampleRate != admitted.Clip.SampleRate)
+                return WrongSound;
+
+            return UiThemeAcquisitions.Ready;
+        }
+
         internal OperationResult<bool> CheckSprite(UiThemeImage declared, Sprite? loaded)
         {
             if (loaded == null || loaded.texture == null) return WrongSpriteType;
+            if (declared.Slice is { } slice)
+            {
+                var border = loaded.border;
+                if (border.x != slice.Left || border.w != slice.Top || border.z != slice.Right || border.y != slice.Bottom)
+                    return WrongSpriteSlice;
+            }
             var rect = loaded.rect;
             return audit.CheckSprite(declared, rect.width, rect.height, Observe(loaded.texture));
         }

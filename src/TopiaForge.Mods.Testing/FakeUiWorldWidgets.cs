@@ -66,7 +66,8 @@ namespace TopiaForge.Mods.Testing
         {
             AdvanceToasts();
             AdvanceStingers();
-            PruneOverlayExits();
+            AdvanceCaptions();
+            PruneSurfaceExits();
         }
     }
     public sealed partial class FakeUiSurface

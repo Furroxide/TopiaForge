@@ -16,6 +16,11 @@ namespace TopiaForge.ModManager.Tests
                 internal enum TopiaForgeTextStyle { Caption }
                 internal readonly record struct TopiaForgeAccessibilityProfile(bool HighContrast, float UiScale, bool ReducedMotion, float MotionIntensity);
 
+                internal static class TopiaForgeTheme
+                {
+                    public static event Action? Changed { add { } remove { } }
+                }
+
                 internal sealed class UiHost
                 {
                     internal readonly List<TopiaForgeWindow> Windows = new();
@@ -109,6 +114,25 @@ namespace TopiaForge.ModManager.Tests
                 }
             }
 
+            namespace TopiaForge.UiGallery
+            {
+                internal sealed class IdentityGalleryReport
+                {
+                    private readonly TopiaForgeWindow window;
+                    internal IdentityGalleryReport(UiHost host, TopiaForgeScheme scheme, bool sample,
+                        Action showSwatches, Action showFallback)
+                    {
+                        window = host.Window("identities", "Identities", 820f, 560f, scheme, persistent: true);
+                        window.Content.Button("Swatches and mask", showSwatches);
+                        window.Content.Button("Palette change", showFallback);
+                    }
+                    public bool IsOpen => window.IsOpen;
+                    public void Show() => window.Show();
+                    public void Close() => window.Close();
+                    public void RefreshSwatches() { }
+                }
+            }
+
             namespace TopiaForge.UiGallery.Pages
             {
                 internal enum FoundationPage
@@ -126,6 +150,11 @@ namespace TopiaForge.ModManager.Tests
                     internal static readonly UiThemeRef SurvivalTheme = new UiThemeRef("survival");
                     internal static UiSurfaceRequest CreateRequest(FoundationPage page, UiSurfaceKind kind, UiThemeRef? theme = null, Action<string>? report = null) =>
                         new UiSurfaceRequest("foundation", page.ToString(), "", kind, content: new UiText("Dispatch")).WithTheme(theme);
+                }
+
+                internal static class FoundationArtPages
+                {
+                    internal static readonly UiImageRef Mark = new UiImageRef("preview-art", "mark");
                 }
 
                 internal static class FoundationLayoutPages
@@ -166,7 +195,8 @@ namespace TopiaForge.ModManager.Tests
 
                 internal static class MultiplayerPage
                 {
-                    public static void Build(TopiaForgeContainer page, ILocalPlayerService player) { }
+                    public static void Build(TopiaForgeContainer page, ILocalPlayerService player, Action openNametagGuide) =>
+                        page.Button("PAIRED CHECKS", openNametagGuide);
                     public static void Detach(TopiaForgeContainer page) { }
                     public static void Tick(float seconds) { }
                     public static void Reset() { }

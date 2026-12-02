@@ -87,7 +87,7 @@ namespace TopiaForge
             var digest = Sha256File(bundleFile);
             var receipt = InspectBundle(bundleFile, digest, sources);
             var receiptFile = Path.Combine(output, "receipt.json");
-            File.WriteAllText(receiptFile, JsonUtility.ToJson(receipt) + "\n", new UTF8Encoding(false));
+            File.WriteAllText(receiptFile, SerializeReceipt(receipt) + "\n", new UTF8Encoding(false));
             return (bundleFile, digest, receiptFile);
         }
 

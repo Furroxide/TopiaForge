@@ -16,7 +16,7 @@ namespace TopiaForge.UiGallery.Pages
     {
         private static readonly List<Demo> Demos = new List<Demo>();
 
-        public static void Build(TopiaForgeContainer page, ILocalPlayerService player)
+        public static void Build(TopiaForgeContainer page, ILocalPlayerService player, Action openNametagGuide)
         {
             var demo = new Demo(page);
             Demos.Add(demo);
@@ -32,7 +32,7 @@ namespace TopiaForge.UiGallery.Pages
             BuildStepper(page, demo);
             BuildChat(page);
             BuildVoice(page, demo);
-            BuildNametags(page, player);
+            BuildNametags(page, player, openNametagGuide);
         }
 
         /// <summary>Advances every live demo; called once per frame by the gallery.</summary>

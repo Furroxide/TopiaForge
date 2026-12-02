@@ -77,9 +77,10 @@ namespace TopiaForge.ModManager
                     Reply(owner, ui.PresentationOwned ? null : ui.Context?.Lifetime, sender, token, revision, control, value, 14);
             }, UiClockEpoch, out var envelope);
             var dismissible = UiWireCodec.ReadSurfaceDismissible(r, surfaceKind);
+            var transition = UiWireCodec.ReadSurfaceTransition(r, surfaceKind, envelope);
             UiNodeWireCodec.End(r);
             if (surfaceKind == UiSurfaceKind.Hud && UiComposition.ContainsInteractive(content)) return false;
-            if (ui.SurfaceKind.HasValue && ui.SurfaceKind.Value != surfaceKind) return false;
+            if (ui.SurfaceKind.HasValue && (ui.SurfaceKind.Value != surfaceKind || ui.SurfaceTransition != transition)) return false;
             var overlayClass = ui.OverlayClass;
             if (surfaceKind == UiSurfaceKind.Overlay)
             {
@@ -91,10 +92,15 @@ namespace TopiaForge.ModManager
             var theme = default(UiRemoteThemeSelection);
             if (envelope == null && context == null && !ui.PresentationOwned) return false;
             if (envelope != null && (!AuthenticateUiTheme(envelope, owner, out theme) || !targetedGenerations.Allows(token, envelope))) return false;
-            if (!UiPresentationTheme.ViewerAdmits(content, theme)) return false;
+            if (!UiPresentationTheme.ViewerAdmits(content, theme, ui.Content, ui.Envelope)) return false;
             var surfaceRequest = new UiSurfaceRequest("remote-" + token, title, body, surfaceKind, width, height, content);
             if (surfaceKind == UiSurfaceKind.Hud) surfaceRequest = surfaceRequest.WithHudAnchor(anchor).WithHudVisibility(visibility);
             if (surfaceKind == UiSurfaceKind.Overlay && !dismissible) surfaceRequest = surfaceRequest.WithDismissible(false);
+            if (transition is { } motion)
+            {
+                surfaceRequest = surfaceRequest.WithTransition(motion.Enter, motion.Exit);
+                if (!visible) surfaceRequest = surfaceRequest.StartHidden();
+            }
             if (ui.Modal != null || revision < ui.Revision ||
                 (revision == ui.Revision && !UiPresentationTheme.SameEnvelope(ui.Envelope, envelope))) return false;
             var previous = ui.Surface;
@@ -132,8 +138,9 @@ namespace TopiaForge.ModManager
             }
 
             targetedGenerations.Commit(token, envelope);
-            ui.Body = body; ui.Revision = revision; ui.Shown = visible; ui.Envelope = envelope;
+            ui.Body = body; ui.Revision = revision; ui.Shown = visible; ui.Envelope = envelope; ui.Content = content;
             ui.SurfaceKind = surfaceKind; ui.OverlayClass = overlayClass; ui.Dismissible = dismissible;
+            ui.SurfaceTransition = transition;
             if (envelope != null)
             {
                 ui.PresentationOwned = true;

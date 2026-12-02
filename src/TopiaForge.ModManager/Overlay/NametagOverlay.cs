@@ -2,6 +2,7 @@ using System;
 using TopiaForge.ModManager.Sessions;
 using TopiaForge.Mods;
 using TopiaForge.Mods.UnityUi;
+using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
@@ -14,6 +15,8 @@ namespace TopiaForge.ModManager
         private readonly ScoreboardNametagFeed feed = new ScoreboardNametagFeed();
         private readonly LiveAnchor[] anchors = new LiveAnchor[ScoreboardNametagFeed.Capacity];
         private readonly TopiaForgeNametag?[] tags = new TopiaForgeNametag?[ScoreboardNametagFeed.Capacity];
+        private readonly NametagSightSchedule sight = new NametagSightSchedule(ScoreboardNametagFeed.Capacity);
+        private readonly NametagSightTarget[] targets = new NametagSightTarget[ScoreboardNametagFeed.Capacity];
         private UiHost? host;
         private TopiaForgeHudLayer? names;
         private IPresenceNametagSource? frameSource;
@@ -36,6 +39,7 @@ namespace TopiaForge.ModManager
             feed.Tick(current, visible());
             var any = false;
             for (var i = 0; i < feed.Active.Length; i++) any |= feed.Active[i];
+            if (!any) RevokeSight(Time.unscaledTimeAsDouble);
             if (host == null && any) Build();
             if (host == null) return;
             names!.SetShown(any);
@@ -49,25 +53,88 @@ namespace TopiaForge.ModManager
             frameSource = current;
         }
 
+        private IPresenceNametagSource? CurrentSource()
+        {
+            if (disposed || frameSource == null || !visible()) return null;
+            var current = source();
+            return ReferenceEquals(current, frameSource) && current!.NametagVersion == frameVersion ? current : null;
+        }
+
+        private void PrepareSight(Vec3? camera, int frame, double now, float fadeSeconds)
+        {
+            try
+            {
+                var current = CurrentSource();
+                if (camera is not { IsFinite: true } eye || current == null)
+                {
+                    RevokeSight(now);
+                    return;
+                }
+
+                for (var slot = 0; slot < targets.Length; slot++)
+                {
+                    var anchor = anchors[slot];
+                    targets[slot] = anchor.TryRead(current, out var tag) && Position(tag.Head) is { IsFinite: true } head
+                        ? new NametagSightTarget(anchor.IdentityOf(tag), head, tag.Avatar)
+                        : default;
+                }
+                if (current.NametagVersion != frameVersion)
+                {
+                    RevokeSight(now);
+                    return;
+                }
+
+                sight.Update(targets, eye, UnityNametagSight.ColliderRoot(current.ViewerAvatar), frame, now, fadeSeconds);
+            }
+            catch
+            {
+                RevokeSight(now);
+                throw;
+            }
+        }
+
+        private void RevokeSight(double now)
+        {
+            Array.Clear(targets, 0, targets.Length);
+            sight.Revoke(now);
+        }
+
+        private static Vec3 Position(TopiaForge.ModManager.Core.Multiplayer.NetVector3 point) => new Vec3(point.X, point.Y, point.Z);
+
         // The kit queries these after avatar interpolation, rather than retaining Update's pose.
-        private sealed class LiveAnchor : ITopiaForgeNametagAnchor
+        private sealed class LiveAnchor : ITopiaForgeNametagAnchor, ITopiaForgeNametagPresentation, ITopiaForgeNametagSightOpacity
         {
             private readonly NametagOverlay owner;
             private readonly int slot;
             internal bool Active;
+            private object? identity;
 
             internal LiveAnchor(NametagOverlay owner, int slot) { this.owner = owner; this.slot = slot; }
+
+            public TopiaForgeNametagFalloff Falloff => TopiaForgeNametagFalloff.Default;
+            public float SightOpacity => owner.sight.Opacity(slot, identity);
+            public bool CanShow(Vec3 cameraPosition, Vec3 anchorPosition) => SightOpacity > 0f;
+            internal object IdentityOf(PresenceNametag tag) => tag.Avatar ?? (object)this;
+
+            internal bool TryRead(IPresenceNametagSource? current, out PresenceNametag tag)
+            {
+                tag = default;
+                // Late reads are valid only for the roster whose text was committed in Update.
+                return Active && current != null && current.NametagVersion == owner.frameVersion &&
+                    slot < current.NametagCount && current.TryGetNametag(slot, out tag) &&
+                    current.NametagVersion == owner.frameVersion;
+            }
 
             public bool TryGetPosition(out Vec3 position)
             {
                 position = Vec3.Zero;
-                if (!Active || owner.disposed || !owner.visible()) return false;
-                var current = owner.source();
-                // Read the current interpolated pose only while Update's name still belongs to this roster.
-                if (current == null || !ReferenceEquals(current, owner.frameSource) || current.NametagVersion != owner.frameVersion
-                    || slot >= current.NametagCount || !current.TryGetNametag(slot, out var tag)
-                    || current.NametagVersion != owner.frameVersion) return false;
-                position = new Vec3(tag.Anchor.X, tag.Anchor.Y, tag.Anchor.Z);
+                identity = null;
+                if (!Active || !TryRead(owner.CurrentSource(), out var tag)) return false;
+                identity = IdentityOf(tag);
+                var decoration = tag.Presentation.Decoration;
+                owner.tags[slot]?.SetKitDecoration(decoration?.Badge, decoration?.BadgeTone ?? UiTone.Accent,
+                    decoration?.Identity != null, tag.Presentation.Identity, decoration?.Marker);
+                position = Position(tag.Anchor);
                 return true;
             }
         }
@@ -79,6 +146,7 @@ namespace TopiaForge.ModManager
             {
                 var layer = created.HudLayer("player-names", persistent: true);
                 var labels = layer.Nametags(anchors.Length);
+                labels.PrepareSight = PrepareSight;
                 for (var i = 0; i < anchors.Length; i++)
                 {
                     anchors[i] = new LiveAnchor(this, i);
@@ -101,6 +169,7 @@ namespace TopiaForge.ModManager
         {
             var previous = host;
             host = null; names = null; frameSource = null;
+            RevokeSight(Time.unscaledTimeAsDouble);
             if (previous != null) { previous.LayerLost -= Lost; previous.Dispose(); }
             Array.Clear(anchors, 0, anchors.Length);
             Array.Clear(tags, 0, tags.Length);

@@ -12,15 +12,19 @@
     <FileVersion>0.2.0.0</FileVersion>
     <InformationalVersion>0.2.0</InformationalVersion>
     <!-- Opted out solely for the loader-owned TopiaForgeUi reference below, which TF1007 forbids to
-         ordinary mods and which no capability excuses. This project has no UnityEngine, GameCode, or
-         Harmony reference at all - it is the internal QA gallery, not a native mod. The opt-out is
-         required by UiKitSourceConventionTests.UnityUiReferencesStayInternal. -->
+         ordinary mods and which no capability excuses. The internal QA gallery also uses Unity's
+         Color for its color-vision swatches. The opt-out is required by the UI kit source convention. -->
     <TopiaForgeSafeProject>false</TopiaForgeSafeProject>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\TopiaForge.Mods.Abstractions\TopiaForge.Mods.Abstractions.csproj" Private="false" />
     <ProjectReference Include="..\..\src\TopiaForge.Mods.Worlds\TopiaForge.Mods.Worlds.csproj" Private="false" />
+    <ProjectReference Include="..\..\src\TopiaForge.Mods.Multiplayer\TopiaForge.Mods.Multiplayer.csproj" Private="false" />
+    <ProjectReference Include="../../src/TopiaForge.Ui.Ballot/TopiaForge.Ui.Ballot.csproj" />
+    <Compile Include="../../samples/ui/ExampleLobby/*.cs" Link="Examples/ExampleLobby/%(Filename)%(Extension)" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(RobotopiaManagedDir)\UnityEngine.UI.dll" Private="false" />
     <ProjectReference Include="..\..\src\TopiaForge.Mods.UnityUi\TopiaForge.Mods.UnityUi.csproj" Private="false" />
     <ProjectReference Include="..\..\src\TopiaForge.Mods.Analyzers\TopiaForge.Mods.Analyzers.csproj"
                       OutputItemType="Analyzer"

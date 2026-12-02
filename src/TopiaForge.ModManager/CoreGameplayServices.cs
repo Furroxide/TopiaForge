@@ -30,13 +30,22 @@ namespace TopiaForge.ModManager
         private readonly UnityUiHudPlacement hudPlacement = new UnityUiHudPlacement();
         private readonly UnityUiThemePackages uiThemePackages;
         internal UnityUiThemePackages UiThemePackages => uiThemePackages;
+        private readonly UnityUiSoundHub soundHub;
+
+        internal long DroppedLateUiSounds => soundHub.DroppedLate;
+        private readonly UiParticipantReadoutSource participantReadouts;
+        private readonly UnityCaptionHub captionHub;
+        private bool captionVoiceCapability;
         private bool activeSceneSampled;
         private int sampledActiveScene;
         private bool sampledActiveIsGameplay;
         private bool disposed;
 
-        public CoreGameplayServices(NativeTransitionHost nativeHost, string runtimeOwnershipId)
+        public CoreGameplayServices(NativeTransitionHost nativeHost, string runtimeOwnershipId,
+            UiParticipantReadoutSource participantReadouts, UiCaptionPlayerSettings captionSettings, Action<string> captionWarning,
+            UiSoundPlayerSettings soundSettings)
         {
+            this.participantReadouts = participantReadouts;
             sceneCoordinator = nativeHost.Coordinator;
             scenes = nativeHost.Scenes;
             dispatcher = nativeHost.Dispatcher;
@@ -44,7 +53,9 @@ namespace TopiaForge.ModManager
             worlds = new UnityWorldRuntimeBackend(entities);
             this.runtimeOwnershipId = runtimeOwnershipId;
             UnityMainThreadGuard.CaptureCurrentThread();
+            soundHub = new UnityUiSoundHub(dispatcher, soundSettings);
             physics = new UnityPhysicsBackend(entities);
+            captionHub = new UnityCaptionHub(captionSettings, hudPlacement, WorldMarkers.World, captionWarning);
             networkWorldBackend = new UnityNetworkWorldBackend(entities);
             loopObject = new GameObject("TopiaForge.CoreGameplayLoop");
             UnityEngine.Object.DontDestroyOnLoad(loopObject);
@@ -65,6 +76,7 @@ namespace TopiaForge.ModManager
         internal UnityInputRegistry Inputs => input;
         internal UnityUiHudPlacement HudPlacement => hudPlacement;
         internal UiGameplayGate UiGameplay => uiGameplay;
+        internal void SetCaptionVoiceCapability(bool available) => captionVoiceCapability = available;
 
         /// <summary>Gets or sets Unity's <c>Application.runInBackground</c>; multiplayer keeps it on while online.</summary>
         public bool RunInBackground
@@ -105,9 +117,14 @@ namespace TopiaForge.ModManager
                 lifetime.StoppingToken, transitionAccess,
                 runtimeOwnershipId + ":" + (transitionAccess?.OwnershipId ?? ownerModId));
             var ownerScheduler = new OwnerScheduler(lifetime, scheduler, logger);
-            var ui = new OwnerUiService(ownerModId, dataPath, lifetime, logger, uiGameplay, hudPlacement, uiThemePackages);
+            var ui = new OwnerUiService(ownerModId, dataPath, lifetime, logger, uiGameplay, hudPlacement, uiThemePackages,
+                participantReadouts);
             ui.AttachUiInput(input);
             ui.AttachWorldWidgets(entities);
+            ui.AttachWorldMarkers(WorldMarkers);
+            ui.AttachCaptions(captionHub, ownerModId);
+            ui.AttachSounds(soundHub, ownerModId);
+            ui.AttachGalleryScreenEffects(screenEffectSettings);
             ui.FollowClock(() => Math.Max(0, UnityEngine.Time.realtimeSinceStartupAsDouble - uiClockOrigin), () => uiClockEpoch);
             return new GameplayContextServices(
                 new OwnerInputService(ownerModId, lifetime, input),
@@ -161,8 +178,11 @@ namespace TopiaForge.ModManager
                 UnityEngine.Time.frameCount);
             input.Sample();
             SampleUiGameplay();
+            captionHub.ObserveVoiceEnvironment(captionVoiceCapability && uiGameplay.IsGameplay,
+                uiGameplay.IsGameplay ? sampledActiveScene : (int?)null);
             scenes.SampleCheckpoint();
             scheduler.Tick(sample.ElapsedTime, sample.FrameIndex);
+            soundHub.Tick();
             return sample;
         }
 
@@ -227,6 +247,7 @@ namespace TopiaForge.ModManager
                 UnityEngine.Time.realtimeSinceStartupAsDouble,
                 UnityEngine.Time.frameCount);
             LateUpdate?.Invoke(sample);
+            screenEffects?.Draw();
         }
 
         public void Dispose()
@@ -238,6 +259,10 @@ namespace TopiaForge.ModManager
             }
 
             disposed = true;
+            soundHub.Dispose();
+            captionHub.Dispose();
+            screenEffects?.Dispose();
+            worldMarkers?.Dispose();
             hudPlacement.Dispose();
             UnityBlockerPreview.Reset();
             input.Dispose();

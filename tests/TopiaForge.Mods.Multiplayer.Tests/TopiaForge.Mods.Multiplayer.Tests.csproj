@@ -14,8 +14,38 @@
     <ProjectReference Include="..\..\mods\TopiaForge.Multiplayer\TopiaForge.Multiplayer.csproj" Aliases="provider" />
     <ProjectReference Include="..\..\samples\multiplayer\TopiaForge.Multiplayer.CounterSample\TopiaForge.Multiplayer.CounterSample.csproj" />
     <ProjectReference Include="..\..\samples\multiplayer\TopiaForge.Multiplayer.DroneSample\TopiaForge.Multiplayer.DroneSample.csproj" />
+    <ProjectReference Include="..\..\samples\multiplayer\TopiaForge.Multiplayer.TeamNameTagsSample\TopiaForge.Multiplayer.TeamNameTagsSample.csproj" />
     <ProjectReference Include="..\..\src\TopiaForge.Mods.Multiplayer\TopiaForge.Mods.Multiplayer.csproj" />
     <ProjectReference Include="..\..\src\TopiaForge.Mods.Testing\TopiaForge.Mods.Testing.csproj" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationPages.cs" Link="Gallery/FoundationPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationLayoutPages.cs" Link="Gallery/FoundationLayoutPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationGraphPages.cs" Link="Gallery/FoundationGraphPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationArtPages.cs" Link="Gallery/FoundationArtPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/DecorationGalleryPages.cs" Link="Gallery/DecorationGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationIntegrationPages.cs" Link="Gallery/FoundationIntegrationPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/ControlGalleryPages.cs" Link="Gallery/ControlGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/StatusGalleryPages.cs" Link="Gallery/StatusGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/ActionGalleryPages.cs" Link="Gallery/ActionGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/PresentationPages.cs" Link="Gallery/PresentationPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/MotionGalleryPages.cs" Link="Gallery/MotionGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/NametagGalleryPages.cs" Link="Gallery/NametagGalleryPages.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteBallot.cs" Link="MultiplayerAcceptance/GalleryRemoteBallot.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteLobby.cs" Link="MultiplayerAcceptance/GalleryRemoteLobby.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteMarkers.cs" Link="MultiplayerAcceptance/GalleryRemoteMarkers.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteNametags.cs" Link="MultiplayerAcceptance/GalleryRemoteNametags.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemotePresentation.cs" Link="MultiplayerAcceptance/GalleryRemotePresentation.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemotePreview.cs" Link="MultiplayerAcceptance/GalleryRemotePreview.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteScreenEffects.cs" Link="MultiplayerAcceptance/GalleryRemoteScreenEffects.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteSounds.cs" Link="MultiplayerAcceptance/GalleryRemoteSounds.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryReadyPair.cs" Link="MultiplayerAcceptance/GalleryReadyPair.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/ParticipantPairGallery.cs" Link="MultiplayerAcceptance/ParticipantPairGallery.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/AcceptanceConfig.cs" Link="MultiplayerAcceptance/AcceptanceConfig.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/MultiplayerAcceptanceMod.cs" Link="MultiplayerAcceptance/MultiplayerAcceptanceMod.cs" />
+    <ProjectReference Include="../../src/TopiaForge.Ui.Ballot/TopiaForge.Ui.Ballot.csproj" />
+    <Compile Include="../../samples/ui/ExampleLobby/*.cs" Link="Examples/ExampleLobby/%(Filename)%(Extension)" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/LobbyGalleryPages.cs" Link="Gallery/LobbyGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/LobbyGalleryFixture.cs" Link="Gallery/LobbyGalleryFixture.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/BallotGalleryPage.cs" Link="Gallery/BallotGalleryPage.cs" />
     <!-- The generator, so the testing kit's binding tests can declare a contract of their own. -->
     <ProjectReference Include="..\..\src\TopiaForge.Mods.Multiplayer.Generators\TopiaForge.Mods.Multiplayer.Generators.csproj"
                       OutputItemType="Analyzer"
@@ -34,6 +64,9 @@
     <Compile Include="../../src/TopiaForge.ModManager/UiThemeAcquisitions.cs" Link="Runtime/UiThemeAcquisitions.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/UiThemeRegistration.cs" Link="Runtime/UiThemeRegistration.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/IHostDispatcher.cs" Link="Runtime/IHostDispatcher.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/Captions/IUiCaptionSink.cs" Link="Runtime/IUiCaptionSink.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/Multiplayer/RuntimeReplication.Speech.cs" Link="Runtime/RuntimeReplication.Speech.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/Multiplayer/RuntimeReplication.Captions.cs" Link="Runtime/RuntimeReplication.Captions.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/OwnerModLifetime.cs" Link="Runtime/OwnerModLifetime.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/AssetNativeWorkTracker.cs" Link="Runtime/AssetNativeWorkTracker.cs" />
     <Compile Include="../../mods/Shared/DiagnosticPathRedactor.cs" />
@@ -112,8 +145,18 @@
     <Compile Include="../../src/TopiaForge.ModManager/Multiplayer/RuntimeReplication.WorldView.cs" Link="Runtime/Multiplayer/RuntimeReplication.WorldView.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/WorldView/RuntimeWorldViews.cs" Link="Runtime/WorldView/RuntimeWorldViews.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/WorldView/RuntimeWorldViews.Projection.cs" Link="Runtime/WorldView/RuntimeWorldViews.Projection.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/RuntimeWorldViews.Effects.cs" Link="Runtime/WorldView/RuntimeWorldViews.Effects.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/ReceivedWorldEffects.cs" Link="Runtime/WorldView/ReceivedWorldEffects.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/WorldView/WorldViewWire.cs" Link="Runtime/WorldView/WorldViewWire.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/WorldViewWire.Effects.cs" Link="Runtime/WorldView/WorldViewWire.Effects.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/WorldViewWire.Nametags.cs" Link="Runtime/WorldView/WorldViewWire.Nametags.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/WorldViewLeases.Nametags.cs" Link="Runtime/WorldView/WorldViewLeases.Nametags.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/RuntimeWorldViews.Nametags.cs" Link="Runtime/WorldView/RuntimeWorldViews.Nametags.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/ReceivedWorldNametags.cs" Link="Runtime/WorldView/ReceivedWorldNametags.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/WorldView/WorldViewLeases.cs" Link="Runtime/WorldView/WorldViewLeases.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/WorldView/WorldViewLeases.Effects.cs" Link="Runtime/WorldView/WorldViewLeases.Effects.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/WorldView/PlayerWorldViewControls.cs" Link="Runtime/WorldView/PlayerWorldViewControls.cs" />
+    <Compile Include="../../mods/TopiaForge.Worlds/View/WorldViewProvider.cs" Link="Worlds/WorldViewProvider.cs" />
+    <Compile Include="../TopiaForge.ModManager.Tests/WorldViewTests.Fixture.cs" Link="Worlds/WorldViewTests.Fixture.cs" />
   </ItemGroup>
 </Project>

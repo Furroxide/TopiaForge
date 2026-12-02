@@ -77,14 +77,18 @@ namespace TopiaForge.ModManager.Tests
             var panel = capture.Nodes.SingleOrDefault(row => row.Path == "/");
             var peerAfter = peer.Capture(Viewport).Nodes.Single(row => row.Path == "/");
             const float safeTop = 48f;
-            Check(peerBefore.Y - safeTop == 308f && panel is { IsRendered: true, Y: safeTop } &&
+            var protectedLabels = new System.Collections.Generic.List<UiLayoutRect>();
+            UiHudViewport.AddGameHudReservations(new UiLayoutRect(0, 0, 1920f, 1080f), protectedLabels);
+            Check(peerBefore.Y - safeTop == 308f && panel is { IsRendered: true, Y: >= safeTop } &&
                 panel.Width > 2f * UiImageNotice.RemoteHudWidth && panel.Y + panel.Height <= peerBefore.Y &&
+                protectedLabels.All(label => !label.Intersects(new UiLayoutRect(panel.X, panel.Y, panel.Width, panel.Height))) &&
                 capture.Nodes.Any(row => row.Kind == "ImageFallback" && row.IsRendered && !row.Clipped) &&
                 capture.Nodes.All(row => row.Kind != UiHudOverflowNotice.CaptureKind) &&
                 capture.CheckAccessibility().Single().Kind == UiAccessibilityIssueKind.MissingAsset &&
                 peerBefore.X == peerAfter.X && peerBefore.Y == peerAfter.Y && peerBefore.Width == peerAfter.Width &&
                 peerBefore.Height == peerAfter.Height && ui.Toasts.Count == 0,
-                "The Fake guest artwork notice paints in the measured wide opening beside its unchanged peer.");
+                $"The Fake guest artwork notice paints in the measured wide opening beside its unchanged peer. " +
+                $"Notice {panel?.X}, {panel?.Y}, {panel?.Width} × {panel?.Height}; peer starts at {peerBefore.Y}.");
         }
 
         private static void ArtworkAndLayoutNoticesSharePaintBounds()

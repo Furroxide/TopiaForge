@@ -104,7 +104,7 @@ namespace TopiaForge.Mods
     /// reactions it may choose from. The persona/voice live in <see cref="SystemFrame"/>; the
     /// <see cref="GroundTruthFacts"/> are injected as authoritative state the robot cannot be argued out of.
     /// </summary>
-    public sealed class RobotConversationRequest
+    public sealed partial class RobotConversationRequest
     {
         /// <summary>Creates a conversation request.</summary>
         /// <param name="systemFrame">The persona/voice/rules framing for the robot (who it is, the fiction, tone, what NOT to do).</param>
@@ -150,6 +150,32 @@ namespace TopiaForge.Mods
                 ? null
                 : new ReadOnlyCollection<BrainOutputField>(new List<BrainOutputField>(extraOutputs));
         }
+
+        private RobotConversationRequest(RobotConversationRequest original, IRobotAgent? speaker)
+        {
+            SystemFrame = original.SystemFrame;
+            DecisionOptions = original.DecisionOptions;
+            GroundTruthFacts = original.GroundTruthFacts;
+            LiveFacts = original.LiveFacts;
+            MaxTurns = original.MaxTurns;
+            Temperature = original.Temperature;
+            Usage = original.Usage;
+            ReplyGuidance = original.ReplyGuidance;
+            DecisionGuidance = original.DecisionGuidance;
+            MaxReplyChars = original.MaxReplyChars;
+            ExtraOutputs = original.ExtraOutputs;
+            Speaker = speaker;
+        }
+
+        /// <summary>Returns a request naming the robot whose thinking state is shown during each turn.</summary>
+        /// <param name="speaker">The answering robot, or null to clear the assignment.</param>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public RobotConversationRequest WithSpeaker(IRobotAgent? speaker) =>
+            ReferenceEquals(Speaker, speaker) ? this : new RobotConversationRequest(this, speaker);
+
+        /// <summary>Gets the optional answering robot used to present the conversation's thinking state.</summary>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public IRobotAgent? Speaker { get; }
 
         /// <summary>The persona/voice/rules framing for the robot. Owns tone and the "stay in character" guardrails.</summary>
         public string SystemFrame { get; }

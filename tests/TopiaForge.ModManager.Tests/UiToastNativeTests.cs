@@ -22,6 +22,7 @@ namespace TopiaForge.ModManager.Tests
                 kit + "Core/TopiaForgeToastStack.cs", kit + "Widgets/TopiaForgeToast.cs",
                 kit + "Widgets/TopiaForgeToast.Appearance.cs", kit + "Widgets/TopiaForgeToast.Capture.cs",
                 kit + "Widgets/TopiaForgeToast.Layout.cs",
+                kit + "Widgets/TopiaForgeToast.SoundCaptions.cs",
                 "tests/Shared/AllocationProbe.cs",
             };
             var trees = files.Select(file => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, file)), path: file))
@@ -78,7 +79,43 @@ namespace TopiaForge.ModManager.Tests
                         PendingViewerScaleCanOpenSpace();
                         PendingColumnUsesMeasuredTextHeight();
                         OutdatedReflowCannotMoveBehindHud();
+                        SoundCaptionsShareGeometryWithoutTakingToastSlots();
                         Console.WriteLine("UiToastNativeTests passed for native tone cues, bounded plain text, retained paint, pooled views and toast clearance.");
+                    }
+
+                    private static void SoundCaptionsShareGeometryWithoutTakingToastSlots()
+                    {
+                        TopiaForgeTheme.ReducedMotion = true;
+                        TopiaForgeToasts.SetBottomRightHudTop(60f);
+                        for (var index = 0; index < 5; index++)
+                            TopiaForgeToasts.ShowPlain("Notice " + index, duration: 10f);
+                        TopiaForgeToasts.SetSoundCaptions(new string?[] { "♪ horn", "♪ soft click", "♪ warning chime" });
+                        var canvas = TopiaForgeUi.LastHost.LayerRoot;
+                        var views = canvas.transform.Children;
+                        var firstNotice = views[0];
+                        var firstCue = views[4];
+                        var lastCue = views[6];
+                        var caption = firstCue.Find("Label").GetComponent<TextMeshProUGUI>();
+                        Check(views.Count == 7 && views[3].activeSelf && firstCue.activeSelf && lastCue.activeSelf &&
+                            caption.text == "♪ horn" && !caption.richText && !caption.parseCtrlCharacters,
+                            "Sound caption chips are plain and occupy three views independent of the four toast slots.");
+                        Check(firstCue.transform.anchoredPosition.y > 60f &&
+                            firstNotice.transform.anchoredPosition.y >= lastCue.transform.anchoredPosition.y + lastCue.transform.sizeDelta.y,
+                            "The shared dock stacks notices above the sound chips, HUD and subtitle reservation.");
+                        var previousY = firstNotice.transform.anchoredPosition.y;
+                        TopiaForgeToasts.SetSoundCaptions(new string?[] { "♪ horn ×3" });
+                        Check(views.Count == 7 && firstCue.activeSelf && !lastCue.activeSelf && caption.text == "♪ horn ×3" &&
+                            firstNotice.transform.anchoredPosition.y < previousY,
+                            "Repeat paint reuses its chip and expired chips release their protected stack space.");
+                        var bytes = AllocationProbe.Measure("unchanged toast and sound chip stack",
+                            static () => TopiaForgeToasts.Tick(0f), frames: 4096, warmups: 64);
+                        Check(bytes == 0, "The settled chip stack does not allocate.");
+                        TopiaForgeToasts.SetSoundCaptions(Array.Empty<string?>());
+                        Check(!firstCue.activeSelf && views[0].activeSelf && views[3].activeSelf,
+                            "Turning captions off leaves the four authored toast slots intact.");
+                        TopiaForgeToasts.Reset();
+                        TopiaForgeToasts.SetBottomRightHudTop(0f);
+                        TopiaForgeTheme.ReducedMotion = false;
                     }
 
                     private static void PaintsAndReusesToneGlyphs()

@@ -39,7 +39,11 @@ namespace TopiaForge.ModManager
         private WorldViewLeases? speechLeases;
         private long speechVersion;
         private bool speechUnnamed;
-        internal RuntimeWorldViews(MultiplayerReplication services) { this.services = services; }
+        internal RuntimeWorldViews(MultiplayerReplication services, Func<long>? effectClock = null)
+        {
+            this.services = services;
+            this.effectClock = effectClock ?? ReadEffectClock;
+        }
         internal bool IsCurrentAvatar(IEntity entity, IInternalWorldViewRenderer renderer) =>
             binding != null && ReferenceEquals(binding.Renderer, renderer) && renderer.IsAlive
             && services.Presence?.IsCurrentViewAvatar(entity, binding.WorldId) == true;
@@ -99,7 +103,7 @@ namespace TopiaForge.ModManager
             foreach (var world in worlds.Values) if (world.Wants(root)) return true;
             return false;
         }
-        private string? Local => services.Runtime.Control?.SessionSnapshot.LocalParticipantId?.Value ?? "local";
+        private string Local => services.Runtime.Control?.SessionSnapshot.LocalParticipantId?.Value ?? "local";
         internal WorldViewLeases For(IInternalWorldViewRenderer renderer)
         {
             if (worlds.TryGetValue(renderer, out var value)) return value;
@@ -117,11 +121,18 @@ namespace TopiaForge.ModManager
                 // keeps its hold, and RefreshNames renames the target in place when the new lifetime arrives.
                 (entity, held) => names.TryGetValue(entity, out var known) && known.Name.Kind == 3
                     && ReferenceEquals(known.Root, held) && Retained(held, known.Player));
+            ConfigureWorldEffects(value, renderer);
+            value.Nametags.Generation = effectGeneration;
             worlds.Add(renderer, value);
             void End()
             {
-                value.Ended -= End; worlds.Remove(renderer);
-                if (ReferenceEquals(binding?.Renderer, renderer) && !resetting) { ClearProjection(); binding = null; names.Clear(); }
+                try { value.Nametags.Dispose(); }
+                finally
+                {
+                    value.Ended -= End; worlds.Remove(renderer);
+                    if (ReferenceEquals(binding?.Renderer, renderer) && !resetting) { ClearProjection(); binding = null; names.Clear(); }
+                    else if (ReferenceEquals(localEffectRenderer, renderer)) ClearEffectPaint();
+                }
             }
             value.Ended += End;
             return value;
@@ -129,6 +140,7 @@ namespace TopiaForge.ModManager
         internal void Activate(IInternalWorldViewBinding value)
         {
             if (ReferenceEquals(binding, value)) return;
+            EndShadowFlashes();
             ClearProjection();
             foreach (var world in worlds.Values.ToArray()) world.Dispose();
             worlds.Clear(); names.Clear(); ForgetSpeechVerdicts(); binding = value;
@@ -155,7 +167,8 @@ namespace TopiaForge.ModManager
         }
         private void Reset(bool endLeases)
         {
-            ClearProjection(); wire.Reset(); received = ViewSnapshot.Empty; invalidStream = false; viewApplied = false; viewReceived = false;
+            if (endLeases) EndShadowFlashes();
+            ClearProjection(); wire.Reset(); received = ViewSnapshot.Empty; nametagsReceived = ReceivedWorldNametags.Empty; invalidStream = false; viewApplied = false; viewReceived = false;
             deliveries.Clear(); admitted.Clear(); names.Clear(); seenRoster = null; generation = 0; session = default;
             ForgetSpeechVerdicts();
             resetting = true;
@@ -164,6 +177,7 @@ namespace TopiaForge.ModManager
         }
         public void Run(float deltaTime)
         {
+            AdvanceEffects();
             if (channel == null || !channel.IsOpen) return;
             if (generation != channel.Generation)
             {
@@ -181,7 +195,8 @@ namespace TopiaForge.ModManager
                     var host = services.Runtime.Control?.SessionSnapshot.HostParticipantId ?? InternalSystemMessage.HeadlessHostSender;
                     if (invalidStream) continue;
                     // A stream that cannot be read is ignored until the next link, and the last view keeps holding.
-                    if (!message.Sender.Equals(host) || !wire.Read(message.Payload, out var next))
+                    if (!message.Sender.Equals(host) || !wire.Read(message.Payload, out var next, message.ArrivalRoster) ||
+                        next != null && !AcceptWorldProjection(next))
                     {
                         invalidStream = true; wire.Reset();
                         if (!unreadableLogged)
@@ -216,20 +231,34 @@ namespace TopiaForge.ModManager
             RefreshRoster(snapshot);
             // A bound world whose renderer is ending sends nothing until it is replaced or unbound.
             if (binding != null && !binding.Renderer.IsAlive) return;
+            var world = binding != null ? For(binding.Renderer) : null;
+            world?.Nametags.Refresh(snapshot, channel);
             for (var index = 0; index < snapshot.Participants.Count; index++)
             {
                 var player = snapshot.Participants[index];
                 if (player.IsLocal) continue;
                 var epoch = channel.GetGeneration(player.Id);
                 if (epoch == 0) { deliveries.Remove(player.Id); continue; }
-                if (!deliveries.TryGetValue(player.Id, out var delivery) || delivery.Generation != epoch)
-                    deliveries[player.Id] = delivery = new Delivery(epoch);
-                var version = binding != null ? For(binding.Renderer).Version : -1;
-                if (delivery.Pending == null && delivery.Version != version)
+                var supportsEffects = SupportsEffects(player.Id);
+                if (!deliveries.TryGetValue(player.Id, out var delivery) || delivery.Generation != epoch || delivery.SupportsEffects != supportsEffects)
+                    deliveries[player.Id] = delivery = new Delivery(epoch, supportsEffects);
+                var nametagRevision = supportsEffects ? world?.Nametags.RevisionFor(player, epoch) ?? 0 : 0;
+                var superseded = SupersedeNametagDelivery(delivery, nametagRevision) || DropRetiredPending(delivery);
+                var version = world?.Version ?? -1;
+                if (delivery.Pending == null && (delivery.Version != version || delivery.NametagRevision != nametagRevision))
                 {
-                    var view = Derive(player.Id.Value);
+                    var view = Derive(player, epoch, supportsEffects);
                     delivery.Version = version;
-                    if (delivery.Last == null || !view.Same(delivery.Last)) { delivery.Pending = view; delivery.Step = 0; }
+                    delivery.NametagRevision = nametagRevision;
+                    if (superseded || delivery.Last == null || !view.Same(delivery.Last))
+                    {
+                        delivery.PendingState = view;
+                        var pending = supportsEffects ? WithEffectRemovals(view, delivery.Last) : view;
+                        var nametags = supportsEffects ? WithNametagRemovals(view, delivery.Last) : view.Nametags;
+                        delivery.Pending = ReferenceEquals(nametags, pending.Nametags) ? pending :
+                            new ViewSnapshot(view.World, view.Environment, view.Fog, view.Hidden, pending.Effects, nametags);
+                        delivery.Step = 0;
+                    }
                 }
                 // Fair, bounded progress; the inherited channel grants the actual byte/message credits.
                 for (var budget = 0; budget < 4 && delivery.Pending != null; budget++)
@@ -241,7 +270,7 @@ namespace TopiaForge.ModManager
                     if (!sent.TryGetValue(out var count) || count != 1) break;
                     delivery.Bytes = null;
                     if (++delivery.Step == WorldViewWire.Steps(delivery.Pending))
-                    { delivery.Last = delivery.Pending; delivery.Pending = null; }
+                    { delivery.Last = delivery.PendingState; delivery.Pending = null; delivery.PendingState = null; }
                 }
             }
         }
@@ -263,6 +292,7 @@ namespace TopiaForge.ModManager
                 {
                     // A new begin supersedes partial wire snapshots; never reuse old fragments with new names.
                     delivery.Pending = null;
+                    delivery.PendingState = null;
                     delivery.Bytes = null;
                     delivery.Step = 0;
                     delivery.Version = long.MinValue;
@@ -278,6 +308,7 @@ namespace TopiaForge.ModManager
                 {
                     foreach (var world in worlds.Values) world.RemovePlayer(player.Key.Value);
                     admitted.Remove(player.Key);
+                    deliveries.Remove(player.Key);
                 }
             foreach (var id in deliveries.Keys.ToArray())
                 if (!snapshot.TryGetParticipant(id, out _)) deliveries.Remove(id);
@@ -356,15 +387,18 @@ namespace TopiaForge.ModManager
             return name.Kind == 2 && NetworkWorldIds.TryParse(name.Id, out var named) && named.Value == id;
         }
         private void ForgetSpeechVerdicts() { speechVerdicts.Clear(); speechLeases = null; speechVersion = 0; }
-        private ViewSnapshot Derive(string player)
+        private ViewSnapshot Derive(MultiplayerParticipant player, ulong link, bool includeEffects)
         {
             // Only a host with no world view sends the empty view: clients take it as "nothing to hold".
             if (binding == null) return ViewSnapshot.Empty;
             var leases = For(binding.Renderer);
             var targets = new List<ViewTarget>();
-            foreach (var entity in leases.HiddenFor(player)) if (TryName(entity, out var target)) targets.Add(target);
-            return new ViewSnapshot(binding.WorldId, leases.EnvironmentFor(player), leases.FogFor(player),
-                targets.Distinct().OrderBy(t => t.Kind).ThenBy(t => t.Scene, StringComparer.Ordinal).ThenBy(t => t.Id, StringComparer.Ordinal).ToArray());
+            var id = player.Id.Value!;
+            foreach (var entity in leases.HiddenFor(id)) if (TryName(entity, out var target)) targets.Add(target);
+            return new ViewSnapshot(binding.WorldId, leases.EnvironmentFor(id), leases.FogFor(id),
+                targets.Distinct().OrderBy(t => t.Kind).ThenBy(t => t.Scene, StringComparer.Ordinal).ThenBy(t => t.Id, StringComparer.Ordinal).ToArray(),
+                includeEffects ? DeriveEffects(leases, player, link) : null,
+                includeEffects ? leases.Nametags.Derive(player, link) : null);
         }
         private bool TryName(IEntity entity, out ViewTarget target)
         {
@@ -430,12 +464,15 @@ namespace TopiaForge.ModManager
         private sealed class Delivery
         {
             internal readonly ulong Generation;
+            internal readonly bool SupportsEffects;
+            internal ulong NametagRevision;
             internal long Version = long.MinValue;
             internal ViewSnapshot? Last;
             internal ViewSnapshot? Pending;
+            internal ViewSnapshot? PendingState;
             internal int Step;
             internal byte[]? Bytes;
-            internal Delivery(ulong generation) { Generation = generation; }
+            internal Delivery(ulong generation, bool supportsEffects) { Generation = generation; SupportsEffects = supportsEffects; }
         }
     }
 }

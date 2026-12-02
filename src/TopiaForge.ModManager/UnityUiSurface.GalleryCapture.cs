@@ -2,7 +2,9 @@ using System;
 using TMPro;
 using TopiaForge.ModManager.Core.Multiplayer;
 using TopiaForge.Mods;
+using TopiaForge.Mods.Internal;
 using TopiaForge.Mods.UnityUi;
+using TopiaForge.UiGallery.Pages;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,6 +45,13 @@ namespace TopiaForge.ModManager
 
         private sealed partial class UnityUiSurface
         {
+            private UnityUiGalleryCaptureDriver? galleryMotionHud;
+
+            partial void ObserveHudMotionStart()
+            {
+                if (galleryMotionHud != null) galleryMotionHud.Request();
+            }
+
             partial void ObserveGalleryCommit(UiWireEnvelope? envelope)
             {
                 if (!GalleryCaptureEnabled || CanvasRoot == null || envelope == null && usesRemoteTheme) return;
@@ -67,13 +76,27 @@ namespace TopiaForge.ModManager
                 var eligible = true;
                 var action = fixture.Id is "gallery-key-glyphs" or "gallery-action-slots";
                 var status = fixture.Id is "gallery-countdowns" or "gallery-status";
+                var stepsLog = UiGalleryCaptureFixture.IsStepsLogFixture(fixture.Id);
+                var watchLog = envelope == null && fixture.Id is (StepsLogGalleryPages.OldestLogId or StepsLogGalleryPages.NewestLogId);
+                var identity = UiGalleryNativeTree.IsIdentityFixture(fixture.Id);
+                var identityFallback = fixture.Id == IdentityGalleryPages.FallbackId;
+                var watchLobby = UiGalleryCaptureFixture.IsLobbyFixture(fixture.Id);
+                var watchBallot = UiGalleryCaptureFixture.IsBallotFixture(fixture.Id);
+                Func<UiParticipant, UiParticipantReadout>? participantReadout = identity || watchLobby ? Read : null;
                 var presentationHud = fixture.Id == UiGalleryCaptureFixture.PresentationHudId;
                 var isOverlay = fixture.Kind == UiSurfaceKind.Overlay;
-                var watchRetained = presentationHud || envelope != null && fixture.Id == "gallery-countdowns";
+                var watchMotion = envelope == null && UiGalleryCaptureFixture.IsMotionFixture(fixture.Id);
+                var watchMotionHud = UiGalleryCaptureFixture.IsMotionHudFixture(fixture.Id);
+                if (watchMotionHud) galleryMotionHud = capture;
+                var motionHistory = watchMotion ? new UiGalleryMotionHistory(selected.Content) : null;
+                var sampledMotion = false;
+                var watchRetained = presentationHud || watchLog || watchMotion || watchMotionHud || watchLobby || watchBallot ||
+                    envelope != null && fixture.Id == "gallery-countdowns";
                 var toastArm = UiGalleryToastArm.Arm(envelope?.OwnerPackageId ?? owner, envelope != null, fixture.Id,
                     directory, viewer, ToastEligible);
                 capture.Initialize(Collect, captureLogger.Warn, watchRetained ? ObserveRetained : null, watchDevice: action,
-                    released: toastArm == null ? null : toastArm.Dispose);
+                    released: toastArm == null ? null : toastArm.Dispose, watchMotion: watchMotion || watchMotionHud,
+                    requested: watchMotion || watchMotionHud ? () => sampledMotion = false : null);
 
                 bool ToastEligible() => eligible && !lifetime.IsStopping && presence.IsLive && IsVisible &&
                     ReferenceEquals(observed, admitted) && UiGalleryCaptureFixture.MatchesCommittedBody(fixture, sentBody, fixture) &&
@@ -85,13 +108,35 @@ namespace TopiaForge.ModManager
                     if (ReferenceEquals(observed, admitted) && ReferenceEquals(selectedEnvelope, latest)) return;
                     var wasEligible = eligible;
                     eligible = false;
-                    var next = presentationHud
+                    if (watchMotionHud)
+                    {
+                        eligible = wasEligible && UiGalleryCaptureFixture.MatchesRetainedMotionHud(
+                            fixture, admitted, declared, declaredTheme, envelope, latest);
+                        if (eligible)
+                        {
+                            observed = admitted!;
+                            selectedEnvelope = latest;
+                        }
+                        return;
+                    }
+                    if (watchMotion && (!wasEligible || latest != null)) return;
+                    if ((watchLobby || watchBallot) && !wasEligible) return;
+                    var next = watchLobby
+                        ? UiGalleryCaptureFixture.MatchRetainedLobby(owner, fixture, admitted, sentBody, declared, declaredTheme, envelope, latest)
+                        : watchBallot
+                        ? UiGalleryCaptureFixture.MatchRetainedBallot(owner, fixture, admitted, sentBody, declared, declaredTheme, envelope, latest)
+                        : presentationHud
                         ? UiGalleryCaptureFixture.MatchRetainedPresentation(fixture, admitted, declared, declaredTheme,
                             envelope, latest, ref latestGeneration)
+                        : watchLog
+                            ? UiGalleryCaptureFixture.MatchAppendedLog(fixture, admitted, declaredTheme)
+                            : watchMotion
+                                ? UiGalleryCaptureFixture.MatchRetainedMotion(fixture, admitted, declared, declaredTheme)
                         : UiGalleryCaptureFixture.MatchRetainedStatus(fixture, admitted, envelope!, latest,
                             ref latestGeneration, callbacks.ClockEpoch());
+                    motionHistory?.Commit(next?.Content);
                     if (next == null) return;
-                    var needsCapture = presentationHud || !wasEligible || ReferenceEquals(selected, fixture) ||
+                    var needsCapture = presentationHud || watchLog || watchMotion || watchLobby || watchBallot || !wasEligible || ReferenceEquals(selected, fixture) ||
                         selectedEnvelope?.Generation != latestGeneration;
                     selected = next;
                     observed = admitted!;
@@ -102,16 +147,27 @@ namespace TopiaForge.ModManager
 
                 bool Collect(bool permitFallback)
                 {
+                    if (watchLobby && layoutRenderer?.HasActiveMotion == true) return false;
                     var tree = compositionRoot;
                     var view = widget;
+                    var exitingHud = watchMotionHud && hudLeaving;
+                    var activeMotion = watchMotion && layoutRenderer?.HasActiveMotion == true ||
+                        watchMotionHud && hudMotion?.IsMoving == true;
                     if (!eligible || !ReferenceEquals(observed, admitted) || tree == null || view == null || !presence.IsLive ||
-                        (action || status || isOverlay || presentationHud) &&
+                        (action || status || stepsLog || isOverlay || presentationHud || watchMotion || watchMotionHud || watchLobby || watchBallot) &&
                             !UiGalleryCaptureFixture.MatchesCommittedBody(fixture, sentBody, selected) ||
-                        (isOverlay || presentationHud) && !UiGalleryCaptureFixture.MatchesPresentationTheme(declared, declaredTheme, selectedEnvelope))
+                        (isOverlay || presentationHud || stepsLog || watchMotion || watchMotionHud || watchLobby || watchBallot) &&
+                            !UiGalleryCaptureFixture.MatchesPresentationTheme(declared, declaredTheme, selectedEnvelope) ||
+                        identity && !UiGalleryCaptureFixture.MatchesCommittedIdentity(fixture, sentBody, selected, declaredTheme))
                         return true;
+                    if (watchMotionHud && !IsVisible && !exitingHud) return true;
+                    if (watchMotionHud && hudMotion == null) return false;
+                    if (activeMotion && sampledMotion) return false;
                     var notice = layoutProblem != null ? layoutFallback : null;
                     var imageNotice = notice == null ? layoutFallback?.Rect : null;
-                    if (!IsVisible || (notice == null && imageNotice == null && (!tree.Go.activeInHierarchy ||
+                    var motionNotice = notice?.Rect ?? imageNotice;
+                    var paintedMotionNotice = watchMotionHud && motionNotice != null && !hudNoticeOverflowing;
+                    if ((!IsVisible && !exitingHud) || (notice == null && imageNotice == null && (!tree.Go.activeInHierarchy ||
                             tree.Rect.rect.width <= 0 || tree.Rect.rect.height <= 0)) || !canvas.isActiveAndEnabled ||
                         Screen.width <= 0 || Screen.height <= 0 || canvas.scaleFactor <= 0 ||
                         !Mathf.Approximately(view.Rect.localScale.x, 1f) || !Mathf.Approximately(view.Rect.localScale.y, 1f))
@@ -123,17 +179,25 @@ namespace TopiaForge.ModManager
                         return false;
                     var nativeTheme = (notice ?? tree).ResolvedTheme;
                     var effective = nativeTheme.Descriptor ?? UiThemePackParser.Default;
-                    var requestedId = selectedEnvelope?.ThemeId ?? declared?.Id;
-                    var requestedDigest = selectedEnvelope?.DescriptorDigest ?? declared?.Digest;
+                    var selectedDescriptor = identityFallback ? declaredTheme : declared;
+                    var requestedId = selectedEnvelope?.ThemeId ?? selectedDescriptor?.Id;
+                    var requestedDigest = selectedEnvelope?.DescriptorDigest ?? selectedDescriptor?.Digest;
                     var fallback = notice != null || (requestedId != null && (effective.Id != requestedId || !requestedDigest.HasValue ||
                         !requestedDigest.Value.Span.SequenceEqual(effective.Digest.Span)));
-                    if (!permitFallback && (fallback || artwork?.HasPendingDemand() == true)) return false;
+                    if (!permitFallback && !paintedMotionNotice && (fallback || artwork?.HasPendingDemand() == true)) return false;
 
                     var recorder = new UiGalleryNativeTree(canvas, nativeTheme, tree.Host.EffectiveAccessibility, fallback,
-                        callbacks.Clock(), callbacks.ClockEpoch());
+                        callbacks.Clock(), callbacks.ClockEpoch(), participantReadout: participantReadout);
                     var queuedNotice = hudNoticeOverflowing ? overflowToast : null;
+                    recorder.ObserveMotionFrom(motionHistory?.Outgoing);
                     UiTreeCapture? resolved;
-                    var captured = isOverlay && overlay != null
+                    var captured = watchMotionHud && motionNotice != null
+                        ? recorder.TryCaptureMotionHudNotice(selected, view.Rect, tree.Rect, motionNotice, layoutProblem,
+                            queuedNotice, hudMotion!, exitingHud, out resolved)
+                        : watchMotionHud
+                        ? recorder.TryCaptureMotionHud(selected, view.Rect, tree.Rect, hudTitle?.Go.GetComponent<TMP_Text>(),
+                            hudMotion!, exitingHud, out resolved)
+                        : isOverlay && overlay != null
                         ? recorder.TryCaptureOverlay(selected, overlay, tree.Rect, body?.Go.GetComponent<TMP_Text>(), out resolved)
                         : notice != null
                             ? recorder.TryCaptureLayoutNotice(selected, view.Rect, notice.Rect, layoutProblem!, out resolved, queuedNotice)
@@ -143,6 +207,11 @@ namespace TopiaForge.ModManager
                     var who = UiGalleryCaptureJson.Viewer(viewer, selectedEnvelope != null);
                     UiGalleryCaptureJson.Save(directory, selected.Id, who, resolved!, recorder, selectedEnvelope);
                     captureLogger.Info("Captured the native Gallery fixture '" + selected.Id + "'.");
+                    if (activeMotion && !exitingHud && !permitFallback)
+                    {
+                        sampledMotion = true;
+                        return false;
+                    }
                     return true;
                 }
             }

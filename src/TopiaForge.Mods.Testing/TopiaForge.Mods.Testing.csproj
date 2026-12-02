@@ -66,6 +66,7 @@
   <ItemGroup>
     <Compile Include="../TopiaForge.ModManager.Core/WorldViewLedger.cs" Link="Internal/WorldViewLedger.cs" />
     <Compile Include="../TopiaForge.ModManager/WorldView/WorldViewLeases.cs" Link="Internal/WorldViewLeases.cs" />
+    <Compile Include="../TopiaForge.ModManager/WorldView/WorldViewLeases.Effects.cs" Link="Internal/WorldViewLeases.Effects.cs" />
   </ItemGroup>
 
   <!-- The multiplayer rig runs the same session engine as the provider, linked in as internal source. -->

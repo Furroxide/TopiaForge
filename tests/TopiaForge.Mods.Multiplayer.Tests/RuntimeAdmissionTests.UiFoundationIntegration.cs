@@ -20,15 +20,15 @@ internal static partial class RuntimeAdmissionTests
         UnityMainThreadGuard.CaptureCurrentThread();
         var survival = PackageSpec.Implicit("io.example.p9.survival", "1.0.0", 'a').WithoutReceipt();
         var neutral = PackageSpec.Implicit("io.example.p9.neutral", "1.0.0", 'b').WithoutReceipt();
-        var sampleBytes = File.ReadAllBytes(Path.Combine(NetworkFixtures.RepositoryRoot(),
-            "mods", "TopiaForge.UiGallery", FoundationDefinitionPath));
+        var gallery = Path.Combine(NetworkFixtures.RepositoryRoot(), "mods", "TopiaForge.UiGallery");
+        var sampleBytes = File.ReadAllBytes(Path.Combine(gallery, FoundationDefinitionPath));
         var neutralBytes = Encoding.UTF8.GetBytes("{\"schema\":1,\"id\":\"survival\"}");
         using var rig = new ControlRig(162);
         var guest = rig.AddPeer("Paper scale");
         var accessibleGuest = rig.AddPeer("Larger text");
         foreach (var peer in new[] { rig.Host, guest, accessibleGuest })
         {
-            InstallFoundationTheme(rig, peer, survival, sampleBytes);
+            InstallFoundationTheme(rig, peer, survival, sampleBytes, gallery);
             InstallFoundationTheme(rig, peer, neutral, neutralBytes);
         }
 
@@ -96,7 +96,7 @@ internal static partial class RuntimeAdmissionTests
         }, frames: 10_000, warmups: 256);
         That(idleBytes == 0, "Settled K1 writes and baseline publication allocate zero managed bytes.");
 
-        using var cycling = new FoundationAuthor(host, survival.Id, rig.Host);
+        using var cycling = new FoundationAuthor(host, neutral.Id, rig.Host);
         ulong lastGeneration = 0;
         const string cyclingTitle = "Reopened HUD";
         var initialResources = cycling.Lifetime.TrackedResourceCount;
@@ -127,14 +127,27 @@ internal static partial class RuntimeAdmissionTests
         Console.WriteLine("K1 P9: two exact admitted themes, two independent guest profiles, zero idle bytes over 10000 calls, and 33 registration cycles passed.");
     }
 
-    private static void InstallFoundationTheme(ControlRig rig, ControlPeer peer, PackageSpec package, byte[] bytes)
+    private static void InstallFoundationTheme(ControlRig rig, ControlPeer peer, PackageSpec package, byte[] bytes,
+        string? gallery = null)
     {
         var folder = package.Install(Path.Combine(rig.PackageRoot, peer.Name));
         var definition = Path.Combine(folder, FoundationDefinitionPath);
         Directory.CreateDirectory(Path.GetDirectoryName(definition)!);
         File.WriteAllBytes(definition, bytes);
+        if (gallery != null)
+        {
+            const string decorations = "ui/art/decorations.bundle";
+            const string cue = "ui/audio/wave-start.bundle";
+            foreach (var path in new[] { decorations, cue, UiBundleReceipt.PathFor(decorations), UiBundleReceipt.PathFor(cue),
+                "LICENSES/ui-decorations-cc0.txt", "LICENSES/ui-cues-cc0.txt" })
+            {
+                var target = Path.Combine(folder, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(Path.Combine(gallery, path), target);
+            }
+        }
         var manifest = package.ToManifest();
-        manifest.SupportedLoaderVersionRange = ">=" + UiKitRelease.K1;
+        manifest.SupportedLoaderVersionRange = ">=" + (gallery == null ? UiKitRelease.K1 : UiKitRelease.K4);
         manifest.Ui = new ModUiCatalogue
         {
             Schema = 1,
@@ -149,17 +162,29 @@ internal static partial class RuntimeAdmissionTests
     private static UiCapturedNode CaptureFoundationStatus(ThemeSurfaceProbe receipt, UiAccessibilityPreferences preferences)
     {
         // Rendering stops at a headless boundary. The live receiver selected the descriptor and decoded the tree above.
-        var descriptor = UiPresentationTheme.ViewerTheme(receipt.Theme);
-        That(descriptor != null, "The production viewer resolves the package descriptor before headless paint.");
+        var descriptor = UiPresentationTheme.ViewerTheme(receipt.Theme)
+            ?? throw new InvalidOperationException("The viewer must resolve the admitted descriptor before headless paint.");
         using var lifetime = new FakeModLifetime();
         var ui = new FakeUiService(lifetime);
-        var definition = File.ReadAllText(Path.Combine(receipt.Theme.Package!.PackagePath, FoundationDefinitionPath));
+        var package = receipt.Theme.Package!;
+        foreach (var image in descriptor.Images)
+        {
+            if (!package.Manifest.AdmittedUi!.TryGetBundle(image, out var bundle) ||
+                !bundle.Receipt.TryGetSprite(image.AssetName, out var sprite))
+                throw new InvalidOperationException("The validated package must supply the exact sprite receipt.");
+            var texture = bundle.Receipt.Textures[sprite.Texture];
+            var slice = sprite.Slice.GetValueOrDefault();
+            ui.AddAssetFixture(new FakeUiAssetMetadata(image.BundlePath, image.AssetName, bundle.Sha256,
+                sprite.Width, sprite.Height, texture.DecodedBytes, slice.Left, slice.Top, slice.Right, slice.Bottom,
+                isMask: texture.IsMask));
+        }
+        var definition = File.ReadAllText(Path.Combine(package.PackagePath, FoundationDefinitionPath));
         That(ui.AddThemeFixture(definition).Succeeded && ui.ApplyAccessibility(preferences).Succeeded,
             "The headless boundary uses the exact validated file and the receiver's local profile.");
         var received = receipt.Surface;
         var authored = received.Request;
         var captured = ui.CreateSurface(new UiSurfaceRequest(authored.Id, authored.Title, received.Body,
-            authored.Kind, authored.Width, authored.Height, received.Content).WithTheme(new UiThemeRef(descriptor!.Id)));
+            authored.Kind, authored.Width, authored.Height, received.Content).WithTheme(new UiThemeRef(descriptor.Id)));
         That(captured.Succeeded, "The decoded auth-safe tree can render headlessly.");
         ui.CompletePendingThemeRegistrations();
         var snapshot = ui.Capture(authored.Id, new UiCaptureViewport(1920, 1080));

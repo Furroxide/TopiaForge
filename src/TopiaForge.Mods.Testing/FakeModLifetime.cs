@@ -12,6 +12,8 @@ namespace TopiaForge.Mods.Testing
         private readonly CancellationTokenSource stopping = new CancellationTokenSource();
         private bool disposed;
 
+        internal FakeUiService? CaptionViewer { get; set; }
+
         /// <inheritdoc/>
         public CancellationToken StoppingToken => stopping.Token;
 

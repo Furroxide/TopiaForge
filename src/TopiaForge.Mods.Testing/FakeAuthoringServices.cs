@@ -367,6 +367,18 @@ namespace TopiaForge.Mods.Testing
             return result.AsReadOnly();
         }
 
+        internal bool IsVoiceCaptionAvailable()
+        {
+            if (!providers.TryGetValue(typeof(IPlayerDialogueInputService), out var set)) return false;
+            foreach (var registration in set.Registrations)
+            {
+                if (!registration.IsActive) continue;
+                try { return ((IPlayerDialogueInputService)registration.Provider).IsVoiceAvailable; }
+                catch (Exception) { return false; }
+            }
+            return false;
+        }
+
         private sealed class ProviderSet
         {
             public ProviderSet(ExtensionCardinality cardinality)

@@ -42,7 +42,9 @@ namespace TopiaForge.ModManager
             guard.Run(MultiplayerOverlayFrame.BuildStage, () =>
             {
                 screens.OnShown();
-                var built = new MultiplayerTabView(context.Host, screens, voice);
+                var runtime = context.Plugin.Multiplayer;
+                var built = new MultiplayerTabView(context.Host, screens, voice, runtime == null ? null :
+                    (parent, pooled) => new MultiplayerParticipantRow(parent, runtime.Read, pooled));
                 built.Build(content);
                 view = built;
             });

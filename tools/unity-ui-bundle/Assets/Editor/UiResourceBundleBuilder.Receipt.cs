@@ -39,15 +39,18 @@ namespace TopiaForge
                             throw new InvalidDataException("An image must resolve as a Sprite with a texture.");
                         if (source.Mask && sprite.texture.format != TextureFormat.Alpha8)
                             throw new InvalidDataException("A declared mask must load with an Alpha8 backing texture.");
+                        var width = SpriteAxis(sprite.rect.width);
+                        var height = SpriteAxis(sprite.rect.height);
                         return new SpriteObservation
                         {
                             assetName = source.Name,
-                            width = SpriteAxis(sprite.rect.width),
-                            height = SpriteAxis(sprite.rect.height),
+                            width = width,
+                            height = height,
                             texture = ObserveTexture(sprite.texture),
                             sourceSha256 = source.SourceSha256,
                             license = source.License,
                             licenseSha256 = source.LicenseSha256,
+                            Slice = ObserveSlice(sprite.border, width, height),
                         };
                     }
 
@@ -111,6 +114,49 @@ namespace TopiaForge
             }
         }
 
+        private static SpriteSliceObservation ObserveSlice(Vector4 border, int width, int height)
+        {
+            if (border.Equals(Vector4.zero)) return null;
+            var left = SliceAxis(border.x);
+            var top = SliceAxis(border.w);
+            var right = SliceAxis(border.z);
+            var bottom = SliceAxis(border.y);
+            if (left + right >= width || top + bottom >= height)
+                throw new InvalidDataException("The native Sprite slice must leave a positive center on both axes.");
+            return new SpriteSliceObservation { left = left, top = top, right = right, bottom = bottom };
+        }
+
+        private static int SliceAxis(float value)
+        {
+            if (!(value >= 0f && value < 2048f) || (int)value != value)
+                throw new InvalidDataException("The native Sprite slice borders must be nonnegative integer pixels.");
+            return (int)value;
+        }
+
+        private static string SerializeReceipt(Receipt receipt)
+        {
+            var json = JsonUtility.ToJson(receipt);
+            if (!Array.Exists(receipt.sprites, sprite => sprite.Slice != null)) return json;
+
+            // JsonUtility serializes null nested records as defaults. Emit the optional
+            // slice only on the Sprite observations that have a native border.
+            const string spritesKey = "\"sprites\":[";
+            const string spritesEnd = "],\"fonts\":[";
+            var start = json.IndexOf(spritesKey, StringComparison.Ordinal);
+            var end = json.IndexOf(spritesEnd, StringComparison.Ordinal);
+            if (start < 0 || end < start + spritesKey.Length)
+                throw new InvalidDataException("Could not serialize the UI bundle sprite observations.");
+            start += spritesKey.Length;
+            return json.Substring(0, start) + string.Join(",", Array.ConvertAll(receipt.sprites, SerializeSprite)) + json.Substring(end);
+        }
+
+        private static string SerializeSprite(SpriteObservation sprite)
+        {
+            var json = JsonUtility.ToJson(sprite);
+            if (sprite.Slice == null) return json;
+            return json.Substring(0, json.Length - 1) + ",\"slice\":" + JsonUtility.ToJson(sprite.Slice) + "}";
+        }
+
         private static int SpriteAxis(float value)
         {
             if (!(value >= 1f && value <= 2048f) || (int)value != value)
@@ -145,6 +191,15 @@ namespace TopiaForge
             public string sourceSha256;
             public string license;
             public string licenseSha256;
+            [NonSerialized] public SpriteSliceObservation Slice;
+        }
+
+        [Serializable] private sealed class SpriteSliceObservation
+        {
+            public int left;
+            public int top;
+            public int right;
+            public int bottom;
         }
 
         [Serializable] private sealed class FontObservation

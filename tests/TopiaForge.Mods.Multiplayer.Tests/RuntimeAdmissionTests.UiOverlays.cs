@@ -26,6 +26,7 @@ internal static partial class RuntimeAdmissionTests
         old.UseRuntime(new UncheckedRuntimeHost(old.Runtime, InternalUiPresentationContract.FoundationVersion));
         var peer = rig.AddPeer("Overlay receiver", Sandbox);
         using var guest = new UiDeliveryEndpoint(peer, () => rig.Network.Now, author: false);
+        OfferUiContract(peer, InternalUiPresentationContract.ControlsVersion);
         guest.Ui.RecordControlsAtBoundary = true;
         rig.StartHosting(new InternalHostSettings("Overlay compatibility", 6));
         rig.JoinAndWait(old);

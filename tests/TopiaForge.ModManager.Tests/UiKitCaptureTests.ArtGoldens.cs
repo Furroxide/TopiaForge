@@ -237,6 +237,7 @@ namespace TopiaForge.ModManager.Tests
             internal void Install(FakeUiService ui, FakeUiAssetOutcome outcome = FakeUiAssetOutcome.Available,
                 string? digestOverride = null, bool inheritDefaultTheme = true)
             {
+                GalleryDecorationAssets.Install(ui);
                 var catalogue = manifest;
                 if (!inheritDefaultTheme)
                 {

@@ -66,7 +66,9 @@ namespace TopiaForge.ModManager
                 var effects = presence.Lose();
                 ResetGraphConnections(retire: true);
                 admitted = null;
+                CancelHudMotion();
                 ReleaseThemeResources();
+                layoutRenderer?.RetireMotion();
                 ReleaseArtwork();
                 layoutRenderer = null;
                 ClearLayoutNotice();
@@ -103,6 +105,7 @@ namespace TopiaForge.ModManager
                 ResetGraphConnections(retire: true);
                 callbacks.Close();
                 admitted = null;
+                layoutRenderer?.RetireMotion();
                 layoutRenderer = null;
                 ClearLayoutNotice();
                 hudTitle = null;
@@ -118,8 +121,12 @@ namespace TopiaForge.ModManager
                 fullscreen = null;
                 overlay = null;
                 Dismissed = null;
+                if (!hudPainted)
+                {
+                    CancelHudMotion();
                 placement?.Remove(dockHandle);
                 placement = null;
+                }
                 var currentWidget = Interlocked.Exchange(ref widget, null);
                 var releaseOwner = Interlocked.Exchange(ref release, null);
                 var lease = Interlocked.Exchange(ref lifetimeLease, null);
@@ -128,6 +135,11 @@ namespace TopiaForge.ModManager
                     if (retiringOverlay != null)
                     {
                         retiringOverlay.Retire(ReleaseViewResources);
+                    }
+                    else if (hudPainted)
+                    {
+                        retiringHud = currentWidget;
+                        StartHudExit();
                     }
                     else
                     {
@@ -204,6 +216,7 @@ namespace TopiaForge.ModManager
                     widget.SetShown(true);
                     placement?.SetShown(dockHandle, true);
                     RefreshChangedLayout();
+                    StartHudEntrance();
                 }
             }
 
@@ -224,9 +237,13 @@ namespace TopiaForge.ModManager
                 }
                 else if (widget != null)
                 {
+                    if (hudPainted) StartHudExit();
+                    else
+                    {
                     widget.SetShown(false);
                     placement?.SetShown(dockHandle, false);
                 }
+            }
             }
 
             private void DetachNativeClosed()

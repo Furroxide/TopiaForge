@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using TopiaForge.Mods;
 using TopiaForge.Mods.Testing;
@@ -20,10 +19,6 @@ namespace TopiaForge.ModManager.Tests
             using var harness = new Harness(config);
             var hud = FindSurface(harness.Context, "zombies-status");
 
-            var root = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge.Zombies");
-            string ReadThemeFile(string path) => File.ReadAllText(Path.Combine(root, path));
-            Assert(harness.Context.Ui.AddThemeCatalogue(ReadThemeFile("topiaforge.mod.json"), ReadThemeFile).Succeeded,
-                "Load the actual Zombies Survival theme");
             harness.Context.Ui.CompletePendingThemeRegistrations();
             Assert(harness.Context.Ui.ApplyAccessibility(new UiAccessibilityPreferences(highContrast: true, uiScale: 2f)).Succeeded,
                 "Set the game HUD to the visual-gate scale");
@@ -78,6 +73,11 @@ namespace TopiaForge.ModManager.Tests
                         Assert(!capture.Nodes.Any(node => node.Kind == "LayoutFallback"),
                             "The action bar fits at scale " + scale + ". " +
                             string.Join(", ", capture.CheckAccessibility().Select(issue => issue.Kind + " at " + issue.Path)));
+                        var progress = capture.Nodes.SingleOrDefault(node => node.Id == ZombiesWaveSteps.NodeId);
+                        Assert(progress is { Kind: nameof(UiSteps), IsRendered: true, Clipped: false, Occluded: false, ThemeId: "survival" } &&
+                            capture.Nodes.Any(node => node.Kind == "StepStatus" && node.Text == "Active" && node.IsRendered &&
+                                node.Path.StartsWith(progress.Path + "/", StringComparison.Ordinal)),
+                            "The real wave tracker is readable above the existing Survival action slots at scale " + scale + ".");
                         var fireSlot = CapturedSlot(capture, ZombiesHudPresenter.FireSlotId);
                         var jackSlot = CapturedSlot(capture, ZombiesHudPresenter.JackInSlotId);
                         var standDown = CapturedSlot(capture, ZombiesHudPresenter.StandDownSlotId);
@@ -103,11 +103,29 @@ namespace TopiaForge.ModManager.Tests
             harness.Advance(.01f);
             Assert(harness.Controller.TestingPhase == ZombiesPhase.InterWave && ShopSlot().UnavailableReason == null &&
                 hud.TryFindNode(ZombiesHudPresenter.FireSlotId, out slot) && slot is UiActionSlot { Detail: null },
-                "After the held shot ends the wave, FIRE clears its charge and Requisitions becomes ready again");
+                "After the held shot ends the wave, FIRE clears its charge and Requisitions becomes ready again. " +
+                string.Join(", ", harness.Context.Logger.Entries.Select(entry => entry.Message)));
+            foreach (var scale in new[] { .75f, 1f, 2f })
+            foreach (var highContrast in new[] { false, true })
+            foreach (var viewport in new[] { keyboard, new UiCaptureViewport(2560, 1440) })
+            {
+                Assert(harness.Context.Ui.ApplyAccessibility(new UiAccessibilityPreferences(highContrast, scale)).Succeeded,
+                    "Apply the same settings to the intermission HUD");
+                var capture = hud.Capture(viewport);
+                var progress = capture.Nodes.SingleOrDefault(node => node.Id == ZombiesWaveSteps.NodeId);
+                Assert(progress is { IsRendered: true, Clipped: false, Occluded: false } &&
+                    capture.Nodes.Any(node => node.Kind == nameof(UiStep) && node.SemanticLabel == "Intermission, Active" &&
+                        node.IsRendered && node.Path.StartsWith(progress.Path + "/", StringComparison.Ordinal)) &&
+                    capture.Nodes.Any(node => node.Id == ZombiesHudPresenter.InterWaveTimerNodeId && node.RemainingSeconds > 0) &&
+                    CapturedSlot(capture, ZombiesHudPresenter.RequisitionsSlotId).State == "ready" &&
+                    capture.CheckAccessibility().Count == 0,
+                    "The intermission tracker, countdown and ready requisitions all fit at scale " + scale + ". " +
+                    string.Join(", ", capture.CheckAccessibility().Select(issue => issue.Kind + " at " + issue.Path)));
+            }
             PressShop();
             Assert(FindSurface(harness.Context, "zombies-requisitions").IsVisible,
                 "The existing Requisitions action also opens the shop during InterWave");
-            Console.WriteLine("Zombies ActionBar passed for real bindings, charge, Requisitions phases and 12 viewport, scale and contrast combinations.");
+            Console.WriteLine("Zombies ActionBar passed for real bindings, charge, Requisitions phases and 24 viewport, scale and contrast captures.");
 
             UiActionSlot ShopSlot()
             {

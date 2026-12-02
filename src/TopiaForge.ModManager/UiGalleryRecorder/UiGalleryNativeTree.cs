@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using TopiaForge.Mods;
+using TopiaForge.Mods.Internal;
 using TopiaForge.Mods.UnityUi;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +20,7 @@ namespace TopiaForge.ModManager
         private readonly double clockTime;
         private readonly string clockEpoch;
         private readonly float unitScale;
+        private readonly Func<UiParticipant, UiParticipantReadout>? participantReadout;
         private readonly UiCaptureRect screen;
         private readonly Vector3[] corners = new Vector3[4];
         private readonly List<Observation> observations = new List<Observation>();
@@ -26,10 +28,12 @@ namespace TopiaForge.ModManager
         private readonly List<UiGalleryFontFact> fonts = new List<UiGalleryFontFact>();
         private bool onlyUnavailableImages;
         private bool countdownFixture;
+        private bool identityFixture;
         private string? dropdownChoicesPath;
 
         internal UiGalleryNativeTree(Canvas canvas, TopiaForgeResolvedTheme theme,
-            TopiaForgeEffectiveAccessibility accessibility, bool fallback, double clockTime, string clockEpoch, float unitScale = 1f)
+            TopiaForgeEffectiveAccessibility accessibility, bool fallback, double clockTime, string clockEpoch, float unitScale = 1f,
+            Func<UiParticipant, UiParticipantReadout>? participantReadout = null)
         {
             this.canvas = canvas;
             camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
@@ -38,6 +42,7 @@ namespace TopiaForge.ModManager
             this.clockTime = clockTime;
             this.clockEpoch = clockEpoch;
             this.unitScale = unitScale;
+            this.participantReadout = participantReadout;
             screen = new UiCaptureRect(0, 0, Screen.width, Screen.height);
             Accessibility = accessibility;
         }
@@ -60,6 +65,7 @@ namespace TopiaForge.ModManager
                 !SingleChild(composition, out var native)) return false;
             onlyUnavailableImages = imageNotice != null;
             countdownFixture = fixture.Id == "gallery-countdowns";
+            SelectParticipantRows(fixture.Id);
             var fill = AncestorFill(composition);
             if (imageNotice == null || fixture.Kind != UiSurfaceKind.Hud)
                 Add("/", fixture.Id, fixture.Kind.ToString(), composition, EmptyContent, new UiCaptureNodePaint(null, fill));
@@ -82,7 +88,7 @@ namespace TopiaForge.ModManager
             return true;
         }
 
-        private UiTreeCapture CompleteCapture()
+        private UiTreeCapture CompleteCapture(bool exitingHud = false)
         {
             var covered = new bool[groups.Count];
             for (var later = 1; later < groups.Count; later++)
@@ -96,11 +102,12 @@ namespace TopiaForge.ModManager
                 if (dropdownChoicesPath != null && (content.Flags & UiCaptureNodeFlags.HitTarget) != 0 &&
                     !item.Path.StartsWith(dropdownChoicesPath, StringComparison.Ordinal))
                     content = content.WithFlags((content.Flags & ~UiCaptureNodeFlags.HitTarget) | UiCaptureNodeFlags.Disabled);
-                nodes.Add(new UiCapturedNode(item.Path, item.Id, item.Kind, item.Bounds, content, item.Paint,
+                nodes.Add(new UiCapturedNode(item.Path, exitingHud ? null : item.Id, item.Kind,
+                    exitingHud ? item.VisibleBounds : item.Bounds, content, item.Paint,
                     item.KitPaint ? UiThemePackParser.Default.Id : Descriptor.Id,
                     fallback || item.LocalFallback, item.Rendered, item.Clipped, item.Occluded || (item.Group >= 0 && covered[item.Group]),
                     announcement: item.Kind == "Stinger" ? announcement : null,
-                    fillOpacity: item.Kind == "OverlayScrim" ? scrimOpacity : null));
+                    fillOpacity: item.Kind == "OverlayScrim" ? scrimOpacity : null, motion: item.Motion));
             }
             return new UiTreeCapture(nodes, theme.HighContrast, 40f * PixelsPerUnit, usesDeclaredStingerFaces);
         }
@@ -113,27 +120,11 @@ namespace TopiaForge.ModManager
                 Over(bar, background));
         }
 
-        private bool VisitLeaf(UiNode fixture, RectTransform native, string path, UiThemeColor? backdrop)
-        {
-            if (onlyUnavailableImages) return true;
-            var start = observations.Count;
-            var captured = fixture switch
-            {
-                UiText text when countdownFixture && text.Id?.StartsWith("timer-", StringComparison.Ordinal) == true =>
-                    CaptureRetainedZero(text, native, path, backdrop),
-                UiText text => Text(path, fixture.Id, nameof(UiText), native.GetComponent<TMP_Text>(), text.Text, text.Style, backdrop),
-                UiProgress or UiCountdown or UiStatBar => CaptureStatus(fixture, native, path, backdrop),
-                _ => Control(fixture, native, path, backdrop),
-            };
-            if (!captured) return false;
-            RegisterGroup(start);
-            return true;
-        }
-
         private bool Text(string path, string? id, string kind, TMP_Text? label, string authored, UiTextStyle style,
             UiThemeColor? fill, UiCaptureNodeFlags flags = UiCaptureNodeFlags.None, UiCaptureNodePaint paint = default,
             bool localFallback = false, bool kitPaint = false, string? nativeInputValue = null, string? semanticLabel = null,
-            string? state = null, string? keyLabel = null, UiThemeDescriptor? textTheme = null)
+            string? state = null, string? keyLabel = null, UiThemeDescriptor? textTheme = null,
+            bool inspectEllipsis = false)
         {
             if (label == null || label.font == null) return false;
             var role = (textTheme ?? (kitPaint ? UiThemePackParser.Default : Descriptor)).GetText(style);
@@ -144,7 +135,8 @@ namespace TopiaForge.ModManager
             if (text == null)
             {
                 Add(path, id, kind, label.rectTransform,
-                    new UiCaptureNodeContent(string.Empty, semanticLabel ?? authored, 0, 0, flags | UiCaptureNodeFlags.InvalidLayout),
+                    new UiCaptureNodeContent(string.Empty, semanticLabel ?? authored, 0, 0,
+                        flags | UiCaptureNodeFlags.InvalidLayout),
                     new UiCaptureNodePaint(null, fill), visible: label.isActiveAndEnabled, localFallback: localFallback, kitPaint: kitPaint);
                 return true;
             }
@@ -162,14 +154,37 @@ namespace TopiaForge.ModManager
                 for (var line = 0; line < info.lineCount; line++)
                     height = Mathf.Max(height, (info.lineInfo[line].ascender - info.lineInfo[line].descender) * scale);
                 noCharacters = info.characterCount == 0;
+                var lastVisible = -1;
                 for (var index = 0; index < info.characterCount; index++)
                 {
                     var character = info.characterInfo[index];
                     if (!character.isVisible) continue;
+                    lastVisible = index;
                     var first = ScreenPoint(label.rectTransform.TransformPoint(character.bottomLeft));
                     var second = ScreenPoint(label.rectTransform.TransformPoint(character.topRight));
                     var ink = AtPoints(first, second);
                     if (!ClipContains(bounds, ink)) clipped = true;
+                }
+                if (inspectEllipsis && label.overflowMode == TextOverflowModes.Ellipsis && label.isTextTruncated)
+                {
+                    if (lastVisible < 0 || info.characterInfo[lastVisible].character != '…')
+                        clipped = true;
+                    else
+                    {
+                        var end = info.characterInfo[lastVisible].index;
+                        if ((uint)end <= (uint)text.Length)
+                        {
+                            // TMP can truncate within a combining sequence. Keep captures on a full text element.
+                            var prefix = 0;
+                            foreach (var start in System.Globalization.StringInfo.ParseCombiningCharacters(text))
+                            {
+                                if (start > end) break;
+                                prefix = start;
+                            }
+                            text = text.Substring(0, prefix) + "…";
+                        }
+                        else clipped = true;
+                    }
                 }
                 var face = label.font.faceInfo;
                 fonts.Add(new UiGalleryFontFact(path, face.familyName, face.styleName, label.fontSize * scale,
@@ -239,15 +254,13 @@ namespace TopiaForge.ModManager
                 if (ancestor is not RectTransform rect || !rect.TryGetComponent<RectMask2D>(out var mask) || !mask.isActiveAndEnabled) continue;
                 var viewport = Bounds(rect);
                 var scroll = rect.parent != null ? rect.parent.GetComponent<ScrollRect>() : null;
-                UiCaptureRect? scrollContent = null;
-                if (scroll != null && scroll.isActiveAndEnabled && scroll.vertical && scroll.viewport == rect &&
-                    scroll.content != null && item.IsChildOf(scroll.content))
-                {
-                    scrollContent = Bounds(scroll.content);
-                }
                 var padding = mask.padding;
                 var aperture = padding == Vector4.zero ? viewport : PaddedMaskBounds(rect, padding);
-                clip.Apply(aperture, viewport, scrollContent);
+                if (scroll != null && scroll.isActiveAndEnabled && scroll.viewport == rect &&
+                    scroll.content is { } content && item.IsChildOf(content))
+                    clip.Apply(aperture, viewport, Bounds(content), scroll.horizontal, scroll.vertical);
+                else
+                    clip.Apply(aperture);
             }
             clip.Apply(screen);
             return clip;
@@ -387,6 +400,7 @@ namespace TopiaForge.ModManager
             internal bool LocalFallback { get; }
             internal bool KitPaint { get; }
             internal int Group { get; set; }
+            internal UiCaptureMotion? Motion { get; set; }
         }
     }
 

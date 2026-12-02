@@ -113,6 +113,10 @@ namespace TopiaForge.ModManager
                 Field(json, "styleId", node.StyleId);
                 StatusStyle(json, node);
                 Field(json, "state", node.State);
+                if (node.StateText != null) Field(json, "stateText", node.StateText);
+                if (node.Identity != null) Field(json, "identity", node.Identity);
+                if (node.IdentityNumber is int number) Field(json, "identityNumber", number);
+                if (node.IdentityPattern != null) Field(json, "identityPattern", node.IdentityPattern);
                 Field(json, "keyLabel", node.KeyLabel);
                 Field(json, "remainingSeconds", node.RemainingSeconds);
                 Field(json, "fraction", node.Fraction);
@@ -128,6 +132,13 @@ namespace TopiaForge.ModManager
                 Field(json, "occluded", node.Occluded);
                 if (node.Announcement != null) Field(json, "announcement", node.Announcement);
                 if (node.FillOpacity.HasValue) Field(json, "fillOpacity", node.FillOpacity);
+                if (node.TransitionPhase is string phase) Field(json, "transitionPhase", phase);
+                if (node.TransitionProgress is float progress) Field(json, "transitionProgress", progress);
+                if (node.IsInert is bool inert) Field(json, "isInert", inert);
+                if (node.VisibleCharacters is int characters) Field(json, "visibleCharacters", characters);
+                if (node.TiltDegrees is float tilt) Field(json, "tiltDegrees", tilt);
+                if (node.DecorationMode is string decorationMode) Field(json, "decorationMode", decorationMode);
+                if (node.DecorationImageId is string imageId) Field(json, "decorationImageId", imageId);
                 json.Append('}');
             }
             json.Append(']');

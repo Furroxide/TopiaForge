@@ -67,7 +67,7 @@ namespace TopiaForge.ModManager.Tests
             var manifest = File.ReadAllText(Path.Combine(package, "topiaforge.mod.json"));
             var cases = new SortedDictionary<string, GoldenCase>(StringComparer.Ordinal);
 
-            foreach (var page in Enum.GetValues<PresentationPage>())
+            foreach (var page in new[] { PresentationPage.Stingers, PresentationPage.Overlays, PresentationPage.Toasts })
                 foreach (var sample in new[] { false, true })
                     foreach (var hudControls in new[] { false, true })
                         foreach (var highContrast in new[] { false, true })
