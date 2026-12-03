@@ -22,8 +22,15 @@ void main() {
     if (root.existsSync()) await root.delete(recursive: true);
   });
 
-  test('discovers a newer beta only after signature verification', () async {
-    await _publishFixture(transport, key, version: '0.1.0-rc.2');
+  test('discovers a signed beta alongside a newer manual release', () async {
+    const repositoryPath = 'Furroxide/TopiaForge';
+    await _publishFixture(
+      transport,
+      key,
+      version: '0.1.0-rc.2',
+      repositoryPath: repositoryPath,
+      leadingRecords: [_manualRelease],
+    );
     final repository = LocalLauncherUpdateRepository(
       dataRoot: root.path,
       transport: transport,
@@ -44,11 +51,74 @@ void main() {
       transport.fetched,
       containsAll([
         LocalLauncherUpdateRepository.releasesApi,
-        _assetUri('0.1.0-rc.2', 'topiaforge-update-v1.json'),
-        _assetUri('0.1.0-rc.2', 'topiaforge-update-v1.json.sig'),
+        _assetUri(
+          '0.1.0-rc.2',
+          'topiaforge-update-v1.json',
+          repositoryPath: repositoryPath,
+        ),
+        _assetUri(
+          '0.1.0-rc.2',
+          'topiaforge-update-v1.json.sig',
+          repositoryPath: repositoryPath,
+        ),
       ]),
     );
   });
+
+  test('reports no available update for manual releases', () async {
+    transport.resources[LocalLauncherUpdateRepository.releasesApi] =
+        Uint8List.fromList(utf8.encode(jsonEncode([_manualRelease])));
+    final repository = LocalLauncherUpdateRepository(
+      dataRoot: root.path,
+      transport: transport,
+      trustStore: LauncherUpdateTrustStore([key.publicKey]),
+    );
+    addTearDown(repository.dispose);
+
+    final status = await repository.checkForUpdate(
+      currentVersion: '0.1.0-rc.1',
+      channel: LauncherUpdateChannel.beta,
+      force: true,
+    );
+    expect(status.phase, LauncherUpdatePhase.current);
+    expect(transport.fetched, [LocalLauncherUpdateRepository.releasesApi]);
+  });
+
+  test(
+    'fails a release that publishes only part of its signed metadata',
+    () async {
+      final missingSignature = {
+        ..._manualRelease,
+        'assets': [
+          {
+            'name': 'topiaforge-update-v1.json',
+            'browser_download_url':
+                'https://github.com/Furroxide/TopiaForge/'
+                'releases/download/v0.2.0-rc.1-internal-demo/'
+                'topiaforge-update-v1.json',
+            'size': 1024,
+          },
+        ],
+      };
+      transport.resources[LocalLauncherUpdateRepository.releasesApi] =
+          Uint8List.fromList(utf8.encode(jsonEncode([missingSignature])));
+      final repository = LocalLauncherUpdateRepository(
+        dataRoot: root.path,
+        transport: transport,
+        trustStore: LauncherUpdateTrustStore([key.publicKey]),
+      );
+      addTearDown(repository.dispose);
+
+      final status = await repository.checkForUpdate(
+        currentVersion: '0.1.0-rc.1',
+        channel: LauncherUpdateChannel.beta,
+        force: true,
+      );
+      expect(status.phase, LauncherUpdatePhase.failed);
+      expect(status.message, contains('missing topiaforge-update-v1.json.sig'));
+      expect(transport.fetched, [LocalLauncherUpdateRepository.releasesApi]);
+    },
+  );
 
   test(
     'stable channel ignores prereleases without fetching their payload',
@@ -176,6 +246,8 @@ Future<void> _publishFixture(
   required String version,
   String? signedTag,
   String? signedReleaseUrl,
+  String repositoryPath = 'furroxide/TopiaForge',
+  List<Map<String, Object?>> leadingRecords = const [],
 }) async {
   const archiveHash =
       'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -196,19 +268,17 @@ Future<void> _publishFixture(
     })}\n',
   );
   final signature = await key.sign(payload);
+  Uri download(String name) =>
+      _assetUri(version, name, repositoryPath: repositoryPath);
   final assets = [
     {
       'name': 'topiaforge-update-v1.json',
-      'browser_download_url': _assetUri(
-        version,
-        'topiaforge-update-v1.json',
-      ).toString(),
+      'browser_download_url': download('topiaforge-update-v1.json').toString(),
       'size': payload.length,
     },
     {
       'name': 'topiaforge-update-v1.json.sig',
-      'browser_download_url': _assetUri(
-        version,
+      'browser_download_url': download(
         'topiaforge-update-v1.json.sig',
       ).toString(),
       'size': signature.length,
@@ -220,7 +290,7 @@ Future<void> _publishFixture(
     ])
       {
         'name': name,
-        'browser_download_url': _assetUri(version, name).toString(),
+        'browser_download_url': download(name).toString(),
         'size': 4096,
       },
   ];
@@ -229,10 +299,10 @@ Future<void> _publishFixture(
     ..[LocalLauncherUpdateRepository.releasesApi] = Uint8List.fromList(
       utf8.encode(
         jsonEncode([
+          ...leadingRecords,
           {
             'tag_name': tag,
-            'html_url':
-                'https://github.com/furroxide/TopiaForge/releases/tag/$tag',
+            'html_url': 'https://github.com/$repositoryPath/releases/tag/$tag',
             'draft': false,
             'prerelease': true,
             'assets': assets,
@@ -240,16 +310,37 @@ Future<void> _publishFixture(
         ]),
       ),
     )
-    ..[_assetUri(version, 'topiaforge-update-v1.json')] = Uint8List.fromList(
-      payload,
-    )
-    ..[_assetUri(version, 'topiaforge-update-v1.json.sig')] =
-        Uint8List.fromList(signature);
+    ..[download('topiaforge-update-v1.json')] = Uint8List.fromList(payload)
+    ..[download('topiaforge-update-v1.json.sig')] = Uint8List.fromList(
+      signature,
+    );
   transport.fetched.clear();
 }
 
-Uri _assetUri(String version, String name) => Uri.parse(
-  'https://github.com/furroxide/TopiaForge/releases/download/v$version/$name',
+const _manualRelease = {
+  'tag_name': 'v0.2.0-rc.1-internal-demo',
+  'html_url':
+      'https://github.com/Furroxide/TopiaForge/'
+      'releases/tag/v0.2.0-rc.1-internal-demo',
+  'draft': false,
+  'prerelease': true,
+  'assets': [
+    {
+      'name': 'demo.zip',
+      'browser_download_url':
+          'https://github.com/Furroxide/TopiaForge/'
+          'releases/download/v0.2.0-rc.1-internal-demo/demo.zip',
+      'size': 4096,
+    },
+  ],
+};
+
+Uri _assetUri(
+  String version,
+  String name, {
+  String repositoryPath = 'furroxide/TopiaForge',
+}) => Uri.parse(
+  'https://github.com/$repositoryPath/releases/download/v$version/$name',
 );
 
 final class _FakeUpdateTransport implements LauncherUpdateTransport {

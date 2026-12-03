@@ -18,20 +18,21 @@ namespace TopiaForge.ModManager.Core
 
         // Called by the packer in its disposable staging directory. All definitions and resources
         // must validate before any enriched definition or catalogue is written.
-        internal static IReadOnlyList<string> Prepare(string packageRoot, ModManifest manifest)
+        internal static IReadOnlyList<string> Prepare(string packageRoot, ModManifest manifest, Action<string>? report = null)
         {
             if (manifest.Ui == null) return Array.Empty<string>();
             packageRoot = Path.GetFullPath(packageRoot);
             var catalogue = new ModUiCatalogue { Schema = 1, Default = manifest.Ui.Default };
             var preparation = new Preparation(catalogue);
             var result = Read(packageRoot, manifest, preparation);
-            if (!result.Succeeded) return new[] { result.ErrorMessage };
+            if (!result.TryGetValue(out var admitted)) return new[] { result.ErrorMessage };
 
             using var manifestFile = PathSafety.OpenOrdinaryPackageFile(packageRoot, ManifestPath, FileAccess.ReadWrite);
             var manifestJson = JsonUtil.ReadBoundedJsonObject(manifestFile, manifestFile.Name);
             var replacement = new Dictionary<string, string> { ["ui"] = JsonUtil.Serialize(catalogue) };
             var finalManifest = Encoding.UTF8.GetBytes(JsonObjectMerge.Merge(manifestJson, replacement));
             WritePreparation(packageRoot, preparation, manifestFile, finalManifest);
+            if (report != null) admitted.ReportWeakIdentityPairs(report);
             return Array.Empty<string>();
         }
 
@@ -97,7 +98,23 @@ namespace TopiaForge.ModManager.Core
                     var parsed = UiThemePackParser.Parse(bytes, packaged, entry.Id, files.HashBundle, files.ImageMetadata);
                     if (!parsed.TryGetValue(out var descriptor))
                         return Failure(parsed.ErrorCode, index, parsed.ErrorMessage);
+
+                    var requiredLoader = descriptor.MinimumWireVersion switch
+                    {
+                        UiWireCodec.FoundationContractVersion => UiKitRelease.K1,
+                        UiWireCodec.ControlsContractVersion => UiKitRelease.K2,
+                        UiWireCodec.IdentityContractVersion => UiKitRelease.K3,
+                        UiWireCodec.PolishContractVersion => UiKitRelease.K4,
+                        _ => null,
+                    };
+                    if (requiredLoader == null)
+                        return Failure(ModErrorCode.InvalidArgument, index, "uses an unsupported theme contract.");
+                    if (!VersionUtil.IsAtLeast(minimum, requiredLoader))
+                        return Failure(ModErrorCode.InvalidArgument, index,
+                            "needs TopiaForge " + requiredLoader + " or newer. Raise supportedLoaderVersionRange.");
+
                     files.CheckFonts(descriptor);
+                    files.CheckSounds(descriptor);
                     definitions.Add(entry.Id, descriptor);
 
                     if (preparation != null)

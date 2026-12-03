@@ -11,7 +11,7 @@ namespace TopiaForge.ModManager.Tests
 {
     internal static partial class UiGalleryNativeStatusTests
     {
-        internal static void CaptureNativeStatusChildren(bool presentation = false)
+        internal static void CaptureNativeStatusChildren(bool presentation = false, bool identity = false, bool guides = false)
         {
             var root = Program.FindRepoRoot();
             const string recorder = "src/TopiaForge.ModManager/UiGalleryRecorder/";
@@ -20,17 +20,28 @@ namespace TopiaForge.ModManager.Tests
             {
                 recorder + "UiGalleryNativeTree.cs",
                 recorder + "UiGalleryNativeTree.Layout.cs",
+                recorder + "UiGalleryNativeTree.Decorations.cs",
+                "src/TopiaForge.Mods.UnityUi/Rendering/TopiaForgeDecorationGraphic.cs",
                 recorder + "UiGalleryNativeTree.Status.cs",
                 recorder + "UiGalleryNativeTree.StatusText.cs",
                 recorder + "UiGalleryNativeTree.StatusStat.cs",
                 recorder + "UiGalleryNativeTree.Presentation.cs",
+                recorder + "UiGalleryNativeTree.Art.cs",
+                recorder + "UiGalleryNativeTree.LayoutNotice.cs",
+                recorder + "UiGalleryNativeTree.IdentityArt.cs",
+                recorder + "UiGalleryNativeTree.Participants.cs",
+                recorder + "UiGalleryNativeTree.Steps.cs",
+                recorder + "UiGalleryNativeTree.Log.cs",
                 recorder + "UiGalleryCaptureJson.cs",
                 recorder + "UiGalleryStatusEvidence.cs",
                 recorder + "UiGalleryCaptureClip.cs",
+                recorder + "UnityUiGalleryCaptureDriver.cs",
                 captures + "UiCapturedNode.cs",
                 captures + "UiCaptureViewport.cs",
                 captures + "UiTreeCapture.cs",
                 "mods/TopiaForge.UiGallery/Pages/PresentationPages.cs",
+                "samples/ui/ExampleLobby/ExampleLobbyLayout.cs",
+                "tests/Shared/AllocationProbe.cs",
             };
             var fixture = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, recorder + "UiGalleryCaptureFixture.cs")));
             var safeText = fixture.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -42,15 +53,28 @@ namespace TopiaForge.ModManager.Tests
             var control = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, recorder + "UiGalleryNativeTree.Controls.cs")));
             var decorate = control.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(method => method.Identifier.Text == "Decoration");
+            var action = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, recorder + "UiGalleryNativeTree.Actions.cs")));
+            var countText = action.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(method => method.Identifier.Text == "CountText");
+            var renderer = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root,
+                "src/TopiaForge.ModManager/UnityUiLayoutRenderer.Art.cs")));
+            var statusPaint = renderer.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()
+                .Single(type => type.Identifier.Text == "UiNativeStatusPaint");
             var options = new CSharpParseOptions(preprocessorSymbols: new[] { "TOPIAFORGE_NATIVE_CAPTURE" });
             var sources = files.Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, path)), options, path))
                 .Append(CSharpSyntaxTree.ParseText(HierarchyBoundary.Replace("/* authored text gates */",
-                    string.Join("\n", safeText.Append(toastMatch))).Replace("/* native decoration */", decorate.ToString()),
+                    string.Join("\n", safeText.Append(toastMatch))).Replace("/* shared native helpers */",
+                        string.Join("\n", decorate, countText)).Replace("/* native status paint */", statusPaint.ToFullString()),
                     options, "NativeStatusBoundary.cs"))
                 .Append(CSharpSyntaxTree.ParseText(HierarchyCases, options, "NativeStatusCases.cs"))
-                .Append(CSharpSyntaxTree.ParseText(UiGalleryNativePresentationTests.NativeCases, options, "NativePresentationCases.cs"));
+                .Append(CSharpSyntaxTree.ParseText(DecorationRecorderCases, options, "NativeDecorationCases.cs"))
+                .Append(CSharpSyntaxTree.ParseText(UiGalleryNativePresentationTests.NativeCases, options, "NativePresentationCases.cs"))
+                .Append(CSharpSyntaxTree.ParseText(UiGalleryNativeIdentityTests.NativeCases, options, "NativeIdentityCases.cs"))
+                .Append(CSharpSyntaxTree.ParseText(UiGalleryNativeIdentityTests.StandaloneSwatchCases, options, "NativeSwatchCases.cs"))
+                .Append(CSharpSyntaxTree.ParseText(NativeGuideCases, options, "NativeGuideCases.cs"));
             var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
             var references = platform.Append(typeof(UiNode).Assembly.Location)
+                .Append(typeof(TopiaForge.Mods.Internal.UiParticipantReadout).Assembly.Location)
                 .Where(path => !Path.GetFileName(path).StartsWith("UnityEngine", StringComparison.Ordinal) &&
                     Path.GetFileName(path) != "TopiaForge.ModManager.Tests.dll")
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -62,8 +86,9 @@ namespace TopiaForge.ModManager.Tests
             var emit = compilation.Emit(image);
             Check(emit.Success, "The production status recorder compiles against the Unity boundary. " +
                 string.Join("\n", emit.Diagnostics.Where(item => item.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)));
-            var run = Assembly.Load(image.ToArray()).GetType(presentation ? "NativePresentationCases" : "NativeStatusCases",
-                throwOnError: true)!.GetMethod("Run")!;
+            var run = Assembly.Load(image.ToArray()).GetType(identity ? "NativeIdentityCases" :
+                presentation ? "NativePresentationCases" : "NativeStatusCases",
+                throwOnError: true)!.GetMethod(guides ? "RunGuides" : "Run")!;
             try { run.Invoke(null, null); }
             catch (TargetInvocationException failure) { throw failure.InnerException!; }
         }
@@ -78,7 +103,7 @@ namespace TopiaForge.ModManager.Tests
             using UnityEngine;
             using UnityEngine.UI;
 
-            public static class NativeStatusCases
+            public static partial class NativeStatusCases
             {
                 private const string Epoch = "gallery-status-room";
                 private const double Now = 52.25;
@@ -92,6 +117,7 @@ namespace TopiaForge.ModManager.Tests
                     Progress();
                     StatBar();
                     Legacy();
+                    NativeDecorationCases.Run();
                     Console.WriteLine("Native status hierarchy passed for single-child status hosts, legacy widgets, observed ink and geometry.");
                 }
 
@@ -258,7 +284,7 @@ namespace TopiaForge.ModManager.Tests
                     private readonly UiSurfaceRequest request;
                     internal RectTransform Widget { get; }
 
-                    internal Stage(UiNode fixture, string widgetName = "Status")
+                    internal Stage(UiNode fixture, string widgetName = "Status", bool direct = false)
                     {
                         var screen = new RectTransform(null, "Canvas", 0, 0, 1920, 1080);
                         canvas = screen.Attach(new Canvas());
@@ -266,8 +292,8 @@ namespace TopiaForge.ModManager.Tests
                         Paint(surface, "Fill", Scheme.GetPair(UiPaintRole.Surface).Fill, 80, 80, 440, 200);
                         composition = new RectTransform(surface, "Composition", 96, 96, 408, 170);
                         var leaf = new RectTransform(composition, fixture.Id ?? fixture.GetType().Name, 100, 100, 400, 100);
-                        var host = new RectTransform(leaf, "Widget", 100, 100, 400, 100);
-                        Widget = new RectTransform(host, widgetName, 100, 100, 400, 100);
+                        var host = direct ? leaf : new RectTransform(leaf, "Widget", 100, 100, 400, 100);
+                        Widget = direct && widgetName.Length == 0 ? host : new RectTransform(host, widgetName, 100, 100, 400, 100);
                         request = new UiSurfaceRequest("fixture", "Status", "", UiSurfaceKind.Hud, content: fixture);
                     }
 

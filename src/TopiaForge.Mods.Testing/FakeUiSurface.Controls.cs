@@ -39,6 +39,7 @@ namespace TopiaForge.Mods.Testing
             if (tabSelections[id].Active == tabId) return FakeUiThemePackage.Success;
 
             tabSelections[id] = new UiTabSelection(tabs.SelectedTabId, tabId);
+            RefreshNodeMotion();
             return tabs.Selected == null ? FakeUiThemePackage.Success : Invoke(tabs.Selected, tabId, "tabs '" + id + "'");
         }
 

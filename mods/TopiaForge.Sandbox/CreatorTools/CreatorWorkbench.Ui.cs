@@ -13,14 +13,16 @@ namespace TopiaForge.CreatorTools.Shared
         private static UiGrid Fields(params UiNode[] fields) =>
             new UiGrid(fields, minimumCellWidth: 150f, maximumColumns: fields.Length);
 
-        private UiNode BuildContent()
+        private UiNode BuildContent() => showingEventLog ? BuildEventLogPage() : BuildWorkbenchContent();
+
+        private UiNode BuildWorkbenchContent()
         {
             var selected = SelectedRoster();
             var left = new UiColumn(
                 BuildCatalogContent(),
                 new UiText("SCENE ROSTER", UiTextStyle.Heading),
                 new UiText("Owned objects can be duplicated or removed. Native scene targets are temporary, reversible edits only.", UiTextStyle.Caption),
-                BuildRosterList(),
+                BuildRosterList(selected),
                 Actions(
                     new UiButton("duplicate-selected", "Duplicate", () => Execute(DuplicateSelected), UiButtonStyle.Secondary, selected != null && CanMutate),
                     new UiButton(
@@ -73,6 +75,7 @@ namespace TopiaForge.CreatorTools.Shared
             var visible = FilteredCatalog().ToArray();
             var items = visible.Select(entry => new UiListItem(entry.Id, entry.DisplayName));
             var selected = visible.FirstOrDefault(entry => entry.Id == selectedCatalogId);
+            var detail = selected == null ? string.Empty : selected.Kind + "\n" + selected.Description;
             return new UiColumn(
                 new UiText("SPAWN CATALOG", UiTextStyle.Heading),
                 BuildCatalogSourceStatus(),
@@ -80,7 +83,7 @@ namespace TopiaForge.CreatorTools.Shared
                     new UiDropdown("catalog-kind", "Kind", choices, kindFilter, value => { kindFilter = value; RefreshUi(); }),
                     new UiTextInput("catalog-search", "Search", search, value => { search = value; RefreshUi(); }, "name or description", 128)),
                 new UiVirtualList("catalog-list", items, id => { selectedCatalogId = id; RefreshUi(); }, selected?.Id, 6),
-                new UiText(selected == null ? string.Empty : selected.Kind + " · " + selected.Description, UiTextStyle.Caption),
+                new UiText(detail, UiTextStyle.Caption),
                 new UiButton("spawn-selected", "Spawn at aim", () => Execute(SpawnSelected), enabled: selected != null && CanMutate));
         }
 
@@ -114,15 +117,14 @@ namespace TopiaForge.CreatorTools.Shared
             return new UiColumn(sourceStatus);
         }
 
-        private UiNode BuildRosterList()
+        private UiNode BuildRosterList(CreatorRosterEntry? selected)
         {
-            var items = roster.Select(entry => new UiListItem(
-                entry.Id,
-                entry.DisplayName,
-                entry.Owned ? "Tool-owned" : "Native target",
-                entry.Kind.ToString().ToUpperInvariant()));
-            var selected = roster.Any(entry => entry.Id == selectedRosterId) ? selectedRosterId : null;
-            return new UiVirtualList("roster-list", items, SelectRoster, selected, 6);
+            var items = roster.Select(entry => new UiListItem(entry.Id, entry.DisplayName));
+            var detail = selected == null ? string.Empty : selected.Kind + "\n"
+                + (selected.Owned ? "Tool-owned" : "Native scene target — changes restore with End Session & Restore");
+            return new UiColumn(
+                new UiVirtualList("roster-list", items, SelectRoster, selected?.Id, 6),
+                new UiText(detail, UiTextStyle.Caption));
         }
 
         private UiNode BuildTransformContent(CreatorRosterEntry? entry)
@@ -190,14 +192,15 @@ namespace TopiaForge.CreatorTools.Shared
             var projectItems = projectSummaries.Select(project => new UiListItem(
                 project.Id,
                 project.DisplayName,
-                project.ModifiedAtUtc.ToString("u", CultureInfo.InvariantCulture),
-                project.Scope.ToString().ToUpperInvariant()));
-            var selectedProject = projectSummaries.Any(project => project.Id == selectedProjectId) ? selectedProjectId : null;
+                badge: project.Scope.ToString().ToUpperInvariant()));
+            var selectedProject = projectSummaries.FirstOrDefault(project => project.Id == selectedProjectId);
+            var modified = selectedProject == null ? string.Empty : "Modified " + selectedProject.ModifiedAtUtc.ToString("u", CultureInfo.InvariantCulture);
             var nodes = new List<UiNode>
             {
                 new UiText("EVENT PROJECTS", UiTextStyle.Heading),
                 new UiText("Local projects are validated before save or run. Runtime flow is capped at 64 actions per frame and 10,000 per session.", UiTextStyle.Caption),
-                new UiVirtualList("project-list", projectItems, id => { selectedProjectId = id; RefreshUi(); }, selectedProject, 4),
+                new UiVirtualList("project-list", projectItems, id => { selectedProjectId = id; RefreshUi(); }, selectedProject?.Id, 4),
+                new UiText(modified, UiTextStyle.Caption),
                 Actions(
                     new UiButton("load-project", "Load", () => Execute(LoadSelectedProject), enabled: selectedProject != null),
                     new UiButton("delete-project", "Delete", ConfirmDeleteSelectedProject, UiButtonStyle.Danger, selectedProject != null && projectDeleteTask == null),
@@ -212,6 +215,10 @@ namespace TopiaForge.CreatorTools.Shared
                     new UiButton("run-project", "Run", () => Execute(RunProject), enabled: activeProject != null && CanMutate),
                     new UiButton("stop-project", "Stop", () => Execute(() => StopProject(true)), UiButtonStyle.Danger, runner != null))
             };
+            if (HasEventLog)
+            {
+                nodes.Add(new UiButton("show-event-log", "Event log", () => SetEventLogPage(true), UiButtonStyle.Secondary));
+            }
             if (activeProject != null)
             {
                 nodes.Add(new UiText(activeProject.DisplayName + "  •  " + activeProject.Nodes.Count + " nodes", UiTextStyle.Caption));

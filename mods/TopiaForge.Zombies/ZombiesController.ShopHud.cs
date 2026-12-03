@@ -29,12 +29,14 @@ namespace TopiaForge.Zombies
                 case ZombiesShopCatalog.RepairId:
                     integrity = Math.Min(maximumIntegrity, integrity + config.ShopRepairAmount);
                     SyncNativeHealthToIntegrity();
+                    RefreshIntegrityEffect(DamageView());
                     break;
                 case ZombiesShopCatalog.PlatingId:
                     shop.Upgrades.BonusMaxIntegrity += config.ShopPlatingBonus;
                     maximumIntegrity = config.PlayerIntegrity + shop.Upgrades.BonusMaxIntegrity;
                     integrity = Math.Min(maximumIntegrity, integrity + config.ShopPlatingBonus);
                     SyncNativeHealthToIntegrity();
+                    RefreshIntegrityEffect(DamageView());
                     break;
                 case ZombiesShopCatalog.ZapperGainId:
                     shop.Upgrades.ZapperDamageMult *= config.ShopZapperGainMult;

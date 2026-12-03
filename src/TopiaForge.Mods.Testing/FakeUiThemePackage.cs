@@ -232,6 +232,7 @@ namespace TopiaForge.Mods.Testing
                     candidate.Stopped = true;
                     candidate.Selection = null;
                     candidate.Surfaces.Clear();
+                    candidate.MarkerPacks?.Clear();
                     foreach (var preload in candidate.Preloads.Values)
                     {
                         foreach (var waiter in preload.Waiters) waiter.Complete(Cancelled);
@@ -271,6 +272,7 @@ namespace TopiaForge.Mods.Testing
             foreach (var scope in scopes)
             {
                 Demand(scope.Selection?.Id);
+                DemandMarkerPacks(scope);
                 foreach (var preload in scope.Preloads.Keys) Demand(preload);
                 foreach (var surface in scope.Surfaces)
                 {

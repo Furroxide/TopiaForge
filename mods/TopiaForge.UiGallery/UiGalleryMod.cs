@@ -38,6 +38,9 @@ namespace TopiaForge.UiGallery
             if (!Pages.ActionGalleryPages.RegisterActions(Context.Input))
                 Context.Logger.Warn("One or more Gallery action bindings could not be registered or cleared.");
 
+            if (!Pages.LobbyGalleryPages.RegisterBindings(Context.Input))
+                Context.Logger.Warn("The example lobby bindings could not be registered.");
+
             Context.Events.SubscribeUpdate(deltaTime =>
             {
                 gallery?.Tick(deltaTime);

@@ -3,15 +3,21 @@ using TopiaForge.Mods;
 
 namespace TopiaForge.ModManager
 {
-    internal sealed class RemotePlayerUi : IPlayerUi
+    internal sealed class RemotePlayerUi : IPlayerUi, IUiWorldMarkers, IUiCaptions
     {
         private readonly PlayerContext context;
         private readonly ParticipantId player;
         internal RemotePlayerUi(PlayerContext context, ParticipantId player) { this.context = context; this.player = player; }
         public OperationResult<bool> ShowToast(string message, UiTone tone = UiTone.Neutral) => context.Runtime.Toast(context, player, message, tone);
         public OperationResult<bool> ShowStinger(UiStingerRequest request) => context.Runtime.Stinger(context, player, request);
+        public OperationResult<bool> PlaySound(UiSoundRef sound) => context.Runtime.PlayTargetedSound(context, player, sound);
         public OperationResult<IUiModal> ShowModal(UiModalRequest request, Action<bool> completed) => context.Runtime.Modal(context, player, request, completed);
         public OperationResult<IUiSurface> CreateSurface(UiSurfaceRequest request) => context.Runtime.Surface(context, player, request);
+        public IUiWorldMarkers Markers => this;
+        public IUiCaptions Captions => this;
+        OperationResult<bool> IUiCaptions.Show(UiCaptionRequest request) => context.Runtime.ShowTargetedCaption(context, player, request);
+        OperationResult<IUiWorldMarker> IUiWorldMarkers.Add(UiWorldMarkerRequest request) =>
+            context.Runtime.AddTargetedMarker(context, player, request);
     }
 
     /// <summary>A host-owned surface. Dirty updates wait for the target's window; closing revokes callbacks immediately.</summary>

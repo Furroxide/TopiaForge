@@ -272,7 +272,11 @@ bool _collectUiThemeResources(
     return false;
   }
   if (decoded is! Map<String, Object?>) return false;
-  for (final (key, maximum) in const [('images', 64), ('fonts', 9)]) {
+  for (final (key, maximum) in const [
+    ('images', 64),
+    ('fonts', 9),
+    ('sounds', 32),
+  ]) {
     final entries = decoded[key];
     if (entries is! List<Object?> || entries.length > maximum) continue;
     for (final (index, entry) in entries.indexed) {

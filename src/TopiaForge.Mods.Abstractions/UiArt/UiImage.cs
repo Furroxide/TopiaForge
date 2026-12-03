@@ -25,18 +25,42 @@ namespace TopiaForge.Mods
         public UiImage(UiImageRef image, string semanticLabel, float? width = null, float? height = null,
             UiImageFit fit = UiImageFit.Contain, UiTone? tint = null,
             bool decorative = false, string? id = null)
-            : this(image, semanticLabel, width, height, fit, tint, decorative, id, default)
+            : this(image, semanticLabel, width, height, fit, tint, decorative, id, default, null)
+        {
+        }
+
+        /// <summary>Creates a package mask image tinted by a palette identity with an accompanying number badge.</summary>
+        /// <param name="image">The package-local image reference. The host verifies the mask during admission.</param>
+        /// <param name="semanticLabel">The ordinary text label, or an empty string for decorative art.</param>
+        /// <param name="identity">The entry in the effective theme's identity palette.</param>
+        /// <param name="width">The width in reference units, or null for the verified sprite width.</param>
+        /// <param name="height">The height in reference units, or null for the verified sprite height.</param>
+        /// <param name="fit">The aspect-preserving fit within the image bounds.</param>
+        /// <param name="decorative">Whether the image is purely visual.</param>
+        /// <param name="id">The optional stable composition id.</param>
+        /// <remarks>Both resolved axes must be at least 36 reference units for admission.</remarks>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public static UiImage IdentityTinted(UiImageRef image, string semanticLabel, UiIdentityRef identity,
+            float? width = null, float? height = null, UiImageFit fit = UiImageFit.Contain,
+            bool decorative = false, string? id = null) =>
+            new UiImage(image, semanticLabel, width, height, fit, null, decorative, id, default,
+                identity ?? throw new ArgumentNullException(nameof(identity)));
+
+        internal UiImage(UiImageRef image, string semanticLabel, float width, float height, UiImageFit fit,
+            UiTone? tint, bool decorative, string? id, ReadOnlySpan<byte> packDescriptorDigest)
+            : this(image, semanticLabel, width, height, fit, tint, decorative, id, packDescriptorDigest, null)
         {
         }
 
         internal UiImage(UiImageRef image, string semanticLabel, float width, float height, UiImageFit fit,
-            UiTone? tint, bool decorative, string? id, ReadOnlySpan<byte> packDescriptorDigest)
-            : this(image, semanticLabel, (float?)width, (float?)height, fit, tint, decorative, id, CopyDigest(packDescriptorDigest))
+            UiTone? tint, bool decorative, string? id, ReadOnlySpan<byte> packDescriptorDigest, UiIdentityRef? identityTint)
+            : this(image, semanticLabel, (float?)width, (float?)height, fit, tint, decorative, id,
+                CopyDigest(packDescriptorDigest), identityTint)
         {
         }
 
         private UiImage(UiImageRef image, string semanticLabel, float? width, float? height, UiImageFit fit,
-            UiTone? tint, bool decorative, string? id, ReadOnlyMemory<byte> packDescriptorDigest)
+            UiTone? tint, bool decorative, string? id, ReadOnlyMemory<byte> packDescriptorDigest, UiIdentityRef? identityTint)
             : base(id)
         {
             Image = image ?? throw new ArgumentNullException(nameof(image));
@@ -47,12 +71,15 @@ namespace TopiaForge.Mods
                 throw new ArgumentOutOfRangeException(nameof(fit));
             if (tint is UiTone tone && !Enum.IsDefined(typeof(UiTone), tone))
                 throw new ArgumentOutOfRangeException(nameof(tint));
+            if (tint.HasValue && identityTint != null)
+                throw new ArgumentException("An identity-tinted image cannot also have a tone tint.", nameof(identityTint));
 
             SemanticLabel = semanticLabel;
             Width = width;
             Height = height;
             Fit = fit;
             Tint = tint;
+            IdentityTint = identityTint;
             Decorative = decorative;
             PackDescriptorDigest = packDescriptorDigest;
         }
@@ -67,8 +94,11 @@ namespace TopiaForge.Mods
         public float? Height { get; }
         /// <summary>Gets the aspect-preserving fit within the allocated image bounds.</summary>
         public UiImageFit Fit { get; }
-        /// <summary>Gets the mask tint, or null to preserve the image's own colors.</summary>
+        /// <summary>Gets the authored tone tint for a mask, when present.</summary>
         public UiTone? Tint { get; }
+        /// <summary>Gets the palette identity used to tint a mask, when present.</summary>
+        [RequiresTopiaForge(UiKitRelease.K3)]
+        public UiIdentityRef? IdentityTint { get; }
         /// <summary>Gets whether the image is purely visual.</summary>
         public bool Decorative { get; }
 
@@ -76,7 +106,7 @@ namespace TopiaForge.Mods
         internal ReadOnlyMemory<byte> PackDescriptorDigest { get; }
 
         internal UiImage WithWireMetadata(float width, float height, ReadOnlySpan<byte> packDescriptorDigest) =>
-            new UiImage(Image, SemanticLabel, width, height, Fit, Tint, Decorative, Id, packDescriptorDigest);
+            new UiImage(Image, SemanticLabel, width, height, Fit, Tint, Decorative, Id, packDescriptorDigest, IdentityTint);
 
         private static ReadOnlyMemory<byte> CopyDigest(ReadOnlySpan<byte> packDescriptorDigest)
         {

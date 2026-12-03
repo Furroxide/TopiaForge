@@ -1,11 +1,18 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
+using TopiaForge.Mods.Internal;
 
 namespace TopiaForge.Mods.Testing
 {
     /// <summary>Inspectable deterministic implementation of one RobotKit agent.</summary>
-    public sealed class FakeRobotAgent : IRobotAgent
+    public sealed class FakeRobotAgent : IRobotAgent, IInternalSpeechAgent, IInternalCaptionSpeechAgent
     {
+        private const float SpeechEarshot = 20f;
+        private static readonly UiSpeaker DefaultCaptionSpeaker = new UiSpeaker("Robot");
+        private readonly FakeModLifetime lifetime;
+        private readonly Func<Vec3?> listenerPosition;
         private Action<FakeRobotAgent>? release;
         private IDisposable? lifetimeLease;
         private RobotInteractionOptions interaction;
@@ -15,6 +22,8 @@ namespace TopiaForge.Mods.Testing
         internal FakeRobotAgent(
             string id,
             RobotAgentSpawnRequest request,
+            FakeModLifetime lifetime,
+            Func<Vec3?> listenerPosition,
             Action<FakeRobotAgent> release,
             Func<bool> isGuestOrigin,
             Func<bool> isClient)
@@ -30,10 +39,69 @@ namespace TopiaForge.Mods.Testing
             Tint = request.Tint;
             Scale = request.Scale;
             interaction = request.Interaction;
+            this.lifetime = lifetime;
+            this.listenerPosition = listenerPosition;
             this.release = release;
             this.isGuestOrigin = isGuestOrigin;
             this.isClient = isClient;
         }
+
+        internal UiSpeaker? CaptionSpeaker { get; private set; }
+
+        internal bool BelongsTo(FakeModLifetime owner) => ReferenceEquals(lifetime, owner);
+
+        OperationResult<bool> IInternalCaptionSpeechAgent.SetCaptionSpeaker(UiSpeaker? speaker)
+        {
+            if (!IsAlive || isGuestOrigin())
+                return OperationResult<bool>.Failure(ModErrorCode.NotAuthoritative,
+                    "Only the owning host context may set a robot's caption speaker.");
+            CaptionSpeaker = speaker;
+            return OperationResult<bool>.Success(true);
+        }
+
+        Task<OperationResult<bool>> IInternalSpeechAgent.SayAsync(string text, CancellationToken cancellationToken) =>
+            Task.FromResult(Say(text, null, cancellationToken));
+
+        Task<OperationResult<bool>> IInternalCaptionSpeechAgent.SayWithCaptionTagsAsync(string text,
+            IReadOnlyList<string> tags, CancellationToken token) => Task.FromResult(Say(text, tags, token));
+
+        IDisposable? IInternalCaptionSpeechAgent.BeginThinkingCaption()
+        {
+            if (!IsAlive || isGuestOrigin() || !ListenerInEarshot()) return null;
+            return lifetime.CaptionViewer?.BeginThinkingCaption(Caption("Thinking"), this);
+        }
+
+        private OperationResult<bool> Say(string text, IReadOnlyList<string>? tags, CancellationToken token)
+        {
+            if (token.IsCancellationRequested || lifetime.IsStopping)
+                return OperationResult<bool>.Failure(ModErrorCode.Cancelled, "The fake robot speech was cancelled.");
+            if (!IsAlive || isGuestOrigin())
+                return OperationResult<bool>.Failure(ModErrorCode.NotAuthoritative, "Only the owning host context may speak.");
+            var viewer = lifetime.CaptionViewer;
+            if (viewer == null)
+                return OperationResult<bool>.Failure(ModErrorCode.Unavailable, "There is no fake caption viewer for this robot.");
+            if (string.IsNullOrWhiteSpace(text) || !InternalReplicationLimits.IsText(text, UiCaptionRequest.MaximumTextLength) ||
+                text.IndexOf('<') >= 0 || text.IndexOf('>') >= 0)
+                return OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "Robot speech needs 1 to 512 plain-text characters.");
+            if (!ListenerInEarshot()) return OperationResult<bool>.Success(false);
+
+            try
+            {
+                var request = Caption(text);
+                viewer.ShowRobotCaption(tags == null ? request : request.WithTags(tags), this);
+                return OperationResult<bool>.Success(true);
+            }
+            catch (ArgumentException)
+            {
+                return OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "Robot speech needs 1 to 512 plain-text characters.");
+            }
+        }
+
+        private UiCaptionRequest Caption(string text) =>
+            new UiCaptionRequest(text, CaptionSpeaker ?? DefaultCaptionSpeaker).WithSource(this);
+
+        private bool ListenerInEarshot() =>
+            listenerPosition() is { } listener && (listener - Position).LengthSquared <= SpeechEarshot * SpeechEarshot;
 
         internal void AttachLifetimeLease(IDisposable lease)
         {

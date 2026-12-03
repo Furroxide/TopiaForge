@@ -3,22 +3,19 @@ using System;
 namespace TopiaForge.Mods.UnityUi
 {
     /// <summary>
-    /// How a world-space name tag fades and shrinks with distance. At or inside
+    /// How a world-space name tag fades with distance. At or inside
     /// <see cref="NearDistance"/>, and at or beyond <see cref="FarDistance"/>, the tag is hidden; it
-    /// fades in over <see cref="NearFadeLength"/> and out over <see cref="FarFadeLength"/>, and its scale
-    /// moves linearly from <see cref="NearScale"/> to <see cref="FarScale"/> across the range.
+    /// fades in over <see cref="NearFadeLength"/> and out over <see cref="FarFadeLength"/>.
     /// </summary>
     public sealed class TopiaForgeNametagFalloff
     {
         /// <summary>Creates a falloff.</summary>
-        /// <exception cref="ArgumentOutOfRangeException">A value is not finite, the range is empty, the fades overlap, or a scale is outside (0, 4].</exception>
+        /// <exception cref="ArgumentOutOfRangeException">A value is not finite, the range is empty, or the fades overlap.</exception>
         public TopiaForgeNametagFalloff(
             float nearDistance,
             float nearFadeLength,
             float farDistance,
-            float farFadeLength,
-            float nearScale = 1f,
-            float farScale = 0.55f)
+            float farFadeLength)
         {
             if (!IsFinite(nearDistance) || nearDistance < 0f)
             {
@@ -36,22 +33,15 @@ namespace TopiaForge.Mods.UnityUi
                 throw new ArgumentOutOfRangeException(nameof(nearFadeLength), "Fade lengths must be non-negative and fit inside the visible range.");
             }
 
-            if (!IsFinite(nearScale) || nearScale <= 0f || nearScale > 4f || !IsFinite(farScale) || farScale <= 0f || farScale > 4f)
-            {
-                throw new ArgumentOutOfRangeException(nameof(nearScale), "Scales must lie in (0, 4].");
-            }
-
             NearDistance = nearDistance;
             NearFadeLength = nearFadeLength;
             FarDistance = farDistance;
             FarFadeLength = farFadeLength;
-            NearScale = nearScale;
-            FarScale = farScale;
         }
 
         /// <summary>
         /// Gets the default falloff: hidden within 0.6 m, fully visible from 1 m, fading out from
-        /// 30 m and gone at 40 m (the voice range), shrinking to 55% at the far edge.
+        /// 30 m and gone at 40 m (the voice range).
         /// </summary>
         public static TopiaForgeNametagFalloff Default { get; } = new TopiaForgeNametagFalloff(0.6f, 0.4f, 40f, 10f);
 
@@ -67,12 +57,6 @@ namespace TopiaForge.Mods.UnityUi
         /// <summary>Gets the distance over which the tag fades out before <see cref="FarDistance"/>.</summary>
         public float FarFadeLength { get; }
 
-        /// <summary>Gets the scale at the near edge.</summary>
-        public float NearScale { get; }
-
-        /// <summary>Gets the scale at the far edge.</summary>
-        public float FarScale { get; }
-
         /// <summary>Returns the opacity for a distance; zero outside the visible range or for NaN.</summary>
         public float Alpha(float distance)
         {
@@ -81,23 +65,9 @@ namespace TopiaForge.Mods.UnityUi
                 return 0f;
             }
 
-            var fadeIn = NearFadeLength > 0f ? (distance - NearDistance) / NearFadeLength : 1f;
-            var fadeOut = FarFadeLength > 0f ? (FarDistance - distance) / FarFadeLength : 1f;
-            var alpha = fadeIn < fadeOut ? fadeIn : fadeOut;
-            return alpha >= 1f ? 1f : alpha;
-        }
-
-        /// <summary>Returns the scale for a distance, clamped to the near and far scales.</summary>
-        public float Scale(float distance)
-        {
-            if (float.IsNaN(distance))
-            {
-                return NearScale;
-            }
-
-            var t = (distance - NearDistance) / (FarDistance - NearDistance);
-            t = t <= 0f ? 0f : t >= 1f ? 1f : t;
-            return NearScale + ((FarScale - NearScale) * t);
+            if (distance < NearDistance + NearFadeLength) return (distance - NearDistance) / NearFadeLength;
+            if (distance > FarDistance - FarFadeLength) return (FarDistance - distance) / FarFadeLength;
+            return 1f;
         }
 
         private static bool IsFinite(float value)
@@ -128,13 +98,12 @@ namespace TopiaForge.Mods.UnityUi
     /// <summary>Where and how a name tag is drawn this frame.</summary>
     public readonly struct TopiaForgeNametagPlacement
     {
-        private TopiaForgeNametagPlacement(TopiaForgeNametagVisibility visibility, float x, float y, float alpha, float scale)
+        private TopiaForgeNametagPlacement(TopiaForgeNametagVisibility visibility, float x, float y, float alpha)
         {
             Visibility = visibility;
             ScreenX = x;
             ScreenY = y;
             Alpha = alpha;
-            Scale = scale;
         }
 
         /// <summary>Gets the visibility verdict.</summary>
@@ -152,21 +121,21 @@ namespace TopiaForge.Mods.UnityUi
         /// <summary>Gets the tag's opacity.</summary>
         public float Alpha { get; }
 
-        /// <summary>Gets the tag's scale.</summary>
-        public float Scale { get; }
+        /// <summary>Gets the tag's unit scale. The canvas applies the viewer's UI scale.</summary>
+        public float Scale => 1f;
 
         internal static TopiaForgeNametagPlacement Hidden(TopiaForgeNametagVisibility reason)
         {
-            return new TopiaForgeNametagPlacement(reason, 0f, 0f, 0f, 1f);
+            return new TopiaForgeNametagPlacement(reason, 0f, 0f, 0f);
         }
 
-        internal static TopiaForgeNametagPlacement Shown(float x, float y, float alpha, float scale)
+        internal static TopiaForgeNametagPlacement Shown(float x, float y, float alpha)
         {
-            return new TopiaForgeNametagPlacement(TopiaForgeNametagVisibility.Visible, x, y, alpha, scale);
+            return new TopiaForgeNametagPlacement(TopiaForgeNametagVisibility.Visible, x, y, alpha);
         }
     }
 
-    /// <summary>Per-frame visibility, fade and scale decisions for world-space name tags.</summary>
+    /// <summary>Per-frame visibility and opacity decisions for world-space name tags.</summary>
     public static class TopiaForgeNametagMath
     {
         /// <summary>The default allowance, in pixels, for an anchor just outside the viewport.</summary>
@@ -175,7 +144,7 @@ namespace TopiaForge.Mods.UnityUi
         /// <summary>
         /// Places a tag: hidden behind the camera (depth at or inside <paramref name="minimumDepth"/>),
         /// offscreen beyond <paramref name="screenMargin"/>, or outside the falloff's range; otherwise
-        /// drawn at the projected point with the falloff's opacity and scale.
+        /// drawn at the projected point with the falloff's opacity.
         /// </summary>
         /// <exception cref="ArgumentNullException"><paramref name="falloff"/> is null.</exception>
         public static TopiaForgeNametagPlacement Place(
@@ -209,7 +178,7 @@ namespace TopiaForge.Mods.UnityUi
                 return TopiaForgeNametagPlacement.Hidden(TopiaForgeNametagVisibility.OutOfRange);
             }
 
-            return TopiaForgeNametagPlacement.Shown(point.X, point.Y, alpha, falloff.Scale(distance));
+            return TopiaForgeNametagPlacement.Shown(point.X, point.Y, alpha);
         }
     }
 }

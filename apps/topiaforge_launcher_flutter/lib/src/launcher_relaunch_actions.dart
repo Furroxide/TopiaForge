@@ -58,18 +58,13 @@ extension LauncherRelaunchActions on LauncherBloc {
         state.gameInstall?.path != exited.install.path) {
       return;
     }
-    emit(
-      state.copyWith(
-        statusMessage: _restartingWithoutMods,
-        statusSeverity: IssueSeverity.info,
-      ),
-    );
     await _launchSelectedProfile(
       emit,
       restart: false,
       selected: profile.copyWith(
         launchSettings: profile.launchSettings.copyWith(safeMode: true),
       ),
+      pendingMessage: _restartingWithoutMods,
     );
   }
 }

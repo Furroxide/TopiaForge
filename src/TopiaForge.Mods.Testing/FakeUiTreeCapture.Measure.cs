@@ -67,16 +67,16 @@ namespace TopiaForge.Mods.Testing
         }
 
         private Size MeasureText(string text, UiTextStyle style, float availableWidth, bool wrap = true,
-            UiThemeDescriptor? descriptor = null) =>
-            MeasurePlainText(text, style, availableWidth, descriptor ?? theme.Descriptor, readableScale, wrap);
+            UiThemeDescriptor? descriptor = null, bool literal = false) =>
+            MeasurePlainText(text, style, availableWidth, descriptor ?? theme.Descriptor, readableScale, wrap, literal);
 
         internal static Size MeasurePlainText(string text, UiTextStyle style, float availableWidth, UiThemeDescriptor descriptor,
-            float readableScale, bool wrap = true)
+            float readableScale, bool wrap = true, bool literal = false)
         {
             if (text.Length == 0) return default;
             var typography = descriptor.GetText(style);
             var height = typography.ReferenceSize * readableScale;
-            var visual = typography.IsUppercase ? text.ToUpperInvariant() : text;
+            var visual = typography.IsUppercase && !literal ? text.ToUpperInvariant() : text;
             var width = 0f;
             var line = 0f;
             var lines = 1;

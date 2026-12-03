@@ -22,8 +22,9 @@ needs no server controller or author networking code to receive its view.
   apply immediately. Joined scripted code gets a lifetime-owned shadow; joined
   player intent is refused. Client-local and standalone mods cannot publish
   networked views. Server-only authoritative code may use the runtime service.
-- Audiences and their role decisions stay on the host. No audience list, lease
-  owner, role, other recipient's state, address or transport identity is encoded.
+- Audiences and their role decisions stay on the host. Audience lists, roles,
+  other recipients' state, addresses and transport identities stay private.
+  K4 effect records identify their signed package within the addressed view.
 
 ## Delivery and limits
 
@@ -39,6 +40,16 @@ preset/fog and expected target count. Each target contains a kind plus authored
 scene/entity ids, a replicated spawn reference or a player reference. End commits
 the snapshot atomically. A new Begin replaces an incomplete predecessor; ordered
 delivery makes this safe when a world changes halfway through a baseline.
+
+Negotiated UI contract v5 permits a nonzero effect count after the target count
+and record 84 chunks between Targets and End. Effect-free snapshots retain the
+original bytes. A chunk carries the existing K1 owner and package digest
+envelope with the world generation, the kit theme, and up to 16 strictly ordered
+effect records. Each record carries the lease id, kind, tone, strength,
+desaturation, pulse, duration in milliseconds, and a removal flag. A receiver
+validates each signed package and the complete snapshot before applying it.
+Persistent effect leases count toward the existing world limit. The renderer
+uses locally owned viewer settings, which never enter the projection.
 
 - At most 1,024 distinct hidden targets in each effective view, including unresolved
   targets; at most 4,096 live leases in a world, shared across callers and audiences.
@@ -61,6 +72,12 @@ expiry or identity replacement removes the departed player's targeted leases.
 Network-session replacement/end clears leases and caches. Opening a solo world
 to guests preserves its shared view. World identity prevents an old snapshot
 from applying to a replacement world, including when data arrives before loading.
+
+A flash addresses the viewer's exact ready admission at issue. An incomplete
+snapshot containing an expired or withdrawn lease is replaced before committing.
+The receiving view keeps its observed lease ids across relinks for the same
+session and generation, so a completed one-shot cannot replay. Late bindings
+restore persistent effects. Shared persistent effects require v5 for future peers.
 
 Stable references wait within the target bound and are reconciled at most four
 times per second. Replacement avatar objects are resolved again. At rest, no
@@ -86,6 +103,8 @@ keep role/audience decisions in authoritative code.
 - ModRuntime harness `--world-view`: the same consumer against the production
   runtime assembly, using the in-memory credit/generation transport.
 - ModManager harness `--sdk-api-baselines`: exact SDK metadata and version floors.
+- Multiplayer harness `--ui-k4-screen-effects`: authenticated record 84,
+  mixed-version admission, addressed leases, and private fake viewer settings.
 
 Native checks cover distinct player views, preset and fog restoration, late joins,
 world replacement, delayed targets and reduced motion at 2560×1440 and 1920×1080.

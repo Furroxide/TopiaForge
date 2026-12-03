@@ -12,14 +12,15 @@ namespace TopiaForge.Mods
                 return type switch
                 {
                     IconTag => new UiIcon(Glyph(), Text(r, 256), Number(r), Tone(), Present(), id),
-                    ImageTag => ReadImage(id),
+                    ImageTag => ReadImage(id, identityTinted: false),
+                    IdentityImageTag => ReadImage(id, identityTinted: true),
                     BadgeTag => ReadBadge(id),
                     PipsTag => ReadPips(id),
                     _ => throw Bad(),
                 };
             }
 
-            private UiImage ReadImage(string? id)
+            private UiImage ReadImage(string? id, bool identityTinted)
             {
                 var packId = AssetId();
                 Span<byte> descriptorDigest = stackalloc byte[32];
@@ -29,8 +30,9 @@ namespace TopiaForge.Mods
                 var width = Number(r);
                 var height = Number(r);
                 var fit = (UiImageFit)Byte(r, (byte)UiImageFit.Cover);
-                var tint = Present() ? (UiTone?)Tone() : null;
-                return new UiImage(reference, label, width, height, fit, tint, Present(), id, descriptorDigest);
+                var identity = identityTinted ? new UiIdentityRef(AssetId()) : null;
+                var tint = !identityTinted && Present() ? (UiTone?)Tone() : null;
+                return new UiImage(reference, label, width, height, fit, tint, Present(), id, descriptorDigest, identity);
             }
 
             private UiBadge ReadBadge(string? id)

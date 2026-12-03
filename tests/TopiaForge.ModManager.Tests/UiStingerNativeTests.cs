@@ -19,7 +19,9 @@ namespace TopiaForge.ModManager.Tests
                 "Core/ITopiaForgeDismissable.cs", "Core/TopiaForgeDismissOrder.cs", "Core/TopiaForgeEasing.cs",
                 "Core/TopiaForgeInputClaim.cs", "Core/TopiaForgeInputGate.cs", "Core/TopiaForgeLayerBands.cs",
                 "Core/TopiaForgeLayerLedger.cs", "Core/TopiaForgeNavigationDriver.cs", "Core/TopiaForgeTokens.cs",
-                "Motion/TopiaForgeMotionPresets.cs", "Motion/TopiaForgeTween.cs", "Runtime/TopiaForgeCursor.cs",
+                "Motion/TopiaForgeMotionPresets.cs", "Motion/TopiaForgeTween.cs",
+                "Motion/TopiaForgeTransitionGroup.cs", "Motion/TopiaForgeTransitionPaint.cs", "Motion/TopiaForgeSurfaceMotion.cs",
+                "Runtime/TopiaForgeCursor.cs",
                 "Runtime/TopiaForgeDismissStack.cs", "Runtime/TopiaForgeFocus.cs", "Runtime/TopiaForgeLayers.cs",
                 "Runtime/TopiaForgeOverlayStack.cs", "Runtime/TopiaForgeStingerAnnouncements.cs",
                 "Text/TopiaForgeTypography.cs", "Text/TopiaForgeTypographyMetrics.cs",
@@ -107,6 +109,7 @@ namespace TopiaForge.ModManager.Tests
                     {
                         TwoLinesAndSafePaint();
                         NamedStyleAndThemeFingerprint();
+                        NamedStyleMotion();
                         QueueAndFade();
                         ObserveVisibleAndPromoted();
                         ThemeLeases();
@@ -115,7 +118,7 @@ namespace TopiaForge.ModManager.Tests
                         OwnerStopAndLayerLoss();
                         RemoteScopesAndPreflight();
                         SettledTick();
-                        Console.WriteLine("UiStingerNativeTests passed 8 production view, queue and owner scenarios.");
+                        Console.WriteLine("UiStingerNativeTests passed 9 production view, queue and owner scenarios.");
                     }
 
                     private static void TwoLinesAndSafePaint()
@@ -191,6 +194,47 @@ namespace TopiaForge.ModManager.Tests
                         TopiaForgeStingerAnnouncements.Reset();
                     }
 
+                    private static void NamedStyleMotion()
+                    {
+                        var descriptor = Parse("""
+                            {"schema":1,"id":"motion-sample","styles":[
+                                {"id":"wave","target":"stinger","radius":"card","enter":"pop","exit":"slideUp"}]}
+                            """);
+                        var host = new UiHost();
+                        using var scope = new UnityUiStingers(host, new TestLog());
+                        Time.unscaledTimeAsDouble = 0d;
+                        var request = new UiStingerRequest("Wave clear", durationSeconds: 1, style: new UiStyleRef("wave"));
+                        Check(Offer(scope, request, descriptor).Succeeded &&
+                            Offer(scope, new UiStingerRequest("Next")).Succeeded, "Admit the named stinger and one waiting request.");
+                        var layer = host.LastLayer!;
+                        var root = Active(layer);
+                        var clip = root.Find(TopiaForgeTransitionPaint.ClipName);
+                        var paint = clip.Find(TopiaForgeTransitionPaint.PaintName);
+                        var mask = clip.GetComponent<RectMask2D>();
+                        var opacity = paint.GetComponent<CanvasGroup>();
+                        var baseSize = root.Rect.sizeDelta;
+                        Check(mask.enabled && clip.Rect.sizeDelta.Equals(baseSize) && Near(paint.Rect.localScale.x, .9f) &&
+                            Near(opacity.alpha, 0f) && Near(root.Rect.localScale.x, 1f),
+                            "The authored Pop starts in its fixed aperture, without changing stinger layout.");
+                        TopiaForgeTween.Tick(descriptor.Motion.SlowMs * .0007f);
+                        Check(paint.Rect.localScale.x is > .9f and <= 1f && root.Rect.sizeDelta.Equals(baseSize),
+                            "The authored Pop never grows beyond the admitted panel size.");
+                        TopiaForgeTween.Tick(descriptor.Motion.SlowMs * .001f);
+                        Check(!mask.enabled && Near(paint.Rect.localScale.x, 1f) && Near(opacity.alpha, 1f),
+                            "The styled stinger settles at its full paint and type scale.");
+                        Time.unscaledTimeAsDouble = 1d;
+                        scope.Tick();
+                        TopiaForgeTween.Tick(descriptor.Motion.FastMs * .0005f);
+                        Check(ReferenceEquals(Active(layer), root) && mask.enabled && !opacity.blocksRaycasts &&
+                            opacity.alpha is > 0f and < 1f && paint.Rect.anchoredPosition.y > -baseSize.y / 2f,
+                            "The approved SlideUp exit is clipped, fades upward, and delays the waiting stinger.");
+                        Time.unscaledTimeAsDouble = 1.3d;
+                        TopiaForgeTween.Tick(descriptor.Motion.FastMs * .001f);
+                        Check(!root.activeSelf && Title(Active(layer)) == "Next" && TopiaForgeStingerAnnouncements.Count == 2,
+                            "Completing the custom exit promotes the stock stinger exactly once.");
+                        TopiaForgeStingerAnnouncements.Reset();
+                    }
+
                     private static void QueueAndFade()
                     {
                         var host = new UiHost();
@@ -252,14 +296,34 @@ namespace TopiaForge.ModManager.Tests
                             var title = Title(view.Go);
                             captures.Add((view.Go.activeInHierarchy ? title : "Hidden " + title, shownAt));
                         }
-                        Check(scope.Show(active, null, null, null, false, out var started, Observe).Succeeded && started &&
-                            scope.Show(waiting, null, null, null, false, out var queued, Observe).Succeeded && queued &&
-                            captures.SequenceEqual(new[] { ("Active", 50d) }),
-                            "only an actual active stinger is observed after presentation");
+                        var cues = new System.Collections.Generic.List<string>();
+                        Check(scope.Show(active, null, null, null, false, out var started, Observe,
+                                () => cues.Add("active")).Succeeded && started &&
+                            scope.Show(waiting, null, null, null, false, out var queued, Observe,
+                                () => cues.Add("waiting")).Succeeded && queued &&
+                            scope.Show(active, null, null, null, false, out var merged, Observe,
+                                () => cues.Add("duplicate")).Succeeded && !merged &&
+                            captures.SequenceEqual(new[] { ("Active", 50d) }) && cues.SequenceEqual(new[] { "active" }),
+                            "only the actually displayed stinger is observed and plays its cue");
+                        Screen.safeArea = new Rect(0, 0, 20, 24);
                         Time.unscaledTimeAsDouble = 51;
                         scope.Tick();
-                        Check(captures.SequenceEqual(new[] { ("Active", 50d), ("Waiting", 51d) }),
-                            "a queued stinger is observed exactly once when promoted at its new clock origin");
+                        Check(captures.SequenceEqual(new[] { ("Active", 50d) }) &&
+                            cues.SequenceEqual(new[] { "active" }) && TopiaForgeStingerAnnouncements.Count == 1,
+                            "A promoted stinger does not announce, capture or play its cue while the viewport hides it.");
+                        Screen.safeArea = new Rect(0, 0, 1920, 1080);
+                        Time.unscaledTimeAsDouble = 51.25;
+                        scope.Tick();
+                        scope.Tick();
+                        Check(captures.SequenceEqual(new[] { ("Active", 50d), ("Waiting", 51.25d) }) &&
+                            cues.SequenceEqual(new[] { "active", "waiting" }),
+                            "The promoted stinger is observed and plays once on its first visible frame.");
+                        var retired = new UiStingerRequest("Retired", durationSeconds: 1);
+                        Check(scope.Show(retired, null, null, null, false, out _, Observe,
+                            () => cues.Add("retired")).Succeeded, "the next cue can wait in the queue");
+                        scope.Dispose();
+                        scope.Tick();
+                        Check(cues.SequenceEqual(new[] { "active", "waiting" }), "retiring a waiting stinger suppresses its cue");
                         TopiaForgeStingerAnnouncements.Reset();
                     }
 

@@ -74,9 +74,9 @@ namespace TopiaForge.Mods
             }
             internal UiNode? Node(int depth, byte? rootType = null)
             {
-                if (depth > UiLayoutTree.MaximumDepth || ++count > UiLayoutTree.MaximumNodes) throw Bad();
+                CountNode(depth);
                 var type = rootType ?? Byte(r);
-                if (type > 13) return EnhancedNode(type, depth);
+                if (type > LegacyCountdownTag) return EnhancedNode(type, depth);
                 if (type == 0) return null;
                 if (type == 1) return new UiText(Text(r), (UiTextStyle)Byte(r, 2), (UiTone)Byte(r, 3));
                 if (type == 2 || type == 3)
@@ -90,16 +90,12 @@ namespace TopiaForge.Mods
                     var orientation = (UiSplitOrientation)Byte(r, 1); var fraction = Number(r);
                     return new UiSplitPane(Node(depth + 1) ?? throw Bad(), Node(depth + 1) ?? throw Bad(), orientation, fraction);
                 }
-                if (type == 12 || type == 13)
+                if (type == LegacyCountdownTag) return ReadCountdown(type);
+                if (type == 12)
                 {
                     if (Byte(r) != 1) throw Bad();
-                    var widgetId = Text(r, 128);
-                    if (type == 12) return new UiProgress(Number(r), Text(r, 256), (UiTone)Byte(r, 3), widgetId.Length == 0 ? null : widgetId);
-                    if (!r.TryReadUInt64(out var bits)) throw Bad();
-                    var deadline = BitConverter.Int64BitsToDouble((long)bits);
-                    var epoch = Text(r, 256);
-                    if (epoch != clockEpoch) throw new ArgumentException("UiCountdown clock epoch is stale; request the current composition.");
-                    return new UiCountdown(deadline, Text(r, 256), (UiTone)Byte(r, 3), widgetId.Length == 0 ? null : widgetId);
+                    var widgetId = LayoutId();
+                    return new UiProgress(Number(r), Text(r, 256), (UiTone)Byte(r, 3), widgetId);
                 }
                 var id = Text(r, 128);
                 if (string.IsNullOrWhiteSpace(id)) throw Bad();
@@ -121,26 +117,36 @@ namespace TopiaForge.Mods
                 return new UiDropdown(id, label, choices, selectedValue, value => reply(id, value), active);
             }
 
+            private void CountNode(int depth)
+            {
+                if (depth > UiLayoutTree.MaximumDepth || ++count > UiLayoutTree.MaximumNodes) throw Bad();
+            }
+
             private UiNode EnhancedNode(byte type, int depth)
             {
                 if (!enhanced) throw Bad();
-                if (type >= FormattedCountdownTag && type <= StatBarTag) return StatusNode(type);
+                if (type == AnimatedSwitcherTag) return ReadSwitcher(depth);
+                if (type == StaggeredTag) return ReadStaggered(depth);
+                if (type is EnhancedCountdownTag or FormattedCountdownTag) return ReadCountdown(type);
+                if (type is ThresholdProgressTag or StatBarTag) return StatusNode(type);
                 if (type >= KeyGlyphTag && type <= RefillingPipsTag) return ActionNode(type);
                 if (type >= CheckboxTag && type <= KeyBindingFieldTag) return ControlNode(type, depth);
-                if (type >= IconTag && type <= PipsTag) return ArtNode(type);
-                if (type != EnhancedTextTag && type != EnhancedProgressTag && type != EnhancedCountdownTag)
-                    return LayoutNode(type, depth);
-                var optionalId = LayoutId();
+                if (type == ParticipantTag) return ReadParticipant();
+                if (type == IdentitySwatchTag) return ReadIdentitySwatch();
+                if (type == StepsTag) return ReadSteps(depth);
+                if (type == LogTag) return ReadLog();
+                if ((type >= IconTag && type <= PipsTag) || type == IdentityImageTag) return ArtNode(type);
                 if (type == EnhancedTextTag)
-                    return new UiText(Text(r), (UiTextStyle)Byte(r, (byte)UiTextStyle.Mono), (UiTone)Byte(r, (byte)UiTone.Accent), optionalId);
+                {
+                    var id = LayoutId();
+                    return new UiText(Text(r), (UiTextStyle)Byte(r, (byte)UiTextStyle.Mono), Tone(), id);
+                }
                 if (type == EnhancedProgressTag)
-                    return new UiProgress(Number(r), Text(r, 256), (UiTone)Byte(r, (byte)UiTone.Accent), optionalId);
-                if (!r.TryReadUInt64(out var bits)) throw Bad();
-                var deadline = BitConverter.Int64BitsToDouble((long)bits);
-                var label = Text(r, 256);
-                var tone = (UiTone)Byte(r, (byte)UiTone.Accent);
-                if (Text(r, 256) != clockEpoch) throw new ArgumentException("UiCountdown clock epoch is stale; request the current composition.");
-                return new UiCountdown(deadline, label, tone, optionalId);
+                {
+                    var id = LayoutId();
+                    return new UiProgress(Number(r), Text(r, 256), Tone(), id);
+                }
+                return LayoutNode(type, depth);
             }
         }
     }

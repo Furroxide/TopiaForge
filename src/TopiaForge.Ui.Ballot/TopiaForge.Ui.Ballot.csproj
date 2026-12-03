@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>TopiaForge.Ui.Ballot</AssemblyName>
+    <RootNamespace>TopiaForge.Ui.Ballot</RootNamespace>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <PackageId>TopiaForge.Ui.Ballot</PackageId>
+    <Authors>TopiaForge</Authors>
+    <Description>Host-owned, targeted ballots composed with the TopiaForge SDK UI.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1574</WarningsAsErrors>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TopiaForge.Mods.Abstractions/TopiaForge.Mods.Abstractions.csproj" />
+    <ProjectReference Include="../TopiaForge.Mods.Multiplayer/TopiaForge.Mods.Multiplayer.csproj" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="../../samples/ui/ExampleLobby/*.cs" Pack="true" PackagePath="examples/ExampleLobby/" />
+    <None Include="../../samples/ui/ExampleLobby/README.md" Pack="true" PackagePath="examples/ExampleLobby/" />
+  </ItemGroup>
+</Project>

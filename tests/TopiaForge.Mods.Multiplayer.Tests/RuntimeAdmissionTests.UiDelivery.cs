@@ -116,6 +116,7 @@ internal static partial class RuntimeAdmissionTests
             var presence = MultiplayerPresence.Install(runtime, Replication, new FakePresenceBackend { RecordTrails = false }, clock);
             Players = MultiplayerPlayers.Install(runtime, presence);
             Replication.Players = Players;
+            Players.PresentationReferences = Replication;
             if (art != null)
                 peer.Runtime.Inventory.Packages.Single(package => package.Manifest.Id == Sandbox.Id).Manifest.AdmittedUi = art;
             Ui = new ThemeProbe(lifetime, author, art);
@@ -162,6 +163,7 @@ internal static partial class RuntimeAdmissionTests
         internal readonly ArtCanvasRecorder? Art;
         internal bool FailNextRemoteShow;
         internal bool RecordControlsAtBoundary;
+        internal bool AllowReplacementTitleOverlap;
         internal string? LastCreateFailure;
 
         internal ThemeProbe(FakeModLifetime lifetime, bool author, AdmittedUiCatalogue? art = null)
@@ -226,7 +228,7 @@ internal static partial class RuntimeAdmissionTests
 
         public OperationResult<IUiSurface> RemoteSurface(UiSurfaceRequest request, UiRemoteThemeSelection theme)
         {
-            if (Art != null) return Art.Create(request, theme);
+            if (Art != null) return Art.Create(request, theme, AllowReplacementTitleOverlap);
             // This probe records the decoded tree at the receiver boundary. Control layout is exercised by the capture suite.
             var canvasRequest = RecordControlsAtBoundary && request.Kind != UiSurfaceKind.Overlay
                 ? new UiSurfaceRequest(request.Id, request.Title, request.Body, request.Kind, request.Width, request.Height) : request;
@@ -239,7 +241,13 @@ internal static partial class RuntimeAdmissionTests
             }
             var wrapper = new ThemeSurfaceProbe(this, (FakeUiSurface)surface, request, theme, FailNextRemoteShow);
             FailNextRemoteShow = false;
-            Surfaces.Add(request.Title, wrapper);
+            // A retiring overlay and its replacement HUD can briefly share a title. The production
+            // receiver seats them by distinct authenticated transport tokens.
+            if (AllowReplacementTitleOverlap && Surfaces.TryGetValue(request.Title, out var previous) &&
+                previous.Id != wrapper.Id && previous.Request.Kind != request.Kind)
+                Surfaces[request.Title] = wrapper;
+            else
+                Surfaces.Add(request.Title, wrapper);
             return OperationResult<IUiSurface>.Success(wrapper);
         }
     }
@@ -284,7 +292,8 @@ internal static partial class RuntimeAdmissionTests
 
         public void Dispose()
         {
-            owner.Surfaces.Remove(Surface.Request.Title);
+            if (owner.Surfaces.TryGetValue(Request.Title, out var current) && ReferenceEquals(current, this))
+                owner.Surfaces.Remove(Request.Title);
             Surface.Dispose();
             Dismissed?.Invoke();
         }

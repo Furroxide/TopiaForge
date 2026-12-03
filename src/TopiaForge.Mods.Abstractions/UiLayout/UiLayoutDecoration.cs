@@ -4,7 +4,8 @@ namespace TopiaForge.Mods
 {
     internal readonly struct UiLayoutDecoration
     {
-        private UiLayoutDecoration(string? styleId, UiPaintRole fill, double radius, double border, double shadowX, double shadowY)
+        private UiLayoutDecoration(string? styleId, UiPaintRole fill, double radius, double border, double shadowX,
+            double shadowY, UiThemeDecoration? artwork, float tiltDegrees)
         {
             StyleId = styleId;
             Fill = fill;
@@ -12,6 +13,8 @@ namespace TopiaForge.Mods
             BorderWidth = border;
             ShadowX = shadowX;
             ShadowY = shadowY;
+            Artwork = artwork;
+            TiltDegrees = tiltDegrees;
         }
 
         internal string? StyleId { get; }
@@ -20,6 +23,8 @@ namespace TopiaForge.Mods
         internal double BorderWidth { get; }
         internal double ShadowX { get; }
         internal double ShadowY { get; }
+        internal UiThemeDecoration? Artwork { get; }
+        internal float TiltDegrees { get; }
         internal UiLayoutOutsets ShadowOutsets => new UiLayoutOutsets(
             Math.Max(0, -ShadowX), Math.Max(0, -ShadowY), Math.Max(0, ShadowX), Math.Max(0, ShadowY));
 
@@ -75,6 +80,8 @@ namespace TopiaForge.Mods
         {
             string? styleId = null;
             var component = effective.Components[target];
+            UiThemeDecoration? artwork = null;
+            var tilt = 0f;
             if (style != null && declared != null)
             {
                 if (!declared.Styles.TryGetValue(style.Id, out var definition) || definition.Target != target)
@@ -87,11 +94,14 @@ namespace TopiaForge.Mods
                 {
                     styleId = style.Id;
                     component = applied.Component;
+                    artwork = applied.Decoration;
+                    tilt = applied.TiltDegrees;
                     if (!fixedRole) fill = applied.Fill ?? UiPaintRole.Surface;
                 }
             }
 
-            return ResolveComponent(effective, component, size, highContrast, styleId, fill, selected);
+            return ResolveComponent(effective, component, size, highContrast, styleId, fill, selected, artwork, tilt,
+                strongBoxFallback: target == UiThemeTarget.Box && artwork != null);
         }
 
         internal static UiLayoutDecoration ResolveComponent(UiThemeDescriptor effective, UiThemeTarget target,
@@ -105,29 +115,40 @@ namespace TopiaForge.Mods
         internal static UiLayoutDecoration ResolveStinger(UiStingerRequest request, UiThemeDescriptor effective,
             UiThemeDescriptor? declared, UiLayoutExtent size, bool highContrast)
         {
-            var component = effective.Components[UiThemeTarget.Stinger];
-            string? styleId = null;
+            var component = ResolveStingerComponent(request, effective, declared, out var styleId);
+            var tilt = styleId != null ? effective.Styles[styleId].TiltDegrees : 0f;
+            return ResolveComponent(effective, component, size, highContrast, styleId, request.Role, false, tilt: tilt);
+        }
+
+        internal static UiThemeComponent ResolveStingerComponent(UiStingerRequest request, UiThemeDescriptor effective,
+            UiThemeDescriptor? declared, out string? styleId)
+        {
+            styleId = null;
             if (request.Style != null && declared != null && effective.Digest.Span.SequenceEqual(declared.Digest.Span) &&
                 effective.Styles.TryGetValue(request.Style.Id, out var style) && style.Target == UiThemeTarget.Stinger)
             {
-                component = style.Component;
                 styleId = request.Style.Id;
+                return style.Component;
             }
 
-            return ResolveComponent(effective, component, size, highContrast, styleId, request.Role, false);
+            return effective.Components[UiThemeTarget.Stinger];
         }
 
         private static UiLayoutDecoration ResolveComponent(UiThemeDescriptor effective, UiThemeComponent component,
-            UiLayoutExtent size, bool highContrast, string? styleId, UiPaintRole fill, bool selected)
+            UiLayoutExtent size, bool highContrast, string? styleId, UiPaintRole fill, bool selected,
+            UiThemeDecoration? artwork = null, float tilt = 0f, bool strongBoxFallback = false)
         {
             var radius = effective.Shape.Resolve(component.Radius, (float)size.Width, (float)size.Height);
             var halfShortEdge = Math.Min(size.Width, size.Height) / 2d;
             var border = (double)component.Border;
             if (selected) border = Math.Max(2d, border);
             if (highContrast && border > 0) border = Math.Max(3d, border);
+            if (artwork is { Mode: UiThemeDecorationMode.Frame }) border = highContrast ? UiDecorationGeometry.StrongFrameStroke : 0d;
+            if (highContrast && strongBoxFallback) border = Math.Max(border, UiDecorationGeometry.StrongFrameStroke);
             var shadow = highContrast ? UiThemeShadow.None : component.Shadow;
             var (shadowX, shadowY) = ShadowOffset(shadow);
-            return new UiLayoutDecoration(styleId, fill, Math.Min(radius, halfShortEdge), border, shadowX, shadowY);
+            return new UiLayoutDecoration(styleId, fill, Math.Min(radius, halfShortEdge), border, shadowX, shadowY,
+                highContrast ? null : artwork, highContrast ? 0f : tilt);
         }
 
         internal static (double X, double Y) ShadowOffset(UiThemeShadow shadow) => shadow switch

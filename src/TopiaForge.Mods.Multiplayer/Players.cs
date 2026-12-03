@@ -37,7 +37,7 @@ namespace TopiaForge.Mods
     /// owns the player and confirmed through replication. After the player leaves, reads return false and actions
     /// fail with <see cref="ModErrorCode.NotFound"/>.
     /// </summary>
-    public interface IPlayer
+    public partial interface IPlayer
     {
         /// <summary>Gets the session-scoped participant identity.</summary>
         ParticipantId Id { get; }

@@ -34,6 +34,7 @@ namespace TopiaForge.ModManager.Tests
                 Read("mods/TopiaForge.RobotKit/RobotAgentService.OwnerFacade.cs"),
                 Read("mods/TopiaForge.RobotKit/RobotInteractionBridge.cs"),
                 Read("mods/TopiaForge.RobotKit/RobotKitLog.cs"),
+                Read("mods/TopiaForge.RobotKit/RobotReplicationWire.cs"),
                 Engine,
                 Boundary.Replace("/* production installation */", install),
                 Scenarios

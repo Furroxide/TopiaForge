@@ -30,6 +30,7 @@ namespace TopiaForge.ModManager
                 private readonly TopiaForgeContainer? imageFrame;
                 private readonly UiNativeStatusPaint? statusPaint;
                 private readonly NativePipRefill? refill;
+                private NativeDecorationPaint? decorationPaint;
 
                 internal NativeArtLeaf(TopiaForgeContainer host, UiNode node, UiSurfaceArtwork? artwork, UiCallbackGate callbacks)
                 {
@@ -51,6 +52,13 @@ namespace TopiaForge.ModManager
                             glyph = AddGraphic<Image>(imageFrame, "Sprite");
                             if (!image.Decorative)
                                 label = imageFrame.Label(image.SemanticLabel, TopiaForgeTextStyle.Body).PlainText().AlignTopLeft();
+                            if (image.IdentityTint != null)
+                            {
+                                var badge = imageFrame.CreateChild("Identity image badge");
+                                identityBadge = badge.Go.AddComponent<TopiaForgeRoundedImage>();
+                                identityBadge.raycastTarget = false;
+                                identityBadgeNumber = CreateIdentityNumber(badge);
+                            }
                             break;
                         case UiBadge badge:
                             shadow = AddGraphic<TopiaForgeRoundedImage>(host, "Badge shadow");
@@ -86,7 +94,8 @@ namespace TopiaForge.ModManager
                     if (node is UiImage image)
                     {
                         var frame = artwork!.Resolve(image).Frame;
-                        var kind = protectImageLabels && IsMissingSemanticImage
+                        var kind = (image.IdentityTint != null && !IsMissingSemanticImage) ||
+                            (protectImageLabels && IsMissingSemanticImage)
                             ? UiLayoutPaintKind.Protected : UiLayoutPaintKind.Image;
                         return new UiLayoutLeafMeasurement(new UiLayoutExtent(frame.Width, frame.Height), kind,
                             localPaintBounds: new UiLayoutRect(0, 0, frame.Width, frame.Height));
@@ -139,7 +148,8 @@ namespace TopiaForge.ModManager
                 }
 
                 internal void Apply(UiLayoutRect bounds, UiPaintRole backdrop, UiThemeScheme scheme,
-                    TopiaForgeResolvedTheme theme, UiThemeDescriptor effective, UiThemeDescriptor? declared)
+                    TopiaForgeResolvedTheme theme, UiThemeDescriptor effective, UiThemeDescriptor? declared,
+                    UiThemeDecoration? placedArtwork = null)
                 {
                     if (node is UiIcon icon)
                     {
@@ -150,18 +160,19 @@ namespace TopiaForge.ModManager
 
                     if (node is UiImage image)
                     {
-                        PaintImage(image, bounds, backdrop, scheme, theme.HighContrast);
+                        PaintImage(image, bounds, backdrop, scheme, effective, theme.HighContrast);
                         return;
                     }
 
                     var style = UiLayoutDecoration.Resolve(node, effective, declared,
                         new UiLayoutExtent(bounds.Width, bounds.Height), theme.HighContrast);
-                    if (node is UiBadge badge) PaintBadge(badge, bounds, backdrop, scheme, theme, style);
+                    if (node is UiBadge badge) PaintBadge(badge, bounds, backdrop, scheme, theme, style, declared, placedArtwork);
                     else PaintPips((UiPips)node, bounds, backdrop, scheme, theme, style);
                     statusPaint?.Record(style);
                 }
 
-                private void PaintImage(UiImage node, UiLayoutRect bounds, UiPaintRole backdrop, UiThemeScheme scheme, bool highContrast)
+                private void PaintImage(UiImage node, UiLayoutRect bounds, UiPaintRole backdrop, UiThemeScheme scheme,
+                    UiThemeDescriptor effective, bool highContrast)
                 {
                     var image = artwork!.Resolve(node);
                     var available = new UiLayoutRect(0, 0, bounds.Width, bounds.Height);
@@ -174,6 +185,8 @@ namespace TopiaForge.ModManager
                     border!.enabled = !hasSprite;
                     var needsNotice = !hasSprite && NeedsImageNotice(box);
                     if (label != null) label.SetShown(!hasSprite && !needsNotice);
+                    var identity = UiIdentityPresentation.Resolve(node.IdentityTint, effective);
+                    if (identityBadge != null) PaintIdentityBadge(box, scheme, hasSprite, identity);
 
                     if (hasSprite)
                     {
@@ -181,7 +194,9 @@ namespace TopiaForge.ModManager
                         var width = position.Width / position.SourceWidth;
                         var height = position.Height / position.SourceHeight;
                         glyph.sprite = sprite;
-                        glyph.color = node.Tint is UiTone tone ? ColorOf(scheme.ResolveForeground(tone, backdrop)) : Color.white;
+                        glyph.color = node.IdentityTint != null
+                            ? ColorOf(identity?.Color ?? UiIdentityPresentation.UnknownColor)
+                            : node.Tint is UiTone tone ? ColorOf(scheme.ResolveForeground(tone, backdrop)) : Color.white;
                         Place(glyph.rectTransform, new UiLayoutRect(position.X - position.SourceLeft * width,
                             position.Y - position.SourceTop * height, width, height));
                         return;
@@ -198,7 +213,7 @@ namespace TopiaForge.ModManager
                 }
 
                 private void PaintBadge(UiBadge badge, UiLayoutRect bounds, UiPaintRole backdrop, UiThemeScheme scheme,
-                    TopiaForgeResolvedTheme theme, UiLayoutDecoration style)
+                    TopiaForgeResolvedTheme theme, UiLayoutDecoration style, UiThemeDescriptor? declared, UiThemeDecoration? placedArtwork)
                 {
                     var pair = UiStatusColors.Badge(scheme, badge, backdrop);
                     var width = bounds.Width;
@@ -208,7 +223,10 @@ namespace TopiaForge.ModManager
                         badge.Presentation == UiBadgeStyle.Outlined ? (theme.HighContrast ? 3f : 2f) : 0f);
                     fill!.enabled = badge.Presentation == UiBadgeStyle.Filled;
                     if (fill.enabled) PaintShape(fill, new UiLayoutRect(0, 0, width, height), pair.Fill, radius);
-                    border!.enabled = stroke > 0f;
+                    var paint = NativeDecorationPaint.Apply(ref decorationPaint, host, fill, border!, artwork, declared,
+                        placedArtwork, scheme, fill.enabled ? badge.Role : backdrop);
+                    if (paint == null && placedArtwork is { Mode: UiThemeDecorationMode.Frame }) stroke = Math.Max(2f, stroke);
+                    border!.enabled = stroke > 0f && paint == null;
                     if (border.enabled) PaintShape(border, new UiLayoutRect(0, 0, width, height),
                         UiStatusColors.Boundary(scheme, badge.Role, backdrop), radius, stroke);
                     PaintShadow(shadow!, new UiLayoutRect(0, 0, width, height), style, radius, scheme.GetPair(backdrop).On, theme.Shadow.a);

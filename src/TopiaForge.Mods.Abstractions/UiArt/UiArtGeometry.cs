@@ -5,6 +5,8 @@ namespace TopiaForge.Mods
     /// <summary>Normalizes an authored image using the package's verified sprite metadata.</summary>
     internal readonly struct UiImageFrame
     {
+        internal const float MinimumIdentityDimension = 36f;
+
         private readonly int pixelWidth;
         private readonly int pixelHeight;
         private readonly UiImageFit fit;
@@ -25,13 +27,16 @@ namespace TopiaForge.Mods
         {
             if (pixelWidth < 1 || pixelWidth > 2048 || pixelHeight < 1 || pixelHeight > 2048)
                 throw new ArgumentException("Verified sprite dimensions must each be between 1 and 2,048 pixels.");
-            if (image.Tint.HasValue && !isMask)
+            if ((image.Tint.HasValue || image.IdentityTint != null) && !isMask)
                 throw new ArgumentException("Only a verified mask image can be tinted.", nameof(image));
 
             var width = image.Width ?? pixelWidth;
             var height = image.Height ?? pixelHeight;
             UiArtValues.ImageDimension(width, nameof(image.Width));
             UiArtValues.ImageDimension(height, nameof(image.Height));
+            if (image.IdentityTint != null && (width < MinimumIdentityDimension || height < MinimumIdentityDimension))
+                throw new ArgumentException("An identity-tinted image must resolve to at least 36 by 36 reference units.", nameof(image));
+
             return new UiImageFrame(width, height, pixelWidth, pixelHeight, image.Fit);
         }
 

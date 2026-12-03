@@ -7,6 +7,9 @@ namespace TopiaForge.ModManager
     internal static class RobotSpeechWire
     {
         internal const byte Ready = 72, Line = 73, Cancel = 74, Withdraw = 75, Finished = 76;
+        internal const byte Thinking = 77, PresentationOffer = 78;
+        // 259 bytes for package/theme identity, 162 for speaker identity, then 147 for tags.
+        internal const int MaximumPresentationBytes = 568;
         internal const byte Version = 3;
         internal const byte Failed = 0, Completed = 1, Declined = 2;
         internal const int MaximumBytes = 2560, MaximumText = 512;

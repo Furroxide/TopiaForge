@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using TopiaForge.Mods;
 using TopiaForge.Mods.Internal;
 
 namespace TopiaForge.RobotKit
 {
-    internal sealed class RoutedRobotAgent : IRobotAgent, IInternalNativeObjectEntity, IInternalSpeechAgent
+    internal sealed class RoutedRobotAgent : IRobotAgent, IInternalNativeObjectEntity, IInternalSpeechAgent, IInternalCaptionSpeechAgent
     {
         private readonly IRobotAgent agent;
         private readonly IRuntimeReplication replication;
@@ -19,6 +22,18 @@ namespace TopiaForge.RobotKit
         public System.Threading.Tasks.Task<OperationResult<bool>> SayAsync(string text, System.Threading.CancellationToken token) =>
             replication is IInternalEntitySpeech speech ? speech.SayAsync(agent, RobotReplicationWire.Kind, text, token)
             : System.Threading.Tasks.Task.FromResult(OperationResult<bool>.Failure(ModErrorCode.Unavailable, "Robot speech routing is unavailable."));
+        public OperationResult<bool> SetCaptionSpeaker(UiSpeaker? speaker) =>
+            replication is IInternalEntityCaptionSpeech captions ? captions.SetCaptionSpeaker(agent, RobotReplicationWire.Kind, speaker)
+                : OperationResult<bool>.Failure(ModErrorCode.Unavailable, "Robot caption metadata is unavailable.");
+
+        public IDisposable? BeginThinkingCaption() =>
+            (replication as IInternalEntityCaptionSpeech)?.BeginThinkingCaption(agent, RobotReplicationWire.Kind);
+
+        public Task<OperationResult<bool>> SayWithCaptionTagsAsync(string text, IReadOnlyList<string> tags, CancellationToken token) =>
+            replication is IInternalEntityCaptionSpeech captions
+                ? captions.SayWithCaptionTagsAsync(agent, RobotReplicationWire.Kind, text, tags, token)
+                : Task.FromResult(OperationResult<bool>.Failure(ModErrorCode.Unavailable, "Robot caption metadata is unavailable."));
+
         public string Id => agent.Id;
         public object? NativeObject => (agent as IInternalNativeObjectEntity)?.NativeObject;
         public string Name => agent.Name;

@@ -24,10 +24,10 @@ namespace TopiaForge.Mods.Testing
             var before = 0d;
             var after = 0d;
             var reached = false;
-            foreach (var peer in service.Surfaces)
+            foreach (var peer in service.HudDockSurfaces)
             {
                 if (ReferenceEquals(peer, hud)) { reached = true; continue; }
-                if (!peer.IsVisible || peer.Request.Kind != UiSurfaceKind.Hud || Anchor(peer.Request) != anchor) continue;
+                if (!peer.HoldsHudDock || Anchor(peer.Request) != anchor) continue;
                 var extent = peer.Request.Height * layoutScale + UiHudViewport.SlotGap * layoutScale;
                 if (reached) after += extent;
                 else before += extent;
@@ -43,23 +43,32 @@ namespace TopiaForge.Mods.Testing
             return anchor switch
             {
                 UiHudAnchor.Top or UiHudAnchor.TopLeft or UiHudAnchor.TopRight => (x, safe.Y + before, px, 0d),
-                UiHudAnchor.Bottom or UiHudAnchor.BottomLeft or UiHudAnchor.BottomRight => (x, safe.Bottom - before, px, 1d),
+                UiHudAnchor.Bottom or UiHudAnchor.BottomLeft or UiHudAnchor.BottomRight =>
+                    (x, CaptionHudBottom(safe.Bottom) - before, px, 1d),
                 _ => (x, (viewport.Height + before - after) * 0.5d, px, 0.5d),
             };
+        }
+
+        private double CaptionHudBottom(double fallback)
+        {
+            var caption = service.CaptionHudReservation(viewport);
+            return caption.HasArea ? Math.Min(fallback, caption.Y - UiHudViewport.SafeMargin * layoutScale) : fallback;
         }
 
         private static List<HudPlacement>? PlanHudNotices(FakeUiService service, UiCaptureViewport viewport)
         {
             List<HudPlacement>? placements = null;
-            var surfaces = service.Surfaces;
+            var surfaces = service.HudDockSurfaces;
             for (var index = 0; index < surfaces.Count; index++)
             {
                 var peer = surfaces[index];
-                if (peer.Request.Kind != UiSurfaceKind.Hud || !peer.IsVisible) continue;
+                if (!peer.HoldsHudDock) continue;
                 var probe = new FakeUiTreeCapture(service, peer, viewport, UiCaptureControlState.Rest, null);
                 var authored = probe.HudBounds(peer);
                 var kind = probe.SelectHudNotice(authored);
-                (placements ??= new List<HudPlacement>()).Add(new HudPlacement(probe, authored, kind));
+                var previous = !peer.IsVisible && peer.HeldHudNotice is { } held
+                    ? ProjectHeldNotice(held, viewport) : (UiLayoutRect?)null;
+                (placements ??= new List<HudPlacement>()).Add(new HudPlacement(probe, authored, kind, previous));
             }
 
             if (placements == null) return null;
@@ -69,8 +78,9 @@ namespace TopiaForge.Mods.Testing
             for (var index = 0; index < placements.Count; index++)
             {
                 var entry = placements[index];
-                if (!entry.Unfit) continue;
+                if (!entry.Unfit || entry.Notice.HasValue) continue;
                 (occupied ??= new List<UiLayoutRect>(placements.Count - 1)).Clear();
+                service.AddHudReservations(viewport, occupied);
                 for (var peer = 0; peer < placements.Count; peer++)
                 {
                     if (peer == index) continue;
@@ -89,13 +99,27 @@ namespace TopiaForge.Mods.Testing
             var placements = PlanHudNotices(service, ReferenceViewport);
             if (placements == null) return;
             foreach (var entry in placements)
-                entry.Probe.surface.ApplyHudNoticeFit(entry.Unfit, entry.Notice.HasValue);
+            {
+                var surface = entry.Probe.surface;
+                if (!surface.IsVisible) continue;
+                if (surface.Request.ExplicitTransition.HasValue) surface.HeldHudNotice = entry.Notice;
+                surface.ApplyHudNoticeFit(entry.Unfit, entry.Notice.HasValue);
+            }
+        }
+
+        private static UiLayoutRect ProjectHeldNotice(UiLayoutRect notice, UiCaptureViewport viewport)
+        {
+            // The Fake viewer admits HUD changes at the fixed reference viewport. Inspection at another
+            // resolution projects the held aperture without selecting another spot from the current peers.
+            var x = viewport.Width / (double)ReferenceViewport.Width;
+            var y = viewport.Height / (double)ReferenceViewport.Height;
+            return new UiLayoutRect(notice.X * x, notice.Y * y, notice.Width * x, notice.Height * y);
         }
 
         private UiLayoutRect? HudNoticeBounds()
         {
             var placements = PlanHudNotices(service, viewport);
-            if (surface.IsVisible && placements != null)
+            if (surface.HoldsHudDock && placements != null)
             {
                 foreach (var entry in placements)
                     if (ReferenceEquals(entry.Probe.surface, surface)) return entry.Notice;
@@ -103,6 +127,7 @@ namespace TopiaForge.Mods.Testing
 
             // A hidden surface can still be inspected, but only visible peers reserve screen space.
             var occupied = new List<UiLayoutRect>();
+            service.AddHudReservations(viewport, occupied);
             if (placements != null)
             {
                 foreach (var entry in placements)
@@ -143,17 +168,23 @@ namespace TopiaForge.Mods.Testing
             }
 
             var panel = CaptureRect(notice);
-            nodes.Insert(0, new UiCapturedNode("/", surface.Id, nameof(UiSurfaceKind.Hud), panel, EmptyContent,
-                new UiCaptureNodePaint(null, pair.Fill), kit.Id, usedFallback: true, isRendered: surface.IsVisible,
-                clipped: false, occluded: false));
+            PaintHudNoticePanel(panel, pair);
             var inner = panel.Inset(padding, padding, padding, padding);
             var title = surface.Request.Title;
             var titleSize = MeasureText(title, UiTextStyle.Heading, inner.Width, descriptor: kit);
             PaintNoticeText("/title", "SurfaceTitle", title, UiTextStyle.Heading,
-                new UiCaptureRect(inner.X, inner.Y, titleSize.Width, titleSize.Height), pair, fits: true, clipped: false);
+                new UiCaptureRect(inner.X, inner.Y, titleSize.Width, titleSize.Height), pair, fits: true, clipped: false, hudPanel: panel);
             var text = MeasureText(UiHudLayoutNotice.Text, UiTextStyle.Body, inner.Width, descriptor: kit);
             PaintNoticeText("/fallback", "LayoutFallback", UiHudLayoutNotice.Text, UiTextStyle.Body,
-                new UiCaptureRect(inner.X, inner.Y + titleSize.Height + gap, text.Width, text.Height), pair, fits: true, clipped: false);
+                new UiCaptureRect(inner.X, inner.Y + titleSize.Height + gap, text.Width, text.Height), pair, fits: true, clipped: false,
+                hudPanel: panel);
+        }
+
+        private void PaintHudNoticePanel(UiCaptureRect panel, UiThemePair pair)
+        {
+            shellAperture = panel;
+            Add("/", surface.Id, nameof(UiSurfaceKind.Hud), panel, panel, EmptyContent,
+                new UiCaptureNodePaint(null, pair.Fill), usedFallback: true, paintTheme: UiThemePackParser.Default, insertAt: 0);
         }
 
         private bool TryMeasureHudLayoutNotice(UiLayoutRect authored, IReadOnlyList<UiLayoutRect> occupied,
@@ -191,7 +222,7 @@ namespace TopiaForge.Mods.Testing
             try
             {
                 if (surface.Content is { } content)
-                    return VerifyComposition(content) ? HudNoticeKind.None : HudNoticeKind.Image;
+                    return VerifyComposition(content, out _) ? HudNoticeKind.None : HudNoticeKind.Image;
                 MeasureBodyOnlyHud(CaptureRect(authored), out _, out _);
                 return HudNoticeKind.None;
             }
@@ -256,15 +287,21 @@ namespace TopiaForge.Mods.Testing
         }
 
         private void PaintNoticeText(string path, string kind, string text, UiTextStyle role, UiCaptureRect bounds,
-            UiThemePair pair, bool fits, bool clipped)
+            UiThemePair pair, bool fits, bool clipped, UiCaptureRect? hudPanel = null, int? insertAt = null)
         {
             var kit = UiThemePackParser.Default;
             var typography = kit.GetText(role);
             var shown = typography.IsUppercase ? text.ToUpperInvariant() : text;
             var expected = typography.ReferenceSize * readableScale;
-            nodes.Add(new UiCapturedNode(path, null, kind, bounds,
-                new UiCaptureNodeContent(shown, text, expected, expected, UiCaptureNodeFlags.RequiresLabel),
-                new UiCaptureNodePaint(pair.On, pair.Fill), kit.Id, usedFallback: true,
+            var content = new UiCaptureNodeContent(shown, text, expected, expected, UiCaptureNodeFlags.RequiresLabel);
+            var paint = new UiCaptureNodePaint(pair.On, pair.Fill);
+            if (hudPanel is { } panel)
+            {
+                Add(path, null, kind, bounds, panel, content, paint, usedFallback: true, paintTheme: kit,
+                    insertAt: insertAt);
+                return;
+            }
+            nodes.Add(new UiCapturedNode(path, null, kind, bounds, content, paint, kit.Id, usedFallback: true,
                 isRendered: surface.IsVisible && fits, clipped, occluded: false));
         }
 

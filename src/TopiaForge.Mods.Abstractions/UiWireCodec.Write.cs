@@ -35,9 +35,15 @@ namespace TopiaForge.Mods
 
         private static void WriteNode(IUiWireWriter w, UiNode? node, string clockEpoch, bool retained, ref bool hasCountdown)
         {
-            if (retained && node is UiCountdown expired && expired.ClockEpoch != clockEpoch)
+            if (node is UiCountdown countdown)
             {
-                WriteExpiredCountdown(w, expired);
+                if (retained && countdown.ClockEpoch != clockEpoch)
+                    WriteExpiredCountdown(w, countdown);
+                else
+                {
+                    WriteCountdown(w, countdown, clockEpoch, countdown.EndsAt);
+                    hasCountdown = true;
+                }
                 return;
             }
             var tag = ControlTag(node);
@@ -55,7 +61,7 @@ namespace TopiaForge.Mods
             tag = StatusTag(node);
             if (tag != 0)
             {
-                WriteStatusNode(w, node!, tag, clockEpoch, ref hasCountdown);
+                WriteStatusNode(w, node!, tag);
                 return;
             }
             if (node != null && IsEnhancedLayout(node))
@@ -96,10 +102,14 @@ namespace TopiaForge.Mods
                     WriteProgress(w, n); break;
                 case UiIcon n: WriteIcon(w, n); break;
                 case UiImage n: WriteImage(w, n); break;
+                case UiParticipant n: WriteParticipant(w, n); break;
+                case UiIdentitySwatch n: WriteIdentitySwatch(w, n); break;
+                case UiSteps n: WriteSteps(w, n, clockEpoch, retained, ref hasCountdown); break;
+                case UiLog n: WriteLog(w, n); break;
+                case UiAnimatedSwitcher n: WriteSwitcher(w, n, clockEpoch, retained, ref hasCountdown); break;
+                case UiStaggered n: WriteStaggered(w, n, clockEpoch, retained, ref hasCountdown); break;
                 case UiBadge n: WriteBadge(w, n); break;
                 case UiPips n: WritePips(w, n); break;
-                case UiCountdown n:
-                    WriteCountdown(w, n, clockEpoch); hasCountdown = true; break;
                 default: throw new ArgumentException(node.GetType().Name + " cannot be sent to a player. Use supported declarative UI nodes.");
             }
         }
@@ -129,19 +139,6 @@ namespace TopiaForge.Mods
             w.WriteSingle(progress.Fraction);
             Text(w, progress.Label);
             w.WriteByte((byte)progress.Tone);
-        }
-
-        private static void WriteCountdown(IUiWireWriter w, UiCountdown countdown, string clockEpoch)
-        {
-            var enhanced = EnhancedTone(countdown.Tone);
-            w.WriteByte(enhanced ? EnhancedCountdownTag : (byte)13);
-            if (!enhanced) w.WriteByte(1);
-            Text(w, countdown.Id ?? string.Empty);
-            w.WriteUInt64((ulong)BitConverter.DoubleToInt64Bits(countdown.EndsAt));
-            if (!enhanced) Text(w, clockEpoch);
-            Text(w, countdown.Label);
-            w.WriteByte((byte)countdown.Tone);
-            if (enhanced) Text(w, clockEpoch);
         }
 
         internal static void Text(IUiWireWriter w, string text)

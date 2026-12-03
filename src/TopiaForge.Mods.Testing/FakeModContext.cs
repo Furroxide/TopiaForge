@@ -54,10 +54,13 @@ namespace TopiaForge.Mods.Testing
             Assets = new FakeAssetService(Lifetime);
             Audio = new FakeAudioService(Lifetime);
             Ui = new FakeUiService(Lifetime, gameThread, hudPackageDisplayName: Identity.Name);
+            Ui.FollowCaptionPlayer(LocalPlayer);
+            Lifetime.CaptionViewer = Ui;
             Localization = new FakeLocalizationService(Lifetime);
             Commands = new FakeCommandService(Identity, Lifetime);
             Diagnostics = new FakeDiagnosticsService();
             Extensions = new FakeExtensionService(Lifetime);
+            Ui.FollowVoiceCaptionCapability(Extensions);
             Scenes = new FakeSceneService(Events, Lifetime);
             Ui.FollowInput(Input, Identity.Id);
             Ui.FollowScenes(Scenes);

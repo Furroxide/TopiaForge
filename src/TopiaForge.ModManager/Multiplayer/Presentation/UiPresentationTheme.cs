@@ -40,11 +40,15 @@ namespace TopiaForge.ModManager
         internal const int FoundationVersion = UiWireCodec.FoundationContractVersion;
         internal const string RequiredRuntime = "This UI requires TopiaForge UI contract 2 on every recipient. Update TopiaForge to continue.";
         internal const string RequiredControlsRuntime = "This UI requires TopiaForge UI contract 3 on every recipient. Update TopiaForge to continue.";
+        internal const string RequiredIdentityRuntime = "This UI requires TopiaForge UI contract 4 on every recipient. Update TopiaForge to continue.";
+        internal const string RequiredPolishRuntime = "This UI requires TopiaForge UI contract 5 on every recipient. Update TopiaForge to continue.";
         private static readonly byte[] DefaultDigest = new byte[32];
         private const ulong FirstTargetGeneration = 1UL << 63;
         internal static readonly OperationResult<bool> Allowed = OperationResult<bool>.Success(true);
         internal static readonly OperationResult<bool> UnsupportedPeer = OperationResult<bool>.Failure(ModErrorCode.Unavailable, RequiredRuntime);
         private static readonly OperationResult<bool> UnsupportedControlsPeer = OperationResult<bool>.Failure(ModErrorCode.Unavailable, RequiredControlsRuntime);
+        private static readonly OperationResult<bool> UnsupportedIdentityPeer = OperationResult<bool>.Failure(ModErrorCode.Unavailable, RequiredIdentityRuntime);
+        private static readonly OperationResult<bool> UnsupportedPolishPeer = OperationResult<bool>.Failure(ModErrorCode.Unavailable, RequiredPolishRuntime);
         internal static readonly OperationResult<bool> UnadmittedPackage = OperationResult<bool>.Failure(ModErrorCode.Unavailable,
             "The session must admit this UI's exact package before it can be shared.");
         internal static readonly OperationResult<bool> UnknownTheme = OperationResult<bool>.Failure(ModErrorCode.NotFound,
@@ -54,12 +58,18 @@ namespace TopiaForge.ModManager
 
         internal static int RequiredVersion(UiSurfaceRequest request, UiNode? content, UiThemeDescriptor? theme)
         {
-            var surfaceVersion = request.Kind == UiSurfaceKind.Overlay ? UiWireCodec.ControlsContractVersion : LegacyVersion;
+            var surfaceVersion = request.ExplicitTransition.HasValue ? UiWireCodec.PolishContractVersion
+                : request.Kind == UiSurfaceKind.Overlay ? UiWireCodec.ControlsContractVersion : LegacyVersion;
             return Math.Max(surfaceVersion, Math.Max(UiWireCodec.RequiredContractVersion(content), theme?.MinimumWireVersion ?? LegacyVersion));
         }
 
-        internal static OperationResult<bool> UnsupportedVersion(int version) =>
-            version >= UiWireCodec.ControlsContractVersion ? UnsupportedControlsPeer : UnsupportedPeer;
+        internal static OperationResult<bool> UnsupportedVersion(int version) => version switch
+        {
+            >= UiWireCodec.PolishContractVersion => UnsupportedPolishPeer,
+            >= UiWireCodec.IdentityContractVersion => UnsupportedIdentityPeer,
+            >= UiWireCodec.ControlsContractVersion => UnsupportedControlsPeer,
+            _ => UnsupportedPeer,
+        };
 
         internal static bool TryNextTargetGeneration(ulong previous, out ulong generation)
         {
@@ -113,12 +123,19 @@ namespace TopiaForge.ModManager
             return descriptor.Digest.Span.SequenceEqual(descriptorDigest) ? descriptor : null;
         }
 
-        internal static bool ViewerAdmits(UiNode? content, UiRemoteThemeSelection selection)
+        internal static bool ViewerAdmits(UiNode? content, UiRemoteThemeSelection selection,
+            UiNode? previous = null, UiWireEnvelope? previousEnvelope = null)
         {
             var descriptor = selection.Envelope?.ThemeId == null ? UiThemePackParser.Default : ViewerTheme(selection);
-            return (descriptor == null || UiLayoutDecoration.AdmitsNamedStyles(content, descriptor)) &&
+            return (descriptor == null || (UiLayoutDecoration.AdmitsNamedStyles(content, descriptor) &&
+                UiIdentityAdmission.AdmitsReceivedSwatches(content, descriptor.Identities,
+                    SamePackage(selection.Envelope, previousEnvelope) ? previous : null))) &&
                 UiPresentationImages.ViewerAdmits(content, selection);
         }
+
+        private static bool SamePackage(UiWireEnvelope? envelope, UiWireEnvelope? previous) =>
+            envelope != null && previous != null && envelope.OwnerPackageId == previous.OwnerPackageId &&
+            envelope.PackageDigest.Span.SequenceEqual(previous.PackageDigest.Span);
 
         internal static OperationResult<IUiSurface> CreateRemote(IUiService service, UiSurfaceRequest request, UiRemoteThemeSelection selection)
         {

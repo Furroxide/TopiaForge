@@ -26,8 +26,12 @@ namespace TopiaForge.ModManager
             installed.SceneVersion = () => followedScene.Version;
             installed.RunningWorld = () => activeSessions?.RunningWorldId;
             installed.RunningSpawn = () => activeSessions?.RunningSpawn;
+            if (coreGameplayServices is CoreGameplayServices gameplay)
+                gameplay.WorldMarkers.World.ReadAvatar = installed.TryReadWorldMarkerAvatar;
             networkWorld.Motion.ParticipantPosition = installed.ValidatedPosition;
+            networkWorld.Speech.CaptionDispatcher = NativeDispatcher;
             Replication.Players = MultiplayerPlayers.Install(multiplayer, installed);
+            Replication.Players.PresentationReferences = Replication;
             Replication.Players.Presentation = new MultiplayerPresentation(Replication.Players, CreatePresentationSink);
             return installed;
         }

@@ -130,7 +130,7 @@ namespace TopiaForge.Mods
             ? value : throw new ArgumentOutOfRangeException(name);
     }
 
-    internal enum UiLayoutFailure { InvalidLayout, ClippedContent, OccludedContent }
+    internal enum UiLayoutFailure { InvalidLayout, ClippedContent, OccludedContent, TiltedControl, DecorationContrast }
 
     internal sealed class UiLayoutException : ArgumentException
     {

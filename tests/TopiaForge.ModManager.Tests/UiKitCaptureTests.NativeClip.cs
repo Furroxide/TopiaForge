@@ -355,7 +355,7 @@ namespace TopiaForge.ModManager.Tests
             namespace UnityEngine.UI
             {
                 internal sealed class RectMask2D : Behaviour { internal Vector4 padding; }
-                internal sealed class ScrollRect : Behaviour { internal bool vertical; internal RectTransform? viewport, content; }
+                internal sealed class ScrollRect : Behaviour { internal bool horizontal, vertical; internal RectTransform? viewport, content; }
                 internal sealed class GraphicRaycaster : Behaviour { }
                 internal class Selectable : Behaviour
                 {
@@ -394,10 +394,13 @@ namespace TopiaForge.ModManager.Tests
             namespace TMPro
             {
                 [Flags] internal enum FontStyles { UpperCase = 1 }
+                internal enum TextOverflowModes { Overflow, Ellipsis }
                 internal sealed class TMP_Text : Graphic
                 {
                     internal string text = "Authored";
                     internal FontStyles fontStyle;
+                    internal TextOverflowModes overflowMode;
+                    internal bool isTextTruncated;
                     internal readonly Font font = new();
                     internal float fontSize = 20;
                     internal Vector4 margin;
@@ -413,7 +416,13 @@ namespace TopiaForge.ModManager.Tests
                     internal Character[] characterInfo = { new Character() };
                 }
                 internal sealed class Line { internal float ascender = 20, descender; }
-                internal sealed class Character { internal bool isVisible; internal Vector3 bottomLeft, topRight; }
+                internal sealed class Character
+                {
+                    internal char character;
+                    internal int index;
+                    internal bool isVisible;
+                    internal Vector3 bottomLeft, topRight;
+                }
             }
             """;
     }

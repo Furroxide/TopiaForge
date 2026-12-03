@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using TopiaForge.Mods;
+using TopiaForge.Mods.UnityUi;
 using TopiaForge.UiGallery.Pages;
 
 namespace TopiaForge.UiGallery
 {
-    internal sealed class GalleryPresentation : IDisposable
+    internal sealed partial class GalleryPresentation : IDisposable
     {
         private readonly IModContext context;
         private readonly IUiService ui;
@@ -16,18 +17,19 @@ namespace TopiaForge.UiGallery
         private IUiSurface? hud;
         private bool disposed;
 
-        private GalleryPresentation(IModContext context)
+        private GalleryPresentation(IModContext context, IUiGalleryCaptionPreview? captionPreview)
         {
             this.context = context;
             ui = context.Ui;
+            this.captionPreview = captionPreview ?? ui as IUiGalleryCaptionPreview;
             priorTheme = ui.Themes.SelectedTheme;
             priorPreferences = ui.Accessibility;
         }
 
         internal static GalleryPresentation? Open(IModContext context, PresentationPage page, UiThemeRef? theme,
-            UiAccessibilityPreferences preferences)
+            UiAccessibilityPreferences preferences, IUiGalleryCaptionPreview? captionPreview = null)
         {
-            var session = new GalleryPresentation(context);
+            var session = new GalleryPresentation(context, captionPreview);
             // Events take the owner's scope theme. Each surface inherits that same temporary selection.
             if (!session.Accept(session.ui.Themes.UseTheme(theme), "select the presentation theme")) return null;
 
@@ -39,6 +41,7 @@ namespace TopiaForge.UiGallery
                     PresentationPage.Stingers => PresentationPages.StingerControls(session.ShowStinger, session.ShowStingerQueue),
                     PresentationPage.Overlays => PresentationPages.OverlayControls(session.ShowOverlay, session.ShowOverlayStack),
                     PresentationPage.Toasts => PresentationPages.ToastControls(session.ShowToast, session.ShowToastStack),
+                    PresentationPage.Captions => CaptionGalleryPages.Controls(session.ShowCaption),
                     _ => throw new ArgumentOutOfRangeException(nameof(page)),
                 });
                 return session.launcher == null ? null : session;
@@ -67,6 +70,7 @@ namespace TopiaForge.UiGallery
             disposed = true;
             try
             {
+                ClearCaptionSamples();
                 ClearExamples();
                 launcher?.Dispose();
             }

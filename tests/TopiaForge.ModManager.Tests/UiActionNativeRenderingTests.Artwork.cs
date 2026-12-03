@@ -77,6 +77,43 @@ namespace TopiaForge.ModManager.Tests
                                 "Verified full-color slot art preserves the sprite colors.");
                         }
 
+                        private static void IdentityMaskPaint()
+                        {
+                            var art = UiThemePackParser.Parse(Encoding.UTF8.GetBytes(ArtTheme)).Value!;
+                            var changed = UiThemePackParser.Parse(Encoding.UTF8.GetBytes(
+                                "{\"schema\":1,\"id\":\"empty-palette\",\"identities\":[]}")).Value!;
+                            var catalogue = new AdmittedUiCatalogue(null, new Dictionary<string, UiThemeDescriptor> { [art.Id] = art });
+                            var sprite = new Sprite("Verified identity mask");
+                            var resources = new UiThemeAcquisitions { Sprite = sprite };
+                            var image = UiImage.IdentityTinted(new UiImageRef(art.Id, "mark"), "Rally mark", new UiIdentityRef("sky"),
+                                width: 36f, height: 36f).WithWireMetadata(36, 36, art.Digest.Span);
+                            using var admitted = UiSurfaceArtwork.Stage(image, remote: true, null, catalogue, resources, _ => { });
+                            var native = new TopiaForgeResolvedTheme { Descriptor = Descriptor };
+                            var host = new TopiaForgeContainer(native, .75f, false);
+                            var leaf = new NativeArtLeaf(host, image, admitted, new Clock().Callbacks());
+                            var box = new UiLayoutRect(0, 0, 36, 36);
+                            var frame = host.Go.Part("Image frame");
+                            var mask = frame.Part("Sprite").GetComponent<Image>();
+                            var badge = frame.Part("Identity image badge");
+                            var plate = badge.GetComponent<TopiaForgeRoundedImage>();
+                            var number = badge.Part("Identity image number").GetComponent<TMP_Text>();
+                            var measured = leaf.Measure(UiLayoutConstraints.Loose(36, 36), Descriptor, Descriptor, false, true);
+
+                            leaf.Apply(box, UiPaintRole.Surface, Hud, native, Descriptor, Descriptor);
+                            var pair = Hud.GetPair(UiPaintRole.Surface);
+                            Check(measured.PaintKind == UiLayoutPaintKind.Protected &&
+                                ReferenceEquals(mask.sprite, sprite) && mask.color == ColorOf(new UiThemeColor(86, 180, 233)) &&
+                                badge.Active && number.Text == "2" && number.fontSize * .75f >= 18f &&
+                                !number.richText && number.color == ColorOf(pair.On) && plate.color == ColorOf(pair.Fill) &&
+                                badge.Rect.Right <= 36d && badge.Rect.Bottom <= 36d,
+                                "The admitted identity mask paints its exact palette tint and a protected, readable independent number badge.");
+
+                            leaf.Apply(box, UiPaintRole.Surface, Hud, native, changed, changed);
+                            Check(mask.color == ColorOf(new UiThemeColor(127, 127, 127)) &&
+                                badge.Active && number.Text == "?" && number.color == ColorOf(pair.On),
+                                "A palette change repaints the retained mask and its badge with the neutral question-mark fallback.");
+                        }
+
                         private static void NoManagedAllocations()
                         {
                             using var life = new FakeModLifetime();

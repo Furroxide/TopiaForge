@@ -35,7 +35,9 @@ namespace TopiaForge.ModManager
             runtime.PlayersReceive = players;
             runtime.PlayersSend = new SendStage(players);
             runtime.Host.ValidateSharedUiHosting = () => players.Presentation?.PrepareHosting() ?? OperationResult<bool>.Success(true);
-            runtime.Host.RequiredSharedUiVersion = () => players.Presentation?.RequiredUiVersion ?? InternalUiPresentationContract.LegacyVersion;
+            runtime.Host.RequiredSharedUiVersion = () => Math.Max(
+                players.Presentation?.RequiredUiVersion ?? InternalUiPresentationContract.LegacyVersion,
+                (runtime.WorldViews as RuntimeWorldViews)?.RequiredEffectUiVersion ?? InternalUiPresentationContract.LegacyVersion);
             runtime.AddObserver(players);
             return players;
         }
@@ -83,6 +85,7 @@ namespace TopiaForge.ModManager
             for (var i = 0; i < contexts.Count; i++) contexts[i].Reset();
             ResetUi();
             ResetStingerSends();
+            ResetTargetedMarkers();
             inputBudgets.Clear(); outgoingInputBudget = null;
             playerStreams.Clear();
             scoreDeliveries.Clear();
@@ -105,8 +108,10 @@ namespace TopiaForge.ModManager
             AdvanceInputs();
             ReconcilePlayers();
             ReconcileStingerScopes(channel);
+            ReconcileTargetedMarkers();
             ReconcileUi();
             Presentation?.ReconcileReceivedAudio();
+            Presentation?.ReconcileRemoteMarkers();
             Presentation?.RetryReceived();
             byte[]? latestPresentation = null;
             var presentationSender = default(ParticipantId);

@@ -54,7 +54,7 @@ namespace TopiaForge.Mods
 
     /// <summary>Changes the addressed view. Participant code is refused, including in single player.</summary>
     [RequiresTopiaForge("0.2.0")]
-    public interface IViewControls
+    public partial interface IViewControls
     {
         /// <summary>Holds an environment preset; the most recent live lease wins.</summary>
         [RequiresTopiaForge("0.2.0")]

@@ -12,7 +12,9 @@
     "schema": 1,
     "themes": [
       { "id": "transport-preview", "definition": "ui/themes/transport-preview.json" },
-      { "id": "survival", "definition": "ui/themes/survival.json" }
+      { "id": "f7-sound-preview", "definition": "ui/themes/f7-sound-preview.json" },
+      { "id": "survival", "definition": "ui/themes/survival.json" },
+      { "id": "decoration-preview", "definition": "ui/themes/decoration-preview.json" }
     ]
   },
   "dependencies": {
@@ -26,7 +28,7 @@
   "architectures": ["x64"],
   "contentTargets": ["code"],
   "license": "AGPL-3.0-or-later",
-  "licenseFiles": ["LICENSE", "LICENSES/ui-art.txt"],
+  "licenseFiles": ["LICENSE", "LICENSES/ui-art.txt", "LICENSES/ui-cues-cc0.txt", "LICENSES/ui-decorations-cc0.txt"],
   "capabilities": ["hud", "input", "world-service"],
   "multiplayer": {
     "mode": "session",

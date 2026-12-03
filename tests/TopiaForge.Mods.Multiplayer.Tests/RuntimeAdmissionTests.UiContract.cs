@@ -59,8 +59,9 @@ internal static partial class RuntimeAdmissionTests
         var descriptor = rig.Host.Provider.Live!.Host!.Descriptor!.Descriptor;
         That(ContentOfferCodec.TryDecode(offered.ClientContent(), out var oldOffer) && oldOffer!.UiContractVersion == 1 &&
             ContentOfferCodec.TryDecode(offered.ClientContent(descriptor), out var newOffer) &&
-            newOffer!.UiContractVersion == InternalUiPresentationContract.ControlsVersion,
-            "Legacy and extended offers remain distinct and decode to their declared versions.");
+            newOffer!.UiContractVersion == InternalUiPresentationContract.PolishVersion &&
+            InternalUiPresentationContract.PolishVersion == 5,
+            "Legacy offers stay at v1 and the runtime's extended offer advertises v5.");
         FoundationEnvelopeReachesBothAuthenticatedRoutes();
         TargetedUpgradeSurvivesGuestScopeTeardown();
         FailedTargetedUpgradeKeepsLegacyState();
@@ -71,5 +72,10 @@ internal static partial class RuntimeAdmissionTests
         StatusUsesItsAdmittedContractOnBothRoutes();
         ActionsUseTheirAdmittedRoutes();
         ActionSlotArtUsesBothRoutes();
+        IdentitiesUseTheirAdmittedRoutes();
     }
+
+    // Vary the authenticated offer while keeping the real Players stages attached on both sides.
+    private static void OfferUiContract(ControlPeer peer, int version) =>
+        peer.Content.Runtime = new UncheckedRuntimeHost(peer.Runtime, version);
 }

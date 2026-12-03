@@ -26,6 +26,7 @@ namespace TopiaForge.Mods.UnityUi
         private readonly bool trust;
         private readonly TopiaForgeModalColumn? trustedLayout;
         private readonly Action finishClose;
+        private TopiaForgeSurfaceMotion? surfaceMotion;
         private GameObject? lastSelection;
         private UiLayoutExtent panelSize;
         private Action? afterRetirement;
@@ -93,14 +94,24 @@ namespace TopiaForge.Mods.UnityUi
         internal bool Dismissible { get; }
         internal bool IsRetired => tornDown;
         internal int ViewportRevision { get; private set; }
+        /// <summary>Gets trusted scroll content width after the panel padding and scrollbar gutter.</summary>
+        internal float TrustedScrollContentWidth => trustedLayout == null ? 0f :
+            (float)Math.Max(0d, panelSize.Width - trustedLayout.padding.horizontal - TopiaForgeTokens.ScrollGutter);
         internal bool HasNavigationFocus => ownsInput && TopiaForgeDismissStack.FocusRoot == Go;
         internal bool IsPainted => (open || closing) && !tornDown && Go != null;
         internal bool AcceptsInput => open && !closing && interactive && compositionReady;
+        internal TopiaForgeTransitionGroup? MotionTimeline => surfaceMotion?.Timeline;
         internal event Action? Closed;
 
         TopiaForgeLayerBand ITopiaForgeDismissable.Band => trust ? TopiaForgeLayerPriority.TrustOverlay : TopiaForgeLayerPriority.Overlay;
 
         internal void LimitTrustedScrollBody() => trustedLayout?.LimitScrollBody(Rect, 2f * UiOverlayLayout.EnterTravel);
+
+        internal void UseTransitions((UiTransition Enter, UiTransition Exit) transitions)
+        {
+            if (trust) throw new InvalidOperationException("Trust overlays keep the system transitions.");
+            surfaceMotion = TopiaForgeSurfaceMotion.Install(this, this, panel, transitions);
+        }
 
         void ITopiaForgeDismissable.Dismiss()
         {
@@ -112,6 +123,16 @@ namespace TopiaForge.Mods.UnityUi
         internal void Show()
         {
             if (tornDown || open) return;
+            if (surfaceMotion != null)
+            {
+                surfaceMotion.Cancel();
+                closing = false;
+                open = true;
+                RefreshViewport();
+                RefreshVisibility();
+                surfaceMotion.Play(entering: true);
+                return;
+            }
             TopiaForgeTween.Cancel(this);
             var group = EnsureCanvasGroup();
             var scrimAlpha = closing ? group.alpha * scrimView.EnsureCanvasGroup().alpha : 0f;
@@ -130,6 +151,11 @@ namespace TopiaForge.Mods.UnityUi
             open = false;
             closing = true;
             RefreshVisibility();
+            if (surfaceMotion != null)
+            {
+                surfaceMotion.Play(entering: false, finishClose);
+                return;
+            }
             TopiaForgeTween.Cancel(scrimView);
             TopiaForgeTween.Cancel(panel);
             TopiaForgeMotion.OverlayOut(this, finishClose);
@@ -159,6 +185,7 @@ namespace TopiaForge.Mods.UnityUi
                 if (ownsInput) SetInputOwner(false);
             }
             else TopiaForgeOverlayStack.Remove(this);
+            surfaceMotion?.Cancel();
             TopiaForgeTween.Cancel(this);
             TopiaForgeTween.Cancel(scrimView);
             TopiaForgeTween.Cancel(panel);

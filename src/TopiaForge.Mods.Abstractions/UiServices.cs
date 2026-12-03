@@ -168,6 +168,8 @@ namespace TopiaForge.Mods
             HudVisibility = visibility;
             Theme = theme;
             Dismissible = dismissible ?? source.Dismissible;
+            ExplicitTransition = source.ExplicitTransition;
+            StartsHidden = source.StartsHidden;
         }
 
         /// <summary>Gets the stable id unique inside the current mod.</summary>

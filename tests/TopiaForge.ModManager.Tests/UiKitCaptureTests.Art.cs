@@ -298,10 +298,12 @@ namespace TopiaForge.ModManager.Tests
             using var peer = Make(ui, AtTopLeft("neighbour", "Readiness", 180f, 384f, new UiText("Survey ready")));
             peer.Hide();
             using var surface = Make(ui, AtTopLeft("local-art", "Supplies", 140f, 150f,
-                new UiImage(FoundationArtPages.Card, "Supply card", 1f, 1f, id: "tiny")));
+                new UiImage(FoundationArtPages.Card, "Supply card", 1f, 1f, id: "tiny"))
+                .WithTransition(UiTransition.Fade, UiTransition.Fade));
+            ui.AdvanceMotion(1_000);
             var original = surface.Capture(Viewport);
             Check(original.Nodes.Any(node => node.Kind == "ImageFallback" && node.IsRendered && !node.Clipped),
-                "The pending local artwork starts with a readable notice in its authored slot.");
+                "The pending local artwork starts with a readable notice.");
 
             peer.Show();
             Check(ui.ApplyAccessibility(new UiAccessibilityPreferences(uiScale: 2f)).Succeeded, "Double the viewer scale.");
@@ -314,13 +316,24 @@ namespace TopiaForge.ModManager.Tests
                 Row(moved, "tiny") is { Width: 2f, Height: 2f, IsRendered: false, UsedFallback: true },
                 "A retained local image notice moves into available HUD space and preserves its semantic diagnostic.");
 
+            surface.Hide();
+            ui.AdvanceMotion(40);
+            var leaving = surface.Capture(Viewport);
+            var leavingPanel = leaving.Nodes.Single(node => node.Path == "/");
+            Check(leavingPanel is { Id: null, IsInert: true, TransitionPhase: "exiting", TransitionProgress: > 0f and < 1f } &&
+                leavingPanel.X == shell!.X && leavingPanel.Y == shell.Y && leavingPanel.Width == shell.Width &&
+                leaving.Nodes.Any(node => node is { Kind: "ImageFallback", IsRendered: true, TransitionPhase: "exiting" }),
+                "The alternative artwork notice retains its measured paint during the HUD exit.");
+            ui.AdvanceMotion(1_000);
+            surface.Show();
+            ui.AdvanceMotion(1_000);
             peer.Hide();
             Check(ui.ApplyAccessibility(UiAccessibilityPreferences.Default).Succeeded, "Restore the initial viewer scale.");
             ui.CompletePendingThemeRegistrations();
             var recovered = surface.Capture(Viewport);
             var restored = recovered.Nodes[0];
-            Check(restored.X == original.Nodes[0].X && restored.Y == original.Nodes[0].Y &&
-                restored.Width == 140f && restored.Height == 150f && Row(recovered, "tiny").IsRendered &&
+            Check(restored is { X: UiHudViewport.SafeMargin, Y: UiHudViewport.SafeMargin, Width: 140f, Height: 150f } &&
+                Row(recovered, "tiny").IsRendered &&
                 recovered.CheckAccessibility().Count == 0,
                 "Local art readiness restores the original dock and its artwork.");
 

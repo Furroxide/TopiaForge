@@ -90,7 +90,9 @@ namespace TopiaForge.ModManager.Tests
                         }
 
                         using var galleryLifetime = new OwnerModLifetime();
-                        var service = new OwnerUiService(UiGalleryCaptureFixture.Owner, "gallery", galleryLifetime, logger, gameplay, placement, themePackages);
+                        var readouts = new UiParticipantReadoutSource();
+                        var service = new OwnerUiService(UiGalleryCaptureFixture.Owner, "gallery", galleryLifetime, logger, gameplay, placement,
+                            themePackages, readouts);
                         var survival = UiGallerySurvivalTheme.Descriptor;
                         ((IUiThemeScopeHost)service).ConfigureThemeScope(new AdmittedUiCatalogue(null,
                             new Dictionary<string, UiThemeDescriptor> { [survival.Id] = survival }), null, "UI Gallery");
@@ -103,9 +105,13 @@ namespace TopiaForge.ModManager.Tests
                         }
                         using var ordinary = Get(service.CreateSurface(ordinaryRequest.WithTheme(FoundationPages.SurvivalTheme)));
                         var window = TopiaForgeWindow.Active.Single(view => view.Id == ordinaryRequest.Id);
+                        Require(window.Theme.Descriptor == null || window.Theme.Descriptor == UiThemePackParser.Default,
+                            "An ordinary asset-bearing palette waits for its package registration.");
+                        dispatcher.Drain();
                         Require(window.Scheme == TopiaForgeScheme.Paper && window.Theme.Descriptor == survival,
                             "The Survival selection applies its descriptor in the standard Paper Window.");
                         ordinary.Dispose();
+                        dispatcher.Drain();
 
                         var keys = ActionGalleryPages.CreateRequest(ActionGalleryPage.KeyGlyphs, UiSurfaceKind.Window, 0d);
                         using (Get(service.CreateSurface(keys)))
@@ -134,14 +140,17 @@ namespace TopiaForge.ModManager.Tests
                         using (var parentLife = new OwnerModLifetime())
                         using (var childLife = new OwnerModLifetime())
                         {
-                            var parent = new OwnerUiService("example.style-parent", "parent", parentLife, logger, gameplay, placement, themePackages);
-                            var child = new OwnerUiService("example.style-child", "child", childLife, logger, gameplay, placement, themePackages);
+                            var parent = new OwnerUiService("example.style-parent", "parent", parentLife, logger, gameplay, placement,
+                                themePackages, readouts);
+                            var child = new OwnerUiService("example.style-child", "child", childLife, logger, gameplay, placement,
+                                themePackages, readouts);
                             ((IUiThemeScopeHost)parent).ConfigureThemeScope(new AdmittedUiCatalogue(null,
                                 new Dictionary<string, UiThemeDescriptor> { [plain.Id] = plain, [survival.Id] = survival }), null, "Style parent");
                             ((IUiThemeScopeHost)child).ConfigureThemeScope(null, parent, "Style child");
                             var stylePack = new UiThemeRef(survival.Id);
                             var plainPack = new UiThemeRef(plain.Id);
                             Require(parent.Themes.UseTheme(stylePack).Succeeded, "Select the inherited Card styles.");
+                            dispatcher.Drain();
                             var styled = new UiSurfaceRequest("styled", "Styled", string.Empty,
                                 content: new UiCard(new UiText("Ready"), style: new UiStyleRef("panel.flat")));
                             using var inheriting = Get(child.CreateSurface(styled));
@@ -156,6 +165,7 @@ namespace TopiaForge.ModManager.Tests
                                 TopiaForgeWindow.Active.Single(view => view.Id == styled.Id).Theme.Descriptor == survival,
                                 "An explicitly themed surface does not veto a compatible parent selection.");
                         }
+                        dispatcher.Drain();
 
                         // A package reusing the private fixture's id and tree stays on the ordinary Window route.
                         TopiaForgeHotkeys.Press(TopiaForgeKey.F3);
@@ -177,7 +187,8 @@ namespace TopiaForge.ModManager.Tests
                         lookalike.Dispose();
 
                         using var spoofLifetime = new OwnerModLifetime();
-                        var spoof = new OwnerUiService(OwnerUiService.GalleryInteractionOwner, "spoof", spoofLifetime, logger, gameplay, placement, themePackages);
+                        var spoof = new OwnerUiService(OwnerUiService.GalleryInteractionOwner, "spoof", spoofLifetime, logger, gameplay,
+                            placement, themePackages, readouts);
                         using var spoofed = Get(spoof.CreateSurface(imitation));
                         Require(TopiaForgeWindow.Active.Single(view => view != actual).Scheme == TopiaForgeScheme.Paper,
                             "Copying the loader's host label cannot select the preview scheme.");
@@ -206,10 +217,11 @@ namespace TopiaForge.ModManager.Tests
                         var remotePalette = new UiRemoteThemeSelection(envelope, package);
                         using var receiverLifetime = new OwnerModLifetime();
                         var receiver = new OwnerUiService(UiPresentationTheme.ReceiverOwner, "receiver", receiverLifetime,
-                            logger, gameplay, placement, themePackages);
+                            logger, gameplay, placement, themePackages, readouts);
                         var remoteRequest = new UiSurfaceRequest("remote-18", ordinaryRequest.Title, ordinaryRequest.Body,
                             ordinaryRequest.Kind, ordinaryRequest.Width, ordinaryRequest.Height, ordinaryRequest.Content);
                         using var remote = Get(receiver.RemoteSurface(remoteRequest, remotePalette));
+                        dispatcher.Drain();
                         var remoteWindow = TopiaForgeWindow.Active.Single(view => view.Id == remoteRequest.Id);
                         Require(remoteWindow.Scheme == TopiaForgeScheme.Paper && remoteWindow.Theme.Descriptor == survival,
                             "An authenticated remote window resolves its admitted descriptor in ordinary Paper.");
@@ -217,20 +229,21 @@ namespace TopiaForge.ModManager.Tests
                         GameObject.Tick();
                         Require(UiGalleryCaptureJson.Records.Count == beforeImitation,
                             "A remote caller cannot export interactive preview content.");
-                        remote.Dispose();
-
                         var typography = FoundationPages.CreateTransportRequest(FoundationPage.Typography,
                             UiSurfaceKind.Window, FoundationPages.SurvivalTheme);
                         var received = new UiSurfaceRequest("remote-29", typography.Title, typography.Body,
                             typography.Kind, typography.Width, typography.Height, typography.Content);
                         using (Get(service.RemoteSurface(received, remotePalette)))
                         {
+                            dispatcher.Drain();
                             GameObject.Tick();
                             GameObject.Tick();
                             Require(UiGalleryCaptureJson.Records.Count == beforeImitation,
                                 "Only the loader presentation receiver can record a paired fixture.");
                         }
+                        dispatcher.Drain();
                         using var remoteFixture = Get(receiver.RemoteSurface(received, remotePalette));
+                        dispatcher.Drain();
                         GameObject.Tick();
                         GameObject.Tick();
                         var reflected = UiGalleryCaptureJson.Records.Last();
@@ -239,6 +252,7 @@ namespace TopiaForge.ModManager.Tests
                             reflected.Theme.Descriptor == descriptor && reflected.Theme.Scheme == TopiaForgeScheme.Paper,
                             "The recorder receives the original authenticated Survival envelope and canonical admitted descriptor.");
                         remoteFixture.Dispose();
+                        dispatcher.Drain();
 
                         var remoteId = 40;
                         foreach (var page in Enum.GetValues<ControlGalleryPage>())
@@ -249,6 +263,7 @@ namespace TopiaForge.ModManager.Tests
                                 fixture.Kind, fixture.Width, fixture.Height, content);
                             var before = UiGalleryCaptureJson.Records.Count;
                             using var pairedWindow = Get(receiver.RemoteSurface(paired, remotePalette));
+                            dispatcher.Drain();
                             GameObject.Tick();
                             GameObject.Tick();
                             var capture = UiGalleryCaptureJson.Records.Last();
@@ -258,6 +273,8 @@ namespace TopiaForge.ModManager.Tests
                                 "The F7 controls fixture accepts only the authenticated canonical Survival Window.");
                         }
 
+                        remote.Dispose();
+                        dispatcher.Drain();
                         var graphFixture = FoundationPages.CreateRequest(FoundationPage.GraphConnections, UiSurfaceKind.Window);
                         foreach (var highContrast in new[] { false, true })
                         {

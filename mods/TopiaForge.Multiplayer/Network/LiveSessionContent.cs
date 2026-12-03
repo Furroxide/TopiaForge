@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TopiaForge.Mods.Internal;
 using TopiaForge.Multiplayer.Engine;
 
 namespace TopiaForge.Multiplayer.Network
@@ -33,7 +34,11 @@ namespace TopiaForge.Multiplayer.Network
         byte[] ClientContent();
 
         /// <summary>Gets the offer appropriate to the verified host's protocol.</summary>
-        byte[] ClientContent(ServerDescriptor host) => ClientContent();
+        byte[] ClientContent(ServerDescriptor host, out int uiContractVersion)
+        {
+            uiContractVersion = InternalUiPresentationContract.LegacyVersion;
+            return ClientContent();
+        }
 
         /// <summary>
         /// Decides, on the host, whether a player presenting <paramref name="clientContent"/> may join. A refusal lists

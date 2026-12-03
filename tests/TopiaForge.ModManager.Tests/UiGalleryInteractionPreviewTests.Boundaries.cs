@@ -11,6 +11,7 @@ namespace TopiaForge.ModManager.Tests
             using TopiaForge.ModManager.Core;
             using TopiaForge.ModManager.Core.Multiplayer;
             using TopiaForge.Mods;
+            using TopiaForge.Mods.Internal;
             using TopiaForge.Mods.UnityUi;
             using UnityEngine;
 
@@ -202,6 +203,7 @@ namespace TopiaForge.ModManager.Tests
                 {
                     internal TopiaForgeOverlay(UiHost host) : base(host, TopiaForgeScheme.Hud) { }
                     internal TopiaForgeContainer Content => throw new NotSupportedException();
+                    internal void UseTransitions((UiTransition Enter, UiTransition Exit) transitions) => throw new NotSupportedException();
                 }
                 public sealed class TopiaForgeWindow : TopiaForgeWidget
                 {
@@ -248,6 +250,10 @@ namespace TopiaForge.ModManager.Tests
             namespace TopiaForge.ModManager
             {
                 internal sealed class UnityUiHudPlacement { public void Refresh() { } }
+                internal sealed class UiParticipantReadoutSource
+                {
+                    internal UiParticipantReadout Read(UiParticipant participant) => throw new NotSupportedException();
+                }
                 internal sealed class UnityInputRegistry : IDisposable
                 {
                     internal static UnityInputRegistry? LastCreated { get; private set; }
@@ -302,13 +308,15 @@ namespace TopiaForge.ModManager.Tests
                 internal sealed class UiGalleryNativeTree
                 {
                     internal UiGalleryNativeTree(Canvas canvas, TopiaForgeResolvedTheme theme,
-                        TopiaForgeAccessibilityProfile accessibility, bool fallback, double clockTime, string clockEpoch)
+                        TopiaForgeAccessibilityProfile accessibility, bool fallback, double clockTime, string clockEpoch,
+                        Func<UiParticipant, UiParticipantReadout>? participantReadout = null)
                     {
                         Theme = theme;
                         Accessibility = accessibility;
                     }
                     internal TopiaForgeResolvedTheme Theme { get; }
                     internal TopiaForgeAccessibilityProfile Accessibility { get; }
+                    internal static bool IsIdentityFixture(string fixture) => false;
                     internal bool TryCapture(UiSurfaceRequest fixture, RectTransform surface, RectTransform tree, RectTransform? imageNotice,
                         out UiTreeCapture? result, TopiaForgeGraphConnections? connections = null, string? queuedNotice = null,
                         TMP_Text? presentationHudTitle = null)
@@ -321,7 +329,15 @@ namespace TopiaForge.ModManager.Tests
                     internal bool TryCaptureLayoutNotice(UiSurfaceRequest fixture, RectTransform surface, RectTransform notice,
                         UiLayoutException failure, out UiTreeCapture? result, string? queuedNotice = null) =>
                         throw new InvalidOperationException("The interaction fixture should fit without a layout notice.");
+                    internal void ObserveMotionFrom(IReadOnlyDictionary<string, UiNode>? outgoing) { }
+                    internal bool TryCaptureMotionHud(UiSurfaceRequest fixture, RectTransform surface, RectTransform tree, TMP_Text? title,
+                        PreviewHudMotion motion, bool exiting, out UiTreeCapture? result) => throw new NotSupportedException();
+                    internal bool TryCaptureMotionHudNotice(UiSurfaceRequest fixture, RectTransform surface, RectTransform tree,
+                        RectTransform notice, UiLayoutException? failure, string? queuedNotice, PreviewHudMotion motion, bool exiting,
+                        out UiTreeCapture? result) => throw new NotSupportedException();
                 }
+                internal sealed class PreviewHudMotion { public bool IsMoving => false; }
+                internal sealed class PreviewLayoutRenderer { public bool HasActiveMotion => false; }
                 internal static class UiGalleryCaptureJson
                 {
                     internal sealed record Capture(string Fixture, string Viewer, TopiaForgeResolvedTheme Theme,
@@ -378,6 +394,9 @@ namespace TopiaForge.ModManager.Tests
                         private TopiaForgeGraphConnections? graphConnections;
                         private UiLayoutException? layoutProblem;
                         private bool hudNoticeOverflowing;
+                        private readonly bool hudLeaving;
+                        private readonly PreviewHudMotion? hudMotion;
+                        private readonly PreviewLayoutRenderer? layoutRenderer;
                         private string? overflowToast;
                         private UiThemeDescriptor? declaredTheme;
                         private bool remoteComposition;
@@ -407,6 +426,7 @@ namespace TopiaForge.ModManager.Tests
                             UiOverlayContentKind kind, IModLifetime lifetime, IModLogger logger, Action<UnityUiSurface> release) =>
                             throw new NotSupportedException();
                         partial void ObserveGalleryCommit(UiWireEnvelope? envelope);
+                        partial void ObserveHudMotionStart();
 
                         public string Id { get; }
                         public bool IsVisible => presence.IsVisible;
@@ -433,7 +453,7 @@ namespace TopiaForge.ModManager.Tests
                         {
                             if (widget?.Scheme == TopiaForgeScheme.Hud && widget is not TopiaForgeWindow && UiComposition.ContainsInteractive(content))
                                 return OperationResult<bool>.Failure(ModErrorCode.InvalidArgument, "HUD is presentation-only");
-                            var staged = prepareArtwork == null ? PrepareArtwork(content) : prepareArtwork(content);
+                            var staged = prepareArtwork == null ? PrepareArtwork(content, descriptor) : prepareArtwork(content);
                             ReleaseArtwork();
                             artwork = staged;
                             prepareTheme?.Invoke(parent);

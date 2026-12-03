@@ -16,10 +16,12 @@ namespace TopiaForge.Worlds
         public object CreateOwnerFacade(Type contractType, IModContext context) => new Facade(this, context);
         public bool IsAvailable => false;
         public IReadOnlyList<string> EnvironmentPresets => Array.Empty<string>();
-        public OperationResult<IViewLease> Environment(string preset) => Unavailable();
-        public OperationResult<IViewLease> Fog(VisionFog fog) => Unavailable();
-        public OperationResult<IViewLease> Hide(IEntity entity) => Unavailable();
-        private static OperationResult<IViewLease> Unavailable() => OperationResult<IViewLease>.Failure(ModErrorCode.Unavailable, "No active world view is available.");
+        public OperationResult<IViewLease> Environment(string preset) => Unavailable<IViewLease>();
+        public OperationResult<IViewLease> Fog(VisionFog fog) => Unavailable<IViewLease>();
+        public OperationResult<IViewLease> Hide(IEntity entity) => Unavailable<IViewLease>();
+        public OperationResult<IViewLease> Effect(UiScreenEffect effect) => Unavailable<IViewLease>();
+        private static OperationResult<T> Unavailable<T>() where T : notnull =>
+            OperationResult<T>.Failure(ModErrorCode.Unavailable, "No active world view is available.");
         private sealed class Binding : IInternalWorldViewBinding
         {
             private readonly IAuthoredMap? map;
@@ -35,7 +37,7 @@ namespace TopiaForge.Worlds
             public IEntity? ResolveAuthored(string scene, string id) => map != null && map.SceneId == scene
                 && map.TryGetEntity(id, out var target) && target?.Entity.IsAlive == true ? target.Entity : null;
         }
-        private sealed class Facade : IWorldView, IInternalWorldViewFacade
+        private sealed class Facade : IWorldView, IInternalWorldViewFacade, IInternalViewEffectAdmission
         {
             private readonly WorldViewProvider owner;
             private readonly IModContext context;
@@ -72,7 +74,7 @@ namespace TopiaForge.Worlds
                 runtime.Replication.ActivateWorldView(binding);
             }
             public IViewControls ForPlayer(string player) => new Target(this, player);
-            private sealed class Target : IViewControls
+            private sealed class Target : IViewControls, IInternalViewEffectAdmission
             {
                 private readonly Facade owner;
                 private readonly string player;
@@ -80,24 +82,29 @@ namespace TopiaForge.Worlds
                 public OperationResult<IViewLease> Environment(string preset) => owner.Change(v => v.Environment(preset), player);
                 public OperationResult<IViewLease> Fog(VisionFog fog) => owner.Change(v => v.Fog(fog), player);
                 public OperationResult<IViewLease> Hide(IEntity entity) => owner.Change(v => v.Hide(entity), player);
+                public OperationResult<IViewLease> Effect(UiScreenEffect effect) => owner.Change(v => v.Effect(effect), player);
+                public OperationResult<bool> CheckEffect(UiScreenEffect effect) =>
+                    owner.Change(v => ViewEffectAdmission.Check(v, effect), player);
             }
             public bool IsAvailable => context is IInternalReplicationContext runtime
                 && runtime.Replication.ExecutionContext != InternalExecutionContext.Participant
                 && Renderer()?.IsAlive == true;
             public IReadOnlyList<string> EnvironmentPresets => Renderer()?.Presets ?? Array.Empty<string>();
-            private OperationResult<IViewLease> Change(Func<IViewControls, OperationResult<IViewLease>> change, string? player = null)
+            private OperationResult<T> Change<T>(Func<IViewControls, OperationResult<T>> change, string? player = null) where T : notnull
             {
-                if (!(context is IInternalReplicationContext runtime)) return Unavailable();
+                if (!(context is IInternalReplicationContext runtime)) return Unavailable<T>();
                 if (runtime.Replication.ExecutionContext == InternalExecutionContext.Participant)
-                    return OperationResult<IViewLease>.Failure(ModErrorCode.NotAuthoritative, "Move world view changes to the gamemode's server controller.");
+                    return OperationResult<T>.Failure(ModErrorCode.NotAuthoritative, "Move world view changes to the gamemode's server controller.");
                 if (context.Lifetime.IsStopping || owner.provider.Lifetime.IsStopping)
-                    return OperationResult<IViewLease>.Failure(ModErrorCode.Cancelled, "The view's scope or provider is stopping.");
+                    return OperationResult<T>.Failure(ModErrorCode.Cancelled, "The view's scope or provider is stopping.");
                 var renderer = Renderer();
-                return renderer == null ? Unavailable() : change(player == null ? runtime.Replication.WorldView(renderer) : runtime.Replication.PlayerWorldView(renderer, player));
+                return renderer == null ? Unavailable<T>() : change(player == null ? runtime.Replication.WorldView(renderer) : runtime.Replication.PlayerWorldView(renderer, player));
             }
             public OperationResult<IViewLease> Environment(string preset) => Change(view => view.Environment(preset));
             public OperationResult<IViewLease> Fog(VisionFog fog) => Change(view => view.Fog(fog));
             public OperationResult<IViewLease> Hide(IEntity entity) => Change(view => view.Hide(entity));
+            public OperationResult<IViewLease> Effect(UiScreenEffect effect) => Change(view => view.Effect(effect));
+            public OperationResult<bool> CheckEffect(UiScreenEffect effect) => Change(view => ViewEffectAdmission.Check(view, effect));
         }
     }
 }

@@ -16,10 +16,11 @@ namespace TopiaForge.Mods.Testing
             Add(path, id, kind, bounds, clip, TextContent(value, style, flags), paint);
         }
 
-        private UiCaptureNodeContent TextContent(string text, UiTextStyle style, UiCaptureNodeFlags flags, string? accessibleLabel = null)
+        private UiCaptureNodeContent TextContent(string text, UiTextStyle style, UiCaptureNodeFlags flags, string? accessibleLabel = null,
+            bool literal = false)
         {
             var role = theme.Descriptor.GetText(style);
-            var visible = role.IsUppercase ? text.ToUpperInvariant() : text;
+            var visible = role.IsUppercase && !literal ? text.ToUpperInvariant() : text;
             var expectedHeight = text.Length > 0 ? TextSize(style) : 0f;
             var metrics = service.ResolveTextMetrics(theme.Descriptor, role.Font);
             var actualHeight = metrics.PredictHeight(expectedHeight);

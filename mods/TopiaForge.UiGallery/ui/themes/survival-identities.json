@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "id": "survival-identities",
+  "paper": {
+    "colors": {
+      "surface": {
+        "fill": "#F3F7EE",
+        "on": "#202D2B"
+      },
+      "raised": {
+        "fill": "#DFEAE2",
+        "on": "#202D2B"
+      },
+      "sunken": {
+        "fill": "#E5EAE0",
+        "on": "#202D2B"
+      },
+      "selected": {
+        "fill": "#CEDFD8",
+        "on": "#202D2B"
+      },
+      "primary": {
+        "fill": "#286352",
+        "on": "#FFFFFF"
+      },
+      "accent": {
+        "fill": "#EFAF40",
+        "on": "#202D2B"
+      }
+    },
+    "muted": "#465E52",
+    "outline": "#74877C",
+    "focus": "#244D42",
+    "inks": {
+      "primary": "#27614D"
+    }
+  },
+  "hud": {
+    "colors": {
+      "surface": {
+        "fill": "#141D21",
+        "on": "#F0F8F5"
+      },
+      "raised": {
+        "fill": "#23343A",
+        "on": "#F0F8F5"
+      },
+      "sunken": {
+        "fill": "#10181C",
+        "on": "#F0F8F5"
+      },
+      "selected": {
+        "fill": "#263E44",
+        "on": "#F0F8F5"
+      },
+      "primary": {
+        "fill": "#BEE487",
+        "on": "#16281E"
+      },
+      "accent": {
+        "fill": "#62D1BB",
+        "on": "#172720"
+      }
+    },
+    "muted": "#B0C6BB",
+    "outline": "#A8C7C2",
+    "focus": "#E5FA9D",
+    "inks": {
+      "primary": "#BEE487"
+    }
+  },
+  "typography": {
+    "display": {
+      "case": "upper",
+      "trackingEm": 0.045
+    },
+    "label": {
+      "case": "upper",
+      "trackingEm": 0.04
+    }
+  },
+  "shape": {
+    "small": 3,
+    "medium": 7,
+    "control": 10,
+    "card": 16
+  },
+  "motion": {
+    "fastMs": 80,
+    "baseMs": 150,
+    "slowMs": 220,
+    "ease": "outCubic"
+  },
+  "components": {
+    "card": {
+      "radius": "medium",
+      "border": "standard",
+      "shadow": "small"
+    },
+    "box": {
+      "radius": "small",
+      "border": "thin",
+      "shadow": "none"
+    },
+    "badge": {
+      "radius": "small",
+      "border": "standard",
+      "shadow": "none"
+    },
+    "pips": {
+      "radius": "none",
+      "border": "thin",
+      "shadow": "none"
+    }
+  },
+  "identities": [
+    {
+      "id": "mist",
+      "name": "Mist",
+      "number": 1,
+      "color": "#999999",
+      "pattern": "grid"
+    },
+    {
+      "id": "violet",
+      "name": "Violet",
+      "number": 2,
+      "color": "#CC79A7",
+      "pattern": "triangles"
+    },
+    {
+      "id": "marigold",
+      "name": "Marigold",
+      "number": 3,
+      "color": "#EFAF40",
+      "pattern": "solid"
+    },
+    {
+      "id": "pine",
+      "name": "Pine",
+      "number": 4,
+      "color": "#286352",
+      "pattern": "stripes"
+    }
+  ],
+  "images": [
+    {"id": "band.diagonal", "bundlePath": "ui/art/decorations.bundle", "assetName": "band-diagonal", "licensePath": "LICENSES/ui-decorations-cc0.txt", "pixelWidth": 24, "pixelHeight": 12, "isMask": true},
+    {"id": "frame.panel", "bundlePath": "ui/art/decorations.bundle", "assetName": "panel", "licensePath": "LICENSES/ui-decorations-cc0.txt", "pixelWidth": 24, "pixelHeight": 24, "isMask": true, "slice": {"left": 4, "top": 4, "right": 4, "bottom": 4}},
+    {"id": "background.dots", "bundlePath": "ui/art/decorations.bundle", "assetName": "dots", "licensePath": "LICENSES/ui-decorations-cc0.txt", "pixelWidth": 16, "pixelHeight": 16, "isMask": true}
+  ],
+  "styles": [
+    {"id": "card.band", "target": "card", "radius": "medium", "decoration": {"mode": "band", "image": "band.diagonal", "edge": "left", "thickness": 6, "tone": "accent"}},
+    {"id": "card.framed", "target": "card", "radius": "small", "decoration": {"mode": "frame", "image": "frame.panel", "tone": "accent"}},
+    {"id": "card.dotted", "target": "card", "radius": "small", "decoration": {"mode": "background", "image": "background.dots"}},
+    {"id": "box.dotted", "target": "box", "radius": "small", "decoration": {"mode": "background", "image": "background.dots"}},
+    {"id": "box.frame", "target": "box", "radius": "small", "decoration": {"mode": "frame", "image": "frame.panel"}},
+    {"id": "box.band", "target": "box", "radius": "small", "decoration": {"mode": "band", "image": "band.diagonal", "edge": "top", "thickness": 6, "tone": "accent"}},
+    {"id": "badge.frame", "target": "badge", "radius": "small", "decoration": {"mode": "frame", "image": "frame.panel"}},
+    {"id": "badge.tilted", "target": "badge", "radius": "small", "tilt": -8, "decoration": {"mode": "frame", "image": "frame.panel", "tone": "accent"}},
+    {
+      "id": "panel.flat",
+      "target": "card",
+      "radius": "none",
+      "fill": "raised",
+      "border": "standard",
+      "shadow": "none"
+    },
+      {
+        "id": "panel.rule",
+        "target": "box",
+        "radius": "none",
+        "border": "strong",
+        "shadow": "none"
+      },
+      {
+      "id": "status.outline",
+      "target": "badge",
+      "radius": "small",
+      "border": "strong"
+    },
+    {
+      "id": "stinger.wave",
+      "target": "stinger",
+      "radius": "card",
+      "border": "strong",
+      "shadow": "card",
+      "enter": "pop",
+      "cue": "wave.start"
+    }
+  ],
+  "sounds": [
+    {
+      "id": "wave.start",
+      "bundlePath": "ui/audio/wave-start.bundle",
+      "assetName": "horn",
+      "licensePath": "LICENSES/ui-cues-cc0.txt",
+      "category": "notification",
+      "label": "horn",
+      "volume": 0.8
+    }
+  ]
+}

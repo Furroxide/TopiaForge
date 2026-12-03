@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TopiaForge.ModManager.Core;
 using TopiaForge.ModManager.Core.Multiplayer;
+using TopiaForge.Mods;
 using TopiaForge.Mods.Internal;
 
 namespace TopiaForge.ModManager
@@ -37,6 +38,8 @@ namespace TopiaForge.ModManager
 
         public int NametagVersion => nametagVersion;
 
+        IEntity? IPresenceNametagSource.ViewerAvatar => Backend.LocalPlayerEntity;
+
         public bool TryGetNametag(int slot, out PresenceNametag nametag)
         {
             RefreshShown();
@@ -44,10 +47,15 @@ namespace TopiaForge.ModManager
             if (slot < 0 || slot >= shown.Count) return false;
             var peer = shown[slot];
             var avatar = peer.Avatar;
-            if (avatar == null || !avatar.IsAlive || !avatar.IsVisible || peer.Presentation?.Visible == false) return false;
+            if (avatar == null || !avatar.IsAlive || !avatar.IsVisible || peer.Presentation?.Visible == false
+                || peer.AwaitingViews || !replication.Views.ReadyToDraw) return false;
             // A player the world view hides from this viewer has no name on screen either.
-            if (replication.Views.HoldsLocally(avatar.Entity)) return false;
-            nametag = new PresenceNametag(peer.Presentation?.Name ?? peer.DisplayName, avatar.HeadPosition);
+            var entity = avatar.Entity;
+            if (replication.Views.HoldsLocally(entity)) return false;
+            var presentation = replication.Views.ReadNametag(peer.Id);
+            if (presentation.HiddenByLease) return false;
+            avatar.ReadNametagPoints(out var anchor, out var head);
+            nametag = new PresenceNametag(peer.Presentation?.Name ?? peer.DisplayName, anchor, head, entity, presentation);
             return true;
         }
 

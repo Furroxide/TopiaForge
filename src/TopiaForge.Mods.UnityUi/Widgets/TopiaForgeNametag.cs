@@ -1,4 +1,5 @@
 using System;
+using TopiaForge.Mods;
 using UnityEngine;
 using UnityEngine.UI;
 using UImage = UnityEngine.UI.Image;
@@ -51,6 +52,11 @@ namespace TopiaForge.Mods.UnityUi
             {
                 layer.SlotAt(slot).SetBadge(text, tone);
             }
+        }
+
+        internal void SetKitDecoration(string? badge, UiTone tone, bool hasIdentity, UiIdentityEntry? identity, UiGlyph? marker)
+        {
+            if (IsTracked) layer.SlotAt(slot).SetKitDecoration(badge, tone, hasIdentity, identity, marker);
         }
 
         /// <summary>Sets the talking glyph slot; idle hides it.</summary>
@@ -117,12 +123,14 @@ namespace TopiaForge.Mods.UnityUi
         private readonly UImage backing;
         private readonly TopiaForgeLabel secondary;
         private readonly TopiaForgeBadge badge;
+        private readonly TopiaForgeContainer header;
+        private TopiaForgeNametagDecorationPaint? decoration;
+        private TopiaForgeResolvedTheme? appliedTheme;
         private string? rawName;
         private string? rawSecondary;
         private string? rawBadge;
         private TopiaForgeTone badgeTone = TopiaForgeTone.Accent;
         private Vector2 shownPosition = new Vector2(float.NaN, float.NaN);
-        private float shownScale = -1f;
         private float shownAlpha = -1f;
 
         internal TopiaForgeNametagSlot(TopiaForgeContainer layer, int index)
@@ -158,10 +166,12 @@ namespace TopiaForge.Mods.UnityUi
 
             var content = new TopiaForgeContainer(layer.Host, layer.Scheme, go);
             var head = content.Row(TopiaForgeGap.Xs);
+            header = head;
             head.Go.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
             Talk = head.TalkIndicator(16f).HideWhenIdle();
             Name = head.Label(string.Empty, TopiaForgeTextStyle.Label).NoWrap().PlainText();
             badge = head.Badge(string.Empty, badgeTone).PlainText();
+            badge.UseLabelRole();
             badge.Go.SetActive(false);
             secondary = content.Label(TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted).NoWrap().PlainText();
             secondary.Go.SetActive(false);
@@ -191,7 +201,7 @@ namespace TopiaForge.Mods.UnityUi
             Anchor = anchor;
             VerticalOffset = float.IsNaN(verticalOffset) || float.IsInfinity(verticalOffset) ? 0f : verticalOffset;
             SetSecondary(string.Empty);
-            SetBadge(string.Empty, TopiaForgeTone.Accent);
+            SetKitDecoration(null, UiTone.Accent, false, null, null);
             Talk.SetState(TopiaForgeTalkState.Idle);
             Name.SetTone(TopiaForgeTone.Neutral);
             Hide();
@@ -253,18 +263,29 @@ namespace TopiaForge.Mods.UnityUi
             }
         }
 
-        public void Show(Vector2 local, float scale, float alpha)
+        internal void SetKitDecoration(string? label, UiTone tone, bool hasIdentity, UiIdentityEntry? identity, UiGlyph? marker)
+        {
+            SetBadge(label, tone switch
+            {
+                UiTone.Success => TopiaForgeTone.Success,
+                UiTone.Warning => TopiaForgeTone.Warning,
+                UiTone.Danger => TopiaForgeTone.Danger,
+                UiTone.Muted => TopiaForgeTone.Muted,
+                UiTone.Primary => TopiaForgeTone.Primary,
+                UiTone.Accent => TopiaForgeTone.Accent,
+                _ => TopiaForgeTone.Neutral,
+            });
+            if (decoration == null && (hasIdentity || marker.HasValue))
+                decoration = new TopiaForgeNametagDecorationPaint(header);
+            if (decoration != null) decoration.Update(hasIdentity, identity, marker, appliedTheme ?? header.Host.Theme(header.Scheme));
+        }
+
+        public void Show(Vector2 local, float alpha)
         {
             if (Mathf.Abs(local.x - shownPosition.x) > 0.05f || Mathf.Abs(local.y - shownPosition.y) > 0.05f || float.IsNaN(shownPosition.x))
             {
                 shownPosition = local;
                 root.anchoredPosition = local;
-            }
-
-            if (Mathf.Abs(scale - shownScale) > 0.002f)
-            {
-                shownScale = scale;
-                root.localScale = new Vector3(scale, scale, 1f);
             }
 
             if (Mathf.Abs(alpha - shownAlpha) > 0.004f)
@@ -292,6 +313,8 @@ namespace TopiaForge.Mods.UnityUi
             }
 
             backing.color = color;
+            appliedTheme = theme;
+            decoration?.ApplyTheme(theme);
         }
     }
 }

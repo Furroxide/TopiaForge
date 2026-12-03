@@ -49,7 +49,7 @@ namespace TopiaForge.Mods
 
     internal static partial class UiWireCodec
     {
-        private const byte EnvelopeTag = 14;
+        internal const byte EnvelopeTag = 14;
         private const byte EnhancedTextTag = 15;
         private const byte EnhancedProgressTag = 33;
         private const byte EnhancedCountdownTag = 34;
@@ -69,24 +69,21 @@ namespace TopiaForge.Mods
         private static int ContractVersionOf(UiNode? node)
         {
             if (node == null) return LegacyContractVersion;
-            if (ControlTag(node) != 0 || ActionTag(node) != 0 || StatusTag(node) != 0) return ControlsContractVersion;
-
-            var foundation = node switch
+            var required = node switch
             {
-                UiText text => EnhancedText(text.Style, text.Tone, text.Id),
-                UiProgress progress => EnhancedTone(progress.Tone),
-                UiCountdown countdown => EnhancedTone(countdown.Tone),
-                UiIcon or UiImage or UiBadge or UiPips => true,
-                _ => IsEnhancedLayout(node),
+                UiAnimatedSwitcher or UiStaggered or UiIdentitySwatch => PolishContractVersion,
+                UiParticipant or UiSteps or UiLog or UiImage { IdentityTint: not null } => IdentityContractVersion,
+                _ when ControlTag(node) != 0 || ActionTag(node) != 0 || StatusTag(node) != 0 => ControlsContractVersion,
+                UiText text when EnhancedText(text.Style, text.Tone, text.Id) => FoundationContractVersion,
+                UiProgress progress when EnhancedTone(progress.Tone) => FoundationContractVersion,
+                UiCountdown countdown when EnhancedTone(countdown.Tone) => FoundationContractVersion,
+                UiIcon or UiImage or UiBadge or UiPips => FoundationContractVersion,
+                _ when IsEnhancedLayout(node) => FoundationContractVersion,
+                _ => LegacyContractVersion,
             };
-
-            var required = foundation ? FoundationContractVersion : LegacyContractVersion;
             var children = UiNodeChildren.Of(node);
             for (var index = 0; index < children.Count; index++)
-            {
                 required = Math.Max(required, ContractVersionOf(children[index]));
-                if (required == ControlsContractVersion) break;
-            }
 
             return required;
         }
@@ -96,7 +93,7 @@ namespace TopiaForge.Mods
 
         private static bool EnhancedTone(UiTone tone) => tone > UiTone.Danger;
 
-        private static void WriteEnvelope(IUiWireWriter writer, UiWireEnvelope envelope)
+        internal static void WriteEnvelope(IUiWireWriter writer, UiWireEnvelope envelope)
         {
             writer.WriteByte(EnvelopeTag);
             writer.WriteByte(1);
@@ -107,7 +104,7 @@ namespace TopiaForge.Mods
             WriteDigest(writer, envelope.DescriptorDigest.Span);
         }
 
-        private static UiWireEnvelope ReadEnvelope(IUiWireReader reader)
+        internal static UiWireEnvelope ReadEnvelope(IUiWireReader reader)
         {
             if (Byte(reader) != 1 || !reader.TryReadString(128, out var ownerPackageId)) throw Bad();
             Span<byte> packageDigest = stackalloc byte[32];

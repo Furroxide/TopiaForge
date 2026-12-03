@@ -46,7 +46,9 @@ namespace TopiaForge.ModManager.Sessions
         /// <param name="parent">Where the view builds.</param>
         /// <param name="screens">The multiplayer screens, for #275's line.</param>
         /// <param name="voice">The voice screen; null when voice chat could not start, which the view then says.</param>
-        internal MultiplayerVoiceView(UiHost host, TopiaForgeContainer parent, IMultiplayerScreens screens, IVoiceScreen? voice)
+        /// <param name="participantRows">The viewer's participant rows, when connected to the live runtime.</param>
+        internal MultiplayerVoiceView(UiHost host, TopiaForgeContainer parent, IMultiplayerScreens screens, IVoiceScreen? voice,
+            CreateMultiplayerParticipantRow? participantRows = null)
         {
             this.host = host;
             this.screens = screens;
@@ -120,7 +122,7 @@ namespace TopiaForge.ModManager.Sessions
             MultiplayerViewKit.Note(proximity, voice.ProximityNote);
 
             form.SectionHeader("PLAYERS");
-            players = new MultiplayerVoicePlayersView(form, voice);
+            players = new MultiplayerVoicePlayersView(form, voice, participantRows);
             Tick();
         }
 

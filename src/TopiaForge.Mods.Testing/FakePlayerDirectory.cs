@@ -67,8 +67,12 @@ namespace TopiaForge.Mods.Testing
             if (id.Value == "local") throw new InvalidOperationException("A solo directory keeps its local player.");
             if (!states.TryGetValue(id, out var state)) return false;
             WorldView.RemovePlayer(id);
+            WorldView.ForgetEffectViewer(id);
+            RetireNametags(id, state);
             RetireAppearance(id);
             state.Ui.ForgetStingers();
+            state.Ui.ForgetCaptions();
+            RetireMarkerViewer(state);
             states.Remove(id);
             records.RemoveAll(record => record.Id.Equals(id)); Refresh();
             // As in the game, a player who leaves answers no modal, so each one it was asked reports a cancellation.
@@ -82,8 +86,11 @@ namespace TopiaForge.Mods.Testing
             foreach (var player in states)
             {
                 WorldView.RemovePlayer(player.Key);
+                RetireNametags(player.Key, player.Value);
                 RetireAppearance(player.Key);
                 player.Value.Ui.ForgetStingers();
+                player.Value.Ui.ForgetTargetedCaptions();
+                player.Value.Ui.RetireMarkers(targetedOnly: true);
             }
             generation++;
             Refresh();
@@ -94,7 +101,11 @@ namespace TopiaForge.Mods.Testing
         public void AdvanceTick()
         {
             Check(); tick++;
-            foreach (var state in states.Values) state.Input.AdvanceTick();
+            foreach (var state in states.Values)
+            {
+                state.Input.AdvanceTick();
+                state.Ui.PruneMarkers();
+            }
         }
         /// <inheritdoc/>
         public void Dispose()
@@ -112,6 +123,8 @@ namespace TopiaForge.Mods.Testing
             if (!local && authorContext != null)
                 state.Ui.AuthorInputDefaults = authorContext.Ui.RegisteredInputDefaults;
             states.Add(id, state);
+            state.Ui.FollowMarkerAvatars(IsMarkerAvatar);
+            WorldView.FollowEffectViewer(id, state.Ui, () => state.UiContractVersion);
         }
         private void Refresh() { snapshot = BuildSnapshot(); directory.Refresh(); }
         private MultiplayerSessionSnapshot BuildSnapshot() => new MultiplayerSessionSnapshot(
@@ -148,7 +161,7 @@ namespace TopiaForge.Mods.Testing
         private bool Allowed(ParticipantId id) => IsAuthoritative || id.Value == "local";
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private static OperationResult<T> Refused<T>() where T : notnull => OperationResult<T>.Failure(ModErrorCode.NotAuthoritative, "Only the host can act on another player.");
-        private sealed class FakeTargetUi : IPlayerUi
+        private sealed partial class FakeTargetUi : IPlayerUi
         {
             private readonly FakePlayerDirectory owner;
             private readonly ParticipantId id;

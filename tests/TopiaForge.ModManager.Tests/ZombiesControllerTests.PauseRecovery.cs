@@ -190,6 +190,7 @@ namespace TopiaForge.ModManager.Tests
         private static void HudSkipsSteadyStateContentWrites()
         {
             var context = new FakeModContext();
+            UiKitThemeConsumerTests.RegisterZombiesTheme(context);
             var presenter = new ZombiesHudPresenter(context);
             var snapshot = new ZombiesHudSnapshot(
                 ZombiesPhase.Wave,

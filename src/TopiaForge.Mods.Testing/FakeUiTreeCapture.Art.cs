@@ -50,7 +50,8 @@ namespace TopiaForge.Mods.Testing
         {
             var art = images[image];
             var box = new UiCaptureRect(0, 0, art.Width * layoutScale, art.Height * layoutScale);
-            var kind = protectLabel && !image.Decorative && !art.IsReady && PlaceholderFits(image, box)
+            var kind = (art.IsReady && image.IdentityTint != null) ||
+                (protectLabel && !image.Decorative && !art.IsReady && PlaceholderFits(image, box))
                 ? UiLayoutPaintKind.Protected : UiLayoutPaintKind.Image;
             return new UiLayoutLeafMeasurement(new UiLayoutExtent(art.Width, art.Height), kind,
                 localPaintBounds: new UiLayoutRect(0, 0, art.Width, art.Height));
@@ -117,7 +118,13 @@ namespace TopiaForge.Mods.Testing
             if (surface.Request.Kind == UiSurfaceKind.Hud)
             {
                 fits = TryLayoutHudImageNotice(pair, out noticeArea);
-                if (!fits && surface.IsVisible)
+                if (fits)
+                {
+                    PaintNoticeText("/fallback", "ImageFallback", UiImageNotice.Text, UiTextStyle.Body,
+                        ImageNoticeBounds(noticeArea), pair, fits: true, clipped: false, hudPanel: shellAperture);
+                    return;
+                }
+                if (surface.HoldsHudDock)
                 {
                     PaintQueuedHudNotice();
                     return;
@@ -135,11 +142,8 @@ namespace TopiaForge.Mods.Testing
         private bool TryLayoutHudImageNotice(UiThemePair pair, out UiCaptureRect noticeArea)
         {
             noticeArea = default;
-            if (HudNoticeBounds() is not { } bounds)
-            {
-                nodes.RemoveRange(0, 2);
-                return false;
-            }
+            nodes.RemoveAll(node => node.Path is "/" or "/title");
+            if (HudNoticeBounds() is not { } bounds) return false;
 
             var padding = 12f * layoutScale;
             var kit = UiThemePackParser.Default;
@@ -147,13 +151,10 @@ namespace TopiaForge.Mods.Testing
             var panel = CaptureRect(bounds);
             var interior = panel.Inset(padding, padding, padding, padding);
             var titleSize = MeasureText(title, UiTextStyle.Heading, interior.Width, descriptor: kit);
-            var titleHeight = kit.GetText(UiTextStyle.Heading).ReferenceSize * readableScale;
-            nodes[0] = new UiCapturedNode("/", surface.Id, nameof(UiSurfaceKind.Hud), panel, EmptyContent,
-                new UiCaptureNodePaint(null, pair.Fill), kit.Id, usedFallback: true, surface.IsVisible, clipped: false, occluded: false);
-            nodes[1] = new UiCapturedNode("/title", null, "SurfaceTitle",
-                new UiCaptureRect(interior.X, interior.Y, titleSize.Width, titleSize.Height),
-                new UiCaptureNodeContent(title, title, titleHeight, titleHeight, UiCaptureNodeFlags.RequiresLabel),
-                new UiCaptureNodePaint(pair.On, pair.Fill), kit.Id, usedFallback: true, surface.IsVisible, clipped: false, occluded: false);
+            PaintHudNoticePanel(panel, pair);
+            PaintNoticeText("/title", "SurfaceTitle", title, UiTextStyle.Heading,
+                new UiCaptureRect(interior.X, interior.Y, titleSize.Width, titleSize.Height), pair, fits: true, clipped: false,
+                hudPanel: panel, insertAt: 1);
             noticeArea = interior.Inset(0f, titleSize.Height + gap, 0f, 0f);
             return true;
         }
@@ -194,14 +195,21 @@ namespace TopiaForge.Mods.Testing
             var art = images[image];
             if (art.IsReady && art.Frame is UiImageFrame frame)
             {
-                Add(path, image.Id, nameof(UiImage), bounds, clip, ImageContent(image, missing: false), default);
+                var identity = UiIdentityPresentation.Resolve(image.IdentityTint, theme.Descriptor);
+                var identityFallback = image.IdentityTint != null && identity == null;
+                Add(path, image.Id, nameof(UiImage), bounds, clip, ImageContent(image, missing: false, identity), default,
+                    usedFallback: identityFallback);
                 var draw = frame.Place(bounds.Width, bounds.Height);
                 var sprite = new UiCaptureRect(bounds.X + draw.X, bounds.Y + draw.Y, draw.Width, draw.Height);
-                var pair = image.Tint is UiTone tint
+                var pair = image.IdentityTint != null
+                    ? new UiCaptureNodePaint(identity?.Color ?? UiIdentityPresentation.UnknownColor, scheme.GetPair(backdrop).Fill)
+                    : image.Tint is UiTone tint
                     ? new UiCaptureNodePaint(scheme.ResolveForeground(tint, backdrop), scheme.GetPair(backdrop).Fill)
                     : default;
                 var spriteContent = image.Tint.HasValue && !image.Decorative ? ReadableMark : DecorativeArt;
-                Add(path + "/sprite", null, "ImageSprite", sprite, clip, spriteContent, pair);
+                Add(path + "/sprite", null, "ImageSprite", sprite, clip, spriteContent, pair, usedFallback: identityFallback);
+                if (image.IdentityTint != null)
+                    PaintIdentityImageBadge(path, bounds, clip, identity, identityFallback);
                 return;
             }
 
@@ -225,11 +233,12 @@ namespace TopiaForge.Mods.Testing
         {
             var style = ResolveDecoration(badge, new UiLayoutExtent(bounds.Width / layoutScale, bounds.Height / layoutScale));
             var colors = UiStatusColors.Badge(scheme, badge, backdrop);
-            var stroke = Math.Max((float)style.BorderWidth * layoutScale,
+            var stroke = style.Artwork is { Mode: UiThemeDecorationMode.Frame } ? 0f :
+                Math.Max((float)style.BorderWidth * layoutScale,
                 badge.Presentation == UiBadgeStyle.Outlined ? StatusBoundaryWidth : 0f);
             Add(path, badge.Id, nameof(UiBadge), bounds, clip, StatusContent(badge.Text),
                 DecorationPaint(style, null, badge.Presentation == UiBadgeStyle.Filled ? colors.Fill : (UiThemeColor?)null,
-                    stroke, badge.Style, badge.Role));
+                    stroke, style.Artwork, style.TiltDegrees, badge.Style, badge.Role));
             if (stroke > 0f)
             {
                 Add(path + "/edge", null, "BadgeBoundary", bounds, clip, MeaningfulEdge,
@@ -262,7 +271,7 @@ namespace TopiaForge.Mods.Testing
                     remainingSeconds: shown.RemainingSeconds, fraction: shown.Fraction);
             Add(path, pips.Id, nameof(UiPips), bounds, clip, content,
                 DecorationPaint(style, null, null, Math.Max((float)style.BorderWidth * layoutScale, StatusBoundaryWidth),
-                    pips.Style, pips.Role));
+                    tilt: style.TiltDegrees, requestedStyle: pips.Style, requestedRole: pips.Role));
             var behind = scheme.GetPair(backdrop);
             var measured = MeasureStatusLabel(visible, bounds.Width);
             var label = new UiCaptureRect(bounds.X, bounds.Y, measured.Width, measured.Height);
@@ -297,14 +306,18 @@ namespace TopiaForge.Mods.Testing
         private float StatusBoundaryWidth => (preferences.HighContrast ? 3f : 2f) * layoutScale;
 
         private UiCaptureNodePaint DecorationPaint(UiLayoutDecoration style, UiThemeColor? ink, UiThemeColor? fill, float border,
-            UiStyleRef? requestedStyle = null, UiPaintRole? requestedRole = null) =>
+            UiThemeDecoration? artwork = null, float tilt = 0f, UiStyleRef? requestedStyle = null, UiPaintRole? requestedRole = null) =>
             new UiCaptureNodePaint(ink, fill, (float)style.CornerRadius * layoutScale, border,
-                (float)style.ShadowX * layoutScale, (float)style.ShadowY * layoutScale, style.StyleId,
+                (float)style.ShadowX * layoutScale, (float)style.ShadowY * layoutScale, style.StyleId, artwork, tilt,
                 requestedStyle?.Id, requestedRole, requestedRole.HasValue ? style.Fill : null);
 
-        private UiCaptureNodeContent ImageContent(UiImage image, bool missing) =>
+        private UiCaptureNodeContent ImageContent(UiImage image, bool missing, UiIdentityEntry? identity = null) =>
             new UiCaptureNodeContent(string.Empty, image.SemanticLabel, 0f, 0f,
-                ArtFlags(image.Decorative) | (missing ? UiCaptureNodeFlags.MissingAsset : 0));
+                ArtFlags(image.Decorative) | (missing ? UiCaptureNodeFlags.MissingAsset : 0) |
+                    (!missing && image.IdentityTint != null
+                        ? UiCaptureNodeFlags.RequiresNonColorCue | UiCaptureNodeFlags.HasNonColorCue : 0),
+                identity: image.IdentityTint?.Id, identityNumber: identity?.Number,
+                identityPattern: UiIdentityPresentation.PatternName(identity));
 
         private UiCaptureNodeContent StatusContent(string label) => new UiCaptureNodeContent(string.Empty, label, 0f, 0f,
             ArtFlags(false) | UiCaptureNodeFlags.RequiresNonColorCue | UiCaptureNodeFlags.HasNonColorCue);

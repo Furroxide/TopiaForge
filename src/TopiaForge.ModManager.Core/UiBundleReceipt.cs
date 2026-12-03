@@ -15,18 +15,24 @@ namespace TopiaForge.ModManager.Core
         internal const long MaxDecodedBytes = 64L * 1024 * 1024;
         private readonly Dictionary<string, UiBundleSprite> sprites;
         private readonly Dictionary<string, UiBundleFont> fonts;
+        private readonly Dictionary<string, UiBundleSound> sounds;
 
         private UiBundleReceipt(IReadOnlyList<UiBundleTexture> textures,
-            Dictionary<string, UiBundleSprite> sprites, Dictionary<string, UiBundleFont> fonts)
+            Dictionary<string, UiBundleSprite> sprites, Dictionary<string, UiBundleFont> fonts,
+            Dictionary<string, UiBundleSound> sounds, long decodedSoundBytes)
         {
             Textures = textures;
             this.sprites = sprites;
             this.fonts = fonts;
+            this.sounds = sounds;
+            DecodedSoundBytes = decodedSoundBytes;
         }
 
         internal IReadOnlyList<UiBundleTexture> Textures { get; }
         internal bool TryGetSprite(string assetName, out UiBundleSprite sprite) => sprites.TryGetValue(assetName, out sprite);
         internal bool TryGetFont(string assetName, out UiBundleFont font) => fonts.TryGetValue(assetName, out font);
+        internal bool TryGetSound(string assetName, out UiBundleSound sound) => sounds.TryGetValue(assetName, out sound);
+        internal long DecodedSoundBytes { get; }
 
         internal static string PathFor(string bundlePath)
         {
@@ -78,18 +84,20 @@ namespace TopiaForge.ModManager.Core
 
     internal readonly struct UiBundleSprite
     {
-        internal UiBundleSprite(int width, int height, int texture, string licenseSha256)
+        internal UiBundleSprite(int width, int height, int texture, string licenseSha256, UiThemeSlice? slice = null)
         {
             Width = width;
             Height = height;
             Texture = texture;
             LicenseSha256 = licenseSha256;
+            Slice = slice;
         }
 
         internal int Width { get; }
         internal int Height { get; }
         internal int Texture { get; }
         internal string LicenseSha256 { get; }
+        internal UiThemeSlice? Slice { get; }
     }
 
     internal readonly struct UiBundleFont
@@ -110,6 +118,18 @@ namespace TopiaForge.ModManager.Core
         internal float Ascent { get; }
         internal float Descent { get; }
         internal IReadOnlyList<int> Textures { get; }
+        internal string LicenseSha256 { get; }
+    }
+
+    internal readonly struct UiBundleSound
+    {
+        internal UiBundleSound(UiSoundClipInfo clip, string licenseSha256)
+        {
+            Clip = clip;
+            LicenseSha256 = licenseSha256;
+        }
+
+        internal UiSoundClipInfo Clip { get; }
         internal string LicenseSha256 { get; }
     }
 

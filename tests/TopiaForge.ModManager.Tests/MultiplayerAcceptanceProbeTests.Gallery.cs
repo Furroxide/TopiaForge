@@ -33,11 +33,18 @@ namespace TopiaForge.ModManager.Tests
                 manifest.EffectiveMultiplayerMode == ModMultiplayerEffectiveMode.Session &&
                 declared.RootElement.GetProperty("x-topiaforge-non-distributable").GetBoolean() &&
                 catalogue.TryGetValue(out var themes) && themes.Default == null &&
-                themes.Themes.Count == 2 && themes.Themes[0].Definition == AcceptanceGalleryPackage.DefinitionPath &&
-                themes.Themes[0].Id == FoundationPages.TransportTheme.Id &&
-                themes.Themes[1].Definition == "ui/themes/survival.json" && themes.Themes[1].Id == FoundationPages.SurvivalTheme.Id &&
-                !File.Exists(Path.Combine(package, "ui", "themes", "survival.json")),
-                "The non-distributable Shared test publisher has both non-default palettes and stages Survival at pack time.");
+                themes.Themes.Count == 4 &&
+                themes.Themes.Any(theme => theme.Id == FoundationPages.TransportTheme.Id &&
+                    theme.Definition == AcceptanceGalleryPackage.DefinitionPath) &&
+                themes.Themes.Any(theme => theme.Id == GalleryRemoteSounds.PackId &&
+                    theme.Definition == GalleryRemoteSounds.DefinitionPath) &&
+                themes.Themes.Any(theme => theme.Id == FoundationPages.SurvivalTheme.Id &&
+                    theme.Definition == "ui/themes/survival.json") &&
+                themes.Themes.Any(theme => theme.Id == DecorationGalleryPages.Stock.Id &&
+                    theme.Definition == "ui/themes/decoration-preview.json") &&
+                !File.Exists(Path.Combine(package, "ui", "themes", "survival.json")) &&
+                !File.Exists(Path.Combine(package, "ui", "themes", "decoration-preview.json")),
+                "The non-distributable Shared test publisher owns a distinct fixture palette and keeps its normal theme cascade.");
             Check(fixture.Descriptor.Images[0] is { Id: "card", PixelWidth: 96, PixelHeight: 48, IsMask: false } &&
                 fixture.Descriptor.Images[1] is { Id: "mark", PixelWidth: 32, PixelHeight: 32, IsMask: true },
                 "The actual packer admits this package's artwork and keeps the receipt's sprite dimensions and Alpha8 mask.");
@@ -159,17 +166,24 @@ namespace TopiaForge.ModManager.Tests
     {
         private IMultiplayerSession session = null!;
         private IPlayerDirectory players = null!;
+        private Func<MultiplayerSessionSnapshot>? snapshot;
 
-        internal static IMultiplayerSession Wrap(IMultiplayerSession session, IPlayerDirectory players)
+        internal static IMultiplayerSession Wrap(IMultiplayerSession session, IPlayerDirectory players,
+            Func<MultiplayerSessionSnapshot>? snapshot = null)
         {
             var proxy = Create<IMultiplayerSession, GalleryPreviewSessionProxy>();
             var capture = (GalleryPreviewSessionProxy)(object)proxy;
             capture.session = session;
             capture.players = players;
+            capture.snapshot = snapshot;
             return proxy;
         }
 
-        protected override object? Invoke(MethodInfo? method, object?[]? args) =>
-            method?.Name == "get_Players" ? players : method?.Invoke(session, args);
+        protected override object? Invoke(MethodInfo? method, object?[]? args) => method?.Name switch
+        {
+            "get_Players" => players,
+            "get_Snapshot" when snapshot != null => snapshot(),
+            _ => method?.Invoke(session, args),
+        };
     }
 }

@@ -23,10 +23,15 @@ namespace TopiaForge.ModManager.Tests
                 "IHostDispatcher.cs", "HostDispatcher.cs", "UiThemeScope.cs", "UiThemeScope.Preload.cs",
                 "UiThemeAcquisitions.cs", "UiThemeRegistration.cs", "UnityUiThemePackages.cs", "UnityMainThreadGuard.cs",
                 "UnityUiService.cs", "UnityUiService.Themes.cs", "UnityUiService.Remote.cs", "UnityUiSurface.Artwork.cs",
-                "UnityUiSurface.GalleryCapture.cs", "Multiplayer/Presentation/UiPresentationTheme.cs",
+                "UnityUiSurface.GalleryCapture.cs", "UnityUiSurface.Participants.cs", "Multiplayer/Presentation/UiPresentationTheme.cs",
                 "Multiplayer/Presentation/UiPresentationImages.cs",
+                "Multiplayer/Presentation/UiPresentationSounds.cs",
                 "UiGalleryRecorder/UiGalleryCaptureFixture.cs", "UiGalleryRecorder/UiGalleryCaptureFixture.Status.cs",
                 "UiGalleryRecorder/UiGalleryCaptureFixture.Actions.cs", "UiGalleryRecorder/UiGalleryCaptureFixture.Presentation.cs",
+                "UiGalleryRecorder/UiGalleryCaptureFixture.Participants.cs", "UiGalleryRecorder/UiGalleryCaptureFixture.StepsLog.cs",
+                "UiGalleryRecorder/UiGalleryCaptureFixture.Motion.cs", "UiGalleryRecorder/UiGalleryCaptureFixture.Decorations.cs",
+                "UiGalleryRecorder/UiGalleryCaptureFixture.NameTags.cs", "UiGalleryRecorder/UiGalleryCaptureFixture.Lobby.cs",
+                "UiGalleryRecorder/UiGalleryCaptureFixture.Ballot.cs", "UiGalleryRecorder/UiGalleryMotionHistory.cs",
                 "UiGalleryRecorder/UiGallerySurvivalTheme.cs", "UiGalleryRecorder/UiGalleryToastArm.cs",
                 "UiGalleryRecorder/UnityUiGalleryCaptureDriver.cs", "UiGalleryRecorder/UnityUiGalleryInteractionPreview.cs",
             }.Select(path => Path.Combine(manager, path))
@@ -38,6 +43,16 @@ namespace TopiaForge.ModManager.Tests
                 .Append(Path.Combine(gallery, "Pages", "ControlGalleryPages.cs"))
                 .Append(Path.Combine(gallery, "Pages", "StatusGalleryPages.cs"))
                 .Append(Path.Combine(gallery, "Pages", "ActionGalleryPages.cs"))
+                .Append(Path.Combine(gallery, "Pages", "StepsLogGalleryPages.cs"))
+                .Append(Path.Combine(gallery, "Pages", "IdentityGalleryPages.cs"))
+                .Append(Path.Combine(gallery, "Pages", "IdentityGalleryPalette.cs"))
+                .Append(Path.Combine(gallery, "Pages", "MotionGalleryPages.cs"))
+                .Append(Path.Combine(gallery, "Pages", "DecorationGalleryPages.cs"))
+                .Append(Path.Combine(gallery, "Pages", "NametagGalleryPages.cs"))
+                .Append(Path.Combine(gallery, "Pages", "LobbyGalleryFixture.cs"))
+                .Append(Path.Combine(root, "samples", "ui", "ExampleLobby", "ExampleLobbyLayout.cs"))
+                .Append(Path.Combine(root, "src", "TopiaForge.Ui.Ballot", "BallotViewLayout.cs"))
+                .Append(Path.Combine(root, "tests", "TopiaForge.MultiplayerAcceptanceMod", "ParticipantPairGallery.cs"))
                 .Append(Path.Combine(gallery, "Pages", "PresentationPages.cs"));
             var jsonSource = Path.Combine(manager, "UiGalleryRecorder", "UiGalleryCaptureJson.cs");
             var viewer = CSharpSyntaxTree.ParseText(File.ReadAllText(jsonSource)).GetRoot().DescendantNodes()

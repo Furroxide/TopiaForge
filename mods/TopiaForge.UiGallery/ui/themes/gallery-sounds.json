@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "gallery-sounds",
+  "sounds": [
+    {
+      "id": "switch.click",
+      "bundlePath": "ui/audio/gallery-cues.bundle",
+      "assetName": "switch-click",
+      "licensePath": "LICENSES/ui-cues-cc0.txt",
+      "category": "feedback",
+      "label": "soft click",
+      "volume": 0.65
+    },
+    {
+      "id": "alert.chime",
+      "bundlePath": "ui/audio/gallery-cues.bundle",
+      "assetName": "alert-chime",
+      "licensePath": "LICENSES/ui-cues-cc0.txt",
+      "category": "alert",
+      "label": "warning chime",
+      "volume": 0.75
+    },
+    {
+      "id": "caption.tap",
+      "bundlePath": "ui/audio/gallery-cues.bundle",
+      "assetName": "switch-click",
+      "licensePath": "LICENSES/ui-cues-cc0.txt",
+      "category": "feedback",
+      "label": "second click",
+      "volume": 0.5
+    }
+  ]
+}

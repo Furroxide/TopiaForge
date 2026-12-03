@@ -53,12 +53,15 @@ namespace TopiaForge.ModManager.TestDoubles
 
         public bool IsReadinessHeld => false;
 
-        public IInternalVoiceService? Voice => null;
+        internal Func<IInternalVoiceService?>? VoiceSource { get; set; }
+        public IInternalVoiceService? Voice => VoiceSource?.Invoke();
 
         public IReadOnlyList<InternalLanListing> LanSessions => Array.Empty<InternalLanListing>();
 
-        /// <summary>Gets a session of this process's player alone, the same instance each time.</summary>
-        public MultiplayerSessionSnapshot SessionSnapshot => SoloSnapshot.Instance;
+        internal MultiplayerSessionSnapshot? SnapshotOverride { get; set; }
+
+        /// <summary>Gets the scripted snapshot or one local player in a solo session.</summary>
+        public MultiplayerSessionSnapshot SessionSnapshot => SnapshotOverride ?? SoloSnapshot.Instance;
 
         public bool AttachRuntime(IInternalMultiplayerRuntimeHost runtime)
         {

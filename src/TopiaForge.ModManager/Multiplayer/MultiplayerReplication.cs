@@ -122,10 +122,10 @@ namespace TopiaForge.ModManager
         private bool referenceFailureLogged;
         private int makingForPlayer;
 
-        internal MultiplayerReplication(MultiplayerRuntime runtime)
+        internal MultiplayerReplication(MultiplayerRuntime runtime, Func<long>? effectClock = null)
         {
             Runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
-            Views = new RuntimeWorldViews(this);
+            Views = new RuntimeWorldViews(this, effectClock);
             runtime.AddObserver(Views);
             runtime.WorldViews = Views;
         }

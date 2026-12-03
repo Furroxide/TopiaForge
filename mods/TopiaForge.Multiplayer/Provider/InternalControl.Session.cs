@@ -115,6 +115,9 @@ namespace TopiaForge.Multiplayer
 
         public int UiContractVersionOf(ParticipantId peer) => engine.UiContractVersionOf(peer);
 
+        public int LocalUiContractVersion => live?.Join is { Phase: JoinPhase.Synchronizing or JoinPhase.InSession } joining
+            ? joining.OfferedUiContractVersion : InternalUiPresentationContract.LegacyVersion;
+
         public string? UiPresentationPackageDigest(string packageId)
         {
             engine.RequireOwnerThread();

@@ -12,8 +12,19 @@ def pack(cli: str, output: Path) -> None:
     package = Path(__file__).resolve().parent
     tests = package.parent
     repo = tests.parent
-    canonical = repo / "mods" / "TopiaForge.UiGallery" / "ui" / "themes" / "survival.json"
+    gallery = repo / "mods" / "TopiaForge.UiGallery"
+    canonical = gallery / "ui" / "themes" / "survival.json"
     canonical_bytes = canonical.read_bytes()
+    fixture_files = (
+        "ui/themes/survival.json",
+        "ui/themes/decoration-preview.json",
+        "ui/art/decorations.bundle",
+        "ui/audio/wave-start.bundle",
+        "ui/receipts/d4f80bb9419b1e738b14fa97360fea4535c8fe0d70739edd12719d5728b2f3e9.json",
+        "ui/receipts/799f68b9f4df2d0f140d24a1af4cdef839e82053e57434084c7d29997beada26.json",
+        "LICENSES/ui-cues-cc0.txt",
+        "LICENSES/ui-decorations-cc0.txt",
+    )
 
     # A sibling project preserves the SDK and source links used by the ordinary build.
     with TemporaryDirectory(prefix=".multiplayer-acceptance-", dir=tests) as scratch:
@@ -32,12 +43,19 @@ def pack(cli: str, output: Path) -> None:
         shutil.copytree(package / "ui", stage / "ui")
         shutil.copytree(package / "LICENSES", stage / "LICENSES")
 
-        # R4-11 exception. Only the disposable input of this non-distributable probe receives a copy.
-        staged_theme = stage / "ui" / "themes" / "survival.json"
-        with staged_theme.open("xb") as destination:
-            destination.write(canonical_bytes)
-        if staged_theme.read_bytes() != canonical_bytes:
-            raise ValueError("The staged Survival definition differs from the Gallery source.")
+        # R4-11 exception. The non-distributable probe receives exact package bytes only in its disposable stage.
+        for name in fixture_files:
+            original = (gallery / name).read_bytes()
+            staged = stage / name
+            if staged.exists():
+                if staged.read_bytes() != original:
+                    raise ValueError(f"The probe package disagrees with the Gallery fixture at {name}.")
+                continue
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            with staged.open("xb") as destination:
+                destination.write(original)
+            if staged.read_bytes() != original:
+                raise ValueError(f"The staged Gallery fixture differs at {name}.")
 
         subprocess.run(
             [cli, "pack", "--project", str(stage), "--output", str(output.resolve())],

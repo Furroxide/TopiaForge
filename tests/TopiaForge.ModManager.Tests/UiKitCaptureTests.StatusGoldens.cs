@@ -55,6 +55,8 @@ namespace TopiaForge.ModManager.Tests
                         clock.Connect(guest);
                         if (themed)
                         {
+                            GalleryDecorationAssets.Install(host);
+                            GalleryDecorationAssets.Install(guest);
                             string ReadFile(string path) => File.ReadAllText(Path.Combine(root, path));
                             Check(host.AddThemeCatalogue(manifest, ReadFile).Succeeded && guest.AddThemeCatalogue(manifest, ReadFile).Succeeded,
                                 "Read both viewers' admitted Gallery theme catalogue.");

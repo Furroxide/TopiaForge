@@ -53,8 +53,18 @@ namespace TopiaForge.ModManager.Tests
             ProbeCompatibility();
             GalleryPreviewUsesTheOptInAndOneAdmittedGuest();
             PresentationVisualFixtures();
+            ScreenEffectVisualFixtures();
+            ParticipantVisualFixtures();
+            MarkerVisualFixtures();
+            MotionHudVisualFixture();
+            MotionHudVisualFixture(competingMarkers: true);
+            SoundVisualFixtures();
+            DecorationVisualFixtures();
+            NameTagVisualFixtures();
+            LobbyNativeFixture();
+            BallotNativeFixture();
             PresentationRuntimeTests.GalleryStatusUsesTheRetainedSoloWorldClock();
-            Console.WriteLine("Multiplayer acceptance probe: 8 behavioral checks passed.");
+            Console.WriteLine("Multiplayer acceptance probe passed, including paired Gallery motion, sounds and name tags.");
         }
         private static void ProbeCompatibility()
         {

@@ -272,6 +272,7 @@ namespace TopiaForge.ModManager
         { BeginUi(13, context, player, token, 0); return Send(player).Succeeded; }
         internal void ReleaseUi(PlayerContext context)
         {
+            ReleaseTargetedMarkers(context);
             for (var i = 0; i < surfaces.Count; i++) if (surfaces[i].Context == context) surfaces[i].Dispose();
             // Take removes ownership before invoking the callback, so reentrant disposal is safe, including during reset.
             while (context.Modals.Count != 0) context.Modals[context.Modals.Count - 1].Dispose();
@@ -319,9 +320,11 @@ namespace TopiaForge.ModManager
             internal string Body = "";
             internal bool Shown;
             internal UiSurfaceKind? SurfaceKind;
+            internal (UiTransition Enter, UiTransition Exit)? SurfaceTransition;
             internal UiOverlayContentKind? OverlayClass;
             internal bool Dismissible;
             internal UiWireEnvelope? Envelope;
+            internal UiNode? Content;
             internal bool PresentationOwned;
             internal bool Disposed;
             public void Dispose() { Disposed = true; Surface?.Dispose(); Modal?.Dispose(); }

@@ -19,7 +19,8 @@ namespace TopiaForge.Mods
 
         private static void WriteImage(IUiWireWriter writer, UiImage image)
         {
-            LayoutHeader(writer, ImageTag, image);
+            var identity = image.IdentityTint;
+            LayoutHeader(writer, identity == null ? ImageTag : IdentityImageTag, image);
             writer.WriteString(image.Image.PackId);
             WriteDigest(writer, image.PackDescriptorDigest.Span);
             writer.WriteString(image.Image.ImageId);
@@ -27,8 +28,12 @@ namespace TopiaForge.Mods
             writer.WriteSingle(image.Width!.Value);
             writer.WriteSingle(image.Height!.Value);
             writer.WriteByte((byte)image.Fit);
-            Flag(writer, image.Tint.HasValue);
-            if (image.Tint is UiTone tint) writer.WriteByte((byte)tint);
+            if (identity != null) writer.WriteString(identity.Id);
+            else
+            {
+                Flag(writer, image.Tint.HasValue);
+                if (image.Tint is UiTone tint) writer.WriteByte((byte)tint);
+            }
             Flag(writer, image.Decorative);
         }
 

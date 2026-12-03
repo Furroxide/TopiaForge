@@ -27,34 +27,38 @@ namespace TopiaForge.Mods
     internal sealed class UiThemeImage : UiThemeAsset
     {
         internal UiThemeImage(string id, string bundlePath, string assetName, string licensePath, string? bundleSha256,
-            int? pixelWidth, int? pixelHeight, bool? isMask)
+            int? pixelWidth, int? pixelHeight, bool? isMask, UiThemeSlice? slice = null)
             : base(id, bundlePath, assetName, licensePath, bundleSha256)
         {
             PixelWidth = pixelWidth;
             PixelHeight = pixelHeight;
             IsMask = isMask;
+            Slice = slice;
         }
 
         internal int? PixelWidth { get; }
         internal int? PixelHeight { get; }
         internal bool? IsMask { get; }
+        internal UiThemeSlice? Slice { get; }
 
         internal UiThemeImage WithMetadata(UiThemeImageMetadata metadata) =>
             new UiThemeImage(Id, BundlePath, AssetName, LicensePath, BundleSha256,
-                metadata.PixelWidth, metadata.PixelHeight, metadata.IsMask);
+                metadata.PixelWidth, metadata.PixelHeight, metadata.IsMask, Slice);
     }
 
     internal readonly struct UiThemeImageMetadata
     {
-        internal UiThemeImageMetadata(int pixelWidth, int pixelHeight, bool isMask)
+        internal UiThemeImageMetadata(int pixelWidth, int pixelHeight, bool isMask, UiThemeSlice? slice = null)
         {
             PixelWidth = pixelWidth;
             PixelHeight = pixelHeight;
             IsMask = isMask;
+            Slice = slice;
         }
 
         internal int PixelWidth { get; }
         internal int PixelHeight { get; }
         internal bool IsMask { get; }
+        internal UiThemeSlice? Slice { get; }
     }
 }

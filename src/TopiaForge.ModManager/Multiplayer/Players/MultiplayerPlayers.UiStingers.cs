@@ -22,6 +22,9 @@ namespace TopiaForge.ModManager
                 PresentationRoutingPolicy.Route(Realm, context.Profile, PresentationKind.Toast) != PresentationRoute.BroadcastToEveryone)
                 return local.ShowStinger(request);
 
+            var described = DescribeStinger(local, request, out var declared);
+            if (!described.Succeeded) return described;
+            var version = StingerVersion(declared);
             var snapshot = Snapshot;
             var compatible = 0;
             var skipped = 0;
@@ -29,16 +32,19 @@ namespace TopiaForge.ModManager
                 foreach (var peer in snapshot.Participants)
                 {
                     if (peer.IsLocal || !peer.IsConnected) continue;
-                    if (SupportsUiVersion(peer.Id, UiWireCodec.ControlsContractVersion)) compatible++;
+                    if (SupportsUiVersion(peer.Id, version)) compatible++;
                     else skipped++;
                 }
+
+            if (version >= UiWireCodec.PolishContractVersion && skipped != 0)
+                return UiPresentationTheme.UnsupportedVersion(version);
 
             PublishedStingerScope? scope = null;
             byte[]? payload = null;
             double exitSeconds = 0;
             if (compatible != 0)
             {
-                var stage = StageStinger(context.Lifetime, context.OwnerModId, local, request, out var envelope, out var declared, out scope);
+                var stage = StageStinger(context.Lifetime, context.OwnerModId, declared, out var envelope, out scope);
                 if (!stage.Succeeded) return stage;
                 var valid = origin.ValidateStingerForDelivery(request, declared, out var fontFit);
                 if (!valid.Succeeded) return valid;
@@ -61,7 +67,7 @@ namespace TopiaForge.ModManager
             if (payload != null)
                 foreach (var peer in snapshot!.Participants)
                 {
-                    if (peer.IsLocal || !peer.IsConnected || !SupportsUiVersion(peer.Id, UiWireCodec.ControlsContractVersion)) continue;
+                    if (peer.IsLocal || !peer.IsConnected || !SupportsUiVersion(peer.Id, version)) continue;
                     _ = DeliverStinger(scope!, peer.Id, request, exitSeconds, new ArraySegment<byte>(payload));
                 }
             return shown;
@@ -78,10 +84,16 @@ namespace TopiaForge.ModManager
                 return UiPresentationTheme.UnsupportedVersion(UiWireCodec.ControlsContractVersion);
             if (context.UiService is not IUiStingerOrigin origin) return UnavailableUiStinger.Result;
 
-            var stage = StageStinger(context.Lifetime, context.Mod, context.UiService, request, out var envelope, out var declared, out var scope);
-            if (!stage.Succeeded) return stage;
+            var described = DescribeStinger(context.UiService, request, out var declared);
+            if (!described.Succeeded) return described;
+            var version = StingerVersion(declared);
+            if (!SupportsUiVersion(player, version))
+                return UiPresentationTheme.UnsupportedVersion(version);
+
             var valid = origin.ValidateStingerForDelivery(request, declared, out var fontFit);
             if (!valid.Succeeded) return valid;
+            var stage = StageStinger(context.Lifetime, context.Mod, declared, out var envelope, out var scope);
+            if (!stage.Succeeded) return stage;
             try
             {
                 var payload = WriteStingerFrame(player.Value, envelope!, scope!.Token, fontFit, request);
@@ -101,17 +113,25 @@ namespace TopiaForge.ModManager
                 ? "Multiplayer: a broadcast stinger was dropped because the guest queue was full."
                 : "Multiplayer: an addressed stinger was dropped because the guest queue was full.");
 
-        private OperationResult<bool> StageStinger(IModLifetime lifetime, string owner, IUiService local, UiStingerRequest request,
-            out UiWireEventEnvelope? envelope, out UiThemeDescriptor? declared, out PublishedStingerScope? scope)
+        private static OperationResult<bool> DescribeStinger(IUiService local, UiStingerRequest request, out UiThemeDescriptor? declared)
         {
-            envelope = null;
             declared = null;
-            scope = null;
             if (local is IUiPresentationThemeSource { PresentationThemeScope: { } themeScope } &&
                 !themeScope.TryDescribe((UiThemeRef?)null, out declared))
                 return UiPresentationTheme.UnknownTheme;
-            if (!UiLayoutDecoration.AdmitsStingerStyle(request, declared ?? UiThemePackParser.Default))
-                return InvalidStingerStyle;
+            return UiLayoutDecoration.AdmitsStingerStyle(request, declared ?? UiThemePackParser.Default)
+                ? UiPresentationTheme.Allowed : InvalidStingerStyle;
+        }
+
+        private static int StingerVersion(UiThemeDescriptor? declared) =>
+            declared is { MinimumWireVersion: >= UiWireCodec.PolishContractVersion }
+                ? declared.MinimumWireVersion : UiWireCodec.ControlsContractVersion;
+
+        private OperationResult<bool> StageStinger(IModLifetime lifetime, string owner, UiThemeDescriptor? declared,
+            out UiWireEventEnvelope? envelope, out PublishedStingerScope? scope)
+        {
+            envelope = null;
+            scope = null;
             if (!TryOutgoingUiDigest(owner, requireSignedRoster: true, out var digest))
                 return UiPresentationTheme.UnadmittedPackage;
 

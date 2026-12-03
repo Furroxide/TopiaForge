@@ -99,8 +99,20 @@ namespace TopiaForge.Mods
             return values;
         }
 
+        internal static double LinearChannel(byte channel) => ChannelLuminances[channel];
+
         internal static double Contrast(UiThemeColor left, UiThemeColor right) =>
             Ratio(Luminance(left), Luminance(right));
+
+        /// <summary>Checks the complete range of coverage in a linear-alpha mask over its opaque fill.</summary>
+        internal static double ContrastOnBlend(UiThemeColor ink, UiThemeColor fill, UiThemeColor tint, float opacity)
+        {
+            var front = Luminance(ink);
+            var plain = Luminance(fill);
+            var blended = plain + (Luminance(tint) - plain) * opacity;
+            if (front >= Math.Min(plain, blended) && front <= Math.Max(plain, blended)) return 1d;
+            return Math.Min(Ratio(front, plain), Ratio(front, blended));
+        }
 
         private static double Ratio(double left, double right) =>
             (Math.Max(left, right) + 0.05d) / (Math.Min(left, right) + 0.05d);
@@ -130,7 +142,7 @@ namespace TopiaForge.Mods
         internal static UiThemeColor RepairForeground(UiThemeColor candidate, UiThemeColor fill, double minimum) =>
             RepairToward(candidate, fill, MoreReadableExtreme(fill), minimum);
 
-        private static UiThemeColor MoreReadableExtreme(UiThemeColor background) =>
+        internal static UiThemeColor MoreReadableExtreme(UiThemeColor background) =>
             Contrast(background, Black) >= Contrast(background, White) ? Black : White;
 
         private static UiThemeColor RepairToward(UiThemeColor color, UiThemeColor background, UiThemeColor target, double minimum)

@@ -16,6 +16,7 @@ namespace TopiaForge.Mods.UnityUi
         private readonly TextMeshProUGUI label;
         private string lastText;
         private TopiaForgeTone tone;
+        private bool useLabelRole;
 
         internal TopiaForgeBadge(TopiaForgeContainer parent, string text, TopiaForgeTone initialTone)
             : base(parent.Host, parent.Scheme, parent.CreateChildGameObject("Badge"))
@@ -72,6 +73,12 @@ namespace TopiaForge.Mods.UnityUi
             return this;
         }
 
+        internal void UseLabelRole()
+        {
+            useLabelRole = true;
+            ApplyTheme(Theme);
+        }
+
         /// <summary>Dirty-checked text + tone update.</summary>
         public void Set(string text, TopiaForgeTone value)
         {
@@ -82,7 +89,7 @@ namespace TopiaForge.Mods.UnityUi
                 if (!declarativeRow)
                 {
                     label.text = text;
-                    FitWidth();
+                    if (!useLabelRole) FitWidth();
                 }
                 changed = true;
             }
@@ -108,6 +115,11 @@ namespace TopiaForge.Mods.UnityUi
                 return;
             }
 
+            if (useLabelRole)
+            {
+                TopiaForgeTypography.Apply(label, theme, TopiaForgeTextStyle.Label, Host.EffectiveUiScale);
+                FitWidth();
+            }
             theme.ChipColors(tone, overPicture: false, out var background, out var outline, out var text);
             fill.color = background;
             ring.color = outline;
@@ -116,7 +128,9 @@ namespace TopiaForge.Mods.UnityUi
 
         private void FitWidth()
         {
-            var width = label.GetPreferredValues(lastText).x + 18f;
+            var preferred = label.GetPreferredValues(lastText);
+            var width = preferred.x + 18f;
+            if (useLabelRole) this.FixedHeight(Mathf.Max(22f, preferred.y + 4f));
             var layout = EnsureLayoutElement();
             layout.minWidth = width;
             layout.preferredWidth = width;

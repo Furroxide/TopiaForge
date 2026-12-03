@@ -15,10 +15,61 @@ namespace TopiaForge.ModManager.Tests
             BodyOnlyHudRetainsItsBodyAndRecovers();
             BodyOnlyOverflowUsesTheSameEpisode();
             MeasuredNoticeUsesTheNarrowOpening();
+            RetainedNoticeClearsTheGameLabel();
             AnUnfitAuthoredSlotDoesNotBlockAPeerNotice();
             StackedNoticesReserveActualPaint();
             PeerLayoutChangesRefreshOverflowEpisodes();
+            RetainedNoticeKeepsItsExit();
             Console.WriteLine("Fake retained HUD checks passed for body-only admission, narrow and stacked notices, peer overflow and settled calls at 0 B.");
+        }
+
+        private static void RetainedNoticeKeepsItsExit()
+        {
+            UiCapturedNode? visible = null;
+            foreach (var inspected in new UiCaptureViewport?[] { Viewport, null, new UiCaptureViewport(2560, 1440) })
+            {
+                using var lifetime = new FakeModLifetime();
+                var ui = new FakeUiService(lifetime);
+                using var peer = Create(ui, "peer", "Ready", "", 160f, 100f, UiHudAnchor.TopLeft);
+                var request = new UiSurfaceRequest("moving-notice", "Readiness", "", UiSurfaceKind.Hud, 80f, 54f)
+                    .WithHudAnchor(UiHudAnchor.TopLeft).WithHudVisibility(UiHudVisibility.Always)
+                    .WithTransition(UiTransition.Fade, UiTransition.Fade);
+                using var surface = (FakeUiSurface)ui.CreateSurface(request).Value!;
+                surface.SetBody(new string('F', 200));
+                ui.AdvanceMotion(1_000);
+                if (inspected != null)
+                {
+                    var panel = NoticePanel(surface, inspected);
+                    visible ??= panel;
+                }
+                var peerBefore = peer.Capture(Viewport).Nodes[0];
+                surface.Hide();
+                ui.AdvanceMotion(40);
+                var exiting = NoticePanel(surface, Viewport);
+                Require(exiting is { Id: null, IsInert: true, TransitionPhase: "exiting", TransitionProgress: > 0f and < 1f } &&
+                    SameBounds(visible!, exiting) && SameBounds(peerBefore, peer.Capture(Viewport).Nodes[0]),
+                    "The exiting layout notice keeps its measured paint clear of the adjacent HUD.");
+                peer.Hide();
+                Require(SameBounds(visible!, NoticePanel(surface, Viewport)),
+                    "A neighbour hiding during the exit cannot move the notice even without a prior capture of this resolution.");
+                ui.AdvanceMotion(1_000);
+                Require(surface.Capture(Viewport).Nodes.All(node => !node.IsRendered),
+                    "The retained layout notice disappears when its exit completes.");
+            }
+        }
+
+        private static void RetainedNoticeClearsTheGameLabel()
+        {
+            using var lifetime = new FakeModLifetime();
+            var ui = new FakeUiService(lifetime);
+            using var surface = Create(ui, "top-label", "Readiness", "", 120, 60, UiHudAnchor.Top);
+            surface.SetBody(new string('W', 220));
+            var captured = surface.Capture(Viewport);
+            var shell = captured.Nodes.Single(node => node.Path == "/");
+            var bounds = new UiLayoutRect(shell.X, shell.Y, shell.Width, shell.Height);
+            Require(captured.Nodes.Any(node => node.Kind == "LayoutFallback" && node.IsRendered && !node.Clipped) &&
+                !bounds.Intersects(new UiLayoutRect(820, 16, 280, 36)),
+                "The fake retained notice clears the same build-version label as native placement.");
         }
 
         private static void BodyOnlyHudRetainsItsBodyAndRecovers()
@@ -130,12 +181,15 @@ namespace TopiaForge.ModManager.Tests
             var body = string.Join(" ", Enumerable.Repeat("Many words", 100));
             using var first = Create(ui, "first", "A", "", 80f, 54f, UiHudAnchor.TopLeft);
             using var second = Create(ui, "second", "B", "", 80f, 54f, UiHudAnchor.TopLeft);
-            second.SetBody(body);
+            second.Hide();
             first.SetBody(body);
+            var singleNotice = NoticePanel(first, Viewport);
+            second.Show();
+            second.SetBody(body);
 
             var secondAtNormalScale = NoticePanel(second, Viewport);
             var firstAtNormalScale = NoticePanel(first, Viewport);
-            Require(firstAtNormalScale is { X: 24f, Y: 24f, Width: 360f, Height: 76f } &&
+            Require(firstAtNormalScale is { Width: 360f, Height: 76f } && SameBounds(singleNotice, firstAtNormalScale) &&
                 secondAtNormalScale.Width == 360f && secondAtNormalScale.Height == 76f &&
                 !Overlaps(firstAtNormalScale, secondAtNormalScale),
                 "Two 80×54 HUDs reserve the painted 360×76 peer notice without overlapping.");
@@ -152,20 +206,20 @@ namespace TopiaForge.ModManager.Tests
             var largeViewport = new UiCaptureViewport(2560, 1440);
             var firstLarge = NoticePanel(first, largeViewport);
             var secondLarge = NoticePanel(second, largeViewport);
-            Require(firstLarge is { X: 64f, Width: 960f } && !Overlaps(firstLarge, secondLarge) &&
+            Require(firstLarge.Width == 960f && !Overlaps(firstLarge, secondLarge) &&
                 !Overlaps(NoticePanel(first, Viewport), NoticePanel(second, Viewport)) &&
                 SameBounds(firstLarge, NoticePanel(first, largeViewport)),
                 "Alternating resolutions produces independent non-overlapping paint at doubled scale.");
             Require(ui.ApplyAccessibility(UiAccessibilityPreferences.Default).Succeeded, "Restore normal UI scale.");
 
             first.Hide();
-            Require(NoticePanel(second, Viewport) is { X: 24f, Y: 24f },
+            Require(SameBounds(singleNotice, NoticePanel(second, Viewport)),
                 "Hiding the first HUD releases its paint and its dock reservation.");
             first.Show();
             Require(SameBounds(secondAtNormalScale, NoticePanel(second, Viewport)),
                 "Showing the first HUD restores the shared plan in original creation order.");
             first.Dispose();
-            Require(NoticePanel(second, Viewport) is { X: 24f, Y: 24f } && ui.Toasts.Count == 0,
+            Require(SameBounds(singleNotice, NoticePanel(second, Viewport)) && ui.Toasts.Count == 0,
                 "Retiring an earlier HUD releases both reservations and keeps the other notice visible.");
 
             for (var count = 0; count < 64; count++) second.SetBody(body);
@@ -182,7 +236,7 @@ namespace TopiaForge.ModManager.Tests
             var ui = context.Ui;
             Require(ui.ApplyAccessibility(Doubled).Succeeded, "Arrange one 360×76 notice opening at doubled scale.");
             using var right = Create(ui, "filled-right", "Reserved", "", 552f, 492f, UiHudAnchor.TopRight);
-            using var bottom = Create(ui, "filled-bottom", "Reserved", "", 360f, 350f, UiHudAnchor.BottomLeft);
+            using var bottom = Create(ui, "filled-bottom", "Reserved", "", 360f, 334f, UiHudAnchor.BottomLeft);
             using var first = Create(ui, "gameplay", "A", "", 80f, 80f, UiHudAnchor.Left, UiHudVisibility.Gameplay);
             using var second = Create(ui, "always", "B", "", 80f, 80f, UiHudAnchor.Right);
             var body = string.Join(" ", Enumerable.Repeat("Many words", 100));

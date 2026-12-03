@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>TopiaForge.ModManager.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/TopiaForge.Mods.Abstractions/TopiaForge.Mods.Abstractions.csproj" />
+    <ProjectReference Include="../../src/TopiaForge.ModManager.Core/TopiaForge.ModManager.Core.csproj" />
+    <Compile Include="../../src/TopiaForge.ModManager/ScreenEffects/UnityUiScreenEffectStage.cs" Link="Runtime/UnityUiScreenEffectStage.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/ScreenEffects/UiScreenEffectPlayerSettings.cs" Link="Runtime/UiScreenEffectPlayerSettings.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/ScreenEffects/UnityUiScreenEffectView.cs" Link="Runtime/UnityUiScreenEffectView.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/ScreenEffects/UnityUiHdrpDesaturation.cs" Link="Runtime/UnityUiHdrpDesaturation.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UnityMainThreadGuard.cs" Link="Runtime/UnityMainThreadGuard.cs" />
+    <Compile Include="../../src/TopiaForge.Mods.UnityUi/Core/TopiaForgeLayerBands.cs" Link="Runtime/TopiaForgeLayerBands.cs" />
+  </ItemGroup>
+</Project>

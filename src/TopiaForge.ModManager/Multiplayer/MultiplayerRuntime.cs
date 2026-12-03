@@ -31,6 +31,7 @@ namespace TopiaForge.ModManager
     {
         private readonly Func<IInternalMultiplayerControl?> findControl;
         private readonly IMultiplayerLog log;
+        private readonly UiParticipantReadoutSource participantReadouts;
         private readonly List<IMultiplayerRuntimeObserver> observers = new List<IMultiplayerRuntimeObserver>();
         private IInternalMultiplayerControl? control;
         private bool observerFailureLogged;
@@ -59,11 +60,14 @@ namespace TopiaForge.ModManager
         /// <param name="findControl">Reads the provider's control from the service registry; null when no provider published one.</param>
         /// <param name="host">The runtime's side of the SPI, handed to the control on attach.</param>
         /// <param name="log">Where a failing pump, flush or stage is reported, once until it recovers.</param>
-        internal MultiplayerRuntime(Func<IInternalMultiplayerControl?> findControl, MultiplayerRuntimeHost host, IMultiplayerLog log)
+        /// <param name="participantReadouts">The viewer-local source shared with this runtime's UI surfaces.</param>
+        internal MultiplayerRuntime(Func<IInternalMultiplayerControl?> findControl, MultiplayerRuntimeHost host, IMultiplayerLog log,
+            UiParticipantReadoutSource? participantReadouts = null)
         {
             this.findControl = findControl ?? throw new ArgumentNullException(nameof(findControl));
             Host = host ?? throw new ArgumentNullException(nameof(host));
             this.log = log ?? throw new ArgumentNullException(nameof(log));
+            this.participantReadouts = participantReadouts ?? new UiParticipantReadoutSource();
             SessionTime = new MultiplayerSessionClock(log);
             observers.Add(SessionTime);
         }
@@ -75,6 +79,9 @@ namespace TopiaForge.ModManager
 
         /// <summary>Gets the attached control, or null in a process without the multiplayer provider.</summary>
         internal IInternalMultiplayerControl? Control => control;
+
+        /// <summary>Resolves a participant row with this viewer's latest roster and voice state.</summary>
+        internal UiParticipantReadout Read(UiParticipant participant) => participantReadouts.Read(participant);
 
         /// <summary>Gets this process's role as of the last pump.</summary>
         internal InternalSessionRole Role => role;
@@ -182,6 +189,7 @@ namespace TopiaForge.ModManager
             if (current == null) return;
             ResetOfflineUiClock();
             control = null;
+            participantReadouts.Observe(null);
             role = InternalSessionRole.Solo;
             FollowRealm();
             for (var index = 0; index < observers.Count; index++) Tell(observers[index], ObserverEvent.Detaching, current, default, default);
@@ -207,11 +215,14 @@ namespace TopiaForge.ModManager
             try
             {
                 current.Pump();
+                if (!ReferenceEquals(current, control)) return;
                 role = current.Role;
+                participantReadouts.Observe(current);
                 pumpFailureLogged = false;
             }
             catch (Exception exception)
             {
+                participantReadouts.Observe(null);
                 if (!pumpFailureLogged) log.Error("Multiplayer: the provider's pump failed: " + Describe(exception));
                 pumpFailureLogged = true;
                 return;

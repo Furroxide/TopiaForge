@@ -124,7 +124,12 @@ namespace TopiaForge.ModManager.Tests
                 return 0;
             }
             if (args.Length == 1 && args[0] == "--world-widgets")
-            { TestingKitTests.RunWorldWidgets(); WorldWidgetAdapterTests.Run(); return 0; }
+            {
+                TestingKitTests.RunWorldWidgets();
+                UiStepsWireTests.Run();
+                WorldWidgetAdapterTests.Run();
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--world-widget-adapter")
             { WorldWidgetAdapterTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k1-outer-scroll")
@@ -140,6 +145,7 @@ namespace TopiaForge.ModManager.Tests
                 UiKitSourceConventionTests.Run(); UiKitMultiplayerConventionTests.Run();
                 UiKitLayerLedgerTests.Run(); UiKitHudLayoutTests.Run();
                 UiSurfaceLifetimeTests.Run(); UiSurfaceLifetimeConventionTests.Run(); UiKitEventSystemTests.Run();
+                UiStepsWireTests.Run();
                 WorldWidgetAdapterTests.Run();
                 TestingKitTests.Run(); return 0;
             }
@@ -181,8 +187,11 @@ namespace TopiaForge.ModManager.Tests
                 UiKitCaptureTests.VerifyControlGoldenManifest();
                 return 0;
             }
+            if (args.Length == 1 && args[0] == "--ui-k3-steps-wire") { UiStepsWireTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k2-status-wire") { UiKitStatusWireTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k2-action-wire") { UiKitActionWireTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-decoration-captures") { UiKitCaptureTests.RunDecorationCaptureTests(); return 0; }
+            if (args.Length == 2 && args[0] == "--write-ui-k4-decoration-goldens") { UiKitCaptureTests.WriteDecorationGalleryManifest(args[1]); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k2-action-captures") { UiKitCaptureTests.RunActionCaptureTests(); return 0; }
             if (args.Length == 2 && args[0] == "--write-ui-k2-action-goldens") { UiKitCaptureTests.WriteActionGoldenManifest(args[1]); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k2-native-keys")
@@ -216,6 +225,21 @@ namespace TopiaForge.ModManager.Tests
             }
             if (args.Length == 1 && args[0] == "--ui-k2-native-stinger") { UiStingerNativeTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k2-native-toast") { UiToastNativeTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-k4-sounds")
+            {
+                UiSoundContractTests.Run();
+                UiSoundPackageTests.Run();
+                UiSoundSchedulerTests.Run();
+                UiSoundGalleryTests.Run();
+                FakeUiPlayerSettingsTests.Run();
+                UiToastNativeTests.Run();
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-k4-sound-goldens")
+            {
+                UiSoundGalleryTests.WriteManifest(args[1]);
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--ui-kit-adopters") { UiKitThemeConsumerTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-theme-assets")
             {
@@ -231,6 +255,113 @@ namespace TopiaForge.ModManager.Tests
             {
                 UiKitPresentationGalleryTests.Run();
                 UiGalleryPresentationLifecycleTests.Run();
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--ui-k3-long-log")
+            {
+                UiParticipantNativeTests.RunLog();
+                UiLogFakeTests.Run();
+                UiGalleryNativeStatusTests.CaptureNativeStatusChildren(guides: true);
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--ui-k3-native-captions")
+            {
+                UiCaptionContractTests.Run();
+                UiCaptionNativeTests.Run();
+                UiCaptionFakeTests.Run();
+                UiThinkingCaptionFakeTests.Run();
+                RobotKitListeningCaptionTests.Run();
+                RobotSpeechTests.LocalSpeechCaptions();
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--ui-k3-native-guides")
+            {
+                UiGalleryStepsLogPolicyTests.Run();
+                UiGalleryNativeStatusTests.CaptureNativeStatusChildren(guides: true);
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--ui-k3-native-identity-capture")
+            {
+                UiGalleryNativeIdentityTests.Run();
+                return 0;
+            }
+
+            if (args.Length == 2 && args[0] == "--write-ui-k3-steps-log-goldens")
+            {
+                UiKitCaptureTests.WriteStepsLogGoldenManifest(args[1]);
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-k4-screen-effect-goldens")
+            {
+                UiScreenEffectGalleryTests.WriteManifest(args[1]);
+                return 0;
+            }
+
+            if (args.Length == 1 && args[0] == "--ui-k4-screen-effects")
+            {
+                UiScreenEffectsTests.Run();
+                UiScreenEffectGalleryTests.Run();
+                return 0;
+            }
+
+            if (args.Length == 1 && args[0] == "--ui-k4-identity-swatch")
+            {
+                UiKitCaptureTests.RunIdentitySwatch();
+                UiArtWireTests.Run();
+                UiParticipantNativeTests.Run();
+                UiGalleryNativeIdentityTests.Run();
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--ui-k4-motion")
+            {
+                UiMotionContractTests.Run();
+                UiMotionNativeTests.Run();
+                UiThemePackageVersionTests.Run();
+                UiArtWireTests.Run();
+                UiStingerNativeTests.Run();
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--ui-k4-motion-gallery")
+            {
+                UiMotionGalleryTests.Run();
+                UiGalleryPresentationLifecycleTests.Run();
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--ui-k4-nametag-gallery")
+            {
+                MultiplayerAcceptanceProbeTests.NameTagVisualFixtures();
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-k4-nametag-goldens")
+            {
+                MultiplayerAcceptanceProbeTests.NameTagVisualFixtures(args[1]);
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-k4-motion-goldens")
+            {
+                UiMotionGalleryTests.WriteManifest(args[1]);
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-kit-world-marker-goldens")
+            {
+                UiWorldMarkerGalleryTests.WriteGoldenManifest(args[1]);
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-k3-identity-goldens")
+            {
+                UiKitCaptureTests.WriteIdentityGoldenManifest(args[1]);
+                return 0;
+            }
+
+            if (args.Length == 1 && args[0] == "--ui-k3-caption-gallery")
+            {
+                UiKitCaptureTests.VerifyCaptionGoldenManifest();
+                UiGalleryPresentationLifecycleTests.Run();
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-k3-caption-goldens")
+            {
+                UiKitCaptureTests.WriteCaptionGoldenManifest(args[1]);
                 return 0;
             }
             if (args.Length == 2 && args[0] == "--write-ui-k2-presentation-goldens")
@@ -592,6 +723,12 @@ namespace TopiaForge.ModManager.Tests
                 return 0;
             }
 
+            if (args.Length == 1 && args[0] == "--ui-k4-nametag-fake")
+            {
+                UiNametagFakeTests.Run();
+                return 0;
+            }
+
             if (args.Length == 1 && string.Equals(args[0], "--presence", StringComparison.Ordinal))
             {
                 PresenceSuite.Run();
@@ -790,6 +927,7 @@ namespace TopiaForge.ModManager.Tests
                 ContextBoundExtensionTests.Run();
                 ScopedExtensionFacadeTests.Run();
                 TestingKitTests.Run();
+                UiStepsWireTests.Run();
                 SdkPublicApiBaselineTests.Run();
                 PromptRegistryTests.Run();
                 RobotDirectiveTests.Run();

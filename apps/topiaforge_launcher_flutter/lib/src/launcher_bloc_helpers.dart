@@ -109,9 +109,16 @@ extension LauncherBlocHelpers on LauncherBloc {
   Future<void> _guard(
     Emitter<LauncherState> emit,
     String successMessage,
-    Future<void> Function() run,
-  ) async {
-    emit(state.copyWith(isBusy: true, clearError: true));
+    Future<void> Function() run, {
+    String? pendingMessage,
+  }) async {
+    emit(
+      state.copyWith(
+        isBusy: true,
+        statusMessage: pendingMessage,
+        clearError: true,
+      ),
+    );
     try {
       await run();
       if (state.isBusy) {

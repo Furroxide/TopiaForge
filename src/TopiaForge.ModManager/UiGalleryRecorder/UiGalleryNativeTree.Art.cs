@@ -14,7 +14,7 @@ namespace TopiaForge.ModManager
         private static readonly UiCaptureNodeContent ArtMark = State(UiCaptureNodeFlags.Decorative | UiCaptureNodeFlags.SemanticMark);
         private static readonly UiCaptureNodeContent ArtDecoration = State(UiCaptureNodeFlags.Decorative);
 
-        private bool CaptureArt(UiNode fixture, RectTransform artwork, string path, UiThemeColor? backdrop)
+        private bool CaptureArt(UiNode fixture, RectTransform native, RectTransform artwork, string path, UiThemeColor? backdrop)
         {
             if (onlyUnavailableImages && fixture is not UiImage) return true;
             var start = observations.Count;
@@ -22,7 +22,7 @@ namespace TopiaForge.ModManager
             {
                 UiIcon icon => CaptureIcon(icon, artwork, path, backdrop),
                 UiImage image => CaptureImage(image, artwork, path, backdrop),
-                UiBadge badge => CaptureBadge(badge, artwork, path, backdrop),
+                UiBadge badge => CaptureBadge(badge, native, artwork, path, backdrop),
                 UiPips pips => CapturePips(pips, artwork, path, backdrop),
                 _ => false,
             };
@@ -30,7 +30,7 @@ namespace TopiaForge.ModManager
             {
                 var protectsContent = fixture switch
                 {
-                    UiImage image => !image.Decorative &&
+                    UiImage image => image.IdentityTint != null || !image.Decorative &&
                         (observations[start].Content.Flags & UiCaptureNodeFlags.MissingAsset) != 0,
                     UiIcon icon => !icon.Decorative,
                     _ => true,
@@ -81,13 +81,14 @@ namespace TopiaForge.ModManager
 
         private bool CaptureImage(UiImage image, RectTransform artwork, string path, UiThemeColor? backdrop)
         {
+            if (image.IdentityTint != null && !identityFixture) return false;
             var frame = artwork.Find("Image frame") as RectTransform;
             var sprite = frame?.Find("Sprite")?.GetComponent<Image>();
             if (frame == null || sprite == null) return false;
             var available = sprite.enabled && sprite.sprite != null;
             var flags = image.Decorative ? UiCaptureNodeFlags.Decorative : UiCaptureNodeFlags.RequiresLabel;
             if (!available) flags |= UiCaptureNodeFlags.MissingAsset;
-            var content = State(flags, image.SemanticLabel);
+            var content = new UiCaptureNodeContent(string.Empty, image.SemanticLabel, 0f, 0f, flags, identity: image.IdentityTint?.Id);
             if (onlyUnavailableImages)
             {
                 if (!available) Add(path, image.Id, nameof(UiImage), frame, content, default, visible: false, localFallback: true);
@@ -99,6 +100,8 @@ namespace TopiaForge.ModManager
                 var cover = image.Fit == UiImageFit.Cover;
                 if (cover && (!sprite.maskable || !frame.TryGetComponent<RectMask2D>(out var coverMask) ||
                     !coverMask.isActiveAndEnabled)) return false;
+                if (image.IdentityTint != null)
+                    return CaptureIdentityImage(image, frame, sprite, path, backdrop, cover);
                 Add(path, image.Id, nameof(UiImage), frame, content, default);
                 var tinted = image.Tint.HasValue && !image.Decorative;
                 Add(path + "/sprite", null, "ImageSprite", sprite.rectTransform, tinted ? ArtMark : ArtDecoration,
@@ -121,7 +124,7 @@ namespace TopiaForge.ModManager
                 image.SemanticLabel, UiTextStyle.Body, fill, localFallback: true);
         }
 
-        private bool CaptureBadge(UiBadge badge, RectTransform artwork, string path, UiThemeColor? backdrop)
+        private bool CaptureBadge(UiBadge badge, RectTransform native, RectTransform artwork, string path, UiThemeColor? backdrop)
         {
             var plate = artwork.Find("Badge fill")?.GetComponent<TopiaForgeRoundedImage>();
             var border = artwork.Find("Badge boundary")?.GetComponent<TopiaForgeRoundedImage>();
@@ -143,7 +146,8 @@ namespace TopiaForge.ModManager
             Add(path, badge.Id, nameof(UiBadge), artwork, State(flags, badge.Text), new UiCaptureNodePaint(null,
                 plate.isActiveAndEnabled ? fill : null, (plate.ResolvedCornerRadius ?? border.ResolvedCornerRadius) * scale,
                 edgeActive ? border.ResolvedBorderWidth * scale : 0f, shadowBounds.X - box.X, shadowBounds.Y - box.Y,
-                applied.StyleId, badge.Style?.Id, badge.Role, role));
+                applied.StyleId, VisibleDecoration(artwork, UiThemeDecorationMode.Frame), ObservedTilt(native, artwork, box),
+                requestedStyleId: badge.Style?.Id, requestedPaintRole: badge.Role, effectivePaintRole: role));
             if (edgeActive) Add(path + "/edge", null, "BadgeBoundary", border.rectTransform, ArtEdge, ArtPaint(border, backdrop));
             if (hasGlyph)
                 Add(path + "/glyph:" + expectedGlyph, null, "BadgeGlyph", glyph!.rectTransform, ArtMark, ArtPaint(glyph, fill));
@@ -204,7 +208,7 @@ namespace TopiaForge.ModManager
                 remainingSeconds: pips.Refill == null ? null : shown.RemainingSeconds, fraction: fraction),
                 new UiCaptureNodePaint(null, null, firstTrack.ResolvedCornerRadius * pixels,
                     firstBorder.ResolvedBorderWidth * pixels, shadowBox.X - trackBox.X, shadowBox.Y - trackBox.Y,
-                    applied.StyleId, pips.Style?.Id, pips.Role, role));
+                    applied.StyleId, requestedStyleId: pips.Style?.Id, requestedPaintRole: pips.Role, effectivePaintRole: role));
             return true;
         }
 

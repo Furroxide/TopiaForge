@@ -234,6 +234,7 @@ namespace TopiaForge.Zombies
             }
 
             enemy.MarkDefeated(RobotDamageType.Electricity, source);
+            if (ReferenceEquals(enemy, uplinkTarget)) ClearUplinkMarker();
             if (playerKill && !enemy.Scored)
             {
                 enemy.Scored = true;

@@ -202,6 +202,7 @@ type public readonly struct TopiaForge.Mods.RobotColor : System.ValueType, Syste
 
 type public sealed class TopiaForge.Mods.RobotConversationRequest : System.Object
   constructor .ctor(System.String systemFrame, System.Collections.Generic.IReadOnlyList<System.String> decisionOptions, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>? groundTruthFacts = null, System.Func<System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>?>? liveFacts = null, System.Int32 maxTurns = 3, System.Single temperature = 0.7, System.String usage = "robot-conversation", System.String? replyGuidance = null, System.String? decisionGuidance = null, System.Int32 maxReplyChars = 200, System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.BrainOutputField>? extraOutputs = null)
+  method TopiaForge.Mods.RobotConversationRequest WithSpeaker(TopiaForge.Mods.IRobotAgent? speaker) [requires-topiaforge="0.2.0"]
   property System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>? GroundTruthFacts { get; }
   property System.Collections.Generic.IReadOnlyList<System.String> DecisionOptions { get; }
   property System.Collections.Generic.IReadOnlyList<TopiaForge.Mods.BrainOutputField>? ExtraOutputs { get; }
@@ -213,6 +214,7 @@ type public sealed class TopiaForge.Mods.RobotConversationRequest : System.Objec
   property System.String Usage { get; }
   property System.String? DecisionGuidance { get; }
   property System.String? ReplyGuidance { get; }
+  property TopiaForge.Mods.IRobotAgent? Speaker { get; } [requires-topiaforge="0.2.0"]
 
 type public sealed class TopiaForge.Mods.RobotConversationTurnResult : System.Object
   constructor .ctor(System.String reply, System.String decision, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> values)
@@ -345,7 +347,9 @@ type public sealed class TopiaForge.Mods.RobotProgramDelivery : System.Object
   property TopiaForge.Mods.RobotObjective Payload { get; }
 
 type public static class TopiaForge.Mods.RobotSpeechExtensions : System.Object [requires-topiaforge="0.2.0"]
+  method extension [static] System.Threading.Tasks.Task<TopiaForge.Mods.OperationResult<System.Boolean>> SayAsync(TopiaForge.Mods.IRobotAgent agent, System.String text, System.Collections.Generic.IEnumerable<System.String> captionTags, System.Threading.CancellationToken cancellationToken = null) [requires-topiaforge="0.2.0"]
   method extension [static] System.Threading.Tasks.Task<TopiaForge.Mods.OperationResult<System.Boolean>> SayAsync(TopiaForge.Mods.IRobotAgent agent, System.String text, System.Threading.CancellationToken cancellationToken = null) [requires-topiaforge="0.2.0"]
+  method extension [static] TopiaForge.Mods.OperationResult<System.Boolean> SetCaptionSpeaker(TopiaForge.Mods.IRobotAgent agent, TopiaForge.Mods.UiSpeaker? speaker) [requires-topiaforge="0.2.0"]
 
 type public static class TopiaForge.Mods.RobotTargetFacts : System.Object
   method [static] System.String Describe(TopiaForge.Mods.RobotTargetInfo info, System.Nullable<TopiaForge.Mods.RobotTargetSnapshot> snapshot, TopiaForge.Mods.Vec3 observerPosition)

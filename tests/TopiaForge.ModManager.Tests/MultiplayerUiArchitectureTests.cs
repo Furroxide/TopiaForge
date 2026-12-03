@@ -38,6 +38,7 @@ namespace TopiaForge.ModManager.Tests
             PresentersCarryNoAddress();
             ViewsUseTheKitOnly(root);
             OtherPlayersTextRendersPlain(root);
+            UiParticipantNativeTests.RunConsumers(root);
             ChatUsesPlainTextAndReleasesFocus(root);
             ModalsSurviveSceneLoadsAndRowsKeepTheirHeight(root);
             PresentersGoOnlineThroughTheRealm(root);

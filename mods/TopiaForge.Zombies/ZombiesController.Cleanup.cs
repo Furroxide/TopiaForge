@@ -31,6 +31,7 @@ namespace TopiaForge.Zombies
             TryCleanup(failures, () => playerExemption?.Dispose());
             playerExemption = null;
             TryCleanup(failures, RestoreNativeHealth);
+            TryCleanup(failures, ClearIntegrityEffect);
             TryCleanup(failures, ClearEnemies);
             TryCleanup(failures, hud.Dispose);
             if (failures.Count != 0) throw new AggregateException("Zombies cleanup failed.", failures);

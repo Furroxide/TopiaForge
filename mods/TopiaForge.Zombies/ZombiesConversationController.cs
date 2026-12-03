@@ -99,7 +99,7 @@ namespace TopiaForge.Zombies
                 enemy.IsAlly,
                 enemy.Loyalty,
                 config.BrainTemperature,
-                config.ConversationMaxTurns);
+                config.ConversationMaxTurns).WithSpeaker(enemy.Agent);
             var begun = service.BeginConversation(request);
             if (!begun.TryGetValue(out var handle) || handle == null)
             {
@@ -137,6 +137,8 @@ namespace TopiaForge.Zombies
                 return OperationResult<bool>.Failure(built.ErrorCode, built.ErrorMessage);
             }
 
+            // Apply optional caption metadata once the window is ready.
+            enemy.Agent.SetCaptionSpeaker(new UiSpeaker(enemy.Archetype.DisplayName));
             pause.Request();
             window.Show();
             return OperationResult<bool>.Success(true);

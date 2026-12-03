@@ -17,7 +17,7 @@ namespace TopiaForge.UiGallery.Pages
         private static float orbitAngle;
         private static float orbitTalkTimer;
 
-        private static void BuildNametags(TopiaForgeContainer page, ILocalPlayerService player)
+        private static void BuildNametags(TopiaForgeContainer page, ILocalPlayerService player, Action openGuide)
         {
             page.SectionHeader("NAME TAGS");
             page.Label(
@@ -26,12 +26,39 @@ namespace TopiaForge.UiGallery.Pages
                 TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             var status = page.Label(tags == null ? "No tags spawned." : "Tags are spawned.", TopiaForgeTextStyle.Caption).Tone(TopiaForgeTone.Muted);
             var row = page.Row(TopiaForgeGap.Sm);
+            row.Button("COMPARE DISTANCES", () => status.SetText(SpawnDistanceTags(page.Host, player)), TopiaForgeButtonStyle.Outline);
+            row.Button("PAIRED CHECKS", openGuide, TopiaForgeButtonStyle.Ghost);
             row.Button("SPAWN AROUND CAMERA", () => status.SetText(SpawnNametags(page.Host, player)), TopiaForgeButtonStyle.Outline);
             row.Button("DESPAWN", () =>
             {
                 DestroyNametags();
                 status.SetText("No tags spawned.");
             }, TopiaForgeButtonStyle.Ghost);
+        }
+
+        private static string SpawnDistanceTags(UiHost host, ILocalPlayerService player)
+        {
+            if (!player.TryGetSnapshot(out var snapshot) || snapshot == null)
+                return "Load a world before spawning name tags.";
+
+            DestroyNametags();
+            var origin = snapshot.AimRay.Origin;
+            var forward = snapshot.AimRay.Direction.Normalized;
+            var sideways = Vec3.Cross(new Vec3(0, 1f, 0), forward);
+            var right = sideways.LengthSquared > 0.0001f ? sideways.Normalized : new Vec3(1, 0, 0);
+            tagHud = host.HudLayer("gallery-distance-tags");
+            tags = tagHud.Nametags(3);
+            for (var index = 0; index < NametagGalleryPages.SampleDistances.Length; index++)
+            {
+                var distance = NametagGalleryPages.SampleDistances[index];
+                var direction = (forward + right * ((index - 1) * .4f)).Normalized;
+                var position = origin + direction * distance;
+                var tag = tags.Track(new TopiaForgeWorldPointAnchor(position), "Relay", verticalOffset: 0f);
+                tag?.SetBadge(NametagGalleryPages.Badge);
+                tag?.SetSecondary(distance.ToString(System.Globalization.CultureInfo.InvariantCulture) + " m");
+            }
+
+            return "Compare the name and badge size at 1 m, 12 m and 39 m.";
         }
 
         private static string SpawnNametags(UiHost host, ILocalPlayerService player)

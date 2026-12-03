@@ -29,6 +29,7 @@ class _FakeLauncherRepository extends _InstallFakeLauncherRepository {
   void Function(LauncherProfile)? onLaunch;
   Object? previewFailure;
   Object? saveFailure;
+  Completer<void>? repairGate;
   @override
   Stream<LaunchActivity> get launchActivities => activityController.stream;
   @override
@@ -95,6 +96,7 @@ class _FakeLauncherRepository extends _InstallFakeLauncherRepository {
   @override
   Future<RepairReport> installOrRepairRuntime(GameInstall install) async {
     installOrRepairRuntimeCount += 1;
+    if (repairGate case final gate?) await gate.future;
     final current = _snapshot.gameInstall;
     if (current != null) {
       _snapshot = _replaceGameInstall(

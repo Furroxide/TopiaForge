@@ -81,7 +81,7 @@ namespace TopiaForge.ModManager.Tests
             var pages = UiGraphConnectionLabelPages.Measure(labels, labels.Full, new UiLayoutRect(0, 0, 108, 40),
                 text => (text.Split('\n').Max(line => line.Length) * 6d, text.Split('\n').Length * 18d));
             Check(pages.Count > 1 && Enumerable.Range(0, pages.Count).All(page =>
-                pages.Display(page).Split('\n').All(UiPlainText.IsSingleLine)) &&
+                pages.Display(page).Split('\n').All(line => UiPlainText.IsSingleLine(line))) &&
                 Enumerable.Range(0, pages.Count).Count(page => pages.Display(page).Contains(scalar, StringComparison.Ordinal)) > 1,
                 "If the font cannot fit a joined glyph sequence, the pager reveals its scalars without splitting a surrogate pair.");
         }

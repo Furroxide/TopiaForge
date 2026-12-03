@@ -5,8 +5,8 @@ extension _LocalLauncherUpdateRepositoryHelpers
   Future<LauncherUpdateCandidate> _verifiedCandidate(
     _GitHubRelease release,
   ) async {
-    final payloadAsset = release.asset('topiaforge-update-v1.json');
-    final signatureAsset = release.asset('topiaforge-update-v1.json.sig');
+    final payloadAsset = release.asset(_updatePayloadName);
+    final signatureAsset = release.asset(_updateSignatureName);
     final payloadBytes = await _transport.fetch(
       payloadAsset.url,
       maxBytes: 1024 * 1024,
@@ -38,14 +38,21 @@ extension _LocalLauncherUpdateRepositoryHelpers
     if (candidate.version != release.version ||
         candidate.tag != release.tag ||
         candidate.channel != expectedChannel ||
-        candidate.releaseUrl != release.htmlUrl) {
+        !_matchesGitHubReleaseUrl(
+          Uri.tryParse(candidate.releaseUrl),
+          release.tag,
+        )) {
       throw const FormatException(
         'Signed metadata does not match its GitHub release.',
       );
     }
     for (final artifact in candidate.platforms.values) {
       final githubAsset = release.asset(artifact.assetName);
-      if (githubAsset.url.toString() != artifact.url ||
+      if (!_matchesGitHubReleaseUrl(
+            Uri.tryParse(artifact.url),
+            release.tag,
+            assetName: githubAsset.name,
+          ) ||
           githubAsset.size != artifact.size) {
         throw FormatException(
           'Signed metadata does not match ${artifact.assetName} on GitHub.',

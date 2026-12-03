@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TopiaForge.ModManager.Core.Multiplayer;
@@ -9,7 +10,11 @@ namespace TopiaForge.ModManager
 {
     internal sealed partial class RuntimeReplication : IInternalEntitySpeech
     {
-        public Task<OperationResult<bool>> SayAsync(IEntity entity, string kind, string text, CancellationToken cancellationToken)
+        public Task<OperationResult<bool>> SayAsync(IEntity entity, string kind, string text, CancellationToken cancellationToken) =>
+            SayCore(entity, kind, text, cancellationToken, tags: null);
+
+        private Task<OperationResult<bool>> SayCore(IEntity entity, string kind, string text, CancellationToken cancellationToken,
+            IReadOnlyList<string>? tags)
         {
             UnityMainThreadGuard.AssertCurrent();
             var refused = Admit<bool>() ?? CheckKind<bool>(kind, "speech");
@@ -20,7 +25,7 @@ namespace TopiaForge.ModManager
             if (!Owns()) return Task.FromResult(OperationResult<bool>.Failure(ModErrorCode.NotAuthoritative,
                 "This context does not own a current host robot."));
             return services.Authority is NetworkWorld world
-                ? world.Speech.SayAsync(this, entity, kind, text, Owns, cancellationToken)
+                ? world.Speech.SayAsync(this, entity, kind, text, Owns, cancellationToken, tags)
                 : Task.FromResult(OperationResult<bool>.Failure(ModErrorCode.Unavailable, "Robot speech delivery is unavailable; retry after the world is ready."));
         }
 

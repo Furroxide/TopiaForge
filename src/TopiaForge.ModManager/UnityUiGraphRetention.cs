@@ -60,7 +60,7 @@ namespace TopiaForge.ModManager
                 retention.SetClaimed(id, retained);
             }
 
-            public void Transfer(TopiaForgeContainer stage)
+            public void Transfer(TopiaForgeContainer stage, Func<string, TopiaForgeContainer?>? exitHost = null)
             {
                 if (moves.Count == 0) return;
                 foreach (var move in moves) move.Capture();
@@ -70,7 +70,7 @@ namespace TopiaForge.ModManager
                 foreach (var move in moves)
                 {
                     startedMoves++;
-                    move.Apply();
+                    move.Apply(exitHost?.Invoke(move.Id));
                 }
             }
 
@@ -170,6 +170,9 @@ namespace TopiaForge.ModManager
                 private Vector2 offsetMax;
                 private EventSystem? previousEventSystem;
                 private GameObject? previousFocus;
+                private TopiaForgeGraphCanvas? outgoing;
+
+                internal string Id => replacement.Id!;
 
                 public RetainedGraphMove(TopiaForgeGraphCanvas graph, TopiaForgeContainer destination, UiGraphCanvas replacement)
                 {
@@ -200,8 +203,14 @@ namespace TopiaForge.ModManager
                     }
                 }
 
-                public void Apply()
+                public void Apply(TopiaForgeContainer? outgoingHost)
                 {
+                    if (outgoingHost != null)
+                    {
+                        outgoing = outgoingHost.GraphCanvas(previousBinding.Graph);
+                        TopiaForgeAnchors.Stretch(outgoing.Rect);
+                        outgoing.RestoreBindingState(previousBinding);
+                    }
                     graph.Go.transform.SetParent(destination.Go.transform, false);
                     TopiaForgeAnchors.Stretch(graph.Rect);
                     graph.SetGraph(replacement);
@@ -209,6 +218,12 @@ namespace TopiaForge.ModManager
 
                 public void RestoreParent()
                 {
+                    if (outgoing != null)
+                    {
+                        outgoing.SetShown(false);
+                        outgoing.Destroy();
+                    }
+                    outgoing = null;
                     graph.Go.transform.SetParent(previousParent, false);
                     graph.Go.transform.SetSiblingIndex(previousSiblingIndex);
                     graph.Rect.anchorMin = anchorMin;

@@ -63,6 +63,10 @@ namespace TopiaForge.ModManager.Tests
                     private static readonly UiCaptureNodeContent EmptyContent = new("", "", 0f, 0f, 0);
                     private bool onlyUnavailableImages;
                     private bool countdownFixture;
+                    private bool identityFixture;
+                    private readonly object? participantReadout;
+                    private void SelectParticipantRows(string fixtureId) { }
+                    private static bool IsIdentityFixture(string id) => false;
                     internal float? SurfaceAlpha { get; private set; }
                     private int? PresentationOrder { get; set; }
                     private bool? PresentationTakesInput { get; set; }

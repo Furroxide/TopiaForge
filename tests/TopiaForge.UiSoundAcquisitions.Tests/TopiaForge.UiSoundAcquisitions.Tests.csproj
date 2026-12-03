@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>TopiaForge.ModManager.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/TopiaForge.ModManager.Core/TopiaForge.ModManager.Core.csproj" />
+    <Compile Include="../../src/TopiaForge.ModManager/AssetNativeWorkTracker.cs" Link="Runtime/AssetNativeWorkTracker.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/IHostDispatcher.cs" Link="Runtime/IHostDispatcher.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/OwnerModLifetime.cs" Link="Runtime/OwnerModLifetime.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UnityMainThreadGuard.cs" Link="Runtime/UnityMainThreadGuard.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiThemeAcquisitions.cs" Link="Runtime/UiThemeAcquisitions.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiThemeRegistration.cs" Link="Runtime/UiThemeRegistration.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiThemeScope*.cs" Link="Runtime/%(Filename)%(Extension)" />
+    <Compile Include="../../src/TopiaForge.ModManager/UnityUiThemeBundle.cs" Link="Runtime/UnityUiThemeBundle.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UnityUiThemePackages.cs" Link="Runtime/UnityUiThemePackages.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiSounds/UiSoundPlayback.cs" Link="Runtime/UiSoundPlayback.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiSounds/UiSoundScheduler*.cs" Link="Runtime/%(Filename)%(Extension)" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiSounds/UiSoundPlayerSettings.cs" Link="Runtime/UiSoundPlayerSettings.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiSounds/UnityUiSoundHub.cs" Link="Runtime/UnityUiSoundHub.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiSounds/UnityUiSoundAcquisitions*.cs" Link="Runtime/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

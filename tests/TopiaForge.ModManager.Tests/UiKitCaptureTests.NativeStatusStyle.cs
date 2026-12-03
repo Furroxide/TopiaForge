@@ -115,11 +115,12 @@ namespace TopiaForge.ModManager.Tests
 
                             var badgePaint = badgeArt.Attach(new UiNativeStatusPaint());
                             var pipPaint = pipsArt.Attach(new UiNativeStatusPaint());
-                            Require(!recorder.CaptureBadge(badge, badgeArt, "/0", null) &&
+                            Require(!recorder.CaptureBadge(badge, badgeArt, badgeArt, "/0", null) &&
                                 !recorder.CapturePips(pips, pipsArt, "/1", null), "Native recorders require an applied status paint observation.");
                             new PaintProbe(badge, badgePaint).Apply(bounds, UiPaintRole.Surface, scheme, recorder.theme, effective, declared);
                             new PaintProbe(pips, pipPaint).Apply(bounds, UiPaintRole.Surface, scheme, recorder.theme, effective, declared);
-                            Require(recorder.CaptureBadge(badge, badgeArt, "/0", null) && recorder.CapturePips(pips, pipsArt, "/1", null),
+                            Require(recorder.CaptureBadge(badge, badgeArt, badgeArt, "/0", null) &&
+                                recorder.CapturePips(pips, pipsArt, "/1", null),
                                 "The native recorder accepts the actual badge and pip paint.");
                             var badgeRow = recorder.rows.Single(row => row.Kind == nameof(UiBadge));
                             var pipsRow = recorder.rows.Single(row => row.Kind == nameof(UiPips));
@@ -158,6 +159,8 @@ namespace TopiaForge.ModManager.Tests
                     private static float VerticalScale(RectTransform artwork) => 1f;
                     private static string ChildPath(string parent, int index) => parent + "/" + index;
                     private static UiCaptureNodePaint ArtPaint(Graphic graphic, UiThemeColor? backdrop) => default;
+                    private static UiThemeDecoration? VisibleDecoration(RectTransform art, UiThemeDecorationMode mode) => null;
+                    private static float ObservedTilt(RectTransform native, RectTransform art, UiCaptureRect box) => 0f;
                     private static T? Named<T>(RectTransform parent, string name) where T : MonoBehaviour => parent.Find(name)?.GetComponent<T>();
                     private static bool Text(string path, string? id, string kind, TMP_Text? text, string label,
                         UiTextStyle style, UiThemeColor? backdrop) => text != null;
@@ -172,9 +175,10 @@ namespace TopiaForge.ModManager.Tests
                         /* apply */
                         private static double IconExtent(UiIcon icon) => icon.Size;
                         private static void PaintGlyph(Image glyph, UiGlyph symbol, UiThemeColor ink, double x, double y, double size) { }
-                        private static void PaintImage(UiImage image, UiLayoutRect bounds, UiPaintRole behind, UiThemeScheme scheme, bool hc) { }
+                        private static void PaintImage(UiImage image, UiLayoutRect bounds, UiPaintRole behind, UiThemeScheme scheme,
+                            UiThemeDescriptor effective, bool hc) { }
                         private static void PaintBadge(UiBadge badge, UiLayoutRect bounds, UiPaintRole behind, UiThemeScheme scheme,
-                            TopiaForgeResolvedTheme theme, UiLayoutDecoration style) { }
+                            TopiaForgeResolvedTheme theme, UiLayoutDecoration style, UiThemeDescriptor? declared, UiThemeDecoration? artwork) { }
                         private static void PaintPips(UiPips pips, UiLayoutRect bounds, UiPaintRole behind, UiThemeScheme scheme,
                             TopiaForgeResolvedTheme theme, UiLayoutDecoration style) { }
                     }

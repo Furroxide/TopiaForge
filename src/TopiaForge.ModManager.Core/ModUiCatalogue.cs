@@ -51,6 +51,16 @@ namespace TopiaForge.ModManager.Core
 
         internal bool TryGet(string id, out UiThemeDescriptor descriptor) => themes.TryGetValue(id, out descriptor!);
 
+        internal void ReportWeakIdentityPairs(Action<string> report)
+        {
+            foreach (var theme in themes.Values)
+                foreach (var pair in theme.Identities.WeakPairs)
+                {
+                    report(FormattableString.Invariant(
+                        $"Theme '{theme.Id}' has a weak identity pair '{pair.FirstId}' and '{pair.SecondId}'. ΔE00 is {pair.Normal:F4} in normal vision, {pair.Protanopia:F4} in protanopia, {pair.Deuteranopia:F4} in deuteranopia and {pair.Tritanopia:F4} in tritanopia."));
+                }
+        }
+
         internal bool TryGetBundle(UiThemeAsset asset, out UiAdmittedBundle bundle)
         {
             bundle = null!;

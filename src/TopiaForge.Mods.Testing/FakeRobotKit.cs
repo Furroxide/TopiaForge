@@ -136,6 +136,8 @@ namespace TopiaForge.Mods.Testing
             var agent = new FakeRobotAgent(
                 "fake-robot-" + (++serial).ToString(System.Globalization.CultureInfo.InvariantCulture),
                 request,
+                lifetime,
+                CaptionListenerPosition,
                 value => agents.Remove(value),
                 () => IsClient || IsGuestOrigin,
                 () => IsClient)
@@ -169,6 +171,9 @@ namespace TopiaForge.Mods.Testing
             agent = null;
             return false;
         }
+
+        private Vec3? CaptionListenerPosition() =>
+            TryGetPlayerEntity(out var player) ? lifetime.CaptionViewer?.CaptionListenerPosition ?? player!.Position : (Vec3?)null;
 
         /// <inheritdoc />
         public bool TryGetPlayerEntity(out IEntity? entity)

@@ -33,7 +33,16 @@ namespace TopiaForge.ModManager.Tests
                             internal TopiaForgeContainer Container { get; }
                             internal NativeKeyGlyph? KeyGlyph { get; set; }
                             internal NativeActionSlot? ActionSlot { get; set; }
+                            internal TopiaForgeRoundedImage? Shadow { get; set; }
+                            internal TopiaForgeRoundedImage? Fill { get; set; }
+                            internal TopiaForgeRoundedImage? Border { get; set; }
+                            internal Image? Mark { get; set; }
+                            internal NativeDecorationPaint? DecorationPaint;
+                            internal float TiltDegrees { get; set; }
                         }
+
+                        private readonly record struct NativePlacement(NativeNode View, UiLayoutPlacement Placement,
+                            UiLayoutRect Bounds, UiPaintRole Backdrop, UiLayoutDecoration Decoration);
 
                         private sealed class NodeIdentity : IEqualityComparer<UiNode>
                         {
@@ -95,19 +104,79 @@ namespace TopiaForge.ModManager.Tests
 
             namespace UnityEngine
             {
-                internal readonly record struct Vector2(float x, float y);
+                internal readonly record struct Vector2(float x, float y)
+                {
+                    public static Vector2 operator +(Vector2 left, Vector2 right) => new(left.x + right.x, left.y + right.y);
+                }
+                internal readonly record struct Vector3(float x, float y, float z);
+                internal readonly record struct Vector4(float x, float y, float z, float w);
+                internal readonly record struct Rect(float xMin, float yMin, float width, float height)
+                {
+                    internal float yMax => yMin + height;
+                }
+                internal readonly record struct Quaternion(float Degrees)
+                {
+                    internal static Quaternion identity => default;
+                    internal static Quaternion Euler(float x, float y, float z) => new(z);
+                }
+                internal static class Mathf
+                {
+                    internal static float Clamp(float value, float min, float max) => Math.Clamp(value, min, max);
+                }
+                internal sealed record Texture(int width, int height);
                 internal record struct Color(float r, float g, float b, float a)
                 {
                     internal static Color white => new(1f, 1f, 1f, 1f);
                 }
-                internal readonly record struct Color32(byte R, byte G, byte B, byte A)
+                internal record struct Color32(byte R, byte G, byte B, byte A)
                 {
+                    internal byte a { get => A; set => A = value; }
                     public static implicit operator Color(Color32 value) =>
                         new Color(value.R / 255f, value.G / 255f, value.B / 255f, value.A / 255f);
+                    public static implicit operator Color32(Color value) => new(
+                        (byte)MathF.Round(value.r * 255f), (byte)MathF.Round(value.g * 255f),
+                        (byte)MathF.Round(value.b * 255f), (byte)MathF.Round(value.a * 255f));
                 }
-                internal sealed record Sprite(string Id);
-                internal sealed class RectTransform
+                internal sealed record Sprite(string Id)
                 {
+                    internal Texture texture { get; init; } = new Texture(64, 64);
+                    internal Rect rect => new Rect(0f, 0f, 24f, 24f);
+                    internal Vector4 border { get; init; }
+                    internal Vector4 Uv { get; init; } = new Vector4(2f / 64f, 18f / 64f, 26f / 64f, 42f / 64f);
+                }
+                internal sealed class RectTransform(GameObject owner)
+                {
+                    internal GameObject Owner { get; } = owner;
+                    internal RectTransform? parent { get; private set; }
+                    internal Vector2 pivot, anchoredPosition, sizeDelta;
+                    internal Quaternion localRotation;
+                    internal Vector3 localScale = new(1f, 1f, 1f);
+                    internal bool Stretched;
+                    internal Rect rect
+                    {
+                        get
+                        {
+                            var width = (float)(Stretched ? parent?.rect.width ?? Width : Width);
+                            var height = (float)(Stretched ? parent?.rect.height ?? Height : Height);
+                            return new Rect(-width * pivot.x, -height * pivot.y, width, height);
+                        }
+                    }
+                    internal int GetSiblingIndex() => parent?.Owner.Children.IndexOf(Owner) ?? 0;
+                    internal void SetSiblingIndex(int index)
+                    {
+                        if (parent == null) return;
+                        var siblings = parent.Owner.Children;
+                        siblings.Remove(Owner);
+                        siblings.Insert(Math.Min(index, siblings.Count), Owner);
+                    }
+                    internal void SetParent(RectTransform? value, bool worldPositionStays)
+                    {
+                        if (ReferenceEquals(value, parent)) return;
+                        parent?.Owner.Children.Remove(Owner);
+                        parent = value;
+                        parent?.Owner.Children.Add(Owner);
+                    }
+
                     internal UiLayoutRect Bounds;
                     internal int Writes;
                     internal double X => Bounds.X;
@@ -128,20 +197,21 @@ namespace TopiaForge.ModManager.Tests
                 internal sealed class GameObject
                 {
                     private readonly List<Component> components = new();
-                    private readonly List<GameObject> children = new();
+                    internal readonly List<GameObject> Children = new();
                     internal string name;
                     internal bool Active = true;
-                    internal RectTransform Rect { get; } = new();
-                    internal GameObject(string name) { this.name = name; }
+                    internal void SetActive(bool active) => Active = active;
+                    internal RectTransform Rect { get; }
+                    internal GameObject(string name) { this.name = name; Rect = new RectTransform(this); }
                     internal GameObject Child(string name)
                     {
                         var child = new GameObject(name);
-                        children.Add(child);
+                        child.Rect.SetParent(Rect, worldPositionStays: false);
                         return child;
                     }
-                    internal IEnumerable<GameObject> Parts(string name) => children.Where(child => child.name == name);
+                    internal IEnumerable<GameObject> Parts(string name) => Children.Where(child => child.name == name);
                     internal GameObject Part(string name, int index = 0) => Parts(name).ElementAt(index);
-                    internal IEnumerable<Graphic> AllGraphics() => components.OfType<Graphic>().Concat(children.SelectMany(child => child.AllGraphics()));
+                    internal IEnumerable<Graphic> AllGraphics() => components.OfType<Graphic>().Concat(Children.SelectMany(child => child.AllGraphics()));
                     internal T AddComponent<T>() where T : Component
                     {
                         var component = (T)Activator.CreateInstance(typeof(T), nonPublic: true)!;
@@ -159,6 +229,14 @@ namespace TopiaForge.ModManager.Tests
                 }
             }
 
+            namespace UnityEngine.Sprites
+            {
+                internal static class DataUtility
+                {
+                    internal static Vector4 GetOuterUV(Sprite sprite) => sprite.Uv;
+                }
+            }
+
             namespace UnityEngine.UI
             {
                 internal class Graphic : Component
@@ -168,14 +246,42 @@ namespace TopiaForge.ModManager.Tests
                     internal bool raycastTarget = true;
                     internal Color color;
                 }
+                internal class MaskableGraphic : Graphic
+                {
+                    private static readonly Texture White = new Texture(1, 1);
+                    public virtual Texture mainTexture => White;
+                    protected virtual void OnPopulateMesh(VertexHelper mesh) { }
+                    protected void SetMaterialDirty() { }
+                    protected void SetVerticesDirty() { }
+                    internal void Draw(VertexHelper mesh) => OnPopulateMesh(mesh);
+                }
+                internal sealed class VertexHelper
+                {
+                    internal readonly List<(Vector2 Position, Color32 Ink, Vector2 Uv)> Vertices = new();
+                    internal int currentVertCount => Vertices.Count;
+                    internal void Clear() => Vertices.Clear();
+                    internal void AddVert(Vector2 position, Color32 ink, Vector2 uv) => Vertices.Add((position, ink, uv));
+                    internal void AddTriangle(int first, int second, int third) { }
+                }
                 internal class Image : Graphic { internal Sprite? sprite; internal bool preserveAspect; }
                 internal sealed class RectMask2D : Component { }
+                internal sealed class Mask : Component { internal bool enabled, showMaskGraphic; }
             }
 
             namespace TMPro
             {
+                internal enum TextWrappingModes { NoWrap }
+                internal enum TextAlignmentOptions { Center }
+                internal enum FontStyles { Normal, Bold }
                 internal sealed class TMP_Text : Graphic
                 {
+                    internal bool richText;
+                    internal bool parseCtrlCharacters;
+                    internal TextWrappingModes textWrappingMode;
+                    internal TextAlignmentOptions alignment;
+                    internal object? font;
+                    internal FontStyles fontStyle;
+                    internal float fontSize;
                     private readonly char[] buffer = new char[256];
                     private int length;
                     private bool formatted;
@@ -289,8 +395,23 @@ namespace TopiaForge.ModManager.Tests
                     internal float Stroke { get; private set; }
                     internal void SetShape(float? radius, float stroke = 0f) { Radius = radius; Stroke = stroke; }
                 }
+                internal static class TopiaForgeTmp
+                {
+                    internal static TMP_Text Create(GameObject go) => go.AddComponent<TMP_Text>();
+                }
+                internal static class TopiaForgeFonts
+                {
+                    internal static bool UseFauxBold => false;
+                    internal static object For(TopiaForgeTextStyle style) => typeof(TopiaForgeFonts);
+                }
+                internal static class TopiaForgeTokens
+                {
+                    internal const int LabelSize = 18;
+                }
+                internal enum TopiaForgeIcon { Check }
                 internal static class TopiaForgeSprites
                 {
+                    internal static Sprite Icon(TopiaForgeIcon icon) => new Sprite("check");
                     private static readonly Dictionary<UiGlyph, Sprite> Glyphs = Enum.GetValues<UiGlyph>()
                         .ToDictionary(glyph => glyph, glyph => new Sprite(glyph.ToString()));
                     internal static Sprite Glyph(UiGlyph glyph) => Glyphs[glyph];
@@ -304,9 +425,13 @@ namespace TopiaForge.ModManager.Tests
                     internal static void Place(RectTransform rect, float x, float y, float width, float height)
                     {
                         rect.Bounds = new UiLayoutRect(x, y, width, height);
+                        rect.anchoredPosition = new Vector2(x, -y);
+                        rect.pivot = new Vector2(0f, 1f);
+                        rect.sizeDelta = new Vector2(width, height);
+                        rect.Stretched = false;
                         rect.Writes++;
                     }
-                    internal static void Stretch(RectTransform rect) { }
+                    internal static void Stretch(RectTransform rect) => rect.Stretched = true;
                 }
             }
             """;

@@ -17,6 +17,10 @@
     <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Status.cs" Link="UiGallery/UiGalleryCaptureFixture.Status.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Actions.cs" Link="UiGallery/UiGalleryCaptureFixture.Actions.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Presentation.cs" Link="UiGallery/UiGalleryCaptureFixture.Presentation.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Participants.cs" Link="UiGallery/UiGalleryCaptureFixture.Participants.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.StepsLog.cs" Link="UiGallery/UiGalleryCaptureFixture.StepsLog.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Motion.cs" Link="UiGallery/UiGalleryCaptureFixture.Motion.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.NameTags.cs" Link="UiGallery/UiGalleryCaptureFixture.NameTags.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryToastArm.cs" Link="UiGallery/UiGalleryToastArm.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryStatusEvidence.cs" Link="UiGallery/UiGalleryStatusEvidence.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationLayoutPages.cs" Link="UiGallery/FoundationLayoutPages.cs" />
@@ -24,17 +28,58 @@
     <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGallerySurvivalTheme.cs" Link="UiGallery/UiGallerySurvivalTheme.cs" />
     <EmbeddedResource Include="../../mods/TopiaForge.UiGallery/ui/themes/survival.json" LogicalName="TopiaForge.UiGallery.survival.json" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationArtPages.cs" Link="UiGallery/FoundationArtPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/IdentityGalleryPages.cs" Link="UiGallery/IdentityGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/IdentityGalleryPalette.cs" Link="UiGallery/IdentityGalleryPalette.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/WorldMarkerGalleryPages.cs" Link="UiGallery/WorldMarkerGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GalleryWorldMarkers.cs" Link="UiGallery/GalleryWorldMarkers.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/MotionGalleryPages.cs" Link="UiGallery/MotionGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GalleryMotionPreview.cs" Link="UiGallery/GalleryMotionPreview.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/SoundGalleryPages.cs" Link="UiGallery/SoundGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/DecorationGalleryPages.cs" Link="UiGallery/DecorationGalleryPages.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Decorations.cs" Link="UiGallery/UiGalleryCaptureFixture.Decorations.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Lobby.cs" Link="UiGallery/UiGalleryCaptureFixture.Lobby.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/UiGalleryRecorder/UiGalleryCaptureFixture.Ballot.cs" Link="UiGallery/UiGalleryCaptureFixture.Ballot.cs" />
+    <Compile Include="../../src/TopiaForge.Ui.Ballot/BallotViewLayout.cs" Link="UiGallery/BallotViewLayout.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GallerySoundPreview.cs" Link="UiGallery/GallerySoundPreview.cs" />
+    <Compile Include="../../src/TopiaForge.Mods.UnityUi/Runtime/IUiGallerySoundSettings.cs" Link="UnityUi/IUiGallerySoundSettings.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GalleryScreenEffectPreview.cs" Link="UiGallery/GalleryScreenEffectPreview.cs" />
+    <Compile Include="../../src/TopiaForge.Mods.UnityUi/Runtime/IUiGalleryScreenEffectSettings.cs" Link="UnityUi/IUiGalleryScreenEffectSettings.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GalleryIdentityFallback.cs" Link="UiGallery/GalleryIdentityFallback.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/StepsLogGalleryPages.cs" Link="UiGallery/StepsLogGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GalleryLogPreview.cs" Link="UiGallery/GalleryLogPreview.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationIntegrationPages.cs" Link="UiGallery/FoundationIntegrationPages.cs" />
     <EmbeddedResource Include="../TopiaForge.MultiplayerAcceptanceMod/ui/themes/transport-preview.json" LogicalName="TopiaForge.UiGallery.TransportPreview.json" />
+    <EmbeddedResource Include="../TopiaForge.MultiplayerAcceptanceMod/ui/themes/f7-sound-preview.json" LogicalName="TopiaForge.UiGallery.LobbySound.json" />
+    <EmbeddedResource Include="../../mods/TopiaForge.UiGallery/ui/themes/decoration-preview.json" LogicalName="TopiaForge.UiGallery.Decorations.decoration-preview.json" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/ControlGalleryPages.cs" Link="UiGallery/ControlGalleryPages.cs" />
     <Compile Include="../../src/TopiaForge.Mods.UnityUi/Widgets/TopiaForgeInputBindingState.cs" Link="UnityUi/TopiaForgeInputBindingState.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/StatusGalleryPages.cs" Link="UiGallery/StatusGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/ActionGalleryPages.cs" Link="UiGallery/ActionGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/PresentationPages.cs" Link="UiGallery/PresentationPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FrontDoorPage.Facts.cs" Link="UiGallery/FrontDoorPage.Facts.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/NametagGalleryPages.cs" Link="UiGallery/NametagGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/CaptionGalleryPages.cs" Link="UiGallery/CaptionGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GalleryPresentation.cs" Link="UiGallery/GalleryPresentation.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/GalleryPresentation.Captions.cs" Link="UiGallery/GalleryPresentation.Captions.cs" />
+    <Compile Include="../../src/TopiaForge.Mods.UnityUi/Runtime/UiGalleryCaptionSamples.cs" Link="UnityUi/UiGalleryCaptionSamples.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/ParticipantPairGallery.cs" Link="UiGallery/ParticipantPairGallery.cs" />
     <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/AcceptanceConfig.cs" Link="MultiplayerAcceptance/AcceptanceConfig.cs" />
     <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemotePresentation.cs" Link="MultiplayerAcceptance/GalleryRemotePresentation.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteNametags.cs" Link="MultiplayerAcceptance/GalleryRemoteNametags.cs" />
     <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemotePreview.cs" Link="MultiplayerAcceptance/GalleryRemotePreview.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteSounds.cs" Link="MultiplayerAcceptance/GalleryRemoteSounds.cs" />
+    <ProjectReference Include="../../src/TopiaForge.Ui.Ballot/TopiaForge.Ui.Ballot.csproj" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryReadyPair.cs" Link="MultiplayerAcceptance/GalleryReadyPair.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteLobby.cs" Link="MultiplayerAcceptance/GalleryRemoteLobby.cs" />
+    <Compile Include="../../samples/ui/ExampleLobby/ExampleLobby.cs" Link="Examples/ExampleLobby/ExampleLobby.cs" />
+    <Compile Include="../../samples/ui/ExampleLobby/ExampleLobby.Board.cs" Link="Examples/ExampleLobby/ExampleLobby.Board.cs" />
+    <Compile Include="../../samples/ui/ExampleLobby/ExampleLobbyLayout.cs" Link="Examples/ExampleLobby/ExampleLobbyLayout.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/LobbyGalleryPages.cs" Link="Gallery/LobbyGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/LobbyGalleryFixture.cs" Link="Gallery/LobbyGalleryFixture.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteBallot.cs" Link="MultiplayerAcceptance/GalleryRemoteBallot.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/BallotGalleryPage.cs" Link="Gallery/BallotGalleryPage.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteMarkers.cs" Link="MultiplayerAcceptance/GalleryRemoteMarkers.cs" />
+    <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemoteScreenEffects.cs" Link="MultiplayerAcceptance/GalleryRemoteScreenEffects.cs" />
     <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/MultiplayerAcceptanceMod.cs" Link="MultiplayerAcceptance/MultiplayerAcceptanceMod.cs" />
     <Compile Remove="TestingKitFocusedProgram.cs" />
     <ProjectReference Include="..\..\src\TopiaForge.ModManager.Core\TopiaForge.ModManager.Core.csproj" />
@@ -136,6 +181,7 @@
     <Compile Include="..\..\mods\TopiaForge.Zombies\ZombiesConversationController.Ui.cs" />
     <Compile Include="..\..\mods\TopiaForge.Zombies\ZombiesGameOverPresenter.cs" />
     <Compile Include="..\..\mods\TopiaForge.Zombies\ZombiesHudPresenter.cs" />
+    <Compile Include="..\..\mods\TopiaForge.Zombies\ZombiesWaveSteps.cs" />
     <Compile Include="..\..\mods\TopiaForge.Zombies\ZombiesRunUpgrades.cs" />
     <Compile Include="..\..\mods\TopiaForge.Zombies\ZombiesRuntimeMath.cs" />
     <Compile Include="..\..\mods\TopiaForge.Zombies\ZombiesShopCatalog.cs" />
@@ -249,6 +295,7 @@
     <Compile Include="..\..\src\TopiaForge.ModManager\NativeTransitionReservation.cs" />
     <Compile Include="..\..\src\TopiaForge.ModManager\NativeSceneOperation.cs" />
     <Compile Include="..\..\src\TopiaForge.ModManager\IHostDispatcher.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/Captions/IUiCaptionSink.cs" />
     <Compile Include="..\..\src\TopiaForge.ModManager\HostDispatcher.cs" />
     <Compile Include="..\..\src\TopiaForge.ModManager\IRuntimeSessionShutdown.cs" />
     <Compile Include="..\..\src\TopiaForge.ModManager\ModContextScope.cs" />
@@ -330,6 +377,13 @@
     <EmbeddedResource Remove="@(EmbeddedResource)" />
     <Compile Include="TestingKitTests*.cs" />
     <Compile Include="UiStatusContractsTests.cs" />
+    <Compile Include="UiParticipantContractTests.cs" />
+    <Compile Include="UiStepsContractTests.cs" />
+    <Compile Include="UiStepsFakeTests.cs" />
+    <Compile Include="UiLogContractTests.cs" />
+    <Compile Include="UiLogFakeTests.cs" />
+    <Compile Include="UiWorldMarkerTests.cs" />
+    <Compile Include="UiWorldMarkerFakeTests.cs" />
     <Compile Include="TestingKitFocusedProgram.cs" />
     <Compile Include="../Shared/AllocationProbe.cs" Link="TestSupport/AllocationProbe.cs" />
   </ItemGroup>
@@ -412,6 +466,7 @@
     <Compile Include="../../src/TopiaForge.ModManager/Multiplayer/RuntimeReplication.cs" Link="Runtime/Multiplayer/RuntimeReplication.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/Multiplayer/RuntimeReplication.EntityCommands.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/Multiplayer/RuntimeReplication.Speech.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/Multiplayer/RuntimeReplication.Captions.cs" />
     <Compile Include="../../mods/TopiaForge.RobotKit/RobotReplication*.cs" />
     <Compile Include="../../mods/TopiaForge.RobotKit/RobotBodyService.cs" />
     <Compile Include="../../mods/TopiaForge.RobotKit/RobotBodyCompositionDiagnostics.cs" />

@@ -1,0 +1,2572 @@
+{
+  "schema": 1,
+  "source": "WorldMarkerGalleryPages and FakeUiService captured observations",
+  "viewer": "Gallery runs locally on each viewer with independent camera and occlusion inputs.",
+  "theme": "Markers always use the viewer\u0027s HUD scheme.",
+  "packageManifestSha256": "C2FA9C52231F69E1FB00E52979193C8FEA1772049895DA8986DE85D23A56C0BA",
+  "kitDescriptorSha256": "4602CE2902CF9C95898AEA57EDFD9E9293DD563941CBF191240C299393D89E3A",
+  "sampleDefinitionSha256": "1A1B2DCE00425049ECF3A8587CE01277BC83D38343D876BD23265CAAD883BF9F",
+  "sampleDescriptorSha256": "3242443CCF573E139F57D47B8A7BA2FD5EC8CACCF5E693152D4C56E427E46BCA",
+  "cases": {
+    "kit/hud/high/1920x1080/1/host-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/host-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/host-local/full/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/host-local/full/directions": {
+      "sha256": "345724D5F4518E2CC5EFC6FB9674973AF1CE76F14FA34CBCEE165AB5EB5EBCFF",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/1/host-local/full/palette": {
+      "sha256": "BB70A9C7113DF84B17E924E0620A2D0ACCA087CA09D8DDAB0A690A77489982BA",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/host-local/full/palette-fallback": {
+      "sha256": "4B6C890401E6363BF6E3D6014A7E4AC8B481C1E873BFCB02B1A870AE8A5735A0",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/host-local/full/survey": {
+      "sha256": "BBBBEFA301FD4763D8EB6C3ABE27E07AD5D089580F25E734BADCA8D78AA92CE1",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/1/host-local/full/walls": {
+      "sha256": "94227E35A3B3964FF4A6E61A0E2D24E7C59BD4FE10126B2464C408F2CE360FBE",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/directions": {
+      "sha256": "345724D5F4518E2CC5EFC6FB9674973AF1CE76F14FA34CBCEE165AB5EB5EBCFF",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/palette": {
+      "sha256": "BB70A9C7113DF84B17E924E0620A2D0ACCA087CA09D8DDAB0A690A77489982BA",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/palette-fallback": {
+      "sha256": "4B6C890401E6363BF6E3D6014A7E4AC8B481C1E873BFCB02B1A870AE8A5735A0",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/survey": {
+      "sha256": "BBBBEFA301FD4763D8EB6C3ABE27E07AD5D089580F25E734BADCA8D78AA92CE1",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/1/host-local/reduced/walls": {
+      "sha256": "94227E35A3B3964FF4A6E61A0E2D24E7C59BD4FE10126B2464C408F2CE360FBE",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/avatar-view": {
+      "sha256": "11836E5D18DABFAC9B5EBF8503FB10A4BD27B08D611413A4B9541A2B1B4C3C94",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/directions": {
+      "sha256": "F244851432C816E555C59959FBDBE970FDE90643847309FCA0F0A83ACD60AE70",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/palette": {
+      "sha256": "D16BB1DD652B172DA7FC9D8F47E21C55F2AFAC2DD48E411B1752A42C8FBE65ED",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "300129DA1575AF89A4DCA23CC1CE896EA1C016B7B85853FDC42CBAEA66CAA680",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/survey": {
+      "sha256": "4909CBE11404FE7FC377C9146622360ACBEAF5D83B47F99532CFEE66372FAF86",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/full/walls": {
+      "sha256": "645DE8804E02480F3557E97BDAD9AC4E16A4F5C4943022A8230291B6AEE49768",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "11836E5D18DABFAC9B5EBF8503FB10A4BD27B08D611413A4B9541A2B1B4C3C94",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/directions": {
+      "sha256": "F244851432C816E555C59959FBDBE970FDE90643847309FCA0F0A83ACD60AE70",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/palette": {
+      "sha256": "D16BB1DD652B172DA7FC9D8F47E21C55F2AFAC2DD48E411B1752A42C8FBE65ED",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "300129DA1575AF89A4DCA23CC1CE896EA1C016B7B85853FDC42CBAEA66CAA680",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/survey": {
+      "sha256": "4909CBE11404FE7FC377C9146622360ACBEAF5D83B47F99532CFEE66372FAF86",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/1/remote-guest-local/reduced/walls": {
+      "sha256": "645DE8804E02480F3557E97BDAD9AC4E16A4F5C4943022A8230291B6AEE49768",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/directions": {
+      "sha256": "489AE4C7D8E6AB695DD9B5541B33C62ED6B306300AD52E298D9CD831713F2EA4",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/palette": {
+      "sha256": "E3D8405DCF361DDC5D0614AD213AB1CE68EE41256EF7A1A2B323F37D378C74CF",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/palette-fallback": {
+      "sha256": "736DE15AA4EC909C11B78AA6A9E1DDBBDB98506A1EE4C3F59B6B3EEE190D8E5F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/survey": {
+      "sha256": "97CAE5A0458D82F6B4224584D1E4D08B64E7D4608A79CC916F9CC00A30C9081D",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/2/host-local/full/walls": {
+      "sha256": "1EAEAC49C447E534EA14F5F01D102BD7041CE873A9735E13DACD874082B5CA73",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/directions": {
+      "sha256": "489AE4C7D8E6AB695DD9B5541B33C62ED6B306300AD52E298D9CD831713F2EA4",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/palette": {
+      "sha256": "E3D8405DCF361DDC5D0614AD213AB1CE68EE41256EF7A1A2B323F37D378C74CF",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/palette-fallback": {
+      "sha256": "736DE15AA4EC909C11B78AA6A9E1DDBBDB98506A1EE4C3F59B6B3EEE190D8E5F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/survey": {
+      "sha256": "97CAE5A0458D82F6B4224584D1E4D08B64E7D4608A79CC916F9CC00A30C9081D",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/2/host-local/reduced/walls": {
+      "sha256": "1EAEAC49C447E534EA14F5F01D102BD7041CE873A9735E13DACD874082B5CA73",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/avatar-view": {
+      "sha256": "11836E5D18DABFAC9B5EBF8503FB10A4BD27B08D611413A4B9541A2B1B4C3C94",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/directions": {
+      "sha256": "E660514400D5EB01E76417D88CD5B8B52CD8FE261C16976B21147BE0032F596B",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/palette": {
+      "sha256": "8B087DB88DDD9C30F4369085AE38E9E39590FA36EE193E4BF272CC32072CCCAD",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "56614019359799370D905FCC0412B78D4E34499320223F0BD8EF6AFF88348F50",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/survey": {
+      "sha256": "0C2B8B3A6E27EE4F4C4C1477C7524A472DE539D5FAA660BE420648D32D06B42E",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/full/walls": {
+      "sha256": "218DC10D7744E3DF3A946E5ABCDBC17BA019FEBAEBFA9739FF5CFBBFB853B77E",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "11836E5D18DABFAC9B5EBF8503FB10A4BD27B08D611413A4B9541A2B1B4C3C94",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/directions": {
+      "sha256": "E660514400D5EB01E76417D88CD5B8B52CD8FE261C16976B21147BE0032F596B",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/palette": {
+      "sha256": "8B087DB88DDD9C30F4369085AE38E9E39590FA36EE193E4BF272CC32072CCCAD",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "56614019359799370D905FCC0412B78D4E34499320223F0BD8EF6AFF88348F50",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/survey": {
+      "sha256": "0C2B8B3A6E27EE4F4C4C1477C7524A472DE539D5FAA660BE420648D32D06B42E",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/1920x1080/2/remote-guest-local/reduced/walls": {
+      "sha256": "218DC10D7744E3DF3A946E5ABCDBC17BA019FEBAEBFA9739FF5CFBBFB853B77E",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/directions": {
+      "sha256": "6BF71B7D662689DB7C6DDD333EC6640590E276E395424B9EA0A11D21FF15561C",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/palette": {
+      "sha256": "061AFFC68BA6791432B7DB88360AE7CC4DA522F2B584674E59F56DBDC61BE16C",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/palette-fallback": {
+      "sha256": "309DB87F66ADC0E63DFFF926C49E2E018676AEC1D4AA98D4C5048ADE432EBCB3",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/survey": {
+      "sha256": "26121B699C035E48615AB8B6381D829AFE2B6C9956387B3132D35970A153C45C",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/1/host-local/full/walls": {
+      "sha256": "FC28EA5966AAAB6CDD06F5C106A42E213A1F227FA632467E98AE86BCF0F6C5AB",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/directions": {
+      "sha256": "6BF71B7D662689DB7C6DDD333EC6640590E276E395424B9EA0A11D21FF15561C",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/palette": {
+      "sha256": "061AFFC68BA6791432B7DB88360AE7CC4DA522F2B584674E59F56DBDC61BE16C",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/palette-fallback": {
+      "sha256": "309DB87F66ADC0E63DFFF926C49E2E018676AEC1D4AA98D4C5048ADE432EBCB3",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/survey": {
+      "sha256": "26121B699C035E48615AB8B6381D829AFE2B6C9956387B3132D35970A153C45C",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/1/host-local/reduced/walls": {
+      "sha256": "FC28EA5966AAAB6CDD06F5C106A42E213A1F227FA632467E98AE86BCF0F6C5AB",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/avatar-view": {
+      "sha256": "03CCF3D7A988FC87807DB898C3A543A355CE196D36D7F936C4E938417CA47814",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/directions": {
+      "sha256": "A63F42227207E064CAF464154D72F93439C906A92F9B6CB1F398198C2014E747",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/palette": {
+      "sha256": "08AF1B78132EEB12DC36F2DE7A9E40DF931595EB69A5D68C11A4CF51B0FCC910",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "B3F28E7F4DEB67D57CA19F5F096D452F2848C0382340B4C5B989E288010BEDC7",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/survey": {
+      "sha256": "BEA9C37403205F13B5781ABBD37EFC7478733B5EA42408CC43BFF42B24A1BD22",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/full/walls": {
+      "sha256": "B1F801D51FEC372480D9D607AAFFC5D11AEA9DB13E9FCF6B41B8C728240215E1",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "03CCF3D7A988FC87807DB898C3A543A355CE196D36D7F936C4E938417CA47814",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/directions": {
+      "sha256": "A63F42227207E064CAF464154D72F93439C906A92F9B6CB1F398198C2014E747",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/palette": {
+      "sha256": "08AF1B78132EEB12DC36F2DE7A9E40DF931595EB69A5D68C11A4CF51B0FCC910",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "B3F28E7F4DEB67D57CA19F5F096D452F2848C0382340B4C5B989E288010BEDC7",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/survey": {
+      "sha256": "BEA9C37403205F13B5781ABBD37EFC7478733B5EA42408CC43BFF42B24A1BD22",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/1/remote-guest-local/reduced/walls": {
+      "sha256": "B1F801D51FEC372480D9D607AAFFC5D11AEA9DB13E9FCF6B41B8C728240215E1",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/directions": {
+      "sha256": "C91CDE2CA7ACBE00211C941B0920A1B99536021116761C27EC5075241CF874B3",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/palette": {
+      "sha256": "79D0DDC0253AB326B599A4F2842018C396F475C08E935F96848AC90C455EE059",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/palette-fallback": {
+      "sha256": "3ABCA1E46C0CE33130C257985A50679D375511F7BB00D1E4019B52E6505B99D9",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/survey": {
+      "sha256": "E552F198DB66FD8BE9A77AD3903A922BC47B748EF5F0ACFBC1E102600ED02BA8",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/2/host-local/full/walls": {
+      "sha256": "56403940362555970568FEDE0A2A8DB5D5254A96D01C19CBBD7613719EFA99E6",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/avatar-view": {
+      "sha256": "3D2C656B89DCA3497FC8E904184110442AB9148FD6DF315B1F78F9030319F781",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/directions": {
+      "sha256": "C91CDE2CA7ACBE00211C941B0920A1B99536021116761C27EC5075241CF874B3",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/palette": {
+      "sha256": "79D0DDC0253AB326B599A4F2842018C396F475C08E935F96848AC90C455EE059",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/palette-fallback": {
+      "sha256": "3ABCA1E46C0CE33130C257985A50679D375511F7BB00D1E4019B52E6505B99D9",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/survey": {
+      "sha256": "E552F198DB66FD8BE9A77AD3903A922BC47B748EF5F0ACFBC1E102600ED02BA8",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/2/host-local/reduced/walls": {
+      "sha256": "56403940362555970568FEDE0A2A8DB5D5254A96D01C19CBBD7613719EFA99E6",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/avatar-view": {
+      "sha256": "03CCF3D7A988FC87807DB898C3A543A355CE196D36D7F936C4E938417CA47814",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/directions": {
+      "sha256": "B1E9B9CB9BCFF48D72584E624C9D107ABE8283009648F9E4601ABE6EE98BA26A",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/palette": {
+      "sha256": "3514CE2047FBC58113F385916B024FBF5DAE0563F702CA53BCC88E31503A42FF",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "C3182F30CCCC601FC55714E9A98A237B36C33708322D21CD8A17A7ECD8689E78",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/survey": {
+      "sha256": "F780290C239B12625AB919251DA192032DE4F785F4DF072DAE5E0E0493E8C175",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/full/walls": {
+      "sha256": "37B7B78CD4C86E7730FAEB5AD6E708FCAB61553AEED2FB84A5F6436324BD0F7E",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "A62927FC642203A1452E44306845FC69C6B8683EA395C8708A8B52FDAA438EAD",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "03CCF3D7A988FC87807DB898C3A543A355CE196D36D7F936C4E938417CA47814",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/directions": {
+      "sha256": "B1E9B9CB9BCFF48D72584E624C9D107ABE8283009648F9E4601ABE6EE98BA26A",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/palette": {
+      "sha256": "3514CE2047FBC58113F385916B024FBF5DAE0563F702CA53BCC88E31503A42FF",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "C3182F30CCCC601FC55714E9A98A237B36C33708322D21CD8A17A7ECD8689E78",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/survey": {
+      "sha256": "F780290C239B12625AB919251DA192032DE4F785F4DF072DAE5E0E0493E8C175",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/high/2560x1440/2/remote-guest-local/reduced/walls": {
+      "sha256": "37B7B78CD4C86E7730FAEB5AD6E708FCAB61553AEED2FB84A5F6436324BD0F7E",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/directions": {
+      "sha256": "6470C8A2E9B6FDBCDF74D2D100F1F99572DB0222528DE43B83F618D8F3175EAD",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/palette": {
+      "sha256": "C609ABDA359ADDAA937AB283D90C5FACBB75A0B9BD35F0FD48D5C81361956CD5",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/palette-fallback": {
+      "sha256": "7AB219FAEF6A189FF455C81CE021AE86DBB2034CDDC6023C01A0FA102A777FC9",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/survey": {
+      "sha256": "5B63B7B764427DBAC6CEACB59D66A9587DA000F0826E7063988AF4F8525B1419",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/1/host-local/full/walls": {
+      "sha256": "F6B0620F01BE7B570FF793F99196175416D16DED981046D622FAA263731DD1F6",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/directions": {
+      "sha256": "6470C8A2E9B6FDBCDF74D2D100F1F99572DB0222528DE43B83F618D8F3175EAD",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/palette": {
+      "sha256": "C609ABDA359ADDAA937AB283D90C5FACBB75A0B9BD35F0FD48D5C81361956CD5",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/palette-fallback": {
+      "sha256": "7AB219FAEF6A189FF455C81CE021AE86DBB2034CDDC6023C01A0FA102A777FC9",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/survey": {
+      "sha256": "5B63B7B764427DBAC6CEACB59D66A9587DA000F0826E7063988AF4F8525B1419",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/1/host-local/reduced/walls": {
+      "sha256": "F6B0620F01BE7B570FF793F99196175416D16DED981046D622FAA263731DD1F6",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/avatar-view": {
+      "sha256": "AC5902ABC1AA60850DCB9488A5EFB1AEE57E4A656C00958ADB66FDF0BBCE46A4",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/directions": {
+      "sha256": "FF802EEC4B35E781B26C0AECAD37F56E1AADBB8E8F660FBAC0C54617FAE5B17C",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/palette": {
+      "sha256": "D4DD7CEF86A0720818E78411AC6BBBDA27E4584AA1E0D1F01987153AF7CE8DB2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "978935241216233867556546E87C2D402A1226AB0C44AA298D841CFB5F27840F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/survey": {
+      "sha256": "EF11E2BD2EA03D4440373238B4A1D260F11B1DD64077A91D981D3D0424E99254",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/full/walls": {
+      "sha256": "14FF60D3F586A581383F1321E3FA6E6CD83C7B71F76DC19E56EECF787F09051E",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "AC5902ABC1AA60850DCB9488A5EFB1AEE57E4A656C00958ADB66FDF0BBCE46A4",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/directions": {
+      "sha256": "FF802EEC4B35E781B26C0AECAD37F56E1AADBB8E8F660FBAC0C54617FAE5B17C",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/palette": {
+      "sha256": "D4DD7CEF86A0720818E78411AC6BBBDA27E4584AA1E0D1F01987153AF7CE8DB2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "978935241216233867556546E87C2D402A1226AB0C44AA298D841CFB5F27840F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/survey": {
+      "sha256": "EF11E2BD2EA03D4440373238B4A1D260F11B1DD64077A91D981D3D0424E99254",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/1/remote-guest-local/reduced/walls": {
+      "sha256": "14FF60D3F586A581383F1321E3FA6E6CD83C7B71F76DC19E56EECF787F09051E",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/directions": {
+      "sha256": "FB959891F2D1E58F8F889D4C2FDC981B844DE946C849EB8A912E4C262463A454",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/palette": {
+      "sha256": "0E8CC674A3F81A5C94F93C7B58D598D97A35FD24F94C345CD10E156ED203AC23",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/palette-fallback": {
+      "sha256": "3B44878C438B022C5A9F9A1713A4605770ACDA3086DF4C27C1917DD26FFE4DCD",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/survey": {
+      "sha256": "C1266E96997A81F55D812B7B631A4B2767D16E601C67DA505596A54E80005E99",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/2/host-local/full/walls": {
+      "sha256": "BE63F2DFC69F2A716C03B4228C0672858D26BA0ECC491442FD7847A34D6537D5",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/directions": {
+      "sha256": "FB959891F2D1E58F8F889D4C2FDC981B844DE946C849EB8A912E4C262463A454",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/palette": {
+      "sha256": "0E8CC674A3F81A5C94F93C7B58D598D97A35FD24F94C345CD10E156ED203AC23",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/palette-fallback": {
+      "sha256": "3B44878C438B022C5A9F9A1713A4605770ACDA3086DF4C27C1917DD26FFE4DCD",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/survey": {
+      "sha256": "C1266E96997A81F55D812B7B631A4B2767D16E601C67DA505596A54E80005E99",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/2/host-local/reduced/walls": {
+      "sha256": "BE63F2DFC69F2A716C03B4228C0672858D26BA0ECC491442FD7847A34D6537D5",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/avatar-view": {
+      "sha256": "AC5902ABC1AA60850DCB9488A5EFB1AEE57E4A656C00958ADB66FDF0BBCE46A4",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/directions": {
+      "sha256": "9CFF35356D2DF5FAB14AC0C3B06B86E570FB45B40447EE9444270FA3677D726F",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/palette": {
+      "sha256": "4E59AF1D914221A93B03E8FE7D2920CDFB568B543B9B01E8ADE798E67F00C192",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "03500BEDD72C31B37FD785AFE8863CB993FBBB25534C2810BED21961479ED52C",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/survey": {
+      "sha256": "8045E94C062D9107E3152609AEA93C16E04E5C9B844F1D556F5B5E11698F1BBC",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/full/walls": {
+      "sha256": "65E5ACBBFB4636823295D4BB366DFC76FFBD9A69A606259320EEA75374121ACB",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "AC5902ABC1AA60850DCB9488A5EFB1AEE57E4A656C00958ADB66FDF0BBCE46A4",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/directions": {
+      "sha256": "9CFF35356D2DF5FAB14AC0C3B06B86E570FB45B40447EE9444270FA3677D726F",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/palette": {
+      "sha256": "4E59AF1D914221A93B03E8FE7D2920CDFB568B543B9B01E8ADE798E67F00C192",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "03500BEDD72C31B37FD785AFE8863CB993FBBB25534C2810BED21961479ED52C",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/survey": {
+      "sha256": "8045E94C062D9107E3152609AEA93C16E04E5C9B844F1D556F5B5E11698F1BBC",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/1920x1080/2/remote-guest-local/reduced/walls": {
+      "sha256": "65E5ACBBFB4636823295D4BB366DFC76FFBD9A69A606259320EEA75374121ACB",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/directions": {
+      "sha256": "FEBD7B72C5526AC96059C80BB6D785C24628A193599DD27E611654E4E2BAF230",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/palette": {
+      "sha256": "B899DF4ED3A9581A35EFDC589C77C89F174594AECEE98A88A8A5F6CEAC42255F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/palette-fallback": {
+      "sha256": "D0DFEF4BB1BBC55391FEFA8886CAC1CE08C45496BE5F4E0DF97CF6CF3B1106A9",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/survey": {
+      "sha256": "70C8800820F2EDD8387BB7DEA423A400FF71ED31775D5B27F954719BA6BC6D2B",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/1/host-local/full/walls": {
+      "sha256": "F1B8ABD1EDFE6F93B59489DE844676AF426C4A9DCAE74168325561CF7B1339B7",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/directions": {
+      "sha256": "FEBD7B72C5526AC96059C80BB6D785C24628A193599DD27E611654E4E2BAF230",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/palette": {
+      "sha256": "B899DF4ED3A9581A35EFDC589C77C89F174594AECEE98A88A8A5F6CEAC42255F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/palette-fallback": {
+      "sha256": "D0DFEF4BB1BBC55391FEFA8886CAC1CE08C45496BE5F4E0DF97CF6CF3B1106A9",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/survey": {
+      "sha256": "70C8800820F2EDD8387BB7DEA423A400FF71ED31775D5B27F954719BA6BC6D2B",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/1/host-local/reduced/walls": {
+      "sha256": "F1B8ABD1EDFE6F93B59489DE844676AF426C4A9DCAE74168325561CF7B1339B7",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/avatar-view": {
+      "sha256": "DDB3F43B21963274C23903F8F76ED50C500DF5851B944B0E2D96522D8EDC8939",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/directions": {
+      "sha256": "02AEC627E1CBEFA867206415ACCF249B11B9E1F4EF999DE257AD1B0C184A3427",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/palette": {
+      "sha256": "E6E2347BFDF67E4F04548D3C02EDE9D2868892A45FD77979E07D9E98A4C34064",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "66F4BD6BD665AA7616C433339004EE054308552EE92E0B254C7A327ABC2A6220",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/survey": {
+      "sha256": "3713EA06043562CB74D7B3D31B47C6B52D3E657AD0BD4E1E7A29404B4D962A19",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/full/walls": {
+      "sha256": "8B829CD867D24F240286770A6F74EF323E8591BC06487BD77C72EC21618CCD10",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "DDB3F43B21963274C23903F8F76ED50C500DF5851B944B0E2D96522D8EDC8939",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/directions": {
+      "sha256": "02AEC627E1CBEFA867206415ACCF249B11B9E1F4EF999DE257AD1B0C184A3427",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/palette": {
+      "sha256": "E6E2347BFDF67E4F04548D3C02EDE9D2868892A45FD77979E07D9E98A4C34064",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "66F4BD6BD665AA7616C433339004EE054308552EE92E0B254C7A327ABC2A6220",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/survey": {
+      "sha256": "3713EA06043562CB74D7B3D31B47C6B52D3E657AD0BD4E1E7A29404B4D962A19",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/1/remote-guest-local/reduced/walls": {
+      "sha256": "8B829CD867D24F240286770A6F74EF323E8591BC06487BD77C72EC21618CCD10",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/directions": {
+      "sha256": "D1651B65586B34EA538950077C7EA7D9DAB05131B70D57767880FAB1D147DCAB",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/palette": {
+      "sha256": "8A55471886BDB627A092FA3EB4045EB4D7CBC15A4B79555933928BC0716DFFED",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/palette-fallback": {
+      "sha256": "3B681C77CF9007E286DDB902D698E9508F4BDABE617AA485DC1907818C8539E2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/survey": {
+      "sha256": "846BEC5874A6685C54505749FDB677682DDFA6C7C0CF1E389115EFA37A05E580",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/2/host-local/full/walls": {
+      "sha256": "08639827A8B43D8474BD76DE87EC5BFA2FBEC614EC4DC76E8A81FBB5A250A837",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/avatar-view": {
+      "sha256": "87B0FF6FD4CDED5CF556D27DA2933E9672840BADB847F5C6C6BD49E663D6FF55",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/directions": {
+      "sha256": "D1651B65586B34EA538950077C7EA7D9DAB05131B70D57767880FAB1D147DCAB",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/palette": {
+      "sha256": "8A55471886BDB627A092FA3EB4045EB4D7CBC15A4B79555933928BC0716DFFED",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/palette-fallback": {
+      "sha256": "3B681C77CF9007E286DDB902D698E9508F4BDABE617AA485DC1907818C8539E2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/survey": {
+      "sha256": "846BEC5874A6685C54505749FDB677682DDFA6C7C0CF1E389115EFA37A05E580",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/2/host-local/reduced/walls": {
+      "sha256": "08639827A8B43D8474BD76DE87EC5BFA2FBEC614EC4DC76E8A81FBB5A250A837",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/avatar-view": {
+      "sha256": "DDB3F43B21963274C23903F8F76ED50C500DF5851B944B0E2D96522D8EDC8939",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/directions": {
+      "sha256": "C58A40A7B33062CA933A1833ED09B98BC767E9FE096073559B03EA3F7FF8DFE8",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/palette": {
+      "sha256": "2D873B4E340D50B1A5EB38C29958485B763B95F801BC5595B15A2D239393FED1",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "9F835C464323721A371FF73CFA1886F24BA41A29196E493D26DBC43CD151C3C8",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/survey": {
+      "sha256": "63CE912B6E6D0736F492E89D814FEDC9D05A234F9B165F542C3A84C16D2E928D",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/full/walls": {
+      "sha256": "A7F14DD95B17960790802BE0E9BBF661AF1E360711007C5CEDEE4CBCF46F1FFF",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "5315FC983F8CE3CFE9AFE54117E0B2276EECE150D8F0D908FAE63C368FFF6891",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "DDB3F43B21963274C23903F8F76ED50C500DF5851B944B0E2D96522D8EDC8939",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/directions": {
+      "sha256": "C58A40A7B33062CA933A1833ED09B98BC767E9FE096073559B03EA3F7FF8DFE8",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/palette": {
+      "sha256": "2D873B4E340D50B1A5EB38C29958485B763B95F801BC5595B15A2D239393FED1",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "9F835C464323721A371FF73CFA1886F24BA41A29196E493D26DBC43CD151C3C8",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/survey": {
+      "sha256": "63CE912B6E6D0736F492E89D814FEDC9D05A234F9B165F542C3A84C16D2E928D",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "kit/hud/standard/2560x1440/2/remote-guest-local/reduced/walls": {
+      "sha256": "A7F14DD95B17960790802BE0E9BBF661AF1E360711007C5CEDEE4CBCF46F1FFF",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/directions": {
+      "sha256": "7DB933636819936985FB4E83F23E378F854A38681F9BFF22EFE578925D539D66",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/palette": {
+      "sha256": "0367E1C1AE86123AE1C04E6AA4A1C308181A4F758F365DFA75AE07A49A6E5D1F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/palette-fallback": {
+      "sha256": "B19481D5FDF736675918A2D1D74E06189E23897AE887A5C4AB9BE9E8DAD20BC1",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/survey": {
+      "sha256": "E8327B732A73C47D3FEA3D4A675B04A444319A387B375D5C358D4E909DE0CC7E",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/1/host-local/full/walls": {
+      "sha256": "FA7282C2D9E6ACB1C4C9B23E594A6574DE11337D69D48A2FBD5438C70A4D6E70",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/directions": {
+      "sha256": "7DB933636819936985FB4E83F23E378F854A38681F9BFF22EFE578925D539D66",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/palette": {
+      "sha256": "0367E1C1AE86123AE1C04E6AA4A1C308181A4F758F365DFA75AE07A49A6E5D1F",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/palette-fallback": {
+      "sha256": "B19481D5FDF736675918A2D1D74E06189E23897AE887A5C4AB9BE9E8DAD20BC1",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/survey": {
+      "sha256": "E8327B732A73C47D3FEA3D4A675B04A444319A387B375D5C358D4E909DE0CC7E",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/1/host-local/reduced/walls": {
+      "sha256": "FA7282C2D9E6ACB1C4C9B23E594A6574DE11337D69D48A2FBD5438C70A4D6E70",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/avatar-view": {
+      "sha256": "3F50A4C1136EF1F507B35E25B011702A580DB7EE5109A00CF4569163046E6A50",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/directions": {
+      "sha256": "4382DB62917C407C9728A65EF1796373DDEA9DDEBBBBB7AB953EB30C1DBD7918",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/palette": {
+      "sha256": "6ECB67FF1345BD730BAC5649327053AD3EDDDCE2DE454C54F4E78AA06EA76E64",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "79A56260F12E9B3AA5616F2E6ED2D3CA69A51289904CD00E3EC7DDE4B4509727",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/survey": {
+      "sha256": "2CD53BE5B612CBCDC301824C6CE576A259D8FD9F074B5D76ACD68CC99420ED55",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/full/walls": {
+      "sha256": "1E6AAEF4ABF8382E8C4714B425A511564EEC053F82487A822AD87202C421B497",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "3F50A4C1136EF1F507B35E25B011702A580DB7EE5109A00CF4569163046E6A50",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/directions": {
+      "sha256": "4382DB62917C407C9728A65EF1796373DDEA9DDEBBBBB7AB953EB30C1DBD7918",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/palette": {
+      "sha256": "6ECB67FF1345BD730BAC5649327053AD3EDDDCE2DE454C54F4E78AA06EA76E64",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "79A56260F12E9B3AA5616F2E6ED2D3CA69A51289904CD00E3EC7DDE4B4509727",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/survey": {
+      "sha256": "2CD53BE5B612CBCDC301824C6CE576A259D8FD9F074B5D76ACD68CC99420ED55",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/1/remote-guest-local/reduced/walls": {
+      "sha256": "1E6AAEF4ABF8382E8C4714B425A511564EEC053F82487A822AD87202C421B497",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/directions": {
+      "sha256": "8427B560E0B93174AAE31B9C399AD552C76A5E974EC266B6D8A35732170233D9",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/palette": {
+      "sha256": "F7FA11BC667DF179ED0CA64A9567D13135ABB85C17E2E89E825BA1322418E817",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/palette-fallback": {
+      "sha256": "7D9E978ADBFE67AA175687273F1E3D2C59ED7E7905064766FEA635319177B8CF",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/survey": {
+      "sha256": "BB5729C84EA77BE1D0678FED7F42DE7F8A3C42B29CE231DBDDDFE35C7F3747E7",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/2/host-local/full/walls": {
+      "sha256": "1D85B61AC3EFFA1201965BBE104B3297524E4763B5BD7AC6EFB8F78D302A30FC",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/directions": {
+      "sha256": "8427B560E0B93174AAE31B9C399AD552C76A5E974EC266B6D8A35732170233D9",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/palette": {
+      "sha256": "F7FA11BC667DF179ED0CA64A9567D13135ABB85C17E2E89E825BA1322418E817",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/palette-fallback": {
+      "sha256": "7D9E978ADBFE67AA175687273F1E3D2C59ED7E7905064766FEA635319177B8CF",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/survey": {
+      "sha256": "BB5729C84EA77BE1D0678FED7F42DE7F8A3C42B29CE231DBDDDFE35C7F3747E7",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/2/host-local/reduced/walls": {
+      "sha256": "1D85B61AC3EFFA1201965BBE104B3297524E4763B5BD7AC6EFB8F78D302A30FC",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/avatar-view": {
+      "sha256": "3F50A4C1136EF1F507B35E25B011702A580DB7EE5109A00CF4569163046E6A50",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/directions": {
+      "sha256": "EF307307EDD643A0E5C39FBD595216CA9BF607C0D3719747FCBA2370B1E0D75D",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/palette": {
+      "sha256": "2DE5828CF9731B901D091D049B47E0A351145663AEFA0393CC68672E5AC7DB02",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "33C9A678ACD420E713CD304C422837E69D8D0962A5EC15EFF11860468E924B5E",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/survey": {
+      "sha256": "5F1E02B7C4CB301756FE96C68EE8156367B4DDB1B5BC6C5A5153E8FEA3FB8EF0",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/full/walls": {
+      "sha256": "A424E99E3366D8CC6298BB95106E9C7530C95D9BF5E5EF3027B9B131FA9C1C59",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "3F50A4C1136EF1F507B35E25B011702A580DB7EE5109A00CF4569163046E6A50",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/directions": {
+      "sha256": "EF307307EDD643A0E5C39FBD595216CA9BF607C0D3719747FCBA2370B1E0D75D",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/palette": {
+      "sha256": "2DE5828CF9731B901D091D049B47E0A351145663AEFA0393CC68672E5AC7DB02",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "33C9A678ACD420E713CD304C422837E69D8D0962A5EC15EFF11860468E924B5E",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/survey": {
+      "sha256": "5F1E02B7C4CB301756FE96C68EE8156367B4DDB1B5BC6C5A5153E8FEA3FB8EF0",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/1920x1080/2/remote-guest-local/reduced/walls": {
+      "sha256": "A424E99E3366D8CC6298BB95106E9C7530C95D9BF5E5EF3027B9B131FA9C1C59",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/directions": {
+      "sha256": "BCBF2FAF5AD1ACE3BD242A17FCB2FEF242EA1288C0CAE95ABEB8414B3AC3AA67",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/palette": {
+      "sha256": "4A5056EA599201C2240E94128720F68A970E650B499E4B4011A65B09F63541B7",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/palette-fallback": {
+      "sha256": "6819B48D553388622AE94BFDD55D6A22DED132F1E68BA92EC3B6702438361506",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/survey": {
+      "sha256": "24023C0D609FA9C4238473CEB8BE6E565E2BE9BA83A35929201ECF0D321EE959",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/1/host-local/full/walls": {
+      "sha256": "5943516422B01B408658459635EE8C7F009203B410512FEA3E5A2C03135895EF",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/directions": {
+      "sha256": "BCBF2FAF5AD1ACE3BD242A17FCB2FEF242EA1288C0CAE95ABEB8414B3AC3AA67",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/palette": {
+      "sha256": "4A5056EA599201C2240E94128720F68A970E650B499E4B4011A65B09F63541B7",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/palette-fallback": {
+      "sha256": "6819B48D553388622AE94BFDD55D6A22DED132F1E68BA92EC3B6702438361506",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/survey": {
+      "sha256": "24023C0D609FA9C4238473CEB8BE6E565E2BE9BA83A35929201ECF0D321EE959",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/1/host-local/reduced/walls": {
+      "sha256": "5943516422B01B408658459635EE8C7F009203B410512FEA3E5A2C03135895EF",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/avatar-view": {
+      "sha256": "F07A72E8B15319EC75CEDBCA70F97A99EF9604A433FF7B1DB0207F6FC88FA840",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/directions": {
+      "sha256": "18BF3E0FF5830346BEDBE2D00D1C0002C67761A76C1CC25BBA637DFAB208A056",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/palette": {
+      "sha256": "DF073B1E773E0D67C3A92D06DE9C91E5BADE47ABD5A9844AD027A84A87111FB1",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "863DE092BEB24F963434F397693205A9314A8680E182C1C01184864D307956EE",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/survey": {
+      "sha256": "DA6F772DDC81E324BC1529E39009A616B539BC9B9210A47EBD548DA42277EED6",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/full/walls": {
+      "sha256": "A9D0275866DAA6178EF12DB7C6BBE74D383922E0236D4CC1FBCA06C3371B333A",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "F07A72E8B15319EC75CEDBCA70F97A99EF9604A433FF7B1DB0207F6FC88FA840",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/directions": {
+      "sha256": "18BF3E0FF5830346BEDBE2D00D1C0002C67761A76C1CC25BBA637DFAB208A056",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/palette": {
+      "sha256": "DF073B1E773E0D67C3A92D06DE9C91E5BADE47ABD5A9844AD027A84A87111FB1",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "863DE092BEB24F963434F397693205A9314A8680E182C1C01184864D307956EE",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/survey": {
+      "sha256": "DA6F772DDC81E324BC1529E39009A616B539BC9B9210A47EBD548DA42277EED6",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/1/remote-guest-local/reduced/walls": {
+      "sha256": "A9D0275866DAA6178EF12DB7C6BBE74D383922E0236D4CC1FBCA06C3371B333A",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/directions": {
+      "sha256": "7DC0C9567227D44A05C68DBEEC72917A7A095FB9DF87F154E601FE9E47D7317C",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/palette": {
+      "sha256": "C94D76F77177C5B90ECD4F727C445BBB5F8275E059D8617DFA82255917EB5591",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/palette-fallback": {
+      "sha256": "76478F74AF0A1882518F919AEF256278DA07C79F03FEF07D13772ADA10A74627",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/survey": {
+      "sha256": "2473992BCCE57F45DB1297B1B1DE4F8F1265CD1631DEE1A8F5E2E13E6CA8B930",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/2/host-local/full/walls": {
+      "sha256": "5747D939F77A20514D742E8B670C31A493ABB3B0250BE7662A93890E5F3919B3",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/avatar-view": {
+      "sha256": "9412F424CBFF581C1D280C009DABF371E0B80C0B354E7D9B71A15B935C5D7B2F",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/directions": {
+      "sha256": "7DC0C9567227D44A05C68DBEEC72917A7A095FB9DF87F154E601FE9E47D7317C",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/palette": {
+      "sha256": "C94D76F77177C5B90ECD4F727C445BBB5F8275E059D8617DFA82255917EB5591",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/palette-fallback": {
+      "sha256": "76478F74AF0A1882518F919AEF256278DA07C79F03FEF07D13772ADA10A74627",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/survey": {
+      "sha256": "2473992BCCE57F45DB1297B1B1DE4F8F1265CD1631DEE1A8F5E2E13E6CA8B930",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/2/host-local/reduced/walls": {
+      "sha256": "5747D939F77A20514D742E8B670C31A493ABB3B0250BE7662A93890E5F3919B3",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/avatar-view": {
+      "sha256": "F07A72E8B15319EC75CEDBCA70F97A99EF9604A433FF7B1DB0207F6FC88FA840",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/directions": {
+      "sha256": "B80E8839F69EAA82F7D65E08586800E7C998DCDC2A13B09CA6B862A26986C0D4",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/palette": {
+      "sha256": "A3C629DE469FBF95F00F0BDF1DA5982636799B173FDEDB954C5A4003519D0854",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "995FF6B492B5A37514BD4FA8CC218C2F1186B826219068BC161CF5F1F1CCF12C",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/survey": {
+      "sha256": "2C0CB1BFBAEB699DEF18AB09CFDA38107509FB5BC17A120509847EB597728895",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/full/walls": {
+      "sha256": "A63F7B2DA82450C62290EF5AE47F17A6E0B97DDD7E3A228FCE97A0CC0D2C1A0A",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "503342F0144F4DF52F302389F0A5C7CAAB26995420E4C093F2A5925730FC4DFB",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "F07A72E8B15319EC75CEDBCA70F97A99EF9604A433FF7B1DB0207F6FC88FA840",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/directions": {
+      "sha256": "B80E8839F69EAA82F7D65E08586800E7C998DCDC2A13B09CA6B862A26986C0D4",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/palette": {
+      "sha256": "A3C629DE469FBF95F00F0BDF1DA5982636799B173FDEDB954C5A4003519D0854",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "995FF6B492B5A37514BD4FA8CC218C2F1186B826219068BC161CF5F1F1CCF12C",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/survey": {
+      "sha256": "2C0CB1BFBAEB699DEF18AB09CFDA38107509FB5BC17A120509847EB597728895",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/high/2560x1440/2/remote-guest-local/reduced/walls": {
+      "sha256": "A63F7B2DA82450C62290EF5AE47F17A6E0B97DDD7E3A228FCE97A0CC0D2C1A0A",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/directions": {
+      "sha256": "7107EF4C0B3CC3D6F0AEA5D3498D794AE5698101BD586F9FF0BCE0BE4524D874",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/palette": {
+      "sha256": "C738D7BFEB6783D2EC9D02E7BC1EF34A0717B3D9C9463E725C59112F00640237",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/palette-fallback": {
+      "sha256": "49C33B9100160236308F99D357D1F046EA505F0E88B38373443372BBFED785A6",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/survey": {
+      "sha256": "85FE4ECB9C3B8F0EBD3F24EE9B101D343671921A6F990C414DFF69DCABDF31C8",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/1/host-local/full/walls": {
+      "sha256": "0C837418A50677D42DC084D0551138282D01E56A34FBB0216567A5FD898B9093",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/directions": {
+      "sha256": "7107EF4C0B3CC3D6F0AEA5D3498D794AE5698101BD586F9FF0BCE0BE4524D874",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/palette": {
+      "sha256": "C738D7BFEB6783D2EC9D02E7BC1EF34A0717B3D9C9463E725C59112F00640237",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/palette-fallback": {
+      "sha256": "49C33B9100160236308F99D357D1F046EA505F0E88B38373443372BBFED785A6",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/survey": {
+      "sha256": "85FE4ECB9C3B8F0EBD3F24EE9B101D343671921A6F990C414DFF69DCABDF31C8",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/1/host-local/reduced/walls": {
+      "sha256": "0C837418A50677D42DC084D0551138282D01E56A34FBB0216567A5FD898B9093",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/avatar-view": {
+      "sha256": "8A06F223438700582848627BAEFD5B7DB5E36ABC1A65768319984620CB7D04D6",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/directions": {
+      "sha256": "30B426EB11C078C72237CC8A4F6CB3588736762FB312BD658A65757C5C956639",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/palette": {
+      "sha256": "93017AE8BD0DFE643353E802282A97F286A8C41A66F395D2D079F250C87B34A7",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "E2DC689AA81E2B21DA027F763EA3CBC76C5B7541B8EEAFF9AF412A89A100F563",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/survey": {
+      "sha256": "9C9EAC9D709ED65EEC616096ED4E4B451FA6D35B3B74B41AD2EC48B146295849",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/full/walls": {
+      "sha256": "A89F6E8E805113197376E1949BA9FCCF00FF22C4752F57651AC8C1D199F98CB9",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "8A06F223438700582848627BAEFD5B7DB5E36ABC1A65768319984620CB7D04D6",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/directions": {
+      "sha256": "30B426EB11C078C72237CC8A4F6CB3588736762FB312BD658A65757C5C956639",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/palette": {
+      "sha256": "93017AE8BD0DFE643353E802282A97F286A8C41A66F395D2D079F250C87B34A7",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "E2DC689AA81E2B21DA027F763EA3CBC76C5B7541B8EEAFF9AF412A89A100F563",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/survey": {
+      "sha256": "9C9EAC9D709ED65EEC616096ED4E4B451FA6D35B3B74B41AD2EC48B146295849",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/1/remote-guest-local/reduced/walls": {
+      "sha256": "A89F6E8E805113197376E1949BA9FCCF00FF22C4752F57651AC8C1D199F98CB9",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/directions": {
+      "sha256": "88A1413E866AC7DED6660A844D547D38DD1AE6EF8B6B023C531E19A4FBC2A471",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/palette": {
+      "sha256": "5D607F1E5E6AA0B8DD67517F6942817081150A2BF2DE902DFBB740AE5A162306",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/palette-fallback": {
+      "sha256": "90B27E7A755EFDF612ABB9D87B86EBA0484A5D0A67E8D5E4DF348E06CA07A42A",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/survey": {
+      "sha256": "30D2FE07081EC75B9D1DD8A739D4E372574B2DF68236B475EBBB79D477A886EE",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/2/host-local/full/walls": {
+      "sha256": "93B2A74D1810330F998017CFAF6CAC4D89B4E44997007878FA90069C145A2350",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/directions": {
+      "sha256": "88A1413E866AC7DED6660A844D547D38DD1AE6EF8B6B023C531E19A4FBC2A471",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/palette": {
+      "sha256": "5D607F1E5E6AA0B8DD67517F6942817081150A2BF2DE902DFBB740AE5A162306",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/palette-fallback": {
+      "sha256": "90B27E7A755EFDF612ABB9D87B86EBA0484A5D0A67E8D5E4DF348E06CA07A42A",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/survey": {
+      "sha256": "30D2FE07081EC75B9D1DD8A739D4E372574B2DF68236B475EBBB79D477A886EE",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/2/host-local/reduced/walls": {
+      "sha256": "93B2A74D1810330F998017CFAF6CAC4D89B4E44997007878FA90069C145A2350",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/avatar-view": {
+      "sha256": "8A06F223438700582848627BAEFD5B7DB5E36ABC1A65768319984620CB7D04D6",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/directions": {
+      "sha256": "6C8710A543EC5E75DE95908276DB7FE26DDF8BD5F242C20B3D57AA1FF275A538",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/palette": {
+      "sha256": "3DA41F6B3431C90D0C11F0C164661C929E2543D78CA01CE5423E24C8C996A195",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "651B0053B25765306308BAB86E901478ECEE0645998AA4ECC0FB5425E1300640",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/survey": {
+      "sha256": "246C412ED795F1854F2F95552072B8C79C0086BA05F607FF5B1EC3E09D29B892",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/full/walls": {
+      "sha256": "4E4585A98F8B3AE20ACFB82EE822B1E1EA4D050CC1D493FEBF62B876E1E170AE",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "8A06F223438700582848627BAEFD5B7DB5E36ABC1A65768319984620CB7D04D6",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/directions": {
+      "sha256": "6C8710A543EC5E75DE95908276DB7FE26DDF8BD5F242C20B3D57AA1FF275A538",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/palette": {
+      "sha256": "3DA41F6B3431C90D0C11F0C164661C929E2543D78CA01CE5423E24C8C996A195",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "651B0053B25765306308BAB86E901478ECEE0645998AA4ECC0FB5425E1300640",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/survey": {
+      "sha256": "246C412ED795F1854F2F95552072B8C79C0086BA05F607FF5B1EC3E09D29B892",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/1920x1080/2/remote-guest-local/reduced/walls": {
+      "sha256": "4E4585A98F8B3AE20ACFB82EE822B1E1EA4D050CC1D493FEBF62B876E1E170AE",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/directions": {
+      "sha256": "951AFDD11D24F7DBF04B6BB1B1C5130FC42DA85F6D881C0ACA641A5078EF88CF",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/palette": {
+      "sha256": "88274E8455FBCFF381438AF595C7D8C48537E5039D05BFE1A5B82B8487174985",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/palette-fallback": {
+      "sha256": "DD7942242E0715FBA4DAEAC78462D59FE5C0AFB853B9A82B4D67CC245CDEBC87",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/survey": {
+      "sha256": "FD8CEB9F678BA418A061DC1F8C6CC2DFBAE36DCC3348A3EA50C35288DB5B4432",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/1/host-local/full/walls": {
+      "sha256": "E8A1D71E7A9135F62381726217869A907705C51F2E41E40FB0CC3AA7C93FC47A",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/directions": {
+      "sha256": "951AFDD11D24F7DBF04B6BB1B1C5130FC42DA85F6D881C0ACA641A5078EF88CF",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/palette": {
+      "sha256": "88274E8455FBCFF381438AF595C7D8C48537E5039D05BFE1A5B82B8487174985",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/palette-fallback": {
+      "sha256": "DD7942242E0715FBA4DAEAC78462D59FE5C0AFB853B9A82B4D67CC245CDEBC87",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/survey": {
+      "sha256": "FD8CEB9F678BA418A061DC1F8C6CC2DFBAE36DCC3348A3EA50C35288DB5B4432",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/1/host-local/reduced/walls": {
+      "sha256": "E8A1D71E7A9135F62381726217869A907705C51F2E41E40FB0CC3AA7C93FC47A",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/avatar-view": {
+      "sha256": "24A1EE5C414089AC4E9F24231936BA24F10B58DF82A1AE0CC6C2E8A2729133E2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/directions": {
+      "sha256": "7469B2DE78E0F181CC0B71BE667E7E2BAD006D5D9CA18C30657ABC2C154D39B4",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/palette": {
+      "sha256": "575B39BB845AF79D2B0A5F831A39C5C9BEEF806635AFEBF748B61A3BDF3C5729",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/palette-fallback": {
+      "sha256": "2390595789391AB2F5AEA8A83E22CC58CBF6A9DA5C6D63C99905F54800FE4026",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/survey": {
+      "sha256": "ACA89AC16D9E007F06A9859D9B80BC68AA59930819DD7F3B0AFB68059928AE95",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/full/walls": {
+      "sha256": "EF650FA65191C0337A9DD4E694E1DEB4853054CEE8AEE88AD57A44261F0E51E4",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/avatar-view": {
+      "sha256": "24A1EE5C414089AC4E9F24231936BA24F10B58DF82A1AE0CC6C2E8A2729133E2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/directions": {
+      "sha256": "7469B2DE78E0F181CC0B71BE667E7E2BAD006D5D9CA18C30657ABC2C154D39B4",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/palette": {
+      "sha256": "575B39BB845AF79D2B0A5F831A39C5C9BEEF806635AFEBF748B61A3BDF3C5729",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "2390595789391AB2F5AEA8A83E22CC58CBF6A9DA5C6D63C99905F54800FE4026",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/survey": {
+      "sha256": "ACA89AC16D9E007F06A9859D9B80BC68AA59930819DD7F3B0AFB68059928AE95",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/1/remote-guest-local/reduced/walls": {
+      "sha256": "EF650FA65191C0337A9DD4E694E1DEB4853054CEE8AEE88AD57A44261F0E51E4",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/directions": {
+      "sha256": "A840166B9F5EB241B5FDF9961C83454E2E0CB775ECB46A4E4BEA39846133292B",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/palette": {
+      "sha256": "A9D98B55ECB59D50F4D4A766C27D1686F8A3ADC264F315BEF9734253B54AB473",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/palette-fallback": {
+      "sha256": "100213BBAC50DAB4761674E685DE10EE4A08B43CF0DC4F7820470F630AD81026",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/survey": {
+      "sha256": "4E49AB484BCCF7343A5B4572514AC58307A3027814DC5CEC45D9F2D37206A6E7",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/2/host-local/full/walls": {
+      "sha256": "D95C5CF211148416CE6B344A13827251DC17126B39DA4319D6C10FAEF4042C8B",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/avatar-view": {
+      "sha256": "5A2D987853CA4065AA05167F5360EBB921910833BC161B738050E2AE6535AED5",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/directions": {
+      "sha256": "A840166B9F5EB241B5FDF9961C83454E2E0CB775ECB46A4E4BEA39846133292B",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/palette": {
+      "sha256": "A9D98B55ECB59D50F4D4A766C27D1686F8A3ADC264F315BEF9734253B54AB473",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/palette-fallback": {
+      "sha256": "100213BBAC50DAB4761674E685DE10EE4A08B43CF0DC4F7820470F630AD81026",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/survey": {
+      "sha256": "4E49AB484BCCF7343A5B4572514AC58307A3027814DC5CEC45D9F2D37206A6E7",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/2/host-local/reduced/walls": {
+      "sha256": "D95C5CF211148416CE6B344A13827251DC17126B39DA4319D6C10FAEF4042C8B",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/avatar-view": {
+      "sha256": "24A1EE5C414089AC4E9F24231936BA24F10B58DF82A1AE0CC6C2E8A2729133E2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/directions": {
+      "sha256": "0E4DE0431CA8C21CB06CB01D9582566BA75F587BD75DD36552969FC67B740175",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/palette": {
+      "sha256": "32B0D0EE550B949AE9B8D2422D9143E319969D6111AEE642F3DA02CAE536F8E5",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/palette-fallback": {
+      "sha256": "D6C7026861072614A0CC41B5EF03FFE4C18B88A284E2BAA73CCE77AF0408C739",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/survey": {
+      "sha256": "5F5C6FA9D92952AA5B39987CDF09BAD8E27B749C0604F55A92CC2D8D4A048C4F",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/full/walls": {
+      "sha256": "E84F584BAB576F7F4313CE6A3A224DB433A149D0D20D37E0DF53DCE5340B5B41",
+      "markerCount": 2,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/avatar-offscreen": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/avatar-rear": {
+      "sha256": "6F0E94968788A2538E3208C41D78532A56731449832C6D310473E8950D8F1DD0",
+      "markerCount": 1,
+      "visibleCount": 0
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/avatar-view": {
+      "sha256": "24A1EE5C414089AC4E9F24231936BA24F10B58DF82A1AE0CC6C2E8A2729133E2",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/directions": {
+      "sha256": "0E4DE0431CA8C21CB06CB01D9582566BA75F587BD75DD36552969FC67B740175",
+      "markerCount": 5,
+      "visibleCount": 5
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/palette": {
+      "sha256": "32B0D0EE550B949AE9B8D2422D9143E319969D6111AEE642F3DA02CAE536F8E5",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/palette-fallback": {
+      "sha256": "D6C7026861072614A0CC41B5EF03FFE4C18B88A284E2BAA73CCE77AF0408C739",
+      "markerCount": 1,
+      "visibleCount": 1
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/survey": {
+      "sha256": "5F5C6FA9D92952AA5B39987CDF09BAD8E27B749C0604F55A92CC2D8D4A048C4F",
+      "markerCount": 6,
+      "visibleCount": 4
+    },
+    "survival/hud/standard/2560x1440/2/remote-guest-local/reduced/walls": {
+      "sha256": "E84F584BAB576F7F4313CE6A3A224DB433A149D0D20D37E0DF53DCE5340B5B41",
+      "markerCount": 2,
+      "visibleCount": 1
+    }
+  }
+}

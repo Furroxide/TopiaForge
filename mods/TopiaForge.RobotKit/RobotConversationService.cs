@@ -222,6 +222,8 @@ namespace TopiaForge.RobotKit
                     cancellationToken,
                     lifetimeCts.Token))
                 {
+                    using var thinking = linked.IsCancellationRequested ? null
+                        : (config.Speaker as IInternalCaptionSpeechAgent)?.BeginThinkingCaption();
                     var result = await brains.QueryAsync(
                         ConversationPrompt.BuildRequest(config, history, sanitized),
                         linked.Token);

@@ -42,14 +42,17 @@ namespace TopiaForge.RobotKit
         private readonly List<VoiceCapture> active = new List<VoiceCapture>();
         private readonly IModLogger logger;
         private readonly RobotDialogueMicrophone microphone;
+        private readonly IInternalLocalCaptionInput? captionInput;
 
         private bool disposed;
         private bool loggedAvailability;
 
-        public PlayerDialogueInputService(IModLogger logger, RobotDialogueMicrophone microphone)
+        public PlayerDialogueInputService(IModLogger logger, RobotDialogueMicrophone microphone,
+            IInternalLocalCaptionInput? captionInput = null)
         {
             this.logger = logger;
             this.microphone = microphone ?? throw new ArgumentNullException(nameof(microphone));
+            this.captionInput = captionInput;
             client = new RoboApiClient(
                 Application.persistentDataPath, Guid.NewGuid().ToString("N"), logger);
         }
@@ -109,6 +112,7 @@ namespace TopiaForge.RobotKit
             LogAvailabilityOnce();
             var capture = new VoiceCapture(client, logger, serviceCts.Token, device, clip, claim);
             active.Add(capture);
+            capture.BeginListeningCaption(captionInput);
             return OperationResult<IVoiceCapture>.Success(capture);
         }
 
@@ -137,7 +141,7 @@ namespace TopiaForge.RobotKit
             {
                 var capture = active[index];
                 capture.Pump();
-                if (capture.IsComplete && capture.IsSettled)
+                if (capture.CanRemove)
                 {
                     active.RemoveAt(index);
                 }
@@ -149,6 +153,7 @@ namespace TopiaForge.RobotKit
             client.InvalidateToken();
             for (var index = active.Count - 1; index >= 0; index--)
             {
+                active[index].ReleaseListeningCaption();
                 active[index].Cancel();
                 if (active[index].IsSettled) active.RemoveAt(index);
             }
@@ -173,6 +178,7 @@ namespace TopiaForge.RobotKit
 
             for (var index = 0; index < active.Count; index++)
             {
+                active[index].ReleaseListeningCaption();
                 active[index].Cancel();
                 active[index].LetGo();
             }
@@ -191,7 +197,7 @@ namespace TopiaForge.RobotKit
                 var capture = active[index];
                 if (!capture.IsComplete) continue;
                 capture.Pump();
-                if (capture.IsSettled) active.RemoveAt(index);
+                if (capture.CanRemove) active.RemoveAt(index);
             }
         }
 
@@ -320,11 +326,12 @@ namespace TopiaForge.RobotKit
 
             private CancellationTokenSource? cts;
             private Task<string?>? sttTask;
+            private IInternalListeningCaption? listeningCaption;
             private bool recording;
             private bool complete;
             private float recordStartTime;
-            private readonly TaskCompletionSource<OperationResult<VoiceTranscriptResult>> completion =
-                new TaskCompletionSource<OperationResult<VoiceTranscriptResult>>(
+            private readonly TaskCompletionSource<(OperationResult<VoiceTranscriptResult> Result, bool PresentCaption)> completion =
+                new TaskCompletionSource<(OperationResult<VoiceTranscriptResult>, bool)>(
                     TaskCreationOptions.RunContinuationsAsynchronously);
 
             public VoiceCapture(RoboApiClient client, IModLogger logger, CancellationToken serviceToken, string? device, AudioClip clip,
@@ -346,13 +353,45 @@ namespace TopiaForge.RobotKit
             // Whether the capture's claim on the microphone was given back: its recording is ended, or never its to end.
             internal bool IsSettled => claim.IsReleased;
 
+            // A cancellation callback can set complete just before publishing the result. Keep polling until the
+            // manager thread has consumed the caption outcome, even if the microphone is already settled.
+            internal bool CanRemove => IsComplete && IsSettled && listeningCaption == null;
+
+            internal void BeginListeningCaption(IInternalLocalCaptionInput? input)
+            {
+                try { listeningCaption = input?.BeginListeningCaption(); }
+                catch (Exception) { /* An optional viewer cue cannot fail an admitted recording. */ }
+            }
+
+            internal void ReleaseListeningCaption() => FinishListeningCaption(null);
+
+            private void FinishListeningCaption(OperationResult<VoiceTranscriptResult>? result)
+            {
+                var caption = listeningCaption;
+                listeningCaption = null;
+                if (caption == null) return;
+
+                if (result != null)
+                {
+                    try
+                    {
+                        caption.Complete(result.TryGetValue(out var transcript) ? transcript.Text : null);
+                        return;
+                    }
+                    catch (Exception) { /* Retire the lease if the local presentation fails. */ }
+                }
+
+                try { caption.Dispose(); }
+                catch (Exception) { /* Keep presentation failures outside the voice result and diagnostics. */ }
+            }
+
             public async Task<OperationResult<VoiceTranscriptResult>> StopAsync(
                 CancellationToken cancellationToken = default)
             {
                 Stop();
-                using (cancellationToken.Register(Cancel))
+                using (cancellationToken.Register(CancelStop))
                 {
-                    return await completion.Task;
+                    return (await completion.Task).Result;
                 }
             }
 
@@ -374,7 +413,11 @@ namespace TopiaForge.RobotKit
                 }
             }
 
-            internal void Cancel()
+            internal void Cancel() => Cancel(presentCaption: false);
+
+            private void CancelStop() => Cancel(presentCaption: true);
+
+            private void Cancel(bool presentCaption)
             {
                 recording = false;
 
@@ -401,9 +444,9 @@ namespace TopiaForge.RobotKit
 
                 cts = null;
                 complete = true;
-                completion.TrySetResult(OperationResult<VoiceTranscriptResult>.Failure(
+                completion.TrySetResult((OperationResult<VoiceTranscriptResult>.Failure(
                     ModErrorCode.Cancelled,
-                    "Voice capture was cancelled."));
+                    "Voice capture was cancelled."), presentCaption));
             }
 
             public void Dispose() => Cancel();
@@ -415,8 +458,18 @@ namespace TopiaForge.RobotKit
                 claim.Release();
             }
 
-            // Poll the in-flight transcription; called by the service tick.
+            // Present only the result that won the public completion, from the manager's update thread.
             public void Pump()
+            {
+                PumpTranscription();
+                if (listeningCaption != null && completion.Task.Status == TaskStatus.RanToCompletion)
+                {
+                    var outcome = completion.Task.Result;
+                    FinishListeningCaption(outcome.PresentCaption ? outcome.Result : null);
+                }
+            }
+
+            private void PumpTranscription()
             {
                 if (claim.IsAbandoned)
                 {
@@ -463,14 +516,14 @@ namespace TopiaForge.RobotKit
 
                 if (!string.IsNullOrWhiteSpace(transcript))
                 {
-                    completion.TrySetResult(OperationResult<VoiceTranscriptResult>.Success(
-                        new VoiceTranscriptResult(transcript!.Trim())));
+                    completion.TrySetResult((OperationResult<VoiceTranscriptResult>.Success(
+                        new VoiceTranscriptResult(transcript!.Trim())), true));
                 }
                 else
                 {
-                    completion.TrySetResult(OperationResult<VoiceTranscriptResult>.Failure(
+                    completion.TrySetResult((OperationResult<VoiceTranscriptResult>.Failure(
                         ModErrorCode.External,
-                        "Voice transcription returned no text."));
+                        "Voice transcription returned no text."), true));
                 }
 
                 complete = true;
@@ -554,18 +607,18 @@ namespace TopiaForge.RobotKit
                 recording = false;
                 claim.Abandon();
                 complete = true;
-                completion.TrySetResult(OperationResult<VoiceTranscriptResult>.Failure(
+                completion.TrySetResult((OperationResult<VoiceTranscriptResult>.Failure(
                     ModErrorCode.Conflict,
-                    "The game's own recording took the microphone."));
+                    "The game's own recording took the microphone."), true));
             }
 
             private void CompleteEmpty(string reason)
             {
                 logger?.Debug("Voice capture rejected: " + reason);
                 complete = true;
-                completion.TrySetResult(OperationResult<VoiceTranscriptResult>.Failure(
+                completion.TrySetResult((OperationResult<VoiceTranscriptResult>.Failure(
                     ModErrorCode.InvalidArgument,
-                    "Voice capture could not be transcribed: " + reason + "."));
+                    "Voice capture could not be transcribed: " + reason + "."), true));
             }
 
             private static float RmsDbfs(float[] samples)

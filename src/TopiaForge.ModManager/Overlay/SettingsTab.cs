@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using TopiaForge.Mods.UnityUi;
 
@@ -21,6 +22,7 @@ namespace TopiaForge.ModManager
 
             content.KeyValueRow("Mode", "trusted local packages");
             content.KeyValueRow("Loaded mods", context.Plugin.LoadedModIds.Count.ToString());
+            content.KeyValueRow("Late UI sound drops", context.Plugin.DroppedLateUiSounds.ToString(CultureInfo.InvariantCulture));
             content.KeyValueRow("Manager root", context.Plugin.Paths.Root);
             content.KeyValueRow("Package inbox", context.Plugin.Paths.PackageInbox);
             content.KeyValueRow("Logs", context.Plugin.Paths.Logs);
@@ -37,6 +39,9 @@ namespace TopiaForge.ModManager
             content.Toggle("High contrast UI", TopiaForgeTheme.HighContrast, value => TopiaForgeTheme.HighContrast = value);
             content.Toggle("Reduced motion", TopiaForgeTheme.ReducedMotion, value => TopiaForgeTheme.ReducedMotion = value);
             content.Slider("UI scale", 0.75f, 2f, TopiaForgeTheme.UiScale, value => TopiaForgeTheme.UiScale = value);
+            UiCaptionSettingsView.Build(content, context.Plugin.CaptionSettings);
+            UiSoundSettingsView.Build(content, context.Plugin.SoundSettings);
+            UiScreenEffectSettingsView.Build(content, context.Plugin.ScreenEffectSettings);
         }
     }
 }

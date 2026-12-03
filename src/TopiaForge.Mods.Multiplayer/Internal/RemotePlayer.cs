@@ -3,7 +3,7 @@ using System;
 namespace TopiaForge.Mods.Internal
 {
     /// <summary>A permanently bound player incarnation. All retained Input and Ui references share its lifetime check.</summary>
-    internal sealed partial class RemotePlayer : IPlayer, IPlayerInput, IPlayerUi, IViewControls
+    internal sealed partial class RemotePlayer : IPlayer, IPlayerInput, IPlayerUi, IViewControls, IInternalViewEffectAdmission
     {
         private readonly PlayerDirectory directory;
         private readonly IInternalPlayerBackend? backend;
@@ -22,6 +22,10 @@ namespace TopiaForge.Mods.Internal
         public OperationResult<IViewLease> Environment(string preset) => IsPresent && backend != null ? backend.View(Id).Environment(preset) : Fail<IViewLease>();
         public OperationResult<IViewLease> Fog(VisionFog fog) => IsPresent && backend != null ? backend.View(Id).Fog(fog) : Fail<IViewLease>();
         public OperationResult<IViewLease> Hide(IEntity entity) => IsPresent && backend != null ? backend.View(Id).Hide(entity) : Fail<IViewLease>();
+        public OperationResult<IViewLease> Effect(UiScreenEffect effect) =>
+            IsPresent && backend != null ? backend.View(Id).Effect(effect) : Fail<IViewLease>();
+        public OperationResult<bool> CheckEffect(UiScreenEffect effect) =>
+            IsPresent && backend != null ? ViewEffectAdmission.Check(backend.View(Id), effect) : Fail<bool>();
         public IPlayerInput Input { get { directory.CheckThread(); return this; } }
         public IPlayerUi Ui { get { directory.CheckThread(); return this; } }
         public bool TryGetSnapshot(out PlayerSnapshot? snapshot)

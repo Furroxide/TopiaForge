@@ -27,6 +27,9 @@ namespace TopiaForge.Mods
         internal static UiNodeChildren Of(UiNode node) => node switch
         {
             UiLayoutNode layout => new UiNodeChildren(layout.Children),
+            UiSteps steps => new UiNodeChildren(steps.Deadlines),
+            UiAnimatedSwitcher switcher => new UiNodeChildren(switcher.Child),
+            UiStaggered stagger => new UiNodeChildren(stagger.Child),
             UiPadding padding => new UiNodeChildren(padding.Child),
             UiSizedBox sized => new UiNodeChildren(sized.Child),
             UiExpanded expanded => new UiNodeChildren(expanded.Child),

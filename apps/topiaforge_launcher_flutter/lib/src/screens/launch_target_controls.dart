@@ -90,72 +90,78 @@ class _LaunchTargetControls extends StatelessWidget {
     final selection = _visibleLaunchSelection(state, profile);
     final preview = state.previewFor(profile);
     final request = selection.request;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (showPicker) _LaunchTargetPicker(state: state),
-        if (preview == null) ...[
-          const SizedBox(height: 10),
-          const Text('Loading launch options…'),
-        ] else if (preview.targets.isEmpty) ...[
-          const SizedBox(height: 10),
-          const Text('No launch targets available'),
-          const Text(
-            'Install and enable a package that declares a launch target, or open the main menu.',
-          ),
-        ],
-        if (profile.launchSettings.safeMode) ...[
-          const SizedBox(height: 10),
-          const Text(
-            'Safe mode opens the main menu. Your saved launch selection is preserved.',
-          ),
-        ] else if (selection.kind == LaunchSelectionKind.unresolvedLegacy) ...[
-          const SizedBox(height: 10),
-          const Text(
-            'Your saved launch selection is unavailable. Choose an available '
-            'launch target or use the main menu.',
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: state.isBusy
-                ? null
-                : () => _add(
-                    context,
-                    const LaunchSelectionChanged(LaunchSelection.mainMenu()),
-                  ),
-            icon: const Icon(Icons.home_outlined),
-            label: const Text('Use main menu'),
-          ),
-        ] else if (request != null && preview != null) ...[
-          const SizedBox(height: 12),
-          _WorldOverrideControl(
-            state: state,
-            preview: preview,
-            request: request,
-          ),
-          const SizedBox(height: 12),
-          _TransitionOverrideControl(
-            state: state,
-            preview: preview,
-            request: request,
-          ),
-        ],
-        if (preview != null) ...[
-          if (preview.publishedMapDisclosure case final disclosure?) ...[
-            const SizedBox(height: 10),
-            Text(disclosure, key: const Key('published-map-disclosure')),
-          ],
-          for (final issue in preview.issues) _issueTile(issue),
-          for (final block
-              in preview.resolution?.blocks ?? const <LaunchBlock>[])
-            _issueTile(
-              LauncherIssue(
-                severity: IssueSeverity.error,
-                message: block.message,
-              ),
-            ),
-        ],
+    final details = <Widget>[
+      if (showPicker) _LaunchTargetPicker(state: state),
+      if (preview == null) ...[
+        const SizedBox(height: 10),
+        const Text('Loading launch options…'),
+      ] else if (preview.targets.isEmpty) ...[
+        const SizedBox(height: 10),
+        const Text('No launch targets available'),
+        const Text(
+          'Install and enable a package that declares a launch target, or open the main menu.',
+        ),
       ],
+      if (profile.launchSettings.safeMode) ...[
+        const SizedBox(height: 10),
+        const Text(
+          'Safe mode opens the main menu. Your saved launch selection is preserved.',
+        ),
+      ] else if (selection.kind == LaunchSelectionKind.unresolvedLegacy) ...[
+        const SizedBox(height: 10),
+        const Text(
+          'Your saved launch selection is unavailable. Choose an available '
+          'launch target or use the main menu.',
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: state.isBusy
+              ? null
+              : () => _add(
+                  context,
+                  const LaunchSelectionChanged(LaunchSelection.mainMenu()),
+                ),
+          icon: const Icon(Icons.home_outlined),
+          label: const Text('Use main menu'),
+        ),
+      ] else if (request != null && preview != null) ...[
+        const SizedBox(height: 12),
+        _WorldOverrideControl(state: state, preview: preview, request: request),
+        const SizedBox(height: 12),
+        _TransitionOverrideControl(
+          state: state,
+          preview: preview,
+          request: request,
+        ),
+      ],
+      if (preview != null) ...[
+        if (preview.publishedMapDisclosure case final disclosure?) ...[
+          const SizedBox(height: 10),
+          Text(disclosure, key: const Key('published-map-disclosure')),
+        ],
+        for (final issue in preview.issues) _issueTile(issue),
+        for (final block in preview.resolution?.blocks ?? const <LaunchBlock>[])
+          _issueTile(
+            LauncherIssue(
+              severity: IssueSeverity.error,
+              message: block.message,
+            ),
+          ),
+      ],
+    ];
+    if (details.isEmpty) return const SizedBox.shrink();
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: details,
+    );
+    if (showPicker) return body;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        key: const Key('launch-target-details'),
+        margin: EdgeInsets.zero,
+        child: Padding(padding: const EdgeInsets.all(12), child: body),
+      ),
     );
   }
 }

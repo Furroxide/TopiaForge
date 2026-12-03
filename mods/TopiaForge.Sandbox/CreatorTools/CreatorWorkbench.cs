@@ -171,6 +171,7 @@ namespace TopiaForge.CreatorTools.Shared
             for (var index = roster.Count - 1; index >= 0; index--) roster[index].Dispose();
             roster.Clear();
             ClearHistory();
+            ResetEventLog();
             creatorSession?.Dispose();
             creatorSession = null;
             mutationLease?.Dispose();
@@ -207,6 +208,7 @@ namespace TopiaForge.CreatorTools.Shared
                 return OperationResult<bool>.Failure(started.ErrorCode, started.ErrorMessage);
             }
 
+            if (HasEventLog) eventLogOrigin = context.Ui.ClockTime;
             RefreshCatalog();
             RefreshNativeRoster();
             if (objectives != null)
@@ -257,6 +259,7 @@ namespace TopiaForge.CreatorTools.Shared
             PollProjectTriggers();
             PollProjectTasks();
             PollConversation();
+            RefreshVisibleEventLog();
             RefreshHud(force: false);
         }
 

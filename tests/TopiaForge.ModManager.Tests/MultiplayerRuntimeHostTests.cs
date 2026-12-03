@@ -29,6 +29,8 @@ namespace TopiaForge.ModManager.Tests
             IdentityValuesAreBounded();
             TheCompositionRootRunsItsStagesByRole();
             FrameFailuresAreIsolatedAndLoggedOnce();
+            UiParticipantReadoutTests.Run();
+            UiParticipantRuntimeTests.Run();
             Console.WriteLine("Multiplayer runtime host tests passed.");
         }
 

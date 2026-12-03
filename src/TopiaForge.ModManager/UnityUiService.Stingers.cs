@@ -24,7 +24,8 @@ namespace TopiaForge.ModManager
             if (stingers is not { IsDisposed: false }) stingers = CreateStingers();
             Action<TopiaForge.Mods.UnityUi.TopiaForgeStinger, double>? capture = null;
             PrepareGalleryStinger(request, declared, null, remote: false, ref capture);
-            return stingers.Show(request, declared, themeScope, null, allowMissingStyle: false, out acceptedNew, capture);
+            return stingers.Show(request, declared, themeScope, null, allowMissingStyle: false, out acceptedNew, capture,
+                playCue: StingerCue(request, declared));
         }
 
         public OperationResult<bool> ValidateStingerForDelivery(UiStingerRequest request, UiThemeDescriptor? declared, out UiStingerFontFit fontFit)
@@ -52,7 +53,9 @@ namespace TopiaForge.ModManager
             Action<TopiaForge.Mods.UnityUi.TopiaForgeStinger, double>? capture = null;
             if (authenticatedEnvelope?.OwnerPackageId == ownerPackageId)
                 PrepareGalleryStinger(request, declared, authenticatedEnvelope, remote: true, ref capture);
-            return scope.Show(request, declared, null, assets, allowMissingStyle: hasDeclaredTheme && declared == null, out _, capture, fontFit);
+            return scope.Show(request, declared, null, assets, allowMissingStyle: hasDeclaredTheme && declared == null,
+                out _, capture, authenticatedEnvelope?.OwnerPackageId == ownerPackageId
+                    ? StingerCue(request, declared, catalogue, ownerPackageId, scopeToken) : null, fontFit);
         }
 
         partial void PrepareGalleryStinger(UiStingerRequest request, UiThemeDescriptor? declared,
@@ -63,6 +66,7 @@ namespace TopiaForge.ModManager
             UnityMainThreadGuard.AssertCurrent();
             if (receivedStingers == null || !receivedStingers.Remove((ownerPackageId, scopeToken), out var scope)) return false;
             DisposeRemoteStingerScope(scope);
+            RetireReceivedSound(ownerPackageId, scopeToken);
             return true;
         }
 

@@ -15,16 +15,23 @@ namespace TopiaForge.ModManager.Tests
         internal static void Run()
         {
             var root = Program.FindRepoRoot();
+            NametagWidgetRoles(root);
             var sources = new[]
             {
                 File.ReadAllText(Path.Combine(root, "src/TopiaForge.ModManager/Overlay/NametagOverlay.cs")),
+                File.ReadAllText(Path.Combine(root, "src/TopiaForge.ModManager/Overlay/UnityNametagSight.cs")),
+                File.ReadAllText(Path.Combine(root, "src/TopiaForge.ModManager/Overlay/NametagSightVisibility.cs")),
+                File.ReadAllText(Path.Combine(root, "src/TopiaForge.ModManager/Overlay/NametagSightSchedule.cs")),
                 File.ReadAllText(Path.Combine(root, "src/TopiaForge.ModManager/Multiplayer/Sessions/ScoreboardNametagFeed.cs")),
                 File.ReadAllText(Path.Combine(root, "tests/Shared/AllocationProbe.cs")),
                 Contracts.Replace("CORE_GAMEPLAY_LOOP", ReadClass(root,
-                    "src/TopiaForge.ModManager/CoreGameplayServices.cs", "CoreGameplayLoop")),
+                    "src/TopiaForge.ModManager/CoreGameplayServices.cs", "CoreGameplayLoop"))
+                    .Replace("NAMETAG_PAINT", NametagPaintSource(root)),
                 "using UnityEngine; namespace TopiaForge.Mods.UnityUi { " + ReadClass(root,
                     "src/TopiaForge.Mods.UnityUi/Widgets/TopiaForgeNametagLayer.cs", "TopiaForgeNametagDriver") + " }",
                 Probe,
+                SightProbe,
+                CadenceProbe,
             };
             var trusted = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
             var compilation = CSharpCompilation.Create("PresenceNametagProbe" + Guid.NewGuid().ToString("N"),
@@ -34,21 +41,55 @@ namespace TopiaForge.ModManager.Tests
             var result = compilation.Emit(bytes);
             That(result.Success, "production nametag overlay compiles: " + string.Join("; ", result.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error)));
             var assembly = Assembly.Load(bytes.ToArray());
-            try { assembly.GetType("NametagProbe")!.GetMethod("Run")!.Invoke(null, null); }
+            var probe = assembly.GetType("NametagProbe")!;
+            try
+            {
+                probe.GetMethod("Run")!.Invoke(null, null);
+                probe.GetMethod("RunSight")!.Invoke(null, null);
+                probe.GetMethod("RunCadence")!.Invoke(null, null);
+                WorldViewTests.WithNametagHides((current, hide, reason) =>
+                    probe.GetMethod("HiddenAvatarInLiveOverlay")!.Invoke(null, new object[] { current, hide, reason }));
+            }
             catch (TargetInvocationException exception) { throw exception.InnerException!; }
             Console.WriteLine("PresenceNametagViewTests passed: lazy bounded pool, moving anchors, hide/reuse, loss/rebuild, failed-build recovery and idempotent disposal.");
+        }
+
+        private static void NametagWidgetRoles(string root)
+        {
+            const string widgets = "src/TopiaForge.Mods.UnityUi/Widgets/";
+            var slot = ReadClass(root, widgets + "TopiaForgeNametag.cs", "TopiaForgeNametagSlot");
+            var badge = ReadClass(root, widgets + "TopiaForgeBadge.cs", "TopiaForgeBadge");
+            var constructor = CSharpSyntaxTree.ParseText(slot).GetRoot().DescendantNodes()
+                .OfType<ConstructorDeclarationSyntax>().Single().NormalizeWhitespace().ToFullString();
+            That(constructor.Contains("head.Label(string.Empty, TopiaForgeTextStyle.Label)", StringComparison.Ordinal) &&
+                constructor.Contains("badge.UseLabelRole()", StringComparison.Ordinal), "name and badge ask for the Label role");
+            That(badge.Contains("TopiaForgeTypography.Apply(label, theme, TopiaForgeTextStyle.Label, Host.EffectiveUiScale)", StringComparison.Ordinal),
+                "the badge applies the viewer's current Label typography and scale");
+            That(!slot.Contains("root.localScale", StringComparison.Ordinal), "placement never shrinks a pooled tag's text");
         }
 
         private static string ReadClass(string root, string path, string name) =>
             CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, path))).GetRoot()
                 .DescendantNodes().OfType<ClassDeclarationSyntax>().Single(item => item.Identifier.Text == name).ToFullString();
 
+        private static string NametagPaintSource(string root)
+        {
+            var source = ReadClass(root, "src/TopiaForge.Mods.UnityUi/Widgets/TopiaForgeNametagLayer.cs", "TopiaForgeNametagLayer");
+            var declaration = CSharpSyntaxTree.ParseText(source).GetRoot()
+                .DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
+            return string.Join("\n", declaration.Members.OfType<MethodDeclarationSyntax>()
+                .Where(method => method.Identifier.ValueText is "Tick" or "PrepareSightForPaint" or "CanPresent" or "TryReadAnchor" or "HideAll")
+                .Select(method => method.Identifier.ValueText == "Tick"
+                    ? method.WithIdentifier(SyntaxFactory.Identifier("PaintFrame")).ToFullString()
+                    : method.ToFullString()));
+        }
+
         private const string Probe = """
             using System;
             using System.Linq;
             using TopiaForge.ModManager;
             using TopiaForge.Mods.UnityUi;
-            public static class NametagProbe
+            public static partial class NametagProbe
             {
                 public static void Run()
                 {
@@ -89,6 +130,21 @@ namespace TopiaForge.ModManager.Tests
                     first.Lose(); Check(rebuilt.Disposals == 0, "old loss notification cannot dispose a replacement");
                     overlay.Dispose(); overlay.Dispose(); overlay.Tick();
                     Check(rebuilt.Disposals == 1 && UiHost.Created == 3, "dispose is idempotent and prevents resurrection");
+                }
+                public static void HiddenAvatarInLiveOverlay(Func<bool> avatarHasTag, Action holdAvatar, string reason)
+                {
+                    var source = new Source { Count = 1, AvatarHasTag = avatarHasTag };
+                    using var overlay = new NametagOverlay(() => source, () => true);
+                    overlay.Tick();
+                    var layer = UiHost.Last.Layer;
+                    layer.Tags.Tick();
+                    Check(layer.Shown && layer.Tags.Items[0].Visible, "PP-3 starts with a live presence label");
+                    var calls = UnityEngine.Physics.Calls;
+                    holdAvatar();
+                    layer.Tags.TickAt(UnityEngine.Time.frameCount, UnityEngine.Time.unscaledTimeAsDouble);
+                    Check(layer.Shown && !layer.Tags.Items[0].Visible && UnityEngine.Physics.Calls == calls,
+                        "PP-3 hides a decorated live tag before the next Update and without waiting for a cast: " + reason);
+                    Console.WriteLine("Live decorated tag hid without a new cast for the public " + reason + ".");
                 }
                 private static void FrameOrder(NametagOverlay overlay, Source source, TopiaForgeNametagLayer layer)
                 {
@@ -183,9 +239,11 @@ namespace TopiaForge.ModManager.Tests
                     public int Count = 8; public float X; public float Y = 2; public string Name = "Sam";
                     public int NametagCount => Count;
                     public int Version; public bool ChangeVersionOnRead;
+                    public Func<bool> AvatarHasTag;
                     public int NametagVersion => Version;
                     public bool TryGetNametag(int slot, out PresenceNametag tag)
                     {
+                        if (AvatarHasTag != null && !AvatarHasTag()) { tag = default; return false; }
                         if (ChangeVersionOnRead) { ChangeVersionOnRead = false; Version++; }
                         tag = new PresenceNametag(Name, new TopiaForge.ModManager.Core.Multiplayer.NetVector3(X, Y, slot)); return true;
                     }

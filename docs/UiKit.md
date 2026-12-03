@@ -138,7 +138,10 @@ dialogue subtitles across the middle of the bottom edge. A HUD docks by default 
 are: at the bottom left for a gameplay HUD, above a subtitle reserve covering the bottom 12% of the
 screen, and at the middle of the left edge for a HUD shown
 everywhere, which also keeps clear of the main menu's buttons at the bottom left. All HUD panels docked
-to a bottom corner or edge share the subtitle reserve, so their stack stays together; the reserve follows
+to a bottom corner or edge share the subtitle reserve, so their stack stays together. The caption band
+adds space above that boundary. With captions and RobotKit voice input available, this includes a private
+row reserved throughout the gameplay scene, including before a recording and after its result clears.
+The subtitle reserve follows
 the screen size independently of UI scale. `WithHudAnchor`
 picks another place: any corner, or the middle of any edge (`UiHudAnchor`), never the centre.
 
@@ -236,6 +239,38 @@ The testing kit exposes `FakeUiService.Labels`, captured `FakeUiWorldLabel` hand
 occlusion, and `FakeUiSurface.TryGetCountdownSeconds`. Advance the fake clock to test a countdown
 without rebuilding its composition. Projection and physics occlusion still need native testing.
 These additions require a `0.2.0` TopiaForge floor; a current `0.1` runtime does not activate them.
+
+### World markers
+
+Add a marker to `Context.Ui.Markers` for this viewer, or use
+`player.Ui.Markers` to send it only to that player. A marker follows a
+world position or the head anchor of an entity. An addressed entity must be
+replicated so the recipient can resolve its own copy. The kit keeps one marker
+lease for each Add. Disposal, scope stop or the end of its entity or world
+retires it. Each local scope and each package's addressed recipient can have
+up to 32 markers.
+
+```csharp
+var response = Context.Ui.Markers.Add(
+    UiWorldMarkerRequest.For(relay, "Relay", UiGlyph.Signal)
+        .WithIdentity(new UiIdentityRef("sky"))
+        .WithMaximumDistance(150)
+        .WithThroughWalls(true));
+```
+
+Markers keep their readable size as they fade with distance. A nearby label
+takes priority over an overlapping distant label. The distant glyph and any
+identity number remain visible. Object markers can show an edge arrow outside
+the camera view. Avatar markers require clear line of sight and stay hidden
+outside the camera view. A through-wall avatar request returns `InvalidArgument`.
+`SetPosition` detaches a followed marker to a fixed point. Moving an addressed
+marker sends the newest pending position at most ten times per second.
+
+Marker upserts and removals use Players presentation events 36 and 37 under
+UI contract 4. They use the existing event budget and carry the package and
+theme identity for the exact recipient. Disconnecting that recipient or
+resetting its session or channel retires its active markers. A later stream
+starts with an empty marker set.
 
 ## Safe declarative controls
 
@@ -496,6 +531,20 @@ viewport, the kit tries a readable notice in its current allocation and then mea
 available safe slot. If every slot is occupied, a system toast gives the manifest display name and
 HUD dock once per unfit episode. The capture marks the overflow as queued, and the authored panel
 returns when it fits.
+### Decorations
+
+Choose a named style to add a nine-slice frame, an edge band or a repeating background mask.
+Cards add space for a band on its edge. Boxes keep their measured width and height. A Box frame
+must leave a positive interior on both axes, and its band must fit the measured edge. Badge frames
+keep the same readable label and reserve room for the observed sprite borders.
+
+High contrast removes the decoration and tilt. Decorated Boxes keep their extent and use a strong
+plain border. The kit admits a decorated Card only when its text reads against the plain fill and
+the fullest mask coverage. A tilted subtree can contain labels and artwork. Keep interactive
+controls outside its bounds.
+
+The Gallery, Zombies and the SDK UI template use the same Survival frame, band and dot mask.
+The atlas and its CC0 notice ship in each package.
 
 ### Artwork and status
 
@@ -580,6 +629,113 @@ from the UI clock without a per-frame content replacement.
 A refill can advance the displayed count once. The authored charge and pip values stay
 available as the source snapshot. A new world or session expires the previous deadline.
 
+### Participants and identity palettes
+
+Use `UiParticipants.For` with a session `ParticipantId` or `IPlayer`. The current name and
+talk state are resolved on the viewer's process. The same retained tree can show “Talking”
+on one viewer and “Muted” on another. A host mute appears only to the host and affected
+participant. Suppressing talk state still shows “Left” or “Unknown player” when applicable.
+Connected participants whose display names contain no visible text appear as “Unnamed player.”
+Joined players using an older provider without a roster generation see “Unknown player” after
+someone leaves because the runtime cannot verify that the cached name belongs to the current roster.
+
+```csharp
+var row = UiParticipants.For(player, new UiIdentityRef("sky"),
+    UiParticipantStyle.Row, id: "team-player");
+```
+
+A chip shows the participant's name and marks the local participant with “(you).” A row
+also shows the idle label. A compact readout keeps the name in its semantic label.
+Names are plain text and retain their full semantic value when shortened for display.
+`UiParticipants.Speaker(player)` captures a separate, bounded name snapshot for use
+where a live roster reference would be inappropriate.
+
+Add an `identities` array to a package theme to declare up to 12 identities. Each entry
+has a stable `id`, plain-text `name`, `number` from 1 to 99, opaque RGB `color` and a
+`pattern`. Names, numbers and patterns are unique within the palette. Omitting the
+section uses the kit's default palette. The validator requires ΔE00 of at least 15 in
+normal vision and 5 in each of the protanopia, deuteranopia and tritanopia simulations.
+The package validator's UI theme report and the Gallery palette report list pairs
+that pass with a simulation distance below 10. The Survival identity example includes
+one of these weak pairs.
+
+An identity resolves against the effective theme of the surface. A new composition
+with an unknown palette entry returns `InvalidArgument`. If an admitted entry disappears
+after a theme change, its retained swatch becomes grey and the number becomes “?”.
+Use `UiImage.IdentityTinted` with a packaged Alpha8 mask that resolves to at least
+36 × 36 reference units. It draws the same palette color and a separate number badge.
+
+Use `new UiIdentitySwatch(new UiIdentityRef("sky"))` for a standalone 36 × 36
+swatch with a boundary, palette pattern and readable number. The accessible label
+comes from the effective theme's palette name and number. If a later theme lacks
+the entry, the retained box shows a neutral question mark with the label “Unknown
+identity.” Shared and addressed swatches require UI contract v5. A
+`BallotOption`'s optional identity places the same swatch beside its label.
+Optional full-color artwork keeps its own image declaration.
+
+### Steps and event logs
+
+Use `UiSteps` for a sequence of 1 to 12 `UiStep` values. Give each step a plain-text
+label and one of `Pending`, `Active`, `Done`, `Failed` or `Skipped`. A sequence
+can have one active step. Horizontal sequences wrap to keep the labels readable.
+Vertical sequences stack. The active step keeps its number and state word in
+reduced-motion mode. A step can carry a formatted `UiCountdown` bound to the
+surface's current clock epoch.
+Addressed and shared Steps use composition tag 61 under UI contract 4. An
+earlier recipient refuses a new Steps composition. When the epoch ends, a
+retained step keeps its countdown label, format, tone and thresholds and shows
+formatted zero with the threshold cue for zero. Rebuild a deadline from
+`Context.Ui.ClockTime` before using the step in a new composition.
+
+```csharp
+var sequence = new UiSteps(new[]
+{
+    new UiStep("Prepare", UiStepStatus.Done),
+    new UiStep("Open the relay", UiStepStatus.Active, "Waiting for the signal",
+        UiCountdown.WithFormat(Context.Ui.ClockTime + 15, "Window", UiCountdownFormat.MinutesSeconds)),
+    new UiStep("Return")
+});
+```
+
+`UiLog` takes up to 512 entries in oldest-to-newest author order. Choose the
+number of visible rows and optionally reverse their display order. A window or
+fullscreen tool scrolls between rows. Drag across a long row or use the left
+and right arrows while the log has focus to reveal the rest of the line. A HUD
+shows the newest rows with no input. It can shorten what is painted with an
+ellipsis at the same text size while each label keeps its full text.
+Reuse entry IDs when replacing a log. A viewer at the newest edge follows new
+entries. A viewer reading further back keeps their place.
+
+Each entry can carry a speaker snapshot and up to two semantic tags. Use
+`UiParticipants.Speaker(player)` to snapshot a roster name. The kit shows
+plain-text lines and computes an invariant elapsed time from the supplied origin.
+For example, 76 elapsed seconds appears as `1:16`, and 3,607 seconds appears as
+`1:00:07`. Times earlier than the origin appear as `0:00`. Log uses composition
+tag 62 under UI contract 4. Earlier peers receive the existing `Unavailable`
+result for a create or update requiring that contract.
+
+## Captions and RobotKit
+
+Use `Context.Ui.Captions.Show(request)` for a local narration or meaningful sound, and `player.Ui.Captions.Show(request)` for one addressed viewer. A caption contains one plain-text paragraph of up to 512 UTF-16 units. `WithTags` snapshots up to two short tags, `WithSource` supplies an entity for a bubble or direction cue, and `WithMinimumDuration` sets a minimum from zero to 15 seconds. A sound gets brackets and speech can show a `UiSpeaker` with an identity from the effective palette.
+
+The caption band uses opaque kit HUD paint above the game's subtitle area. Each page occupies up to
+two lines, with reading time based on its text. Two ordinary captions can show at a time, with up to
+eight waiting. The player chooses captions, bubbles, text size and speaker names in the manager's
+accessibility page. When captions are enabled and RobotKit voice input is available in the current
+gameplay scene, the kit reserves one additional private row above the subtitle area. Bottom-anchored
+HUDs reserve that row before recording begins and keep the same space through Listening, the transcript
+tagged heard, or the two-second miss. A new capture replaces the previous private cue. The ordinary
+caption order, allowance and reading time are independent of the private row. A speech bubble uses the
+source's projected head anchor within 20 metres, with geometry occlusion and reduced-motion behavior.
+
+An owning host can set an agent's automatic caption label with `SetCaptionSpeaker`. Pass null to restore Robot. The tagged `SayAsync` overload accepts up to two plain-text tags and preserves the usual earshot and cancellation behavior. `RobotConversationRequest.WithSpeaker` ties a conversation's thinking cue to the answering robot. Concurrent turns share one visible thinking cue while keeping their own completion and timeout. A bubble can show the thinking status alongside its current speech or sourced sound. At tight anchors, the band can carry the line while a smaller Thinking bubble remains above the speaker. If the band has no visible row for the line, the fitting original caption takes priority. Thinking still appears if only its bubble fits. A local RobotKit voice capture uses the player's caption preference and gives its final transcript to the same viewer. That local caption keeps the existing `StopAsync` result private. Explicitly cancelling the stop shows the two-second missed cue. Abandoning a recording or leaving its scene retires the cue.
+
+In the developer Gallery, use Overlays → Captions to inspect the band, world bubbles and speaker direction. With `TOPIAFORGE_UI_GALLERY_CAPTURE=1`, the thinking buttons demonstrate both placements. The listening sample uses the actual caption renderer with fixed example text and no microphone. Choose a finish action to view the heard or missed state.
+
+In Testing, use the same `FakeModContext` for RobotKit and the UI viewer. `FakeUiService.Captions` records the last 256 captions that appeared. `SetCaptionSettings` sets that fake viewer's preferences, and `CaptureCaptions(viewport)` returns its current band, bubbles and waiting count. Advance the context clock to check timing and use the fake local player's aim ray to check source projection.
+
+The Players event `CaptionShow` (kind 38) uses the package and effective-theme envelope under UI contract v4. It carries speech or sound, optional speaker and identity, tags, an optional replicated source and the minimum duration. It is sent to the exact viewer and uses the existing count and byte budgets, plus eight caption tokens per owning package and target refilled at four per second. A missing local replica yields an immediate band caption. A receiver below v4 returns `Unavailable` before an event is sent. Events are never retained or replayed.
+
 ## Testing UI without running Robotopia
 
 `FakeUiService` captures each immutable tree. `FakeUiSurface` can find controls by id; invoke button,
@@ -603,8 +759,13 @@ resolved `StyleId` and `EffectivePaintRole`. During theme fallback the requested
 in the capture and `StyleId` is empty. The role fields use `UiPaintRole` in code and lowercase
 role names in the JSON capture.
 
+The participant methods on `FakeUiService` let a test give each viewer a different roster,
+hearing state, local mutes and host-mute knowledge. Capture the same composition through
+both services to check what each viewer sees. Participant observations expose the visible
+state word, palette ID, number and pattern. They omit the opaque participant ID.
+
 The managed `--ui-kit` suite checks the Gallery's headless manifests for controls, status,
-actions and presentation. It also runs the renderer boundary tests and the paired Gallery and
+actions, presentation and participant examples. It also runs the renderer boundary tests and the paired Gallery and
 Zombies fixtures. The Multiplayer test suite drives both authenticated presentation routes with
 the provider, including mixed UI versions, session replacement and scope retirement.
 
@@ -632,6 +793,14 @@ Zombies and the generated UI template exercise manifest-default themes.
 
 Opening a first-party Gallery fixture records its settled geometry and paint. Press F11 to record
 another observation of the current fixture. Hold the intended state until two frames have settled.
+For the authored HUD, open F8 → Motion → HUD transition. Press F8 once to hide it and leave the
+exit unobstructed. Press F8 again after the exit to return to Gallery. The recorder samples the
+first painted entrance and its settled state, then the painted exit. Reduced motion settles
+immediately. For the kit palette on both viewers, use the paired F7 HUD transition fixture.
+For an authenticated participant pair, arm the Shared F7 acceptance fixture with
+`gallery-remote-preview.enabled` and `gallery-remote-preview-participants-only.enabled`.
+The listen host advances the paired Paper and HUD examples for the kit and transport
+themes. Both peers see the same tree with their own roster and voice readouts.
 The Gallery writes a JSON tree to `native-captures` in its local data folder. The recorder accepts
 the authored fixture and omits participant identifiers and changed input values. It measures an
 input's authored value while the field still contains that exact value.
@@ -803,3 +972,53 @@ the safe `Context.Ui` contract.
 
 See [Core services](CoreServices.md#ui-accessibility) for the surrounding context and
 [Test a mod](TestingMods.md) for `FakeUiService` assertions.
+
+## Motion
+
+Use an `UiAnimatedSwitcher` to replace a stable child region. The first appearance shows its content immediately. On a later update, a different key or a change between an empty and populated child starts the transition. An equal key retains the child and its active progress. The committed child sets the layout. Outgoing paint is clipped to the new arrangement and cannot take focus, input or accessibility navigation. Removing a child settles its exit immediately when the new area is zero. Use a `UiSizedBox` with positive dimensions to reserve room for an empty switcher's clipped exit.
+
+Choose a preset from `UiTransition`. Enter and exit read the effective theme's motion tokens. `Pop` stays within the arranged rectangle. A `Typewriter` switcher can start empty and later take an immediate `UiText` child. The full semantic text is available from the first frame and the exit fades.
+
+Use `UiStaggered` with a row, column, wrap or grid to start its first 24 children in source order. The 24th entrance starts at 23 intervals, at most 2,760 ms after the first, or 920 ms at the default interval. Later children appear at that start. Each animated child takes up to 500 ms more to settle. Reduced motion and zero motion intensity settle all transitions immediately. In a `FakeUiService` test, advance motion with `AdvanceMotion(milliseconds)` and capture the last start and final settled state separately.
+
+For HUDs and overlays, `request.WithTransition(enter, exit)` accepts None through Pop, and a null exit uses the entrance preset's exit form. The shell enters on creation and show. It exits on hide, disposal, and Back dismissal on a dismissible overlay. Outgoing content leaves input when committed. The disposed handle ends immediately and its remaining paint retires at the end of the exit. An implicit overlay reports SlideUp and Fade through the getters and uses the original K2 scrim fade and 24-unit rise. An explicit overlay uses the authored presets, including a SlideUp entry of 16 units at default motion intensity.
+
+Explicit overlay options and non-default HUD options travel as an authenticated two-byte v5 trailer. Implicit overlays retain their original v3 wire record. HUD None and None uses the unchanged HUD record. A shared audience with an older viewer refuses an authored trailer before publication.
+
+A pack can author `enter` and `exit` on its default stinger component or a named stinger style. An omitted option keeps the existing preset for that edge. Each viewer animates a committed update using its own local clock and accessibility preferences. On the wire, switchers and staggers use tags 80 and 81 and require UI contract 5. A targeted v4 viewer or a shared route containing a v4 viewer returns `Unavailable` before the new presentation commits.
+
+## Sound cues
+
+Declare a cue in a theme pack's `sounds` array. Each entry names an admitted AudioClip bundle asset, its license file, one of `feedback`, `notification` or `alert`, and a plain label for the player's sound captions. Set `volume` from zero to one or use the default of one. Packaging checks the typed clip receipt and license hash. A cue can last up to eight seconds and a pack can declare up to 32.
+
+Create a `UiSoundRef(packId, soundId)` for a declared cue in the consuming package. Use `Context.Ui.Sounds.Play(cue)` alongside a visible interface update. `PreloadAsync(cue, cancellationToken)` is available when a clip should be ready before the update. A cue that is still loading has 250 ms to start. The manager's Settings tab counts later drops in Runtime Status. A clip stays available while its theme pack remains resident, even after its preloading child scope stops. The three sound-caption chips keep their individual reading times. When they are full, a distinct sound can still play. The visible stack shows a content-free +N count until the chips it counted alongside expire.
+
+A switcher can carry its cue in the `UiAnimatedSwitcher` constructor. The committed key or child change can play it once for each viewer. The first revision is silent. A stinger component or named stinger style can name a notification or alert cue through `cue`. The cue starts when the stinger becomes visible, including when it is promoted from the queue.
+
+For one remote viewer, use `player.Ui.PlaySound(cue)`. Players event `SoundCue` uses kind 39, UI contract v5, the authenticated package and exact audience, and the fields `packId`, the 32-byte pack descriptor digest and `soundId`. A v4 recipient returns `Unavailable` before delivery. Addressed cue events have no retained state. A shared surface carries cues only through its switcher tree or the existing stinger event.
+
+Each viewer has their own master UI sound volume, category volumes and sound captions. The gain multiplies the declared volume, the category volume and the viewer's UI volume under the game listener. The same admitted call succeeds when a viewer mutes it. Sound captions appear in the kit's toast stack for two seconds and coalesce repeated cues into a count.
+
+The Gallery's Motion tab opens Sound cues and the manager's player-owned sound settings. The four-cue example exercises the caption stack's limit. In Testing, set `FakeUiService.PlayerSettings` to exercise viewer choices. `PlayedSounds` records the declaration, category, originating route and whether that viewer could hear the cue.
+
+## Screen effects
+
+In a host-authoritative scope, use `player.View.Effect(UiScreenEffect.Flash(UiTone.Danger))` for an addressed damage cue. Use `Vignette`, `Tint`, or `Fade` with the same view. Keep the returned `IViewLease` while a steady effect should remain and dispose it to release it. A flash expires by itself. A solo session can use `Players.Local.View`. Use `players.View()` for a fixed audience.
+
+The kit composites each viewer's leases beneath the whole UI. A stronger vignette takes priority, the newest tint controls colour, maximum desaturation is shared, and the strongest fade controls darkness. The kit fixes all effect colours to its HUD palette and limits flash starts across mods. When flashes overlap, the strongest current sample paints the one flash layer. The latest accepted flash wins a tie, and every flash keeps its own timing and opacity limit. A viewer can choose Full, Reduced, or Off, turn flashing off, and set their own gain under Settings → Screen effects. The settings stay on the viewer's machine. Fades keep their authored opacity and reduced motion applies them immediately.
+
+In the Gallery, Motion → Screen effects opens sliders for each kind, a burst of five flashes and the viewer settings. In tests, set `FakeUiService.PlayerSettings`, advance motion time, and use `FakeWorldView.GetEffects(viewerId)` to assert each viewer's result and the bounded flash counts.
+
+## Viewer-specific name tags
+
+A host-authoritative scope can use `viewer.Nametags.Hide(targets)` for a fixed set of targets. Passing null follows every other player, including people who join later. Keep the returned lease for the intended audience and dispose it to release the hold. Use `viewers.Nametags()` for a fixed group of viewers.
+
+Use `viewer.Nametags.Decorate(target, new NametagDecoration("ALLY", identity: identity, marker: UiGlyph.Star))` to attach a badge, a numbered identity swatch or a glyph. The latest active decoration for that viewer and target applies as a whole. Identities use the effective theme of the authoring scope. An unknown identity uses the neutral question-mark swatch. A nameplate hidden by a view lease stays hidden with its decorations.
+
+The Team Name Tags sample in `samples/multiplayer/TopiaForge.Multiplayer.TeamNameTagsSample` assigns two teams, decorates teammates and uses the scoreboard to show their team names. The host presses **F2** to hold the addressed opponent hides. The viewers' line of sight still applies.
+
+In the F8 Gallery, open **Multiplayer** and choose **Compare distances**. View the same name and badge at 1 m, 12 m and 39 m, then repeat at UI scale 2.0. The name keeps its size and fades near the distance limit.
+
+To run the listen-pair fixture, arm the disposable Multiplayer Acceptance package with both `gallery-remote-preview.enabled` and `gallery-remote-preview-name-tags-only.enabled`. The host presses **F7** to advance from decorated tags to a guest-only tag hide, then a guest-only avatar hide and the released view. Step behind a wall and back during the decorated stage to observe the built-in line-of-sight rule. The fixture cycles Paper and HUD in the kit and Survival themes.
+
+In tests, `FakePlayerDirectory.GetNametag(viewerId, targetId)` reads a viewer-specific tag and `SetLineOfSight(viewerId, targetId, clear)` supplies its visibility input.

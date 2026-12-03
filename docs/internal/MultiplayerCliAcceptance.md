@@ -170,6 +170,30 @@ reviewed hashes. Source-only tests exercise synthetic peers and cannot prove
 the multiplayer transport. Internet, real input, rendered
 state and microphone checks still need a live run.
 
+### Ballot and example lobby
+
+Pack `TopiaForge.Ui.Ballot.dll` alongside the acceptance mod's entry assembly. Use the same reviewed acceptance
+archive on both isolated profiles. Place both `gallery-remote-preview.enabled` and
+`gallery-remote-preview-ballot-only.enabled` in the acceptance mod's data folder. In a ready listen session with
+exactly one connected guest, F7 cycles kit Paper, kit HUD, transport Paper and transport HUD. Each viewer gets their
+own `Choose a route` ballot. Select the host's route, confirm it and capture the host's countdown HUD while the
+guest keeps the interactive ballot. Select the guest's route and confirm it to close the vote. Repeat before
+confirming to capture selections, Skip and anonymous counts. To verify retirement, leave on the guest or open the
+next fixture on the host. Check both viewer UI scales and accessibility profiles. Keep other preview mode markers
+out of this run.
+
+For the paired Example Lobby, keep `gallery-remote-preview.enabled` and replace the Ballot mode marker with
+`gallery-remote-preview-lobby-only.enabled` before startup. F7 cycles kit Paper, kit HUD, Survival Paper and
+Survival HUD for the same ready host and guest. Capture the initial board on each viewer. Toggle Ready on the
+guest and capture both boards again after the badge settles. The host can open the map ballot. Cast one guest
+vote and capture the updated anonymous totals on both retained boards. Use the guest's Leave control to verify
+its board closes, then disconnect the guest to retire the paired fixture.
+
+The ordinary F8 Gallery's **Online** tab has **Ballot** and **Example lobby**. The local example's Ready and Leave
+buttons update the displayed lobby. The host can start its map vote. Use the F8 scheme and Survival controls before
+opening the example. An eight-player test roster shows the seven numbered kit identities and one row without an
+identity. Capture this roster on each viewer's local Gallery.
+
 ### Manual Gallery visual gate
 
 Use the same freshly packed `dev.topiaforge.multiplayer-acceptance` archive on both isolated visual profiles.
@@ -224,6 +248,20 @@ With `TOPIAFORGE_UI_GALLERY_CAPTURE=1`, collect the settled tree alongside the r
 settled observation. The Key glyphs and Action slots pages also record automatically after each viewer changes input device. Use a gamepad control and wait for the automatic tree capture before using the keyboard again. Scroll tall pages in stages so the delivered evidence includes every authored row.
 The managed test executable's `--ui-kit-gallery-fixtures` option checks the publisher sequence and paired
 fixture lifetimes headlessly.
+
+### Paired HUD transition
+
+Add `gallery-remote-preview-motion-only.enabled` alongside the main Gallery marker on the host.
+Use the main marker on the guest. With exactly one admitted guest, the first host F7 opens the
+same `gallery-motion-hud` fixture on the listen host and the addressed guest. The second F7 hides
+both. Further presses show and hide those same HUDs until the pair retires. The HUD enters using
+SlideUp, exits using Fade, and has no sound cue.
+
+With `TOPIAFORGE_UI_GALLERY_CAPTURE=1`, let the HUD settle before hiding it. Capture the
+painted entrance, settled HUD and visible exit at each viewer profile. Reduced motion removes
+the painted exit, so record the settled HUD and its absence after the next press. Use F8 →
+Motion → HUD transition on either viewer for the Gallery's Survival palette. Its first return
+press hides the HUD and its next return press restores Gallery.
 
 The opt-in package registers the same example bindings on both viewers. To capture the unavailable key field,
 create an empty `gallery-remote-preview-no-bindings.enabled` in the guest's acceptance mod data directory
@@ -355,6 +393,33 @@ Observe that the loader prompt stays in the kit Paper palette, stays above the G
 Capture the prompt with the visible Gallery area and save the Gallery's settled tree separately. Use Cancel or Back to
 dismiss the prompt. Dispose the file handle and verify the record's hash. Before exporting the raster, check that the
 typed address and any other private connection fields are outside the capture.
+
+#### Paired Decorations preview
+
+Add the empty `gallery-remote-preview-decorations-only.enabled` marker beside the main F7 opt-in
+on the host. Pack the disposable acceptance mod with `pack_acceptance.py` so both peers have the
+exact art, theme and license bytes from the Gallery. The first press shows the kit palette
+with the decoration atlas. The second uses Survival. The viewers see the same authored surface
+and keep their own contrast and scale. With capture enabled, record each visible surface after
+it settles. High contrast shows the strong plain borders and upright badges.
+
+The **Try low contrast on HUD** action attempts the same rejected surface from both viewers.
+The acceptance log confirms the contrast refusal. The active Decorations surface remains open.
+
+#### Paired name-tag preview
+
+Enable `gallery-remote-preview-name-tags-only.enabled` beside the main F7 opt-in. Use a
+profile with the other paired fixture markers cleared. The ordinary rotation and the priority
+of the existing fixture markers are preserved.
+
+On a ready listen pair, each host F7 press advances from decorated tags to a guest-only tag
+hide, a guest-only avatar hide, and released tags. The fixture repeats these steps in Paper
+and HUD with the kit and Survival palettes. The host's view stays independent of the guest's
+hides. During the decorated step, check clear sight, a wall, and clear sight again. Teammate
+tags also require line of sight.
+
+F11 records the authored guide on each viewer when Gallery capture is enabled. Save the
+in-game name-tag appearance and wall checks with the native visual captures for both viewers.
 
 ## Joining
 

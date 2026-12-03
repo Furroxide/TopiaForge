@@ -14,6 +14,7 @@ namespace TopiaForge.ModManager.Sessions
         private readonly UiHost host;
         private readonly IMultiplayerScreens screens;
         private readonly IVoiceScreen? voice;
+        private readonly CreateMultiplayerParticipantRow? participants;
         private TopiaForgeLabel? status;
         private TopiaForgeLabel? unavailable;
         private TopiaForgeLabel? settingsNote;
@@ -32,11 +33,14 @@ namespace TopiaForge.ModManager.Sessions
         /// <param name="host">The kit host.</param>
         /// <param name="screens">The multiplayer screens.</param>
         /// <param name="voice">VOICE's screen; null when voice chat could not start, which VOICE then says.</param>
-        internal MultiplayerTabView(UiHost host, IMultiplayerScreens screens, IVoiceScreen? voice)
+        /// <param name="participants">The viewer's participant rows, when connected to the live runtime.</param>
+        internal MultiplayerTabView(UiHost host, IMultiplayerScreens screens, IVoiceScreen? voice,
+            CreateMultiplayerParticipantRow? participants = null)
         {
             this.host = host;
             this.screens = screens;
             this.voice = voice;
+            this.participants = participants;
         }
 
         internal void Build(TopiaForgeContainer content)
@@ -125,11 +129,11 @@ namespace TopiaForge.ModManager.Sessions
                     current = new MultiplayerConnectView(body!, screens.Connect);
                     break;
                 case MultiplayerSubTab.Voice:
-                    voiceView = new MultiplayerVoiceView(host, body!, screens, voice);
+                    voiceView = new MultiplayerVoiceView(host, body!, screens, voice, participants);
                     current = voiceView;
                     break;
                 default:
-                    current = new MultiplayerSessionView(host, body!, screens.Session);
+                    current = new MultiplayerSessionView(host, body!, screens.Session, participants);
                     break;
             }
         }

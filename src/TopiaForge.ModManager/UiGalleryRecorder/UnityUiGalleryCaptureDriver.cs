@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using TopiaForge.Mods;
 using TopiaForge.Mods.UnityUi;
 using UnityEngine;
@@ -9,26 +10,32 @@ namespace TopiaForge.ModManager
     internal sealed class UnityUiGalleryCaptureDriver : MonoBehaviour
     {
         private const int FrameLimit = 120;
+        private const int MotionSeconds = 4;
         private Func<bool, bool>? capture;
         private Action<string>? warn;
         private Action<UiWireEnvelope?>? committed;
         private Action? released;
+        private Action? requested;
         private object? hotkey;
         private int requestedFrame;
         private bool pending;
         private bool watchDevice;
+        private bool watchMotion;
+        private long requestedAt;
         private UiInputDevice lastDevice;
 
         private void Awake() => enabled = false;
 
         internal void Initialize(Func<bool, bool> capture, Action<string> warn, Action<UiWireEnvelope?>? committed,
-            bool watchDevice = false, Action? released = null)
+            bool watchDevice = false, Action? released = null, bool watchMotion = false, Action? requested = null)
         {
             this.capture = capture;
             this.warn = warn;
             this.committed = committed;
             this.released = released;
+            this.requested = requested;
             this.watchDevice = watchDevice;
+            this.watchMotion = watchMotion;
             lastDevice = TopiaForgeInputOwnership.LastViewerDevice;
             hotkey = TopiaForgeHotkeys.Register(UiGalleryCaptureFixture.Owner, TopiaForgeKey.F11, Request);
             Request();
@@ -39,6 +46,8 @@ namespace TopiaForge.ModManager
         internal void Request()
         {
             requestedFrame = Time.frameCount;
+            if (watchMotion) requestedAt = Stopwatch.GetTimestamp();
+            requested?.Invoke();
             pending = true;
             enabled = true;
         }
@@ -51,15 +60,17 @@ namespace TopiaForge.ModManager
                 Request();
             }
             var elapsed = unchecked(Time.frameCount - requestedFrame);
-            if (!pending || elapsed < 2 || capture == null) return;
-            var lastFrame = elapsed >= FrameLimit;
+            if (!pending || (!watchMotion && elapsed < 2) || capture == null) return;
+            var lastFrame = watchMotion ? Stopwatch.GetTimestamp() - requestedAt >= MotionSeconds * Stopwatch.Frequency :
+                elapsed >= FrameLimit;
             try
             {
                 if (capture(lastFrame)) CompleteRequest();
                 else if (lastFrame)
                 {
                     CompleteRequest();
-                    warn?.Invoke("Gallery capture did not reach a visible, settled fixture within 120 frames.");
+                    warn?.Invoke(watchMotion ? "Gallery motion capture did not reach its settled fixture within four seconds." :
+                        "Gallery capture did not reach a visible, settled fixture within 120 frames.");
                 }
             }
             catch (Exception error)
@@ -84,7 +95,9 @@ namespace TopiaForge.ModManager
             capture = null;
             warn = null;
             committed = null;
+            requested = null;
             watchDevice = false;
+            watchMotion = false;
             pending = false;
             enabled = false;
             var cleanup = released;

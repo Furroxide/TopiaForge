@@ -213,6 +213,8 @@ namespace TopiaForge.ModManager
 
         internal int Remaining => end - position;
 
+        internal byte[] CopyRemaining() => data.AsSpan(position, Remaining).ToArray();
+
         internal bool AtEnd => position == end;
 
         internal void Reset(byte[] payload)

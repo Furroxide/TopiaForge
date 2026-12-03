@@ -21,6 +21,7 @@ namespace TopiaForge.ModManager
         private readonly UiGameplayGate gameplay;
         private readonly UnityUiHudPlacement hudPlacement;
         private readonly UnityUiThemePackages themePackages;
+        private readonly UiParticipantReadoutSource participantReadouts;
         private readonly HashSet<string> surfaceIds = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<UnityUiSurface> surfaces = new List<UnityUiSurface>();
         private static readonly UiColumn EmptyOverlayContent = new UiColumn(Array.Empty<UiNode>());
@@ -33,7 +34,8 @@ namespace TopiaForge.ModManager
             IModLogger logger,
             UiGameplayGate gameplay,
             UnityUiHudPlacement hudPlacement,
-            UnityUiThemePackages themePackages)
+            UnityUiThemePackages themePackages,
+            UiParticipantReadoutSource participantReadouts)
         {
             UnityMainThreadGuard.AssertCurrent();
             this.lifetime = lifetime;
@@ -42,6 +44,7 @@ namespace TopiaForge.ModManager
             this.hudPlacement = hudPlacement ?? throw new ArgumentNullException(nameof(hudPlacement));
             galleryCaptureDirectory = dataPath;
             this.themePackages = themePackages ?? throw new ArgumentNullException(nameof(themePackages));
+            this.participantReadouts = participantReadouts ?? throw new ArgumentNullException(nameof(participantReadouts));
             host = TopiaForgeUi.Create(new TopiaForgeUiOptions
             {
                 OwnerId = ownerModId,
@@ -87,6 +90,8 @@ namespace TopiaForge.ModManager
                     "TopiaForgeUi could not apply accessibility preferences: " + exception.Message);
             }
         }
+
+        partial void BindMotionSound(UnityUiSurface surface, UiRemoteThemeSelection? theme);
 
         public OperationResult<IUiSurface> CreateSurface(UiSurfaceRequest request) => CreateSurface(request, null);
 
@@ -192,6 +197,7 @@ namespace TopiaForge.ModManager
                     var overlay = host.Overlay(request.Id, request.Title, request.Width, request.Height,
                         overlayKind.Value, request.Dismissible);
                     nativeRoot = overlay;
+                    if (request.ExplicitTransition is { } transitions) overlay.UseTransitions(transitions);
                     var body = overlay.Content.Label(request.Body, TopiaForgeTextStyle.Body).AlignCenter();
                     surface = UnityUiSurface.ForOverlay(request.Id, overlay, body, overlayKind.Value, lifetime, logger,
                         ReleaseSurface);
@@ -206,11 +212,14 @@ namespace TopiaForge.ModManager
                     nativeRoot = null;
                 }
 
+                surface.AttachParticipants(participantReadouts);
+                BindMotionSound(surface, remoteTheme);
                 surface.SetClock(clock, clockEpoch);
                 var input = new UiSurfaceInputContext(uiInput, host.OwnerId);
                 surface.AttachInput(remoteTheme.HasValue ? input.ForRemote(remoteTheme.Value.Envelope) : input);
                 surface.InitializeTheme(request.Theme, remoteTheme.HasValue, theme, themeScope, themePackages,
-                    remoteTheme?.Package?.Manifest.AdmittedUi);
+                    remoteTheme?.Package?.Manifest.AdmittedUi, useGalleryPalette: preview.HasValue);
+                if (request.StartsHidden) surface.Hide();
                 var content = request.Content ?? (overlayKind.HasValue ? EmptyOverlayContent : null);
                 if (content != null)
                 {

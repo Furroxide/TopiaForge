@@ -1,0 +1,2468 @@
+{
+  "schema": 2,
+  "source": "FakeUiService headless captured trees",
+  "fixture": "IdentityGalleryPages",
+  "transport": "Host-authored UI trees use the real v4 codec and the receiving viewer resolves participant state locally.",
+  "geometry": "Shared reference layout, estimated text metrics and the admitted package mask metadata.",
+  "reportSource": "Source-linked IdentityGalleryReport toolkit calls and the shared captured-tree accessibility checks.",
+  "reportChrome": "Kit Paper and HUD chrome with Kit or Survival comparison data, reference typography and scroll geometry.",
+  "packageManifestSha256": "C2FA9C52231F69E1FB00E52979193C8FEA1772049895DA8986DE85D23A56C0BA",
+  "maskBundleSha256": "990599D76E9F7A00B08879DC413FAFDEEDC37F00FC7240B80D02C39BD67F32AE",
+  "palettes": [
+    {
+      "id": "topiaforge.default",
+      "canonicalSha256": "4602CE2902CF9C95898AEA57EDFD9E9293DD563941CBF191240C299393D89E3A",
+      "entries": [
+        {
+          "id": "orange",
+          "name": "Orange",
+          "number": 1,
+          "pattern": "solid",
+          "normal": "#E69F00",
+          "protanopia": "#B9A200",
+          "deuteranopia": "#CAB411",
+          "tritanopia": "#FB8C87"
+        },
+        {
+          "id": "sky",
+          "name": "Sky",
+          "number": 2,
+          "pattern": "stripes",
+          "normal": "#56B4E9",
+          "protanopia": "#9BB3EC",
+          "deuteranopia": "#87A4E8",
+          "tritanopia": "#00C2C6"
+        },
+        {
+          "id": "green",
+          "name": "Green",
+          "number": 3,
+          "pattern": "dots",
+          "normal": "#009E73",
+          "protanopia": "#9A9271",
+          "deuteranopia": "#8A8676",
+          "tritanopia": "#009E92"
+        },
+        {
+          "id": "yellow",
+          "name": "Yellow",
+          "number": 4,
+          "pattern": "grid",
+          "normal": "#F0E442",
+          "protanopia": "#F8DC23",
+          "deuteranopia": "#FCE34E",
+          "tritanopia": "#FFD4C5"
+        },
+        {
+          "id": "blue",
+          "name": "Blue",
+          "number": 5,
+          "pattern": "chevrons",
+          "normal": "#0072B2",
+          "protanopia": "#5375B5",
+          "deuteranopia": "#3B67B1",
+          "tritanopia": "#008289"
+        },
+        {
+          "id": "vermilion",
+          "name": "Vermilion",
+          "number": 6,
+          "pattern": "rings",
+          "normal": "#D55E00",
+          "protanopia": "#817100",
+          "deuteranopia": "#9E8C00",
+          "tritanopia": "#EB4050"
+        },
+        {
+          "id": "purple",
+          "name": "Purple",
+          "number": 7,
+          "pattern": "triangles",
+          "normal": "#CC79A7",
+          "protanopia": "#808BA9",
+          "deuteranopia": "#9498A5",
+          "tritanopia": "#D6788A"
+        }
+      ],
+      "pairs": [
+        {
+          "firstId": "orange",
+          "secondId": "sky",
+          "normal": 53.614957,
+          "protanopia": 50.537972,
+          "deuteranopia": 54.257139,
+          "tritanopia": 53.637211,
+          "isWeak": false
+        },
+        {
+          "firstId": "orange",
+          "secondId": "green",
+          "normal": 42.868591,
+          "protanopia": 17.904484,
+          "deuteranopia": 26.503721,
+          "tritanopia": 55.463367,
+          "isWeak": false
+        },
+        {
+          "firstId": "orange",
+          "secondId": "yellow",
+          "normal": 21.723894,
+          "protanopia": 15.166373,
+          "deuteranopia": 11.605111,
+          "tritanopia": 18.826004,
+          "isWeak": false
+        },
+        {
+          "firstId": "orange",
+          "secondId": "blue",
+          "normal": 55.34974,
+          "protanopia": 55.646176,
+          "deuteranopia": 62.675224,
+          "tritanopia": 51.359014,
+          "isWeak": false
+        },
+        {
+          "firstId": "orange",
+          "secondId": "vermilion",
+          "normal": 22.238797,
+          "protanopia": 18.168154,
+          "deuteranopia": 12.506436,
+          "tritanopia": 15.524976,
+          "isWeak": false
+        },
+        {
+          "firstId": "orange",
+          "secondId": "purple",
+          "normal": 49.005902,
+          "protanopia": 43.369273,
+          "deuteranopia": 36.271599,
+          "tritanopia": 10.868595,
+          "isWeak": false
+        },
+        {
+          "firstId": "sky",
+          "secondId": "green",
+          "normal": 34.691578,
+          "protanopia": 35.904422,
+          "deuteranopia": 32.071233,
+          "tritanopia": 12.088429,
+          "isWeak": false
+        },
+        {
+          "firstId": "sky",
+          "secondId": "yellow",
+          "normal": 57.529411,
+          "protanopia": 53.316816,
+          "deuteranopia": 56.352015,
+          "tritanopia": 39.526644,
+          "isWeak": false
+        },
+        {
+          "firstId": "sky",
+          "secondId": "blue",
+          "normal": 22.30972,
+          "protanopia": 20.746458,
+          "deuteranopia": 22.451766,
+          "tritanopia": 19.951443,
+          "isWeak": false
+        },
+        {
+          "firstId": "sky",
+          "secondId": "vermilion",
+          "normal": 52.2667,
+          "protanopia": 52.093916,
+          "deuteranopia": 52.754572,
+          "tritanopia": 62.593211,
+          "isWeak": false
+        },
+        {
+          "firstId": "sky",
+          "secondId": "purple",
+          "normal": 45.505322,
+          "protanopia": 14.039906,
+          "deuteranopia": 15.694933,
+          "tritanopia": 65.41843,
+          "isWeak": false
+        },
+        {
+          "firstId": "green",
+          "secondId": "yellow",
+          "normal": 38.043471,
+          "protanopia": 28.047719,
+          "deuteranopia": 33.897688,
+          "tritanopia": 43.568548,
+          "isWeak": false
+        },
+        {
+          "firstId": "green",
+          "secondId": "blue",
+          "normal": 38.402827,
+          "protanopia": 38.430279,
+          "deuteranopia": 34.611766,
+          "tritanopia": 12.399693,
+          "isWeak": false
+        },
+        {
+          "firstId": "green",
+          "secondId": "vermilion",
+          "normal": 54.361067,
+          "protanopia": 18.157787,
+          "deuteranopia": 20.47203,
+          "tritanopia": 62.71722,
+          "isWeak": false
+        },
+        {
+          "firstId": "green",
+          "secondId": "purple",
+          "normal": 63.446659,
+          "protanopia": 27.860159,
+          "deuteranopia": 15.888416,
+          "tritanopia": 55.409698,
+          "isWeak": false
+        },
+        {
+          "firstId": "yellow",
+          "secondId": "blue",
+          "normal": 70.369053,
+          "protanopia": 63.200383,
+          "deuteranopia": 67.980313,
+          "tritanopia": 47.044087,
+          "isWeak": false
+        },
+        {
+          "firstId": "yellow",
+          "secondId": "vermilion",
+          "normal": 43.71164,
+          "protanopia": 32.755905,
+          "deuteranopia": 23.758871,
+          "tritanopia": 32.934635,
+          "isWeak": false
+        },
+        {
+          "firstId": "yellow",
+          "secondId": "purple",
+          "normal": 62.536923,
+          "protanopia": 49.854107,
+          "deuteranopia": 40.324384,
+          "tritanopia": 25.255294,
+          "isWeak": false
+        },
+        {
+          "firstId": "blue",
+          "secondId": "vermilion",
+          "normal": 49.624455,
+          "protanopia": 49.98881,
+          "deuteranopia": 56.63483,
+          "tritanopia": 65.674333,
+          "isWeak": false
+        },
+        {
+          "firstId": "blue",
+          "secondId": "purple",
+          "normal": 41.108002,
+          "protanopia": 12.245842,
+          "deuteranopia": 25.246152,
+          "tritanopia": 56.178252,
+          "isWeak": false
+        },
+        {
+          "firstId": "vermilion",
+          "secondId": "purple",
+          "normal": 37.019521,
+          "protanopia": 40.942622,
+          "deuteranopia": 34.011473,
+          "tritanopia": 13.856177,
+          "isWeak": false
+        }
+      ]
+    },
+    {
+      "id": "survival-identities",
+      "canonicalSha256": "13B194EFF80E31541684754B74E4B1414F55B8EB9E877E69740E3989CC736D60",
+      "entries": [
+        {
+          "id": "mist",
+          "name": "Mist",
+          "number": 1,
+          "pattern": "grid",
+          "normal": "#999999",
+          "protanopia": "#999999",
+          "deuteranopia": "#999999",
+          "tritanopia": "#999999"
+        },
+        {
+          "id": "violet",
+          "name": "Violet",
+          "number": 2,
+          "pattern": "triangles",
+          "normal": "#CC79A7",
+          "protanopia": "#808BA9",
+          "deuteranopia": "#9498A5",
+          "tritanopia": "#D6788A"
+        },
+        {
+          "id": "marigold",
+          "name": "Marigold",
+          "number": 3,
+          "pattern": "solid",
+          "normal": "#EFAF40",
+          "protanopia": "#C7B130",
+          "deuteranopia": "#D6C144",
+          "tritanopia": "#FF9D98"
+        },
+        {
+          "id": "pine",
+          "name": "Pine",
+          "number": 4,
+          "pattern": "stripes",
+          "normal": "#286352",
+          "protanopia": "#605D51",
+          "deuteranopia": "#575653",
+          "tritanopia": "#07645E"
+        }
+      ],
+      "pairs": [
+        {
+          "firstId": "mist",
+          "secondId": "violet",
+          "normal": 23.801468,
+          "protanopia": 13.393605,
+          "deuteranopia": 6.166329,
+          "tritanopia": 23.76471,
+          "isWeak": true
+        },
+        {
+          "firstId": "mist",
+          "secondId": "marigold",
+          "normal": 28.067639,
+          "protanopia": 27.260444,
+          "deuteranopia": 28.389996,
+          "tritanopia": 25.098801,
+          "isWeak": false
+        },
+        {
+          "firstId": "mist",
+          "secondId": "pine",
+          "normal": 32.055792,
+          "protanopia": 24.525954,
+          "deuteranopia": 26.589018,
+          "tritanopia": 32.572389,
+          "isWeak": false
+        },
+        {
+          "firstId": "violet",
+          "secondId": "marigold",
+          "normal": 47.641948,
+          "protanopia": 43.505673,
+          "deuteranopia": 35.711918,
+          "tritanopia": 12.879132,
+          "isWeak": false
+        },
+        {
+          "firstId": "violet",
+          "secondId": "pine",
+          "normal": 44.367502,
+          "protanopia": 27.031548,
+          "deuteranopia": 27.617096,
+          "tritanopia": 54.284385,
+          "isWeak": false
+        },
+        {
+          "firstId": "marigold",
+          "secondId": "pine",
+          "normal": 49.306842,
+          "protanopia": 37.728067,
+          "deuteranopia": 45.043057,
+          "tritanopia": 57.686511,
+          "isWeak": false
+        }
+      ]
+    }
+  ],
+  "cases": {
+    "participants/kit/hud/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "C4138475B1EB8F23143E3CB493DF553D15F9B7A1D0FA7D0ADADAAC6BDFCA83A5"
+    },
+    "participants/kit/hud/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "C4138475B1EB8F23143E3CB493DF553D15F9B7A1D0FA7D0ADADAAC6BDFCA83A5"
+    },
+    "participants/kit/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "C16C6097981DAB526B9B68D12752D343BD268E7575EA978C4E915138163FE1F4"
+    },
+    "participants/kit/hud/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "C16C6097981DAB526B9B68D12752D343BD268E7575EA978C4E915138163FE1F4"
+    },
+    "participants/kit/hud/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "2047BC6D2A65B2D3BA04E6BAD90E30C0D8037A51195394680DC78A551A491F52"
+    },
+    "participants/kit/hud/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "2047BC6D2A65B2D3BA04E6BAD90E30C0D8037A51195394680DC78A551A491F52"
+    },
+    "participants/kit/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "3059570C6FE54DEB86FF7D02AB24E461C375DE7506FF27A0F5C3A37B7CE73E0C"
+    },
+    "participants/kit/hud/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "3059570C6FE54DEB86FF7D02AB24E461C375DE7506FF27A0F5C3A37B7CE73E0C"
+    },
+    "participants/kit/hud/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "F73A56A5D86D01C2F0169384A4524EF6DB378393A7EAEFA876068900FFC1D235"
+    },
+    "participants/kit/hud/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "F73A56A5D86D01C2F0169384A4524EF6DB378393A7EAEFA876068900FFC1D235"
+    },
+    "participants/kit/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "3FA8AA5AA6C4E31728131C8784ACDFD00BCDA8B375E90778CA85434DB099CB8D"
+    },
+    "participants/kit/hud/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "3FA8AA5AA6C4E31728131C8784ACDFD00BCDA8B375E90778CA85434DB099CB8D"
+    },
+    "participants/kit/hud/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "1E34989B02EFB5AF4FBB71FAA85D6F6B87DC0C554322B8150ADC212987D5C933"
+    },
+    "participants/kit/hud/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "1E34989B02EFB5AF4FBB71FAA85D6F6B87DC0C554322B8150ADC212987D5C933"
+    },
+    "participants/kit/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "5D3C3C8B21030BAFE894CF203EB4B975BEC89295BFF380C24D416E66BE3FFF05"
+    },
+    "participants/kit/hud/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "5D3C3C8B21030BAFE894CF203EB4B975BEC89295BFF380C24D416E66BE3FFF05"
+    },
+    "participants/kit/hud/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "A997C5A08851A862503B7A6CF9261490B7A5FD4E8E6474BAD1A352F68C401CD0"
+    },
+    "participants/kit/hud/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "A997C5A08851A862503B7A6CF9261490B7A5FD4E8E6474BAD1A352F68C401CD0"
+    },
+    "participants/kit/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "31EE4ADB3F4D4D6FB0CDEBAF0D65D56A88D8F097C8A69E5B018EECB8B3112953"
+    },
+    "participants/kit/hud/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "31EE4ADB3F4D4D6FB0CDEBAF0D65D56A88D8F097C8A69E5B018EECB8B3112953"
+    },
+    "participants/kit/hud/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "9D09A035F3FEF3C79210CBB24CE94778503AC2F490EB5299C137B66251C89FE5"
+    },
+    "participants/kit/hud/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "9D09A035F3FEF3C79210CBB24CE94778503AC2F490EB5299C137B66251C89FE5"
+    },
+    "participants/kit/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "D4100AD3A0CCA640E0108265F78AF0F59F7CFF55A85C588872ADF58B93A094E4"
+    },
+    "participants/kit/hud/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "D4100AD3A0CCA640E0108265F78AF0F59F7CFF55A85C588872ADF58B93A094E4"
+    },
+    "participants/kit/hud/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "AD7994E7ACB80150285E21D89079B9A387CC690E994F970A1046B6553A5A4613"
+    },
+    "participants/kit/hud/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "AD7994E7ACB80150285E21D89079B9A387CC690E994F970A1046B6553A5A4613"
+    },
+    "participants/kit/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "A71CAE1DC0B6749EDE648C15029DCCDBA403DC3DAA4AF2195DD8894DAF53D4C6"
+    },
+    "participants/kit/hud/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "A71CAE1DC0B6749EDE648C15029DCCDBA403DC3DAA4AF2195DD8894DAF53D4C6"
+    },
+    "participants/kit/hud/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "1B11F4C391D159A87F8DB4F940483F0C9BB68FAA0B0B1A3B0D9CBBBF0FC2FED1"
+    },
+    "participants/kit/hud/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "1B11F4C391D159A87F8DB4F940483F0C9BB68FAA0B0B1A3B0D9CBBBF0FC2FED1"
+    },
+    "participants/kit/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "FE959958244594FAFC280839274CD4078887A2A33FA46FB4F0503EC4A394B6CB"
+    },
+    "participants/kit/hud/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "FE959958244594FAFC280839274CD4078887A2A33FA46FB4F0503EC4A394B6CB"
+    },
+    "participants/kit/paper/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "D52730A8ED496B46B3E451CD6A54B270B77D51F4B3BF515A82256461B20B2606"
+    },
+    "participants/kit/paper/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "D52730A8ED496B46B3E451CD6A54B270B77D51F4B3BF515A82256461B20B2606"
+    },
+    "participants/kit/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "95BE325F24851594B4D3492778F578CE81ABBA687308595C610257C5CCC88716"
+    },
+    "participants/kit/paper/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "95BE325F24851594B4D3492778F578CE81ABBA687308595C610257C5CCC88716"
+    },
+    "participants/kit/paper/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "1FE117E2EFD0DB21FC83E20186F4A96317C62487444D98EF66F0E671E33D9A43"
+    },
+    "participants/kit/paper/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "1FE117E2EFD0DB21FC83E20186F4A96317C62487444D98EF66F0E671E33D9A43"
+    },
+    "participants/kit/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "608E1C295876654A146FC2261A51B006498E382691154A5B995B755F1018C440"
+    },
+    "participants/kit/paper/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "608E1C295876654A146FC2261A51B006498E382691154A5B995B755F1018C440"
+    },
+    "participants/kit/paper/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "CA7AC35D836FCB670737BED9E5A042ADAF3EE324E53254B71D374EA5D7414EF9"
+    },
+    "participants/kit/paper/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "CA7AC35D836FCB670737BED9E5A042ADAF3EE324E53254B71D374EA5D7414EF9"
+    },
+    "participants/kit/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "85752A0602935CA3C39070DC480073862447D07796DFA1EA339F9182FCF8832F"
+    },
+    "participants/kit/paper/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "85752A0602935CA3C39070DC480073862447D07796DFA1EA339F9182FCF8832F"
+    },
+    "participants/kit/paper/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "B1912D3DCB17C869CB0A9841547E109E29006201A2DCD0C64132B098EA8F926A"
+    },
+    "participants/kit/paper/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "B1912D3DCB17C869CB0A9841547E109E29006201A2DCD0C64132B098EA8F926A"
+    },
+    "participants/kit/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "04CB8D1EEC781BA96A529A4339C2D5D187263245C7F05217A7CEDF92BF0438F3"
+    },
+    "participants/kit/paper/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "04CB8D1EEC781BA96A529A4339C2D5D187263245C7F05217A7CEDF92BF0438F3"
+    },
+    "participants/kit/paper/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "C0DF8BDF61BDE6F8218B209746F4038927F0698E5357165910761B0E8476AF10"
+    },
+    "participants/kit/paper/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "C0DF8BDF61BDE6F8218B209746F4038927F0698E5357165910761B0E8476AF10"
+    },
+    "participants/kit/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "F1BB3EBA4049A71419E661FE0297C6937524C514BCEF7E1274529159BCD90184"
+    },
+    "participants/kit/paper/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "F1BB3EBA4049A71419E661FE0297C6937524C514BCEF7E1274529159BCD90184"
+    },
+    "participants/kit/paper/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "F60EC1050EAF0779DE7293D162C3C05016C5E6DCB7B6C4865B4969681348D3AC"
+    },
+    "participants/kit/paper/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "F60EC1050EAF0779DE7293D162C3C05016C5E6DCB7B6C4865B4969681348D3AC"
+    },
+    "participants/kit/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "4F418736CD4CCEBA169636AB0CC657703778A4DD4131F4D12BED1D436DB7E1A7"
+    },
+    "participants/kit/paper/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "4F418736CD4CCEBA169636AB0CC657703778A4DD4131F4D12BED1D436DB7E1A7"
+    },
+    "participants/kit/paper/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "EBEBB69AE8AE734677D913860BD0C24F81D5FDC0761BCEDF2A004F3FF1A4908B"
+    },
+    "participants/kit/paper/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "EBEBB69AE8AE734677D913860BD0C24F81D5FDC0761BCEDF2A004F3FF1A4908B"
+    },
+    "participants/kit/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "07DFCC348F96CACA5D0B32571FBCAEA31ADB3B604904FBE6523E3CCC05F01D12"
+    },
+    "participants/kit/paper/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "07DFCC348F96CACA5D0B32571FBCAEA31ADB3B604904FBE6523E3CCC05F01D12"
+    },
+    "participants/kit/paper/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "A4E3162A18FD7474C21904B8019F0DB79FBE405A143DA2191D8AD6188C7FD9F4"
+    },
+    "participants/kit/paper/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 174,
+      "treeSha256": "A4E3162A18FD7474C21904B8019F0DB79FBE405A143DA2191D8AD6188C7FD9F4"
+    },
+    "participants/kit/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "8D454E76F4DD472B19D8908F15CEAEAC8C59DADCC6B3D968C61B19FE5CF5B301"
+    },
+    "participants/kit/paper/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 186,
+      "treeSha256": "8D454E76F4DD472B19D8908F15CEAEAC8C59DADCC6B3D968C61B19FE5CF5B301"
+    },
+    "participants/survival-identities/hud/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "055AFBE30F04494D0C3A4CDA12F9A42C9AE3A75FF0D607FFF134D20C79D02C98"
+    },
+    "participants/survival-identities/hud/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "055AFBE30F04494D0C3A4CDA12F9A42C9AE3A75FF0D607FFF134D20C79D02C98"
+    },
+    "participants/survival-identities/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "6647E7D0CDC39FBC101E259F0FBDAE6BABE7DA4FC4CE829C31A2AD9A02984B92"
+    },
+    "participants/survival-identities/hud/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "6647E7D0CDC39FBC101E259F0FBDAE6BABE7DA4FC4CE829C31A2AD9A02984B92"
+    },
+    "participants/survival-identities/hud/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "0132D981F4675973B691437DA13049AC0C5ED115B8881E802443D13B94FFB989"
+    },
+    "participants/survival-identities/hud/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "0132D981F4675973B691437DA13049AC0C5ED115B8881E802443D13B94FFB989"
+    },
+    "participants/survival-identities/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "3B8F3BB5BAF5658666858D90E8F94B13FADA0A9EF75925875FFC2D60AC44E639"
+    },
+    "participants/survival-identities/hud/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "3B8F3BB5BAF5658666858D90E8F94B13FADA0A9EF75925875FFC2D60AC44E639"
+    },
+    "participants/survival-identities/hud/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "A161F50141FA247DE4FE13F811E4AE8C19811F69BC9680CF4F4C07F845710E24"
+    },
+    "participants/survival-identities/hud/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "A161F50141FA247DE4FE13F811E4AE8C19811F69BC9680CF4F4C07F845710E24"
+    },
+    "participants/survival-identities/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "33F66D5AF0FC113A0E985C647569156CDE267EF655BA2E889696136E67C12B13"
+    },
+    "participants/survival-identities/hud/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "33F66D5AF0FC113A0E985C647569156CDE267EF655BA2E889696136E67C12B13"
+    },
+    "participants/survival-identities/hud/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "98705F53577E4CD0B686381E37125FEAE57902F1ABDD8BE7F452C22E606B4312"
+    },
+    "participants/survival-identities/hud/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "98705F53577E4CD0B686381E37125FEAE57902F1ABDD8BE7F452C22E606B4312"
+    },
+    "participants/survival-identities/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "961B4CE73A2C75D9FFCCAC48310A3B890C25C1CB97DAEE4AC041193F285EB5FA"
+    },
+    "participants/survival-identities/hud/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "961B4CE73A2C75D9FFCCAC48310A3B890C25C1CB97DAEE4AC041193F285EB5FA"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "659994769FEAF342AE9938BBB586327099356AA2E0B4F43526464C345065E213"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "659994769FEAF342AE9938BBB586327099356AA2E0B4F43526464C345065E213"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "BF75CEF4E3EAEED8DB2B7B880A2BE3B90B1BDE72F4685113BE5E3038FA1B53B1"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "BF75CEF4E3EAEED8DB2B7B880A2BE3B90B1BDE72F4685113BE5E3038FA1B53B1"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "20CFD17537E159A74069FDA25BC249BCF67913850C81060BEAC9F7C4A720036D"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "20CFD17537E159A74069FDA25BC249BCF67913850C81060BEAC9F7C4A720036D"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "F8464A72A421759949FA5051717282FA21EFDFAE4B11DA3C2BA5B32E3D30256E"
+    },
+    "participants/survival-identities/hud/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "F8464A72A421759949FA5051717282FA21EFDFAE4B11DA3C2BA5B32E3D30256E"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "C7F3CCD1BC80DB9FD86A13D54A276DA028559EACFC4A9F3ADC42FC44E9333A08"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "C7F3CCD1BC80DB9FD86A13D54A276DA028559EACFC4A9F3ADC42FC44E9333A08"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "1BF1844589C2D2E77E7F4772D6F6734F80FD9D437BB28D7662B662C767154C76"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "1BF1844589C2D2E77E7F4772D6F6734F80FD9D437BB28D7662B662C767154C76"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "E6BC1E1F4AA4A0D360F36C3AE807356AE1263F13E6C04A8B2270CB6BE687B784"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "E6BC1E1F4AA4A0D360F36C3AE807356AE1263F13E6C04A8B2270CB6BE687B784"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "3FD975351323B0C57079536DC31EA131193F6A2B205C85F59D0B8E2F329A7198"
+    },
+    "participants/survival-identities/hud/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "3FD975351323B0C57079536DC31EA131193F6A2B205C85F59D0B8E2F329A7198"
+    },
+    "participants/survival-identities/paper/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "AF984655E93E2EEAB137778BCE7629A1B04CC0EBA673AEEC3D9B6FDA3A091B9B"
+    },
+    "participants/survival-identities/paper/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "AF984655E93E2EEAB137778BCE7629A1B04CC0EBA673AEEC3D9B6FDA3A091B9B"
+    },
+    "participants/survival-identities/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "294DDCC8FCA6F08E3267CBFA0CFB9595C38B1D1100948EE80FE262FAD22612D9"
+    },
+    "participants/survival-identities/paper/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "294DDCC8FCA6F08E3267CBFA0CFB9595C38B1D1100948EE80FE262FAD22612D9"
+    },
+    "participants/survival-identities/paper/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "765F11216FAE017ADEA80902E3CF43B16C8CF6A385C620CFFF6DF939F0AE87F4"
+    },
+    "participants/survival-identities/paper/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "765F11216FAE017ADEA80902E3CF43B16C8CF6A385C620CFFF6DF939F0AE87F4"
+    },
+    "participants/survival-identities/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "2077FAF1023BBB4DABC7855DA021EC9C3FB6D30F42AA0BC79819A6D3BD547BEB"
+    },
+    "participants/survival-identities/paper/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "2077FAF1023BBB4DABC7855DA021EC9C3FB6D30F42AA0BC79819A6D3BD547BEB"
+    },
+    "participants/survival-identities/paper/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "51C794C8145843BE9E5A0107B463F26DF31222CECE4E4AB8B71FFB8A3A1FC3DB"
+    },
+    "participants/survival-identities/paper/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "51C794C8145843BE9E5A0107B463F26DF31222CECE4E4AB8B71FFB8A3A1FC3DB"
+    },
+    "participants/survival-identities/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "67DE4C74299795A7A4783C563FA7C654C7E387F1053C9995F44568AB3D32A012"
+    },
+    "participants/survival-identities/paper/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "67DE4C74299795A7A4783C563FA7C654C7E387F1053C9995F44568AB3D32A012"
+    },
+    "participants/survival-identities/paper/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "481639C0A52C0FB992870C505FC752054A445309E5E3E7F50B8D8CDEF860D0E1"
+    },
+    "participants/survival-identities/paper/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "481639C0A52C0FB992870C505FC752054A445309E5E3E7F50B8D8CDEF860D0E1"
+    },
+    "participants/survival-identities/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "608BAE854F78BCBFB04A96C21B797499622E67FEE4B8E06D5322ED78A587C6BA"
+    },
+    "participants/survival-identities/paper/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "608BAE854F78BCBFB04A96C21B797499622E67FEE4B8E06D5322ED78A587C6BA"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "ADD4C9ECF5BE02A0186613E74304D66BBC987E5D5F0CD4B4E15253AA1BAFF804"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "ADD4C9ECF5BE02A0186613E74304D66BBC987E5D5F0CD4B4E15253AA1BAFF804"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "DDB7AA11DF69D535DD36A6823E78F69AF699D1D1E6A27D7CD80C72AFA6844564"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "DDB7AA11DF69D535DD36A6823E78F69AF699D1D1E6A27D7CD80C72AFA6844564"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "CA121AC882AB2CA69784CC189032E721550CFB8C209AA617393F3DD912F9A0BB"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "CA121AC882AB2CA69784CC189032E721550CFB8C209AA617393F3DD912F9A0BB"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "2D9064D41D1261994432FD799779C32FC23243B6D15B8E91A59851076BEAFB18"
+    },
+    "participants/survival-identities/paper/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "2D9064D41D1261994432FD799779C32FC23243B6D15B8E91A59851076BEAFB18"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "BD189173AD2C2E924FA5B9A6681FBB5F298EE8586EB4CA169DD994A88C81F1ED"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "BD189173AD2C2E924FA5B9A6681FBB5F298EE8586EB4CA169DD994A88C81F1ED"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "DEEB8CFE09043FACBA287E3B13A369F59A1DF83F7F08C14A14756464556457A1"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "DEEB8CFE09043FACBA287E3B13A369F59A1DF83F7F08C14A14756464556457A1"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "536084531B500EDB7603D8CF1A2E1A32A755409B76E47B6EAD5EB28EE9028D04"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 171,
+      "treeSha256": "536084531B500EDB7603D8CF1A2E1A32A755409B76E47B6EAD5EB28EE9028D04"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "72A854CC7D32CC628BF029A2E620C962DC26CA8D278E959ABC9AED41B6DDF174"
+    },
+    "participants/survival-identities/paper/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 183,
+      "treeSha256": "72A854CC7D32CC628BF029A2E620C962DC26CA8D278E959ABC9AED41B6DDF174"
+    },
+    "swatches/kit/hud/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "3F5E2474B392C94619B6A7BB91A01253205EB05486E754E4EE2249D1FFD5581A"
+    },
+    "swatches/kit/hud/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "3F5E2474B392C94619B6A7BB91A01253205EB05486E754E4EE2249D1FFD5581A"
+    },
+    "swatches/kit/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "3F5E2474B392C94619B6A7BB91A01253205EB05486E754E4EE2249D1FFD5581A"
+    },
+    "swatches/kit/hud/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "3F5E2474B392C94619B6A7BB91A01253205EB05486E754E4EE2249D1FFD5581A"
+    },
+    "swatches/kit/hud/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "0FF29C48CFCD78EDE2BF7977A62BF763EDB2246AB89B635D72A51AB0DDD78FDF"
+    },
+    "swatches/kit/hud/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "0FF29C48CFCD78EDE2BF7977A62BF763EDB2246AB89B635D72A51AB0DDD78FDF"
+    },
+    "swatches/kit/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "0FF29C48CFCD78EDE2BF7977A62BF763EDB2246AB89B635D72A51AB0DDD78FDF"
+    },
+    "swatches/kit/hud/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "0FF29C48CFCD78EDE2BF7977A62BF763EDB2246AB89B635D72A51AB0DDD78FDF"
+    },
+    "swatches/kit/hud/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "02C569596A6501C9344E1598F8020E0CC872FEEC6829DD2DFC5D87C8FB663B4F"
+    },
+    "swatches/kit/hud/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "02C569596A6501C9344E1598F8020E0CC872FEEC6829DD2DFC5D87C8FB663B4F"
+    },
+    "swatches/kit/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "02C569596A6501C9344E1598F8020E0CC872FEEC6829DD2DFC5D87C8FB663B4F"
+    },
+    "swatches/kit/hud/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "02C569596A6501C9344E1598F8020E0CC872FEEC6829DD2DFC5D87C8FB663B4F"
+    },
+    "swatches/kit/hud/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "5DE9A66290FAE85BA53FC080DD09C84E217B8A22D50360856D9D482FC6667224"
+    },
+    "swatches/kit/hud/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "5DE9A66290FAE85BA53FC080DD09C84E217B8A22D50360856D9D482FC6667224"
+    },
+    "swatches/kit/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "5DE9A66290FAE85BA53FC080DD09C84E217B8A22D50360856D9D482FC6667224"
+    },
+    "swatches/kit/hud/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "5DE9A66290FAE85BA53FC080DD09C84E217B8A22D50360856D9D482FC6667224"
+    },
+    "swatches/kit/hud/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "456DD2ACB36C8BD2AB9C72822FA6FFA092514F75010550797E77E95C55993281"
+    },
+    "swatches/kit/hud/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "456DD2ACB36C8BD2AB9C72822FA6FFA092514F75010550797E77E95C55993281"
+    },
+    "swatches/kit/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "456DD2ACB36C8BD2AB9C72822FA6FFA092514F75010550797E77E95C55993281"
+    },
+    "swatches/kit/hud/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "456DD2ACB36C8BD2AB9C72822FA6FFA092514F75010550797E77E95C55993281"
+    },
+    "swatches/kit/hud/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "27FA68A69A800335A08E57E388D2A90A1D116D7D59050A8C843DEB2FD1FBA68F"
+    },
+    "swatches/kit/hud/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "27FA68A69A800335A08E57E388D2A90A1D116D7D59050A8C843DEB2FD1FBA68F"
+    },
+    "swatches/kit/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "27FA68A69A800335A08E57E388D2A90A1D116D7D59050A8C843DEB2FD1FBA68F"
+    },
+    "swatches/kit/hud/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "27FA68A69A800335A08E57E388D2A90A1D116D7D59050A8C843DEB2FD1FBA68F"
+    },
+    "swatches/kit/hud/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "F185960810BAE0F8C81D46B23A573EE5F30DA02B43CA3B222B670596B8ABFBC9"
+    },
+    "swatches/kit/hud/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "F185960810BAE0F8C81D46B23A573EE5F30DA02B43CA3B222B670596B8ABFBC9"
+    },
+    "swatches/kit/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "F185960810BAE0F8C81D46B23A573EE5F30DA02B43CA3B222B670596B8ABFBC9"
+    },
+    "swatches/kit/hud/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "F185960810BAE0F8C81D46B23A573EE5F30DA02B43CA3B222B670596B8ABFBC9"
+    },
+    "swatches/kit/hud/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1A8FD6D2F47434BB52130DB93C0C1D0ABF9A80C1071EA84EC8954FBC20367E32"
+    },
+    "swatches/kit/hud/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1A8FD6D2F47434BB52130DB93C0C1D0ABF9A80C1071EA84EC8954FBC20367E32"
+    },
+    "swatches/kit/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1A8FD6D2F47434BB52130DB93C0C1D0ABF9A80C1071EA84EC8954FBC20367E32"
+    },
+    "swatches/kit/hud/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1A8FD6D2F47434BB52130DB93C0C1D0ABF9A80C1071EA84EC8954FBC20367E32"
+    },
+    "swatches/kit/paper/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "92C5713331B8B9BFDE3C3E90C541E51968ECF95D2794F41421776743B22F034C"
+    },
+    "swatches/kit/paper/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "92C5713331B8B9BFDE3C3E90C541E51968ECF95D2794F41421776743B22F034C"
+    },
+    "swatches/kit/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "92C5713331B8B9BFDE3C3E90C541E51968ECF95D2794F41421776743B22F034C"
+    },
+    "swatches/kit/paper/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "92C5713331B8B9BFDE3C3E90C541E51968ECF95D2794F41421776743B22F034C"
+    },
+    "swatches/kit/paper/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1847D123C375AA219D11AAA80239C4606968C0BD4DCB48362AF40783FF1B1E41"
+    },
+    "swatches/kit/paper/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1847D123C375AA219D11AAA80239C4606968C0BD4DCB48362AF40783FF1B1E41"
+    },
+    "swatches/kit/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1847D123C375AA219D11AAA80239C4606968C0BD4DCB48362AF40783FF1B1E41"
+    },
+    "swatches/kit/paper/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "1847D123C375AA219D11AAA80239C4606968C0BD4DCB48362AF40783FF1B1E41"
+    },
+    "swatches/kit/paper/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "EFC2A25FB2BB97FB22FFBD0A206BB828E78561E8AC02CFF92907FC6559CD02A4"
+    },
+    "swatches/kit/paper/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "EFC2A25FB2BB97FB22FFBD0A206BB828E78561E8AC02CFF92907FC6559CD02A4"
+    },
+    "swatches/kit/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "EFC2A25FB2BB97FB22FFBD0A206BB828E78561E8AC02CFF92907FC6559CD02A4"
+    },
+    "swatches/kit/paper/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "EFC2A25FB2BB97FB22FFBD0A206BB828E78561E8AC02CFF92907FC6559CD02A4"
+    },
+    "swatches/kit/paper/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "E9B5CFDF0B3FDE2204D4B91E4B2D5F6171EC9002AB3ECFA93DE4BE75394248A5"
+    },
+    "swatches/kit/paper/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "E9B5CFDF0B3FDE2204D4B91E4B2D5F6171EC9002AB3ECFA93DE4BE75394248A5"
+    },
+    "swatches/kit/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "E9B5CFDF0B3FDE2204D4B91E4B2D5F6171EC9002AB3ECFA93DE4BE75394248A5"
+    },
+    "swatches/kit/paper/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "E9B5CFDF0B3FDE2204D4B91E4B2D5F6171EC9002AB3ECFA93DE4BE75394248A5"
+    },
+    "swatches/kit/paper/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "10B06B9D982227B87C4971CF3F04F023FD573C162F3CD0DE6D3145AD469EA927"
+    },
+    "swatches/kit/paper/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "10B06B9D982227B87C4971CF3F04F023FD573C162F3CD0DE6D3145AD469EA927"
+    },
+    "swatches/kit/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "10B06B9D982227B87C4971CF3F04F023FD573C162F3CD0DE6D3145AD469EA927"
+    },
+    "swatches/kit/paper/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "10B06B9D982227B87C4971CF3F04F023FD573C162F3CD0DE6D3145AD469EA927"
+    },
+    "swatches/kit/paper/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "C3D556B0599E78329E7DC94A1921A5FC7C29B002ED7C0F859E44BF125F1A97DF"
+    },
+    "swatches/kit/paper/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "C3D556B0599E78329E7DC94A1921A5FC7C29B002ED7C0F859E44BF125F1A97DF"
+    },
+    "swatches/kit/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "C3D556B0599E78329E7DC94A1921A5FC7C29B002ED7C0F859E44BF125F1A97DF"
+    },
+    "swatches/kit/paper/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "C3D556B0599E78329E7DC94A1921A5FC7C29B002ED7C0F859E44BF125F1A97DF"
+    },
+    "swatches/kit/paper/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "696101605D0E047AC7506AD5879ABBEB3A37C7729839061B07FAC0F1842413A5"
+    },
+    "swatches/kit/paper/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "696101605D0E047AC7506AD5879ABBEB3A37C7729839061B07FAC0F1842413A5"
+    },
+    "swatches/kit/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "696101605D0E047AC7506AD5879ABBEB3A37C7729839061B07FAC0F1842413A5"
+    },
+    "swatches/kit/paper/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "696101605D0E047AC7506AD5879ABBEB3A37C7729839061B07FAC0F1842413A5"
+    },
+    "swatches/kit/paper/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "152EDA5D2A223183319D60ABC4C89064EE64D659E9F7FF94F9D04AD650CFC009"
+    },
+    "swatches/kit/paper/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "152EDA5D2A223183319D60ABC4C89064EE64D659E9F7FF94F9D04AD650CFC009"
+    },
+    "swatches/kit/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "152EDA5D2A223183319D60ABC4C89064EE64D659E9F7FF94F9D04AD650CFC009"
+    },
+    "swatches/kit/paper/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 66,
+      "treeSha256": "152EDA5D2A223183319D60ABC4C89064EE64D659E9F7FF94F9D04AD650CFC009"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "B1B36F63A204A56434EA0816E7B00E2E99AF86634FE10B89B2DB95851F61F731"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "B1B36F63A204A56434EA0816E7B00E2E99AF86634FE10B89B2DB95851F61F731"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "B1B36F63A204A56434EA0816E7B00E2E99AF86634FE10B89B2DB95851F61F731"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "B1B36F63A204A56434EA0816E7B00E2E99AF86634FE10B89B2DB95851F61F731"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "0B36A7A2003C5069E50B09D51DDD1A594E660A299CFDAA78A967F09681151A92"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "0B36A7A2003C5069E50B09D51DDD1A594E660A299CFDAA78A967F09681151A92"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "0B36A7A2003C5069E50B09D51DDD1A594E660A299CFDAA78A967F09681151A92"
+    },
+    "swatches/survival-identities/hud/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "0B36A7A2003C5069E50B09D51DDD1A594E660A299CFDAA78A967F09681151A92"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "525929859F1EE3067A21174B5EE41666375082FADBF00D7744C41B0A824BCC80"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "525929859F1EE3067A21174B5EE41666375082FADBF00D7744C41B0A824BCC80"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "525929859F1EE3067A21174B5EE41666375082FADBF00D7744C41B0A824BCC80"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "525929859F1EE3067A21174B5EE41666375082FADBF00D7744C41B0A824BCC80"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D7CC596663DB2D478C2580875393F8C61ED4096459E4DD8124E2A3353B21E190"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D7CC596663DB2D478C2580875393F8C61ED4096459E4DD8124E2A3353B21E190"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D7CC596663DB2D478C2580875393F8C61ED4096459E4DD8124E2A3353B21E190"
+    },
+    "swatches/survival-identities/hud/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D7CC596663DB2D478C2580875393F8C61ED4096459E4DD8124E2A3353B21E190"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "8E2E559B9DF449F40152D9C572C8ED5981CF6FE64F6F2BBA9AF8D0DB7628FB73"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "8E2E559B9DF449F40152D9C572C8ED5981CF6FE64F6F2BBA9AF8D0DB7628FB73"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "8E2E559B9DF449F40152D9C572C8ED5981CF6FE64F6F2BBA9AF8D0DB7628FB73"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "8E2E559B9DF449F40152D9C572C8ED5981CF6FE64F6F2BBA9AF8D0DB7628FB73"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "10133320317D181437876306F6173EE1DB2A118101EA68AD7FC6EDE8EFB74E85"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "10133320317D181437876306F6173EE1DB2A118101EA68AD7FC6EDE8EFB74E85"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "10133320317D181437876306F6173EE1DB2A118101EA68AD7FC6EDE8EFB74E85"
+    },
+    "swatches/survival-identities/hud/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "10133320317D181437876306F6173EE1DB2A118101EA68AD7FC6EDE8EFB74E85"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9D7928579F1D2A6EDE50609EADBBB97E7B7B3AA84397E426C1E9641943E6D6C2"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9D7928579F1D2A6EDE50609EADBBB97E7B7B3AA84397E426C1E9641943E6D6C2"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9D7928579F1D2A6EDE50609EADBBB97E7B7B3AA84397E426C1E9641943E6D6C2"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9D7928579F1D2A6EDE50609EADBBB97E7B7B3AA84397E426C1E9641943E6D6C2"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "BF61C862447B0428814A2D5CB0C94B2EBE1B266583372D101486731CFB9B8DFE"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "BF61C862447B0428814A2D5CB0C94B2EBE1B266583372D101486731CFB9B8DFE"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "BF61C862447B0428814A2D5CB0C94B2EBE1B266583372D101486731CFB9B8DFE"
+    },
+    "swatches/survival-identities/hud/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "BF61C862447B0428814A2D5CB0C94B2EBE1B266583372D101486731CFB9B8DFE"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "CFF1394A1ED10351E4E1F641780E05E256598990A19E8F647D1CCC654921DF35"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "CFF1394A1ED10351E4E1F641780E05E256598990A19E8F647D1CCC654921DF35"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "CFF1394A1ED10351E4E1F641780E05E256598990A19E8F647D1CCC654921DF35"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "CFF1394A1ED10351E4E1F641780E05E256598990A19E8F647D1CCC654921DF35"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D62AC373FEB60F5EF70475AEE268B56C121AAC42D6CBD71988C76857670D6CB1"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D62AC373FEB60F5EF70475AEE268B56C121AAC42D6CBD71988C76857670D6CB1"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D62AC373FEB60F5EF70475AEE268B56C121AAC42D6CBD71988C76857670D6CB1"
+    },
+    "swatches/survival-identities/paper/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "D62AC373FEB60F5EF70475AEE268B56C121AAC42D6CBD71988C76857670D6CB1"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9A0263E13884177A03EB4E7F2303705BCD5FCCF3A6E2176C59F67D3F5A936AB8"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9A0263E13884177A03EB4E7F2303705BCD5FCCF3A6E2176C59F67D3F5A936AB8"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9A0263E13884177A03EB4E7F2303705BCD5FCCF3A6E2176C59F67D3F5A936AB8"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "9A0263E13884177A03EB4E7F2303705BCD5FCCF3A6E2176C59F67D3F5A936AB8"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "17B3826FED58FE872EFF6D8AF1760E77A41AD58C8D538F19491A92C6A499118F"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "17B3826FED58FE872EFF6D8AF1760E77A41AD58C8D538F19491A92C6A499118F"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "17B3826FED58FE872EFF6D8AF1760E77A41AD58C8D538F19491A92C6A499118F"
+    },
+    "swatches/survival-identities/paper/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "17B3826FED58FE872EFF6D8AF1760E77A41AD58C8D538F19491A92C6A499118F"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "19547687546A0EA32D395D9D90D6761B8DAF7E724F73A010E3B5C866C7A7BE94"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "19547687546A0EA32D395D9D90D6761B8DAF7E724F73A010E3B5C866C7A7BE94"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "19547687546A0EA32D395D9D90D6761B8DAF7E724F73A010E3B5C866C7A7BE94"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "19547687546A0EA32D395D9D90D6761B8DAF7E724F73A010E3B5C866C7A7BE94"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "747517F43251A83745FA8F150AE6B42A2CF6F0668D7E4730351EE95A93C00F61"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "747517F43251A83745FA8F150AE6B42A2CF6F0668D7E4730351EE95A93C00F61"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "747517F43251A83745FA8F150AE6B42A2CF6F0668D7E4730351EE95A93C00F61"
+    },
+    "swatches/survival-identities/paper/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "747517F43251A83745FA8F150AE6B42A2CF6F0668D7E4730351EE95A93C00F61"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "AF82662A1281EFB51FE8805A57E3E1FC6F5359950896B683D77E8C784DEEA797"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "AF82662A1281EFB51FE8805A57E3E1FC6F5359950896B683D77E8C784DEEA797"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "AF82662A1281EFB51FE8805A57E3E1FC6F5359950896B683D77E8C784DEEA797"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "AF82662A1281EFB51FE8805A57E3E1FC6F5359950896B683D77E8C784DEEA797"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "FFEFD3E413EB91F1493F70723586CA1666E6FEC03F1D3BDCA0C2071DD066FF07"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "FFEFD3E413EB91F1493F70723586CA1666E6FEC03F1D3BDCA0C2071DD066FF07"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "FFEFD3E413EB91F1493F70723586CA1666E6FEC03F1D3BDCA0C2071DD066FF07"
+    },
+    "swatches/survival-identities/paper/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 42,
+      "treeSha256": "FFEFD3E413EB91F1493F70723586CA1666E6FEC03F1D3BDCA0C2071DD066FF07"
+    }
+  },
+  "diagnostics": {
+    "package-missing/hud/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "AAEFB1DDDB2BFE9DC34965B7F276B5D758F0EB3FC2CE0F507101B9872F00080A"
+    },
+    "package-missing/hud/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "AAEFB1DDDB2BFE9DC34965B7F276B5D758F0EB3FC2CE0F507101B9872F00080A"
+    },
+    "package-missing/hud/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "0FF3820094931790E5E7A09979411CC1578FA05D101D0D17597D5745DE09C9B9"
+    },
+    "package-missing/hud/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "0FF3820094931790E5E7A09979411CC1578FA05D101D0D17597D5745DE09C9B9"
+    },
+    "package-missing/hud/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "AAB19CFFEA3A267220C71B53139D5BF26259E74CFC4E32A21837626D45E80918"
+    },
+    "package-missing/hud/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "AAB19CFFEA3A267220C71B53139D5BF26259E74CFC4E32A21837626D45E80918"
+    },
+    "package-missing/hud/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "8368EC8C40E4F67C82BF001B7A90502427D05A57F341C49355551CBD8D956BDA"
+    },
+    "package-missing/hud/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "8368EC8C40E4F67C82BF001B7A90502427D05A57F341C49355551CBD8D956BDA"
+    },
+    "package-missing/hud/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "F02BBE202CAE9B99F2763875BB3113139BDC5CF909B2E3CE27C73A7F360BE1FF"
+    },
+    "package-missing/hud/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "F02BBE202CAE9B99F2763875BB3113139BDC5CF909B2E3CE27C73A7F360BE1FF"
+    },
+    "package-missing/hud/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "ECE89AA7346006BF3F67F2D721979864FC3CB59D1FEDE7F71A98319DF999AA4A"
+    },
+    "package-missing/hud/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "ECE89AA7346006BF3F67F2D721979864FC3CB59D1FEDE7F71A98319DF999AA4A"
+    },
+    "package-missing/hud/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "CABEDB9869FE4B7AD6889EA42EA76A8059D7DFC5235F4F4AE5047500EB7B65C2"
+    },
+    "package-missing/hud/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "CABEDB9869FE4B7AD6889EA42EA76A8059D7DFC5235F4F4AE5047500EB7B65C2"
+    },
+    "package-missing/hud/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "EA85B2F7EFB9F804C6DE2F1A6BD07CDACF1945640CF7EC465C04E7B41E2DDFFB"
+    },
+    "package-missing/hud/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "EA85B2F7EFB9F804C6DE2F1A6BD07CDACF1945640CF7EC465C04E7B41E2DDFFB"
+    },
+    "package-missing/paper/high/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "B026AE2AC13783E843D32920819E0045B2EB17DC5E04A85A0BAA159207D466A2"
+    },
+    "package-missing/paper/high/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "B026AE2AC13783E843D32920819E0045B2EB17DC5E04A85A0BAA159207D466A2"
+    },
+    "package-missing/paper/high/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "BC307F6547483EF8023233961D45E0BE97987E86C2DCF1CF1AC99E691A7E81FA"
+    },
+    "package-missing/paper/high/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "BC307F6547483EF8023233961D45E0BE97987E86C2DCF1CF1AC99E691A7E81FA"
+    },
+    "package-missing/paper/high/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "546703B1AD8EB4BE3443187AD0472843ADB81D0363030A1E181D6B893E8D6771"
+    },
+    "package-missing/paper/high/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "546703B1AD8EB4BE3443187AD0472843ADB81D0363030A1E181D6B893E8D6771"
+    },
+    "package-missing/paper/high/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "CD002ED118BEDCC6010D7AB72F1574F11993255048065379793177BF50046248"
+    },
+    "package-missing/paper/high/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "CD002ED118BEDCC6010D7AB72F1574F11993255048065379793177BF50046248"
+    },
+    "package-missing/paper/standard/1920x1080/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "40396AE8167AF73702AFA4953B0399EB8D6473F3140397D9722FBE44D7BF319D"
+    },
+    "package-missing/paper/standard/1920x1080/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "40396AE8167AF73702AFA4953B0399EB8D6473F3140397D9722FBE44D7BF319D"
+    },
+    "package-missing/paper/standard/1920x1080/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "3ACBF8156503E1B578864D6FE94D0FC6FE915E5276B765CDC0BA137B5AB3DF94"
+    },
+    "package-missing/paper/standard/1920x1080/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "3ACBF8156503E1B578864D6FE94D0FC6FE915E5276B765CDC0BA137B5AB3DF94"
+    },
+    "package-missing/paper/standard/2560x1440/1/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "44458823C69C7284A9258F5A5E9B996E559D082F075D22741829FEA094369C3A"
+    },
+    "package-missing/paper/standard/2560x1440/1/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "44458823C69C7284A9258F5A5E9B996E559D082F075D22741829FEA094369C3A"
+    },
+    "package-missing/paper/standard/2560x1440/2/guest-received/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "60929738A0923FC6B4C7ED893590BDCD3D8A07DA7793BA7DC145668D0829C8CE"
+    },
+    "package-missing/paper/standard/2560x1440/2/guest-received/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "60929738A0923FC6B4C7ED893590BDCD3D8A07DA7793BA7DC145668D0829C8CE"
+    },
+    "palette-changed/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "3E9F7DFB0629F8AFBF60A80E21D9073E67F51B79B35CFA0E3832EFE9A6C82FEB"
+    },
+    "palette-changed/hud/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "3E9F7DFB0629F8AFBF60A80E21D9073E67F51B79B35CFA0E3832EFE9A6C82FEB"
+    },
+    "palette-changed/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "4941080082BC5586DE31DFBAAB03808AC6C729B1F0EA280BBEB752E93A88AC72"
+    },
+    "palette-changed/hud/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "4941080082BC5586DE31DFBAAB03808AC6C729B1F0EA280BBEB752E93A88AC72"
+    },
+    "palette-changed/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "932A9EF32DFA8B50BD3861E73C3022093F826121472BA093108FE1B7B48F1893"
+    },
+    "palette-changed/hud/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "932A9EF32DFA8B50BD3861E73C3022093F826121472BA093108FE1B7B48F1893"
+    },
+    "palette-changed/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "D265AE418C0991F8158FFF149D2B78C6C02B98AE29B504084C6D95342F349FF9"
+    },
+    "palette-changed/hud/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "D265AE418C0991F8158FFF149D2B78C6C02B98AE29B504084C6D95342F349FF9"
+    },
+    "palette-changed/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "275B9193D2ECD164BDBEB1A5E973D146EBE484ADC67D8D0E6C260045E6EB127D"
+    },
+    "palette-changed/hud/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "275B9193D2ECD164BDBEB1A5E973D146EBE484ADC67D8D0E6C260045E6EB127D"
+    },
+    "palette-changed/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "760641D009AFCCF0044336B94C8AF39FBF4A42FF853F3F3C0DF615D5DA12A7B8"
+    },
+    "palette-changed/hud/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "760641D009AFCCF0044336B94C8AF39FBF4A42FF853F3F3C0DF615D5DA12A7B8"
+    },
+    "palette-changed/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "AB81A6821CA2FE87C4FC06BDA403214306FA4BB3BEBD4161AC9A68C43B6C0368"
+    },
+    "palette-changed/hud/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "AB81A6821CA2FE87C4FC06BDA403214306FA4BB3BEBD4161AC9A68C43B6C0368"
+    },
+    "palette-changed/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "E906DEC2845432A6EA74B569298F1DECAF97F837A9B854F975275EAB8223D372"
+    },
+    "palette-changed/hud/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "E906DEC2845432A6EA74B569298F1DECAF97F837A9B854F975275EAB8223D372"
+    },
+    "palette-changed/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "5289ADAD580919D2F811E76EDFF3CCFA966C531A6524D6BC1E74BE3E5E218263"
+    },
+    "palette-changed/paper/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "5289ADAD580919D2F811E76EDFF3CCFA966C531A6524D6BC1E74BE3E5E218263"
+    },
+    "palette-changed/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "67BBF86D4B79BB81084B6D1CAE121CEF8C399393EB333968B725CA77144E0D34"
+    },
+    "palette-changed/paper/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "67BBF86D4B79BB81084B6D1CAE121CEF8C399393EB333968B725CA77144E0D34"
+    },
+    "palette-changed/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "64E973002E50729AFDCEC878314A5C3F765E834EF8427C6B8F03BC01A14F4C40"
+    },
+    "palette-changed/paper/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "64E973002E50729AFDCEC878314A5C3F765E834EF8427C6B8F03BC01A14F4C40"
+    },
+    "palette-changed/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "BC0182281D9C6B27F9749850C6CC82FB2B4E21B9542B225458B2EE791D3B664E"
+    },
+    "palette-changed/paper/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "BC0182281D9C6B27F9749850C6CC82FB2B4E21B9542B225458B2EE791D3B664E"
+    },
+    "palette-changed/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "9558064378D2AC07D3B5F1D2294B6FCBDFAFC303BC535866D7621E6119B146C3"
+    },
+    "palette-changed/paper/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "9558064378D2AC07D3B5F1D2294B6FCBDFAFC303BC535866D7621E6119B146C3"
+    },
+    "palette-changed/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "B0F48ECCD2B59EA5326464E717670E2640B7B9922655717C3DD5812F8E8F3F2E"
+    },
+    "palette-changed/paper/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "B0F48ECCD2B59EA5326464E717670E2640B7B9922655717C3DD5812F8E8F3F2E"
+    },
+    "palette-changed/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "5C1DE86BC2539E2316D01995BB2DF9FBACBF956ADD0B6EE7EEBBDDF571FAEF4B"
+    },
+    "palette-changed/paper/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "5C1DE86BC2539E2316D01995BB2DF9FBACBF956ADD0B6EE7EEBBDDF571FAEF4B"
+    },
+    "palette-changed/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "D0220D705163DFF668C2F944FA7C3631613206DE02587D3A926B65781EA366D2"
+    },
+    "palette-changed/paper/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 10,
+      "treeSha256": "D0220D705163DFF668C2F944FA7C3631613206DE02587D3A926B65781EA366D2"
+    },
+    "provider-unavailable/kit/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "C15E9A70A2F3F768D7FF4A62883CAA3F337E0B78477292AAF579E3271D36E2F6"
+    },
+    "provider-unavailable/kit/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "79FD53E868EF45EC41174E84E5DFBB69BF3390C4A561A125585EC918488A90CD"
+    },
+    "provider-unavailable/kit/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "CF83062839591F8F8795AD6BDECF1C5ABB1E9E115EE5A65514A785569669C824"
+    },
+    "provider-unavailable/kit/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "D1E2A8F72E243A393785E012465775020B94EEDB01453237C4A04D9AC0BB82FB"
+    },
+    "provider-unavailable/kit/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "0915AED1D7353480A90AE39F49E7B39A86787DEBE5B5FE2FD7439F200929A760"
+    },
+    "provider-unavailable/kit/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "E26584068625B911E26D39FE68720A7E8EF34F9F2A7C8559292139A0DBA1575A"
+    },
+    "provider-unavailable/kit/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "320E178C4061248077DF7B72F7BB4C39142EB6F515125D80F58B0E48DBD7C794"
+    },
+    "provider-unavailable/kit/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "5E73F637B446D813BA1B5BFEE0FC796914B83D3DB8A298D56653B6DC75E5C656"
+    },
+    "provider-unavailable/kit/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "E0DF953F907E21D6B61D6C36844E7796126FCD71BCA2ABAB5DD2C04CAB1659F4"
+    },
+    "provider-unavailable/kit/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "09C179B4DB9532C919ACB0478FF6EF18399447E0142C016C6EC0E847C9DFC318"
+    },
+    "provider-unavailable/kit/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "28D88D5A0E7844739A7547D3C8E6E729CABE5E10CF5F970A25CB862096F6200B"
+    },
+    "provider-unavailable/kit/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "1D5D53751F9A7C3797514AA37C7E69D2604013C33410E6F8578887E547E3EAA1"
+    },
+    "provider-unavailable/kit/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "3F48EE3E4D0B7DC2D2D722BA1BE0B843D59BCCDE845E4908E36757722CE657A0"
+    },
+    "provider-unavailable/kit/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "F75C810837E67CE5AC1D51553BA10BD4FEEF4D1D86E95825D114F82C08018E71"
+    },
+    "provider-unavailable/kit/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "BCB6589D6AE2C91C842686D6D4C2A2B602991A75DC205B7C2DF6CE78F86719DD"
+    },
+    "provider-unavailable/kit/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 80,
+      "treeSha256": "CC606E291A4C3717BC81F96777221E1A9453EAEEC62FC3BFC25B98AFAFFED9BF"
+    },
+    "provider-unavailable/survival-identities/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "7886BD5D5ABDC14F4D47EA33DFAF808D739CFC0A0B06CA1282E0315AEEAD07A6"
+    },
+    "provider-unavailable/survival-identities/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "D83C87F61B32F123D720FE55B766483B91C9DEDB0A238AD98CAD5341CC21EADC"
+    },
+    "provider-unavailable/survival-identities/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "FAFA742611617F4FBAE76AF6B6D76EE2040037E25624FC56B13929F3CE79B280"
+    },
+    "provider-unavailable/survival-identities/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "57E672DAC8974E809EDD672087B1B93B3EA8CF7A2F42D615596CB559E5A6CAA2"
+    },
+    "provider-unavailable/survival-identities/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "8FA7DC93FDD8DE0032EF6012ADFF88D838AC1CB0F260ED71BA84B7C3BCF46589"
+    },
+    "provider-unavailable/survival-identities/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "8C4E5FC31755D007FA9DE53D2F6E38BF5DC63DA87ECFEEA8CBE81C9F21BE7011"
+    },
+    "provider-unavailable/survival-identities/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "5516EAB158F0E8E4FC36EEECD66A6CB2CC1756F7A83F23DCCDB8320F6618813C"
+    },
+    "provider-unavailable/survival-identities/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "1876873C19D4F133E21297541738D41EC24ED6EF1A43D1C31B7AEA177EF5CA8B"
+    },
+    "provider-unavailable/survival-identities/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "8086C9B99931EEEDC7E404D74D71E486B80A6F1FD164BBBA47AA4B0B80A704BF"
+    },
+    "provider-unavailable/survival-identities/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "6A35ED0EC0879324FED1ED397118D10A178D329A0F441F1359AA0B034F68632E"
+    },
+    "provider-unavailable/survival-identities/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "72CEC294D7AEEA1FDA03AD942E962CC460A81A998752D34CF0428CD73768BF85"
+    },
+    "provider-unavailable/survival-identities/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "8728EF2BEF1CF5D93089B1E4BC2ED6A9804EF7A967A4694CDA80395091340466"
+    },
+    "provider-unavailable/survival-identities/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "85698EDE7200719E20BB6D7CB1FC32608CE921F3FE744118663E3C716E1B8725"
+    },
+    "provider-unavailable/survival-identities/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "48E9B0DCC2735B12F4DA4C6BC80DE258C1927804A38CA93616291D7D10A0E0DA"
+    },
+    "provider-unavailable/survival-identities/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "039EBC6913C1B235CC58E453B12DFCD31BDE4CF229D0F590E9440F4F0CE91DF6"
+    },
+    "provider-unavailable/survival-identities/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 50,
+      "treeSha256": "18D036BDD51AA04055B9FFD3DF201D6521F08D772355A5A22F5A0E81DA041B40"
+    },
+    "ready/hud/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "98A791D747A27F0363455F5368683B34622C2E6C1BB96CA1079019B2466D10C4"
+    },
+    "ready/hud/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "98A791D747A27F0363455F5368683B34622C2E6C1BB96CA1079019B2466D10C4"
+    },
+    "ready/hud/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "562FCBAE2C455EBB7F3AEE0C49BE260BDB56A277E23097E9463D2380E20340F7"
+    },
+    "ready/hud/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "562FCBAE2C455EBB7F3AEE0C49BE260BDB56A277E23097E9463D2380E20340F7"
+    },
+    "ready/hud/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "45DBCAC178BE6BDDC7C0329AADE9898DAA2C7614228A6515304CB4F13AA55DF9"
+    },
+    "ready/hud/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "45DBCAC178BE6BDDC7C0329AADE9898DAA2C7614228A6515304CB4F13AA55DF9"
+    },
+    "ready/hud/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "5614C5C2533B6B06D3E4A98DDB73114072AD9D7B7E93BDC33D46F207FEC9BF3D"
+    },
+    "ready/hud/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "5614C5C2533B6B06D3E4A98DDB73114072AD9D7B7E93BDC33D46F207FEC9BF3D"
+    },
+    "ready/hud/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "2595EB5E31164A51937F24D8519E58B16CB6CA2ED2A07136CF8A31E2DA191517"
+    },
+    "ready/hud/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "2595EB5E31164A51937F24D8519E58B16CB6CA2ED2A07136CF8A31E2DA191517"
+    },
+    "ready/hud/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "3DED476BCA816FBBCA02E57E960893F92CEFF71C912DBA0489BBC5D8781F31E1"
+    },
+    "ready/hud/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "3DED476BCA816FBBCA02E57E960893F92CEFF71C912DBA0489BBC5D8781F31E1"
+    },
+    "ready/hud/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "8FA4ADF941080869BEE73DE032FFADC86E54BBC1ABCC5FE9FE0578B31FEA35D3"
+    },
+    "ready/hud/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "8FA4ADF941080869BEE73DE032FFADC86E54BBC1ABCC5FE9FE0578B31FEA35D3"
+    },
+    "ready/hud/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "A503298764759E5679975296C18C12C994055B93942BBDA096541F42887B7A1E"
+    },
+    "ready/hud/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "A503298764759E5679975296C18C12C994055B93942BBDA096541F42887B7A1E"
+    },
+    "ready/paper/high/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "59D63FE99D0BB2DBD92EA46C8FE4F6703BD41CECE4D59AB981A10CA7AEC695B2"
+    },
+    "ready/paper/high/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "59D63FE99D0BB2DBD92EA46C8FE4F6703BD41CECE4D59AB981A10CA7AEC695B2"
+    },
+    "ready/paper/high/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "6371B8320E1A80AECF7FEDF53BFAAC5F7B20311145C451F75E99C62BD50FBCC3"
+    },
+    "ready/paper/high/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "6371B8320E1A80AECF7FEDF53BFAAC5F7B20311145C451F75E99C62BD50FBCC3"
+    },
+    "ready/paper/high/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "94EF1E505E189AB1599F9C198745B49F25E30BADA8805A80CE42738EA5C0757C"
+    },
+    "ready/paper/high/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "94EF1E505E189AB1599F9C198745B49F25E30BADA8805A80CE42738EA5C0757C"
+    },
+    "ready/paper/high/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "28CAC6890C6EDA0698041B0036C89698330C6BF4ADBC352543C639F491058D90"
+    },
+    "ready/paper/high/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "28CAC6890C6EDA0698041B0036C89698330C6BF4ADBC352543C639F491058D90"
+    },
+    "ready/paper/standard/1920x1080/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "552ED96D92F6BA06193666EFBB0A600E7C4A7F166AD2E355626D44658A02CA28"
+    },
+    "ready/paper/standard/1920x1080/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "552ED96D92F6BA06193666EFBB0A600E7C4A7F166AD2E355626D44658A02CA28"
+    },
+    "ready/paper/standard/1920x1080/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "D61CD5BB8FDD438B377773E12B2C4D00E4708D6F324CC7D71C89E517265005BF"
+    },
+    "ready/paper/standard/1920x1080/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "D61CD5BB8FDD438B377773E12B2C4D00E4708D6F324CC7D71C89E517265005BF"
+    },
+    "ready/paper/standard/2560x1440/1/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "AE01D05CDFECBEFAF4524FBD3EDCFF2F1C4B90E2A4D3C57296D606D9A6F03EF9"
+    },
+    "ready/paper/standard/2560x1440/1/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "AE01D05CDFECBEFAF4524FBD3EDCFF2F1C4B90E2A4D3C57296D606D9A6F03EF9"
+    },
+    "ready/paper/standard/2560x1440/2/host-local/full": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "2396CD6971BBA7D714FAD8FDF3AB7E89186544E05619FC66FB20E7BD8A073A36"
+    },
+    "ready/paper/standard/2560x1440/2/host-local/reduced": {
+      "snapshots": 1,
+      "visibleGroups": 11,
+      "treeSha256": "2396CD6971BBA7D714FAD8FDF3AB7E89186544E05619FC66FB20E7BD8A073A36"
+    }
+  },
+  "reports": {
+    "kit/kit-hud/high/1920x1080/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "AC4E7810DEE25F288F1FD1014D6D7FF5806CEBEFFA9634168AA4F551893501A6"
+    },
+    "kit/kit-hud/high/1920x1080/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "FD818F50BB13565F9B4B4C8BC6D3BDF34DA7BCCA292F3B23BE8E5CE9D3486FF3"
+    },
+    "kit/kit-hud/high/2560x1440/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "A5303D476CD178FA3F59C5A8A69E3E9DED88F2DC7FDC2448BC75C4A9E38A53BC"
+    },
+    "kit/kit-hud/high/2560x1440/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "2F9579520CAB4D1F94AD8C66D5E22AB593FBCBAB9EDF92237EA4098B68FB6F78"
+    },
+    "kit/kit-hud/standard/1920x1080/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "718805AD694BA56AC8DF31C1BE118122BB47E9E722CB8A650B177CF096B18B7D"
+    },
+    "kit/kit-hud/standard/1920x1080/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "CC5F0C9F49FC704B3B5B0DB3BF26F441FBABDC8D9F06E3CEC624D53E3B16B85B"
+    },
+    "kit/kit-hud/standard/2560x1440/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "15C760BA4FAF626750E12C3048F13D9CAD6FD36CDB305C67364A59AC004E995F"
+    },
+    "kit/kit-hud/standard/2560x1440/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "D4B0C6027211558D8A82195B00E46ABB656A803C7FB3FE3FC04F3C544E08D281"
+    },
+    "kit/kit-paper/high/1920x1080/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "079C4D340436E6D6BC260FB16DCAB5F0A43E7F6C14889449E596A4B020D78BF3"
+    },
+    "kit/kit-paper/high/1920x1080/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "DA2F0FED64A78B010412A7C117B59E342E7A4B867150B4E55B215817C2108789"
+    },
+    "kit/kit-paper/high/2560x1440/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "3B2C772E05E73E050B6A9E2477CA5F73EE7D402C3B9BCD38A199F7225BABA921"
+    },
+    "kit/kit-paper/high/2560x1440/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "513804330D05B1CBFAD57D47B6FC1B0A37DECF7BE96989639FA7CA3AD525C97E"
+    },
+    "kit/kit-paper/standard/1920x1080/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "00588E9540257C8859B55432B9A771E55E0576FC45B88B812A5306C8FBA2F376"
+    },
+    "kit/kit-paper/standard/1920x1080/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "98F73FEBB4A3EDA9204D89012997C166BF6F05110629F937803905F6A181900A"
+    },
+    "kit/kit-paper/standard/2560x1440/1": {
+      "snapshots": 3,
+      "visibleGroups": 217,
+      "treeSha256": "DE77E417F0BB6E53011A497C9E5EF72A4A25B9BA05A6A6C81E9FB4DE2CEAFCB7"
+    },
+    "kit/kit-paper/standard/2560x1440/2": {
+      "snapshots": 4,
+      "visibleGroups": 217,
+      "treeSha256": "75BB590BC2C1CBBD07078DD2873DD6DD4A13650466BB02A7C084E8DDE6B40F99"
+    },
+    "survival/kit-hud/high/1920x1080/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "1B9C06417825F1D39A69C6D7EEEE355A461E223D46A460015040D15BBD35F9EE"
+    },
+    "survival/kit-hud/high/1920x1080/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "1FC55B4C3BD3B36201E2655AF1212BEFC9D48181FD15A927DF60D8CBBB0F4284"
+    },
+    "survival/kit-hud/high/2560x1440/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "0514EFC2D5B4BBDD6F749A5151607F2514C2FA3C8CB844EBD57529D8B0405950"
+    },
+    "survival/kit-hud/high/2560x1440/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "412DA5F9FA0992134DBEE04C7083E8DB222A38F5BB9134717ACB4941CA4836CB"
+    },
+    "survival/kit-hud/standard/1920x1080/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "94D5DF5AFFFDA29DD0CBCEE889D7CABFB867E2059E7347E4E9ED4C723070242C"
+    },
+    "survival/kit-hud/standard/1920x1080/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "411BCE68492D1DF388A21050D80EE21E20C96679EDFBAE5A41CA900FC3285EF1"
+    },
+    "survival/kit-hud/standard/2560x1440/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "E60ACBEE09DF872548612E68B2D5A8A026B347064A4C94054FD34E895522393B"
+    },
+    "survival/kit-hud/standard/2560x1440/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "1701BCECCB2E74E959EF9D90E87FBF06445F605B8865EB681FBC538D4B237CF7"
+    },
+    "survival/kit-paper/high/1920x1080/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "1FFF6905133AC4D1954EBF9AEC0745552C386F21C0F2A9AD43CCAC616B467996"
+    },
+    "survival/kit-paper/high/1920x1080/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "3CBBE4468FE83685E806339C668E2D6225F41A9D98D7450E001593B8513078CE"
+    },
+    "survival/kit-paper/high/2560x1440/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "BEE513E7BFBCCB6EF9D66E3BF028BA492A1227221FEA79671147F7738B836F6C"
+    },
+    "survival/kit-paper/high/2560x1440/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "B9367AF61EDA02D2F4B977A7176861FA470416AFEB690FC93485098E5B3E1E80"
+    },
+    "survival/kit-paper/standard/1920x1080/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "64D5F1FB79C9C6C38BF189023C82E7DCB4E4045E4890D9F1C14F31FB4FDCFB4C"
+    },
+    "survival/kit-paper/standard/1920x1080/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "1E4028E30E851E0D30E583ACC9D8ADF1E9EFD54E304AB8EA95D4FDA6232793F7"
+    },
+    "survival/kit-paper/standard/2560x1440/1": {
+      "snapshots": 1,
+      "visibleGroups": 103,
+      "treeSha256": "1C056F42B08466231930F11DB2355EAAF880BF7DE112ABBD15395F4525C89AF2"
+    },
+    "survival/kit-paper/standard/2560x1440/2": {
+      "snapshots": 2,
+      "visibleGroups": 103,
+      "treeSha256": "B4ED10506111D7275B4F57FE1B3A476E6ECADC1D6685B3DE051A676D0563725C"
+    }
+  }
+}

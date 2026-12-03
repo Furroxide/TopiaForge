@@ -9,7 +9,7 @@ using TopiaForge.Mods.Internal;
 namespace TopiaForge.ModManager
 {
     // No Unity references: the production lease owner is exercised directly by the harness and testing kit.
-    internal sealed class WorldViewLeases : IDisposable
+    internal sealed partial class WorldViewLeases : IDisposable
     {
         private readonly IInternalWorldViewRenderer renderer;
         private readonly WorldViewLedger<IEntity> ledger = new WorldViewLedger<IEntity>(EntityIdentity.Instance);
@@ -104,8 +104,9 @@ namespace TopiaForge.ModManager
             }
             finally { retried.Clear(); }
         }
-        internal IViewControls Bind(IModLifetime lifetime, Func<ModErrorCode> authority, Action assertThread, string? player = null) =>
-            new Controls(this, lifetime, authority, assertThread, player);
+        internal IViewControls Bind(IModLifetime lifetime, Func<ModErrorCode> authority, Action assertThread,
+            string? player = null, string? ownerPackage = null) =>
+            new Controls(this, lifetime, authority, assertThread, player, ownerPackage);
         private OperationResult<IViewLease> Add(Controls caller, WorldViewLedger<IEntity>.Entry entry)
         {
             var id = ledger.Add(entry);
@@ -172,6 +173,7 @@ namespace TopiaForge.ModManager
         }
         private void Remove(long id, IEntity? target)
         {
+            if (RemoveEffect(id)) return;
             if (!ledger.Remove(id)) return;
             Version++;
             leases.TryGetValue(id, out var lease); leases.Remove(id);
@@ -202,6 +204,7 @@ namespace TopiaForge.ModManager
             ledger.Clear(); Version++;
             var failures = new List<Exception>();
             void Attempt(Action action) { try { action(); } catch { failures.Add(new InvalidOperationException("A view resource could not be restored.")); } }
+            Attempt(ReleaseAllEffects);
             foreach (var resource in hidden.Values) Attempt(resource.Lease.Dispose);
             hidden.Clear(); waiting.Clear();
             foreach (var lease in leases.Values.ToArray()) Attempt(lease.Detach);
@@ -215,15 +218,19 @@ namespace TopiaForge.ModManager
         private static void RequireRestore(OperationResult<bool> result)
         { if (!result.Succeeded) throw new InvalidOperationException("The original world view could not be restored."); }
         private static OperationResult<IViewLease> Failure(ModErrorCode code, string message) => OperationResult<IViewLease>.Failure(code, message);
-        private sealed class Controls : IViewControls
+        private sealed partial class Controls : IViewControls, IInternalViewEffectAdmission
         {
             private readonly WorldViewLeases owner;
             private readonly Func<ModErrorCode> authority;
             internal readonly IModLifetime Lifetime;
             internal readonly Action AssertThread;
             private readonly string? player;
-            internal Controls(WorldViewLeases owner, IModLifetime lifetime, Func<ModErrorCode> authority, Action assertThread, string? player)
-            { this.owner = owner; Lifetime = lifetime; this.authority = authority; AssertThread = assertThread; this.player = player; }
+            internal Controls(WorldViewLeases owner, IModLifetime lifetime, Func<ModErrorCode> authority, Action assertThread,
+                string? player, string? ownerPackage)
+            {
+                this.owner = owner; Lifetime = lifetime; this.authority = authority; AssertThread = assertThread;
+                this.player = player; this.ownerPackage = ownerPackage;
+            }
             private OperationResult<IViewLease>? Refused()
             {
                 AssertThread();

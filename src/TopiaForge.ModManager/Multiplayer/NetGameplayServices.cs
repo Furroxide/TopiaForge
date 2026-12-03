@@ -107,7 +107,7 @@ namespace TopiaForge.ModManager
     /// <summary>
     /// Routes an exact consuming context's presentation. Targeted player UI uses its separate authenticated path.
     /// </summary>
-    internal sealed class NetUiService : IUiService, IInternalMapNoticeUi
+    internal sealed partial class NetUiService : IUiService, IInternalMapNoticeUi, IUiLocalMarkerOrigin, IUiLocalCaptionOrigin
     {
         private readonly IUiService inner;
 
@@ -134,7 +134,14 @@ namespace TopiaForge.ModManager
 
         public UiAccessibilityPreferences Accessibility => inner.Accessibility;
         public IUiWorldLabels Labels => inner.Labels;
+        public IUiWorldMarkers Markers => inner.Markers;
+        public IUiCaptions Captions => inner.Captions;
+        OperationResult<bool> IUiLocalCaptionOrigin.ShowTargetedLocalCaption(UiCaptionRequest request) =>
+            inner is IUiLocalCaptionOrigin captions ? captions.ShowTargetedLocalCaption(request) : UnavailableUiCaptions.Instance.Show(request);
+        OperationResult<IUiWorldMarker> IUiLocalMarkerOrigin.AddTargetedLocalMarker(UiWorldMarkerRequest request) =>
+            inner is IUiLocalMarkerOrigin source ? source.AddTargetedLocalMarker(request) : UnavailableUiWorldMarkers.Instance.Add(request);
         public IUiThemeService Themes => inner.Themes;
+        public IUiSoundService Sounds => inner.Sounds;
         public double ClockTime { get { UnityMainThreadGuard.AssertCurrent(); return Replication.Services.Runtime.UiClockTime; } }
 
         public OperationResult<UiAccessibilityPreferences> ApplyAccessibility(UiAccessibilityPreferences preferences) =>

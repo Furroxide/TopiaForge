@@ -146,6 +146,7 @@ namespace TopiaForge.CreatorTools.Shared
                 projectEntities.Remove(definition.Id);
                 return OperationResult<string>.Failure(interactions.ErrorCode, interactions.ErrorMessage);
             }
+            MarkOwnedSpawn(entry);
             return OperationResult<string>.Success(definition.DisplayName + " spawned.");
         }
 

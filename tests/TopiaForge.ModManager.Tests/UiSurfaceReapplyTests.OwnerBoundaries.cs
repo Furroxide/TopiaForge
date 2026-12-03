@@ -37,8 +37,9 @@ namespace TopiaForge.ModManager.Tests
                     private readonly object? uiInput;
                     private readonly string? hudNoticePackageName;
 
-                    private OwnerUiService()
+                    private OwnerUiService(UiParticipantReadoutSource? participants = null)
                     {
+                        participantReadouts = participants ?? new UiParticipantReadoutSource();
                         themeScope = new UiThemeScope(lifetime, null);
                     }
 
@@ -62,7 +63,7 @@ namespace TopiaForge.ModManager.Tests
                     private sealed partial class UnityUiSurface
                     {
                         internal void InitializeTheme(UiThemeRef? theme, bool remote, UiThemeDescriptor? descriptor,
-                            UiThemeScope scope, UnityUiThemePackages packages, object? catalogue) => remoteComposition = remote;
+                            UiThemeScope scope, UnityUiThemePackages packages, object? catalogue, bool useGalleryPalette) => remoteComposition = remote;
                     }
                 }
             }

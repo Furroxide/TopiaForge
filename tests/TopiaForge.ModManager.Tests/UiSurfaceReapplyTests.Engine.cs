@@ -14,12 +14,18 @@ namespace TopiaForge.ModManager.Tests
                     public static int height = 1080;
                 }
                 public struct Rect { public float xMin, yMin, xMax, yMax, width, height; }
-                public readonly record struct Vector2(float x, float y)
+                public record struct Vector2(float x, float y)
                 {
                     public static Vector2 zero => default;
+                    public static Vector2 operator +(Vector2 left, Vector2 right) => new(left.x + right.x, left.y + right.y);
                     public static implicit operator Vector3(Vector2 value) => new(value.x, value.y, 0f);
                 }
                 public readonly record struct Vector3(float x, float y, float z);
+                public readonly record struct Quaternion(float Degrees)
+                {
+                    public static Quaternion identity => default;
+                    public static Quaternion Euler(float x, float y, float z) => new(z);
+                }
                 public struct Color
                 {
                     public float a;
@@ -30,7 +36,11 @@ namespace TopiaForge.ModManager.Tests
                 {
                     public static implicit operator Color(Color32 value) => new() { a = value.A / 255f };
                 }
-                public static class Mathf { public static float Min(float a, float b) => Math.Min(a, b); }
+                public static class Mathf
+                {
+                    public static float Min(float a, float b) => Math.Min(a, b);
+                    public static float Clamp01(float value) => Math.Clamp(value, 0f, 1f);
+                }
                 public class Transform
                 {
                     internal Transform(GameObject owner) => gameObject = owner;
@@ -39,6 +49,7 @@ namespace TopiaForge.ModManager.Tests
                     public int childCount => gameObject.Children.Count;
                     public Transform GetChild(int index) => gameObject.Children[index].transform;
                     public T? GetComponent<T>() where T : MonoBehaviour => gameObject.GetComponent<T>();
+                    public bool TryGetComponent<T>(out T value) where T : MonoBehaviour => gameObject.TryGetComponent(out value);
                     public T? GetComponentInChildren<T>(bool includeInactive) where T : MonoBehaviour
                     {
                         var components = gameObject.GetComponentsInChildren<T>(includeInactive);
@@ -63,6 +74,7 @@ namespace TopiaForge.ModManager.Tests
                         gameObject.ParentChanges++;
                         if (wasActive && !gameObject.activeInHierarchy) gameObject.DisableTree();
                     }
+                    public void SetAsFirstSibling() => SetSiblingIndex(0);
                     public void SetSiblingIndex(int index)
                     {
                         if (parent == null) return;
@@ -75,6 +87,8 @@ namespace TopiaForge.ModManager.Tests
                     internal RectTransform(GameObject owner) : base(owner) { }
                     public Rect rect = new() { width = 840, height = 460 };
                     public Vector2 anchorMin, anchorMax, pivot, offsetMin, offsetMax, anchoredPosition, sizeDelta;
+                    public Vector3 localScale = new Vector3(1f, 1f, 1f);
+                    public Quaternion localRotation;
                 }
                 public abstract class MonoBehaviour
                 {
@@ -136,6 +150,8 @@ namespace TopiaForge.ModManager.Tests
                                 return result;
                         return null;
                     }
+                    public T? GetComponentInChildren<T>(bool includeInactive) where T : MonoBehaviour =>
+                        transform.GetComponentInChildren<T>(includeInactive);
                     public T[] GetComponentsInChildren<T>(bool includeInactive) where T : MonoBehaviour
                     {
                         Queried?.Invoke();
@@ -153,11 +169,17 @@ namespace TopiaForge.ModManager.Tests
                     }
                 }
                 public sealed class Canvas : MonoBehaviour { public float scaleFactor = 1f; }
+                public sealed class CanvasGroup : MonoBehaviour
+                {
+                    public float alpha = 1f;
+                    public bool blocksRaycasts = true, interactable = true, ignoreParentGroups;
+                }
             }
 
             namespace UnityEngine.EventSystems
             {
                 using UnityEngine.UI;
+                public interface IEventSystemHandler { }
                 public sealed class EventSystem
                 {
                     public static EventSystem? current;
@@ -207,7 +229,8 @@ namespace TopiaForge.ModManager.Tests
                 }
                 public class Image : MaskableGraphic { public object? sprite; }
                 public sealed class RectMask2D : MonoBehaviour { }
-                public class Selectable : MonoBehaviour
+                public sealed class Mask : MonoBehaviour { public bool showMaskGraphic; }
+                public class Selectable : MonoBehaviour, UnityEngine.EventSystems.IEventSystemHandler
                 {
                     internal bool Focused;
                     internal bool interactable = true;
@@ -252,9 +275,23 @@ namespace TopiaForge.ModManager.Tests
                 using UnityEngine;
                 using UnityEngine.UI;
                 public enum TextWrappingModes { Normal, NoWrap, PreserveWhitespaceNoWrap }
+                public readonly record struct TMP_CharacterInfo(int index);
+                public sealed class TMP_TextInfo
+                {
+                    public int characterCount => characterInfo.Length;
+                    public TMP_CharacterInfo[] characterInfo = Array.Empty<TMP_CharacterInfo>();
+                }
                 public class TMP_Text : Graphic
                 {
                     public string text = string.Empty;
+                    public int maxVisibleCharacters = int.MaxValue;
+                    public TMP_TextInfo textInfo = new TMP_TextInfo();
+                    public void ForceMeshUpdate(bool ignoreActiveState)
+                    {
+                        textInfo.characterInfo = new TMP_CharacterInfo[text.Length];
+                        for (var index = 0; index < text.Length; index++)
+                            textInfo.characterInfo[index] = new TMP_CharacterInfo(index);
+                    }
                     public TextWrappingModes textWrappingMode = TextWrappingModes.Normal;
                     public Vector2 GetPreferredValues(string value) => new Vector2(value.Length * 9f, 20f);
                     public Vector2 GetPreferredValues(string value, float width, float height) =>

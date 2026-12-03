@@ -64,6 +64,9 @@ namespace TopiaForge.ModManager
 
         internal NetVector3 HeadPosition => avatar.HeadPosition;
 
+        internal void ReadNametagPoints(out NetVector3 anchor, out NetVector3 head) =>
+            avatar.ReadNametagPoints(out anchor, out head);
+
         /// <summary>Gets where the avatar was last drawn.</summary>
         internal NetVector3 Feet => drawn;
 

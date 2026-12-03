@@ -7,6 +7,8 @@ namespace TopiaForge.Zombies
 {
     internal sealed partial class ZombiesController
     {
+        private static readonly UiStyleRef WaveStingerStyle = new UiStyleRef("stinger.wave");
+
         private void BeginNextWave()
         {
             shop.Close();
@@ -26,10 +28,11 @@ namespace TopiaForge.Zombies
         private void BeginInterWave()
         {
             phase = ZombiesPhase.InterWave;
+            ClearUplinkMarker();
             phaseTimer = config.InterWaveDelaySeconds;
             CancelSpawnSearch();
             context.Ui.ShowStinger(new UiStingerRequest("WAVE CLEAR", config.ShopEnabled ? "Requisitions open" : string.Empty,
-                UiGlyph.Check, UiPaintRole.Success));
+                UiGlyph.Check, UiPaintRole.Success, style: WaveStingerStyle));
         }
 
         private void AdvanceSpawning(float worldDelta)

@@ -178,9 +178,11 @@ void registerInstallConfirmationWidgetTests() {
 
     expect(find.text('Declared capabilities'), findsOneWidget);
     expect(find.text('filesystem, network'), findsOneWidget);
-    await tester.ensureVisible(find.text('Install Plan'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Install Plan'));
+    expect(find.text('No installed mods'), findsNothing);
+    expect(find.text('Select a mod'), findsNothing);
+    final installPlan = find.text('Install Plan');
+    expect(installPlan.hitTestable(), findsOneWidget);
+    await tester.tap(installPlan);
     await tester.pumpAndSettle();
 
     expect(find.text('Install Permission Mod?'), findsOneWidget);
@@ -193,9 +195,7 @@ void registerInstallConfirmationWidgetTests() {
     await tester.pumpAndSettle();
     expect(repository.installPackageCount, 0);
 
-    await tester.ensureVisible(find.text('Install Plan'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Install Plan'));
+    await tester.tap(installPlan);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Install'));
     await tester.pumpAndSettle();

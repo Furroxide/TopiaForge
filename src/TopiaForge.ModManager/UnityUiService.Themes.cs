@@ -28,6 +28,7 @@ namespace TopiaForge.ModManager
             scope.ValidateLocalSelection = ValidateScopeThemes;
             themeScope = scope;
             hudNoticePackageName = packageDisplayName;
+            if (catalogue != null && parent == null && soundOwner != null) soundHub?.RegisterPackage(soundOwner, lifetime);
         }
 
         public OperationResult<bool> DescribePresentationTheme(UiSurfaceRequest request, out UiThemeDescriptor? theme)
@@ -65,6 +66,7 @@ namespace TopiaForge.ModManager
             private static readonly UiNode EmptyContent = new UiColumn();
             private UiThemeRef? themeOverride;
             private bool usesRemoteTheme;
+            private bool usesGalleryPalette;
             private UiThemeScope? localThemeScope;
             private UnityUiThemePackages? packages;
             private AdmittedUiCatalogue? remoteCatalogue;
@@ -74,17 +76,18 @@ namespace TopiaForge.ModManager
             private Func<UiTextStyle, TMP_FontAsset?>? fontLookup;
 
             internal void InitializeTheme(UiThemeRef? theme, bool remote, UiThemeDescriptor? descriptor,
-                UiThemeScope? local, UnityUiThemePackages packages, AdmittedUiCatalogue? catalogue)
+                UiThemeScope? local, UnityUiThemePackages packages, AdmittedUiCatalogue? catalogue, bool useGalleryPalette)
             {
                 themeOverride = theme;
                 usesRemoteTheme = remote;
+                usesGalleryPalette = useGalleryPalette;
                 remoteComposition = remote;
                 localThemeScope = local;
                 this.packages = packages;
                 remoteCatalogue = catalogue;
                 remoteAcquisitions = RemoteAssets(catalogue);
                 declaredTheme = descriptor;
-                if (descriptor != null && UiThemeAcquisitions.HasNativeResources(descriptor))
+                if (!usesGalleryPalette && descriptor != null && UiThemeAcquisitions.RetainsResources(descriptor))
                 {
                     if (remote) themeDemand = AcquireRemoteTheme(descriptor, remoteAcquisitions);
                     else if (theme != null)
@@ -95,8 +98,10 @@ namespace TopiaForge.ModManager
 
             internal void RefreshTheme(UiThemeScope scope)
             {
-                if (!usesRemoteTheme && scope.TryDescribe(themeOverride, out var descriptor))
+                if (!usesRemoteTheme && !usesGalleryPalette && scope.TryDescribe(themeOverride, out var descriptor))
                 {
+                    if (!ReferenceEquals(descriptor, declaredTheme) && admitted != null)
+                        artwork?.SelectDecorations(admitted, descriptor);
                     declaredTheme = descriptor;
                     ApplySurfaceTheme(descriptor);
                 }
@@ -133,7 +138,7 @@ namespace TopiaForge.ModManager
                     var ready = UiThemeScope.Ready(descriptor, assets);
                     var result = SetComposition(content ?? EmptyContent, descriptor, remote: true,
                         prepareTheme: stage => PrepareStagedTheme(stage, ready, fonts),
-                        prepareArtwork: tree => PrepareArtwork(tree, true, catalogue, assets), prepareInput: bindingScope);
+                        prepareArtwork: tree => PrepareArtwork(tree, descriptor, true, catalogue, assets), prepareInput: bindingScope);
                     if (!result.Succeeded) return result;
 
                     var previous = themeDemand;
@@ -155,7 +160,7 @@ namespace TopiaForge.ModManager
 
             private UiThemeDemand? AcquireRemoteTheme(UiThemeDescriptor? descriptor, UiThemeAcquisitions? assets)
             {
-                if (descriptor == null || assets == null || !UiThemeAcquisitions.HasNativeResources(descriptor)) return null;
+                if (descriptor == null || assets == null || !UiThemeAcquisitions.RetainsResources(descriptor)) return null;
                 return assets.Demand(descriptor, _ =>
                 {
                     if (ReferenceEquals(remoteAcquisitions, assets) && ReferenceEquals(declaredTheme, descriptor))
@@ -166,7 +171,8 @@ namespace TopiaForge.ModManager
             private void ApplySurfaceTheme(UiThemeDescriptor? descriptor)
             {
                 if (widget == null || CanvasRoot == null || !presence.IsLive) return;
-                var effective = usesRemoteTheme ? UiThemeScope.Ready(descriptor, remoteAcquisitions)
+                // The process-owned hotkeys paint fixed, asset-free compositions with the exact packaged palette.
+                var effective = usesGalleryPalette ? descriptor : usesRemoteTheme ? UiThemeScope.Ready(descriptor, remoteAcquisitions)
                     : localThemeScope?.ReadyDescriptor(descriptor) ?? UiThemeScope.Ready(descriptor);
                 var registration = effective == null ? null : usesRemoteTheme ? remoteAcquisitions?.Registration(effective)
                     : localThemeScope?.Registration(effective);

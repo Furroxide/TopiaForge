@@ -24,11 +24,17 @@ namespace TopiaForge.Mods.UnityUi
         internal const TopiaForgeLayerBand Manager = (TopiaForgeLayerBand)7;
         internal const TopiaForgeLayerBand Stinger = (TopiaForgeLayerBand)8;
         internal const TopiaForgeLayerBand TrustOverlay = (TopiaForgeLayerBand)9;
+        internal const TopiaForgeLayerBand WorldMarkers = (TopiaForgeLayerBand)10;
+        internal const TopiaForgeLayerBand Captions = (TopiaForgeLayerBand)11;
+        internal const TopiaForgeLayerBand ScreenEffects = (TopiaForgeLayerBand)12;
 
         internal static int Rank(TopiaForgeLayerBand band) => band switch
         {
+            ScreenEffects => -20,
+            WorldMarkers => -10,
             Overlay => 30,
             Stinger => 34,
+            Captions => 36,
             Manager => 38,
             TrustOverlay => 90,
             _ => (int)band * 20,
@@ -86,20 +92,21 @@ namespace TopiaForge.Mods.UnityUi
                 throw new ArgumentException("Layer band bases must be strictly ascending: hud < window < modal < toast < debug < ceiling.");
             }
 
-            // Leave room between stingers and the manager for captions.
             const int overlayBase = 31200;
             const int stingerBase = 31340;
             const int stingerLimit = 31360;
             const int managerBase = 31380;
             const int trustOverlayBase = 31950;
             const int trustPromptBase = 31960;
+            const int worldMarkerSpan = 80;
+            var worldMarkerBase = hudBase - worldMarkerSpan;
             bases = includeOverlayBands
                 ? new[] { hudBase, windowBase, modalBase, toastBase, debugBase, trustPromptBase, overlayBase, managerBase,
-                    stingerBase, trustOverlayBase }
+                    stingerBase, trustOverlayBase, worldMarkerBase, stingerLimit, worldMarkerBase - 1 }
                 : new[] { hudBase, windowBase, modalBase, toastBase, debugBase };
             limits = includeOverlayBands
                 ? new[] { windowBase, overlayBase, toastBase, debugBase, trustOverlayBase, ceiling, stingerBase, modalBase,
-                    stingerLimit, trustPromptBase }
+                    stingerLimit, trustPromptBase, hudBase, managerBase, worldMarkerBase }
                 : new[] { windowBase, modalBase, toastBase, debugBase, ceiling };
             next = (int[])bases.Clone();
             released = new SortedSet<int>[bases.Length];

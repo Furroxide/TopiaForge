@@ -49,6 +49,9 @@ namespace TopiaForge.Mods.Internal
         /// <summary>Gets the UI contract advertised by the current authenticated peer. Missing capability means legacy UI.</summary>
         int UiContractVersionOf(ParticipantId peer) => InternalUiPresentationContract.LegacyVersion;
 
+        /// <summary>Gets the local UI contract offered on the authenticated connection to the host.</summary>
+        int LocalUiContractVersion => InternalUiPresentationContract.LegacyVersion;
+
         /// <summary>Gets the package archive digest from the current authenticated session descriptor.</summary>
         string? UiPresentationPackageDigest(string packageId) => null;
 

@@ -147,6 +147,15 @@
     "slowMs": 240,
     "ease": "outCubic"
   },
+  "identities": [
+    { "id": "orange", "name": "Orange", "number": 1, "color": "#E69F00", "pattern": "solid" },
+    { "id": "sky", "name": "Sky", "number": 2, "color": "#56B4E9", "pattern": "stripes" },
+    { "id": "green", "name": "Green", "number": 3, "color": "#009E73", "pattern": "dots" },
+    { "id": "yellow", "name": "Yellow", "number": 4, "color": "#F0E442", "pattern": "grid" },
+    { "id": "blue", "name": "Blue", "number": 5, "color": "#0072B2", "pattern": "chevrons" },
+    { "id": "vermilion", "name": "Vermilion", "number": 6, "color": "#D55E00", "pattern": "rings" },
+    { "id": "purple", "name": "Purple", "number": 7, "color": "#CC79A7", "pattern": "triangles" }
+  ],
   "components": {
     "card": {
       "radius": "card",
@@ -212,6 +221,24 @@
       "radius": "card",
       "border": "strong",
       "shadow": "card"
+    },
+    "participant": {
+      "radius": "pill",
+      "border": "thin",
+      "shadow": "none"
+    },
+    "steps": {
+      "radius": "medium",
+      "border": "standard",
+      "shadow": "none"
+    },
+    "log": {
+      "radius": "small",
+      "border": "none",
+      "shadow": "none"
     }
-  }
+  },
+  "styles": [],
+  "images": [],
+  "sounds": []
 }

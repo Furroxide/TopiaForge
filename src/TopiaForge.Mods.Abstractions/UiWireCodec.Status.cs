@@ -4,6 +4,7 @@ namespace TopiaForge.Mods
 {
     internal static partial class UiWireCodec
     {
+        private const byte LegacyCountdownTag = 13;
         private const byte FormattedCountdownTag = 43;
         private const byte ThresholdProgressTag = 44;
         private const byte StatBarTag = 45;
@@ -16,21 +17,12 @@ namespace TopiaForge.Mods
             _ => 0,
         };
 
-        private static void WriteStatusNode(IUiWireWriter writer, UiNode node, byte tag, string clockEpoch, ref bool timed)
+        private static void WriteStatusNode(IUiWireWriter writer, UiNode node, byte tag)
         {
             writer.WriteByte(tag);
             Text(writer, node.Id ?? string.Empty);
             switch (node)
             {
-                case UiCountdown countdown:
-                    WriteDouble(writer, countdown.EndsAt);
-                    Text(writer, clockEpoch);
-                    Text(writer, countdown.Label);
-                    writer.WriteByte((byte)countdown.Format);
-                    WriteOptionalThresholds(writer, countdown.Thresholds);
-                    writer.WriteByte((byte)countdown.Tone);
-                    timed = true;
-                    return;
                 case UiProgress progress:
                     writer.WriteSingle(progress.Fraction);
                     Text(writer, progress.Label);
@@ -48,6 +40,27 @@ namespace TopiaForge.Mods
                 default:
                     throw new ArgumentException("This UI status node cannot be sent to a player.");
             }
+        }
+
+        private static byte CountdownTag(UiCountdown countdown) => countdown.UsesStatusFormat ? FormattedCountdownTag
+            : EnhancedTone(countdown.Tone) ? EnhancedCountdownTag : LegacyCountdownTag;
+
+        private static void WriteCountdown(IUiWireWriter writer, UiCountdown countdown, string clockEpoch, double deadline)
+        {
+            var tag = CountdownTag(countdown);
+            writer.WriteByte(tag);
+            if (tag == LegacyCountdownTag) writer.WriteByte(1);
+            Text(writer, countdown.Id ?? string.Empty);
+            WriteDouble(writer, deadline);
+            if (tag != EnhancedCountdownTag) Text(writer, clockEpoch);
+            Text(writer, countdown.Label);
+            if (tag == FormattedCountdownTag)
+            {
+                writer.WriteByte((byte)countdown.Format);
+                WriteOptionalThresholds(writer, countdown.Thresholds);
+            }
+            writer.WriteByte((byte)countdown.Tone);
+            if (tag == EnhancedCountdownTag) Text(writer, clockEpoch);
         }
 
         private static void WriteExpiredCountdown(IUiWireWriter writer, UiCountdown countdown)
@@ -85,7 +98,6 @@ namespace TopiaForge.Mods
                 var id = LayoutId();
                 return type switch
                 {
-                    FormattedCountdownTag => FormattedCountdown(id),
                     ThresholdProgressTag => UiProgress.WithThresholds(Number(r), Text(r, 256), Thresholds(), Tone(), id),
                     StatBarTag => new UiStatBar(Text(r, 24), Count(1_000_000), Count(1_000_000), OptionalThresholds(),
                         (UiStatFormat)Byte(r, (byte)UiStatFormat.Percent), Tone(), id),
@@ -93,14 +105,34 @@ namespace TopiaForge.Mods
                 };
             }
 
-            private UiCountdown FormattedCountdown(string? id)
+            private UiCountdown ReadCountdown(byte tag, bool expired = false)
             {
-                var deadline = Double();
+                if (tag == LegacyCountdownTag && Byte(r) != 1) throw Bad();
+                var id = LayoutId();
+                if (!r.TryReadUInt64(out var bits) || expired && bits != 0) throw Bad();
+                var deadline = BitConverter.Int64BitsToDouble(unchecked((long)bits));
+                if (tag != EnhancedCountdownTag) ReadCountdownEpoch();
+                var label = Text(r, 256);
+                UiCountdown countdown;
+                if (tag == FormattedCountdownTag)
+                {
+                    var format = (UiCountdownFormat)Byte(r, (byte)UiCountdownFormat.HoursMinutesSeconds);
+                    countdown = UiCountdown.WithFormat(deadline, label, format, OptionalThresholds(), Tone(), id);
+                }
+                else
+                {
+                    var tone = tag == LegacyCountdownTag ? (UiTone)Byte(r, (byte)UiTone.Danger) : Tone();
+                    if (tag == EnhancedCountdownTag) ReadCountdownEpoch();
+                    countdown = new UiCountdown(deadline, label, tone, id);
+                }
+                countdown.IsPermanentlyExpired = expired;
+                return countdown;
+            }
+
+            private void ReadCountdownEpoch()
+            {
                 if (Text(r, 256) != clockEpoch)
                     throw new ArgumentException("UiCountdown clock epoch is stale; request the current composition.");
-                var label = Text(r, 256);
-                var format = (UiCountdownFormat)Byte(r, (byte)UiCountdownFormat.HoursMinutesSeconds);
-                return UiCountdown.WithFormat(deadline, label, format, OptionalThresholds(), Tone(), id);
             }
 
             private UiThresholds? OptionalThresholds() => Present() ? Thresholds() : null;

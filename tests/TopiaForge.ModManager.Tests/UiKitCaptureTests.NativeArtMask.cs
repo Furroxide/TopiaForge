@@ -37,10 +37,11 @@ namespace TopiaForge.ModManager.Tests
             public sealed class NativeArtMaskProbe
             {
                 private readonly bool onlyUnavailableImages;
+                private readonly bool identityFixture;
                 private int facts;
-                private const UiCaptureNodeFlags ArtMark = UiCaptureNodeFlags.RequiresLabel;
-                private const UiCaptureNodeFlags ArtDecoration = UiCaptureNodeFlags.Decorative;
-                private const UiCaptureNodeFlags ArtEdge = UiCaptureNodeFlags.Decorative;
+                private static readonly UiCaptureNodeContent ArtMark = State(UiCaptureNodeFlags.RequiresLabel, "");
+                private static readonly UiCaptureNodeContent ArtDecoration = State(UiCaptureNodeFlags.Decorative, "");
+                private static readonly UiCaptureNodeContent ArtEdge = ArtDecoration;
 
                 public static int Observe(bool hasMask, bool enabled, bool maskable)
                 {
@@ -53,14 +54,17 @@ namespace TopiaForge.ModManager.Tests
 
                 /* recorder */
 
-                private void Add(string path, string? id, string kind, RectTransform bounds, UiCaptureNodeFlags content,
+                private void Add(string path, string? id, string kind, RectTransform bounds, UiCaptureNodeContent content,
                     UiCaptureNodePaint paint, bool visible = true, bool localFallback = false, RectTransform? authoredFrame = null)
                 {
                     if (kind == "UiImage" || kind == "ImageSprite" && visible && authoredFrame != null ||
                         kind == "ImageSourceProjection" && !visible) facts++;
                 }
 
-                private static UiCaptureNodeFlags State(UiCaptureNodeFlags flags, string label) => flags;
+                private static UiCaptureNodeContent State(UiCaptureNodeFlags flags, string label) =>
+                    new UiCaptureNodeContent("", label, 0, 0, flags);
+                private static bool CaptureIdentityImage(UiImage image, RectTransform frame, Image sprite, string path,
+                    UiThemeColor? backdrop, bool cover) => throw new InvalidOperationException("This checks the K1 image route.");
                 private static UiCaptureNodePaint ArtPaint(Image graphic, UiThemeColor? backdrop) => default;
                 private static UiThemeColor? Over(Image graphic, UiThemeColor? backdrop) => backdrop;
                 private static float VerticalScale(RectTransform rect) => 1;
@@ -99,8 +103,12 @@ namespace TopiaForge.ModManager.Tests
                     internal string SemanticLabel => "Supply card";
                     internal string Id => "cover";
                     internal int? Tint => null;
+                    internal UiIdentityRef? IdentityTint => null;
                     internal UiImageFit Fit => UiImageFit.Cover;
                 }
+                private sealed record UiIdentityRef(string Id);
+                private readonly record struct UiCaptureNodeContent(string Text, string Label, float Height,
+                    float ExpectedHeight, UiCaptureNodeFlags Flags, string? identity = null);
                 private enum UiImageFit { Cover }
                 private enum UiTextStyle { Body }
                 [Flags] private enum UiCaptureNodeFlags { Decorative = 1, RequiresLabel = 2, MissingAsset = 4 }

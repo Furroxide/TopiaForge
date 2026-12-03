@@ -19,12 +19,15 @@ namespace TopiaForge.ModManager
 
         internal bool Receive(ParticipantId sender, byte kind, WorldWireReader r)
         {
-            if (!players.FromHost(sender) || kind < 30 || kind > UiStingerDelivery.RetireKind ||
-                (kind != 30 && r.Remaining > 2304)) return false;
+            if (!players.FromHost(sender) || kind < 30 || kind > UiSoundDelivery.EventKind ||
+                (kind != 30 && r.Remaining > (kind == UiCaptionDelivery.EventKind ? UiCaptionDelivery.MaximumPayloadBytes : 2304))) return false;
             // A closure is bounded by its counted send and still travels behind those events on this stream.
             if (kind == UiStingerDelivery.RetireKind) return ReceiveStingerRetirement(r);
+            if (kind == UiMarkerDelivery.UpsertKind || kind == UiMarkerDelivery.RemoveKind) return ReceiveMarkerEvent(kind, r);
             if (!(kind == 30 ? incomingBaselines : incomingCount).TryTake(Now) || !incomingBytes.TryTake(Now, r.Remaining)) return false;
             if (kind == UiStingerDelivery.EventKind) return ReceiveStinger(r);
+            if (kind == UiCaptionDelivery.EventKind) return ReceiveCaption(r);
+            if (kind == UiSoundDelivery.EventKind) return ReceiveSound(r);
             if (kind != 30) return ReceiveEffect(kind, r);
             var next = UiNodeWireCodec.Id(r);
             if (next == 0 || next <= receivedVersion || !r.TryReadInt32(MaximumSurfaces, out var count)) return false;
@@ -51,16 +54,25 @@ namespace TopiaForge.ModManager
                 var content = UiNodeWireCodec.Read(read, IgnoreControl, UiClockEpoch, out var envelope);
                 if (UiComposition.ContainsInteractive(content)) return false;
                 var dismissible = UiWireCodec.ReadSurfaceDismissible(read, surfaceKind);
+                var transition = UiWireCodec.ReadSurfaceTransition(read, surfaceKind, envelope);
                 // A shared overlay is read-only, so a request that requires an enabled button cannot be mirrored.
                 if (surfaceKind == UiSurfaceKind.Overlay && (envelope == null || !dismissible)) return false;
                 UiNodeWireCodec.End(read);
                 var theme = default(UiRemoteThemeSelection);
                 if (envelope != null && (!players.AuthenticateUiTheme(envelope, null, out theme) || !sharedGenerations.Allows(token, envelope)))
                     return false;
-                if (!UiPresentationTheme.ViewerAdmits(content, theme)) return false;
-                if (!KeepsSharedKind(token, surfaceKind)) return false;
+                var previous = LastSharedState(token);
+                if (previous != null && (previous.Request.Kind != surfaceKind ||
+                    previous.Request.ExplicitTransition != transition)) return false;
+                if (!UiPresentationTheme.ViewerAdmits(content, theme, previous?.Request.Content, previous?.Theme.Envelope))
+                    return false;
                 var request = new UiSurfaceRequest("shared-" + token, title, body, surfaceKind, width, height, content);
                 if (surfaceKind == UiSurfaceKind.Hud) request = request.WithHudAnchor(anchor).WithHudVisibility(visibility);
+                if (transition is { } motion)
+                {
+                    request = request.WithTransition(motion.Enter, motion.Exit);
+                    if (!visible) request = request.StartHidden();
+                }
                 updates.Add(new HudState(token, request, visible, theme));
             }
             var audio = ReadLoops(r);
@@ -78,12 +90,12 @@ namespace TopiaForge.ModManager
             return true;
         }
 
-        private bool KeepsSharedKind(ulong token, UiSurfaceKind kind)
+        private HudState? LastSharedState(ulong token)
         {
-            if (latestHuds == null) return true;
+            if (latestHuds == null) return null;
             for (var index = 0; index < latestHuds.Count; index++)
-                if (latestHuds[index].Token == token) return latestHuds[index].Request.Kind == kind;
-            return true;
+                if (latestHuds[index].Token == token) return latestHuds[index];
+            return null;
         }
 
         internal void RetryReceived()

@@ -1,6 +1,45 @@
 part of 'widget_test.dart';
 
 void registerLauncherUpdateWidgetTests() {
+  testWidgets(
+    'background update status leaves runtime repair feedback in place',
+    (tester) async {
+      final gate = Completer<void>();
+      final repository = _FakeLauncherRepository(
+        snapshot: _readySnapshot(
+          needsRepair: true,
+          launcherUpdates: const LauncherUpdateSettings(),
+        ),
+      )..repairGate = gate;
+      final updater = _FakeLauncherUpdateRepository();
+      await tester.pumpWidget(
+        TopiaForgeLauncherApp(
+          repository: repository,
+          updateRepository: updater,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(updater.checkCount, 1);
+      expect(find.text(updater.checkStatus.message), findsNothing);
+
+      await tester.tap(find.text('Repair needed'));
+      await tester.pump();
+      expect(find.text('Installing the game runtime…'), findsWidgets);
+      updater.emit(
+        const LauncherUpdateStatus(
+          phase: LauncherUpdatePhase.failed,
+          message: 'A background update check failed.',
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Installing the game runtime…'), findsWidgets);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Runtime repaired.'), findsOneWidget);
+    },
+  );
+
   testWidgets('settings expose signed beta updates with explicit install', (
     tester,
   ) async {

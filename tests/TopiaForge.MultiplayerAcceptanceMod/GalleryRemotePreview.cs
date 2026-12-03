@@ -10,6 +10,9 @@ namespace TopiaForge.MultiplayerAcceptance
         internal const string OptInFile = "gallery-remote-preview.enabled";
         internal const string StatusOnlyOptInFile = "gallery-remote-preview-status-only.enabled";
         internal const string RetainedCountdownOptInFile = "gallery-remote-preview-retained-countdown.enabled";
+        internal const string ParticipantsOnlyOptInFile = "gallery-remote-preview-participants-only.enabled";
+        internal const string MotionOnlyOptInFile = "gallery-remote-preview-motion-only.enabled";
+        internal const string DecorationsOnlyOptInFile = "gallery-remote-preview-decorations-only.enabled";
         private const string SkipExampleBindings = "gallery-remote-preview-no-bindings.enabled";
         internal const string InputAction = "gallery-remote-preview";
         private static readonly ControlGalleryPage[] ControlPages = (ControlGalleryPage[])Enum.GetValues(typeof(ControlGalleryPage));
@@ -29,7 +32,16 @@ namespace TopiaForge.MultiplayerAcceptance
         private readonly int first;
         private readonly int limit;
         private readonly bool retainCountdown;
+        private readonly bool participantsOnly;
+        private readonly bool motionOnly;
+        private readonly bool decorationsOnly;
         private readonly GalleryRemotePresentation? presentation;
+        private readonly GalleryRemoteMarkers? markers;
+        private readonly GalleryRemoteSounds? sounds;
+        private readonly GalleryRemoteScreenEffects? effects;
+        private readonly GalleryRemoteNametags? nametags;
+        private readonly GalleryRemoteBallot? ballot;
+        private readonly GalleryRemoteLobby? lobby;
         private int next;
         private IUiSurface? localSurface;
         private IUiSurface? remoteSurface;
@@ -44,10 +56,35 @@ namespace TopiaForge.MultiplayerAcceptance
             this.session = session;
             retainCountdown = context.Files.DataFileExists(RetainedCountdownOptInFile);
             var statusOnly = retainCountdown || context.Files.DataFileExists(StatusOnlyOptInFile);
-            if (!statusOnly && context.Files.DataFileExists(GalleryRemotePresentation.OptInFile))
+            if (!statusOnly && context.Files.DataFileExists(GalleryRemoteMarkers.OptInFile))
+                markers = new GalleryRemoteMarkers(context, session);
+            if (!statusOnly && markers == null && context.Files.DataFileExists(GalleryRemotePresentation.OptInFile))
                 presentation = new GalleryRemotePresentation(context, session);
+            participantsOnly = !statusOnly && markers == null && presentation == null &&
+                context.Files.DataFileExists(ParticipantsOnlyOptInFile);
+            motionOnly = !statusOnly && markers == null && presentation == null && !participantsOnly &&
+                context.Files.DataFileExists(MotionOnlyOptInFile);
+            if (!statusOnly && markers == null && presentation == null && !participantsOnly && !motionOnly)
+            {
+                if (context.Files.DataFileExists(GalleryRemoteSounds.OptInFile))
+                    sounds = new GalleryRemoteSounds(context, session);
+                else if (context.Files.DataFileExists(GalleryRemoteScreenEffects.OptInFile))
+                    effects = new GalleryRemoteScreenEffects(context, session);
+            }
+            decorationsOnly = !statusOnly && !participantsOnly && !motionOnly && markers == null && presentation == null &&
+                sounds == null && effects == null && context.Files.DataFileExists(DecorationsOnlyOptInFile);
+            if (!statusOnly && !participantsOnly && !motionOnly && !decorationsOnly && markers == null && presentation == null &&
+                sounds == null && effects == null && context.Files.DataFileExists(GalleryRemoteNametags.OptInFile))
+                nametags = new GalleryRemoteNametags(context, session);
+            if (!statusOnly && markers == null && presentation == null && !participantsOnly &&
+                !motionOnly && !decorationsOnly && sounds == null && effects == null && nametags == null &&
+                context.Files.DataFileExists(GalleryRemoteBallot.OptInFile))
+                ballot = new GalleryRemoteBallot(context, session);
+            if (!statusOnly && !participantsOnly && !motionOnly && !decorationsOnly && markers == null && presentation == null &&
+                sounds == null && effects == null && nametags == null && ballot == null && context.Files.DataFileExists(GalleryRemoteLobby.OptInFile))
+                lobby = new GalleryRemoteLobby(context, session);
             first = retainCountdown ? ActionStart - 1 : statusOnly ? StatusStart : 0;
-            limit = statusOnly ? ActionStart : VariantCount;
+            limit = participantsOnly ? ParticipantPairGallery.VariantCount : decorationsOnly ? 2 : statusOnly ? ActionStart : VariantCount;
             next = first;
             changed = session.SubscribeChanged(Observe);
             update = context.Events.SubscribeUpdate(_ =>
@@ -91,22 +128,79 @@ namespace TopiaForge.MultiplayerAcceptance
                 !guest.Id.Equals(guestId.Value) || !guest.IsPresent || guest.IsLocal)
             {
                 presentation?.Observe(snapshot);
+                markers?.Observe(snapshot);
+                if (motionOnly || decorationsOnly) Observe(snapshot);
+                sounds?.Observe(snapshot);
+                effects?.Observe(snapshot);
+                nametags?.Close();
+                ballot?.Observe(snapshot);
+                lobby?.Close();
                 context.Logger.Warn("The Gallery preview needs a ready listen host and exactly one connected guest.");
                 return;
             }
 
+            if (markers != null)
+            {
+                markers.ShowNext(snapshot, guest);
+                return;
+            }
             if (presentation != null)
             {
                 presentation.ShowNext(snapshot, guest);
                 return;
             }
+            if (sounds != null)
+            {
+                sounds.ShowNext(snapshot, guest);
+                return;
+            }
+
+            if (effects != null)
+            {
+                effects.ShowNext(snapshot, guest);
+                return;
+            }
+
+            if (nametags != null)
+            {
+                nametags.ShowNext(snapshot, guest);
+                return;
+            }
+
+            if (lobby != null)
+            {
+                lobby.ShowNext(snapshot, guest);
+                return;
+            }
+
+            if (motionOnly && localSurface is { } localMotion && remoteSurface is { } remoteMotion &&
+                activeSession.HasValue && activeSession.Value.Equals(snapshot.Id) && ReferenceEquals(retainedTarget, guest))
+            {
+                ToggleMotionHud(snapshot.Id, guest, localMotion, remoteMotion);
+                return;
+            }
+
+            if (ballot != null)
+            {
+                ballot.ShowNext(snapshot, guest);
+                return;
+            }
 
             CloseSurfaces();
-            var request = Request(next, context.Ui.ClockTime);
+            var request = participantsOnly
+                ? ParticipantPairGallery.Create(snapshot.LocalParticipantId!.Value, guest.Id, next)
+                : motionOnly ? MotionGalleryPages.HudTransitions(null)
+                : decorationsOnly ? DecorationGalleryPages.CreateWindow(next == 0 ? DecorationGalleryPages.Stock : FoundationPages.SurvivalTheme,
+                    TryDecoratedContrast) : Request(next, context.Ui.ClockTime);
             var local = context.Ui.CreateSurface(request);
             if (!local.TryGetValue(out var host))
             {
                 context.Logger.Warn("The host Gallery preview was refused (" + local.ErrorCode + ").");
+                return;
+            }
+            if ((participantsOnly || motionOnly || decorationsOnly) && !StillOwnsPair(snapshot.Id, guest))
+            {
+                host.Dispose();
                 return;
             }
             var remote = guest.Ui.CreateSurface(request);
@@ -117,13 +211,39 @@ namespace TopiaForge.MultiplayerAcceptance
                 return;
             }
 
+            if ((participantsOnly || motionOnly || decorationsOnly) && !StillOwnsPair(snapshot.Id, guest))
+            {
+                try { reflected.Dispose(); }
+                finally { host.Dispose(); }
+                return;
+            }
             localSurface = host;
             remoteSurface = reflected;
             activeSession = snapshot.Id;
             activeGuest = guestId;
-            if (retainCountdown) retainedTarget = guest;
+            if (retainCountdown || motionOnly || decorationsOnly) retainedTarget = guest;
             if (++next == limit) next = first;
             context.Logger.Info("Published the paired Gallery fixture '" + request.Id + "'.");
+        }
+
+        private void ToggleMotionHud(MultiplayerSessionId id, IPlayer guest, IUiSurface host, IUiSurface remote)
+        {
+            if (!StillOwnsPair(id, guest)) { CloseSurfaces(); return; }
+            var show = !host.IsVisible;
+            if (show) host.Show(); else host.Hide();
+            if (!StillOwnsPair(id, guest)) { CloseSurfaces(); return; }
+            if (show) remote.Show(); else remote.Hide();
+            if (!StillOwnsPair(id, guest)) CloseSurfaces();
+        }
+
+        private void TryDecoratedContrast()
+        {
+            var attempt = context.Ui.CreateSurface(DecorationGalleryPages.LowContrastHud());
+            if (attempt.TryGetValue(out var unreadable)) unreadable.Dispose();
+            if (attempt.ErrorCode == ModErrorCode.InvalidArgument &&
+                attempt.ErrorMessage.Contains("plain and decorated fill", StringComparison.Ordinal))
+                context.Logger.Info("The deliberately unreadable decorated HUD was refused.");
+            else context.Logger.Warn("The decorated HUD contrast rejection was not observed.");
         }
 
         internal static ParticipantId? FindGuest(MultiplayerSessionSnapshot snapshot)
@@ -184,9 +304,43 @@ namespace TopiaForge.MultiplayerAcceptance
 
         private void Observe(MultiplayerSessionSnapshot snapshot)
         {
+            if (markers != null)
+            {
+                markers.Observe(snapshot);
+                return;
+            }
             if (presentation != null)
             {
                 presentation.Observe(snapshot);
+                return;
+            }
+            if (sounds != null)
+            {
+                sounds.Observe(snapshot);
+                return;
+            }
+
+            if (effects != null)
+            {
+                effects.Observe(snapshot);
+                return;
+            }
+
+            if (nametags != null)
+            {
+                nametags.Observe(snapshot);
+                return;
+            }
+
+            if (ballot != null)
+            {
+                ballot.Observe(snapshot);
+                return;
+            }
+
+            if (lobby != null)
+            {
+                lobby.Observe(snapshot);
                 return;
             }
 
@@ -200,7 +354,7 @@ namespace TopiaForge.MultiplayerAcceptance
             if (activeSession.Value.Equals(snapshot.Id)) return;
 
             // A map replacement can keep the original player and publication alive while the stream resynchronizes.
-            if (retainedTarget != null && !replaced && remoteSurface?.IsVisible == true && localSurface?.IsVisible == true)
+            if (retainCountdown && retainedTarget != null && !replaced && remoteSurface?.IsVisible == true && localSurface?.IsVisible == true)
             {
                 activeSession = snapshot.Id;
                 replaced = true;
@@ -208,6 +362,12 @@ namespace TopiaForge.MultiplayerAcceptance
                 return;
             }
             CloseSurfaces();
+        }
+
+        private bool StillOwnsPair(MultiplayerSessionId id, IPlayer expected)
+        {
+            var current = session.Snapshot;
+            return current.Id.Equals(id) && Nullable.Equals(FindGuest(current), expected.Id) && OwnsRetainedTarget(expected);
         }
 
         private bool OwnsRetainedTarget(IPlayer expected) => expected.IsPresent &&
@@ -218,6 +378,12 @@ namespace TopiaForge.MultiplayerAcceptance
             update.Dispose();
             changed.Dispose();
             presentation?.Dispose();
+            markers?.Dispose();
+            sounds?.Dispose();
+            effects?.Dispose();
+            nametags?.Dispose();
+            ballot?.Dispose();
+            lobby?.Dispose();
             CloseSurfaces();
         }
 

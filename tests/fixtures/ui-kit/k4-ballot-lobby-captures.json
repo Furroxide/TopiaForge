@@ -1,0 +1,5574 @@
+{
+  "schema": 1,
+  "caseCount": 64,
+  "cases": {
+    "kit/hud/1920x1080/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "862DF054AD5E2848F1511C68B2F75AB784907B02D2905EF4E93BE3684ADA4F20",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "16CA178308E88B106B98267DD12BFBDC2AE348EDF99BB9152BA2917A71A13C97",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "7CD231CBA892E441A65062CB38D09DBCB927DFCE0382F84DA8A6804E979FAC47",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "7167EC2F470B634F0BC9B4F2F559280C1851F717948E504C83C0E50D483CA384",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "F4AC5C04C797E82D638C338CAF53E7BBEB7D59B67476168E46F081703AA7EFA0",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "D8F3439FB4C1D669CD58BC9CF4CE23A2FAC365437080B9E119D5BC4D10C57B59",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "94195DCBBE1A8FE344E97AB16DE8026152C840EEF4401F552EFF4A9E8174B1A0",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "0B988169B941EF8260E61B0168DB0F6D27045CA3DAE1725992A2373AAE470BC2",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "A1FBD0BBE1F17A595EE624010200AF2419A66B0D0D93D2415CCD9090D0FAD033",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "FA2D68C084F4F1D784B3DB3EF95544BF3E532C3BFE12F4E58785884345186769",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "4FEA57C92B7205340D40DE38B96F75C74DB892F078886F854FFB8B9198F282C3",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "73DF863B135035D8FB4ACBE6AC2CC07906B4D5F600F55343B00E66D4B52C194C",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "3A7F26D258F19FC6B7D00DC02E458F6EE881572399DF684E2677B1DFD3B68321",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "6FF2FD36AE36823CB9308A152C83498BA004C4E6484E56CF135863EAF935A2F6",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "862DF054AD5E2848F1511C68B2F75AB784907B02D2905EF4E93BE3684ADA4F20",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "38D2C7CA16FC9D089C81703AA36C2A2786C8533779FA862B46057E5F0951BC8A",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "508E129CCB220568EBE1A41CB0408CFE3D0D0A69BA963D7AF73058A0A455A138",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/1920x1080/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "7C1152FB84A3D6A1E4F6C574F64E0F6505B4A37B2BE7C6095CD4BC874817FF20",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "16CA178308E88B106B98267DD12BFBDC2AE348EDF99BB9152BA2917A71A13C97",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "3C54596ED358D3E6B6089A5843EF60BAAC2E006789D8DF7A276E98BB211AEB9D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "6457995814D17A0DD8B780D5049A9628462C9881775B3521650FC01C23A806F0",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "04F7E4ECDF5F3F113307459557A9C0CC38CFD5F51CEAB3B4FEE435117AFDC6FD",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "04F7E4ECDF5F3F113307459557A9C0CC38CFD5F51CEAB3B4FEE435117AFDC6FD",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "C22CB9BDD439FC8528F88D883DC5F40E3D5B40FF909F1B59A072387E50D79F34",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "D1F1F04B05377D10546AC35EC9AD730B98F12C3BF726A9144310AAB59D23BA70",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "18793F724E014B544F25E0F4E91DECC891E3C4F797711FB079E4C44207DE96B0",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "F19A9424594471BF21E92C3D5CE3F23D8EC641A51980C86C49B18E9641CC63D8",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "E32AFDC007C4EE3622086CD7DAD8DB095F02F71B82D095F85794F15D95F913B2",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "E32AFDC007C4EE3622086CD7DAD8DB095F02F71B82D095F85794F15D95F913B2",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "8D198C8DF4158AAE895EBA97DACA04820C76F0598F3572EA207F03F1F6E94314",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "CA8F2137422897A7DC13EA4349640FDA00D847BACE09B7E6B2BDD7BF183E5001",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "7C1152FB84A3D6A1E4F6C574F64E0F6505B4A37B2BE7C6095CD4BC874817FF20",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "258875C90D593EA9B41E39EABFC6164984124099966D3F4E957BCD5C8DA2EFBF",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "A0FE40B7BC922DB6A3AB5E90AD37E15876C5BFD107AE24F5BA6897A34187EEF5",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/1920x1080/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "66EF1EB50A220FFD9B95C23CF7B039A3645EA17C7974734A35408842D09BCAC3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "6E5EBCDB2547B7E9E9A4BD2B2A1C505E7263C8EC876BFE5B5E7FBEFA734AFF8B",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "B6CA009DF8EEEA2EF447E0180ED8B300497DD8DB851A069A84E2F0284EE7DC68",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "A525E3B731225593B8D30A9453DB8D433CF2AF3A1B41DF504E422AC7A2B821A7",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "66192D229FFE3547691F028253499742EF1222AAC5E087FC7C3974095FA75E3E",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "719300776CEEB729390C95508C174DEFFC3FAF38A6F45B3C0B9D4157D2BFAB2C",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "C953D4B41C289319F39F09BDAD4EB0B8E653DB2CFD16C09D270AE7740E407B1A",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "950BE9290854DB654196CE50F15ACA291E33330C0F3C4358BA22B9EF2CAA5EA0",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "713C595F94D0E97A811A9D9A3A9D21B17B6F02A5A17BE625FE0C8301E03D6690",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "F4D0538CAA85BF8B9E1B8A0D6D77D25715E105B76257C6726DA5B65CE5B4B09D",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "49461323E37FDA12CB9DE01E8CBF40BB0E268D11F37FA5EECE16C9F1B4240B05",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "AFA65A0844EC39A52EA9F141587B6E3E2F97A03A02091D92B954186BE49197B0",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "A98FF4676CC5D8930C1FCB16F6B99E61AFC004065346D1595D5BD9280CB82693",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "F3266BA01819BC6C4C92AB2161BEC6DBD39CC261C8D4B51C6B96DAADB12E4ADD",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "66EF1EB50A220FFD9B95C23CF7B039A3645EA17C7974734A35408842D09BCAC3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "8A5359C2695E4A4C7D970FC4321B71C5263ADE21ED0FC5F7254DFDCF7166B959",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "5957790D2A268F2FC3BC26106293F45491FD2D865FD62A46118A643DFA70A4B0",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/1920x1080/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "F161192B81BCB6088A57942C068AB55D36C72CCCE4D673B8F71A9FDEFDFC846D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "6E5EBCDB2547B7E9E9A4BD2B2A1C505E7263C8EC876BFE5B5E7FBEFA734AFF8B",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "136B361D95B493F1FD5A02FB8C9B8C9EA57E431589813ADDC8CDD843FFB5C2DE",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "5A67AC23F7EADF03E333664388B67D9880CC4450AAC26EFAA3C5F0BC3129972D",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "BE7A6089948A10E993CE9EF22356E7A1CE4AC5C7CDC88B13B7C4C368DE20B923",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "BE7A6089948A10E993CE9EF22356E7A1CE4AC5C7CDC88B13B7C4C368DE20B923",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "DAB29F8C72AE3256CEDBCCD30830982B8B7824C13AE4939A2145B8EE863A7A9D",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "EA9CF7DE38D54FA3BC67664E5FC52CB4275567A2C3D79C9A06FED0D70D0A17DC",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "4647AC4B1FF7E9177447B8ECA90459251FC9AF2340224B4E4775E03FE27DD264",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "958C152F8E4B4866BA42582BAB04AA5D021585871A510947B1100F86DF9A911E",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "87402545C4BB27946DF804DE3261C8905D9137C13F6877548FD8F09B7E8E816D",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "87402545C4BB27946DF804DE3261C8905D9137C13F6877548FD8F09B7E8E816D",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "1D6929BE4F92F7B854360CD58AA5F786F56D0B7D2DFDD98AFDCA7B7C9B10B020",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "531D5BB0274ED76FFB1336D34191241D38EE62E956B26C68DDFAF13A5144A5EB",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "F161192B81BCB6088A57942C068AB55D36C72CCCE4D673B8F71A9FDEFDFC846D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "B056FF07DA5C17D8EB368FBC276A2EC7FC4F4F73349D9840CD0BE29795C2A11F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "1F17B15B14EAF192479E6D873B9A2D5A503A1971044776E7E756900AC12B27D0",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/1920x1080/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "F56A85F2434EF07D5EDE8313578351FA8F9D292B74E54674FC3C0D5BE2BC03EA",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AE88F59F3F3727F2FDDB6B14535BE6DFB3F60D600F5C5F05CDE98485C2AD8955",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "760C94285A7B8006B023BB855329736C42609E08E1FC3AB9CCA73E2E6DD093D3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "E82AA3811B36073EA5205FE10A7A748F6AD26C83CF9B235FEFA8A7C13F13F3D3",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "7B1F6964447A4AF36FC0AECDE6B818837226CC7B1941312DD2FF40CA4F580838",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "24C8F02A190B990C082083BA9F6BB604E4884181FA5803B77DFF55B136A6DFD1",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "33C5996D549AB02E68C396FE39DDD47BD92DA1C04ECCB531C45D37DFB78CA746",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "EDAB4911F6155CF413B94B9CED4212ED02C6371F9E23FDC9F48788C3F688515F",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "45C80E526C26B443C8E9CF7710276A7757704F5303A2F6C60DCA8903D48208FD",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "E23D765A4C3A57A8A03F9D4D370B193D3CDD8C1A5F6BBAFAA9712E0062C1B67F",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "AD9F4826A75695C5927CDCB0D54FA5FE702506BDCFB751F5E306EB521A146A6C",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "38757E98854F2F3E849925BCCB5ADCBB60BE44137D21052272F251B387D4138E",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "F3D82713F0DB2AED024839BF77B22AF7FD6A7B6E534C7B7C7242258BAE8A5AE1",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "E85E47A4C50D03CA648C98AB31805EF0D4933F1DA83F8864815FE43486AE913D",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "F56A85F2434EF07D5EDE8313578351FA8F9D292B74E54674FC3C0D5BE2BC03EA",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "5A59C62B6BFA495390F54100E613A99A7B45B3B271F27484934AC97A29BE083D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "8679C815D1AA59BE0F6759FB7FBD2EE0BBDF91D39843B75D9C20FA16DBC127D6",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/1920x1080/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "DA75B6F376BB1AC9B5F261CD9698FF15D53D867ACF6F197A6A083E2925A50FE5",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AE88F59F3F3727F2FDDB6B14535BE6DFB3F60D600F5C5F05CDE98485C2AD8955",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "95D207F59711B47CE86DC25AD1727A7EC2DD08D794E9DF3DD0E8B32B97C41E1B",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "A374EC47809272164B801C4A1361BE1235E3B20593DA5C535DF76EF42824661A",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "ABB4C658C4B20E07C728BFBD21C316E75C7A7FA8FE7EBA68E7F342D2D611CB6A",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "ABB4C658C4B20E07C728BFBD21C316E75C7A7FA8FE7EBA68E7F342D2D611CB6A",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "5D42BE1EF7893F5C0F1914728CB6A60C4928A052BEA708EB0E077A995A7737D0",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "20513393CDEEE330322F727527A7198C16D4CB82EA1118B161BB199F41898CCB",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "099F2B94AEDD66A3E4DA8DDCC101D2D9F972303B314381070483829005C03DC3",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "E1B003B9BD12659C401F61CC883A92646AA5D820765CD821AAE3612FB777975A",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "BA9CAF9662A0A20E466B8EAC7232424B644D6172A77D70F83EA0A3C4FE43639C",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "BA9CAF9662A0A20E466B8EAC7232424B644D6172A77D70F83EA0A3C4FE43639C",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "473B8B9F2C50C1ADF75BFEEF150C08A54C01BF390763BD7CED4C62538C4242AC",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "393BB8EB33525F15F2B1BC52A0262830D5882A2CBB02B31F2BC3F129DA727155",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "DA75B6F376BB1AC9B5F261CD9698FF15D53D867ACF6F197A6A083E2925A50FE5",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "55CE4DF48E6C1D7F0F9799376B91B3755686797039709B6748D1CF8CEBBECDDD",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "6B0CA960E8AEE27C7D862E67AB87A429E2EFF23666BC00EDAEEA7897EB3AF7F5",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/1920x1080/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "FED271DBB11892849940827E31F5C9B515BB1C844047A8D80C61FACF2AA9832F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B31A51E9078C771A3F81055A0003F0807B1A81BEB76FE3DC8C29D4BD4F15CF80",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "229BB3ECD52D07BEC7717D8731087A2C26BE01E0FB0876B82D877D7A3AE7EC43",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "027EBC71777EABCD7B29964E94072684CC3AD846893054535DC8DD4E4617DA4E",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "5CDC17FB5191CDB543E9B94A965E759E8AE8BC5A70948D3AB8720FAAE37D2347",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "F0164E1501434A10F55BD239E243676912ECBD4778F05C833493D0839F329747",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "5698F36714410BD18848B33D2DACB01F26D0A953C1616D6E5208A5B5FA4CC742",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "371733BC7B9E17C17796FA7E69DC9708B8C3CBAFC8BF5D3A3C1A8CB5FBD6FB0D",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "69887D988F41E021C59482884FEAC6A38CEB10AD36B497572EBB0E28B89754F9",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "CA4ED9993AF185322BA1E3727651B4B33901BF3DF67D65FD70B652D7196F551D",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "E0D0192CF8B21C20746F313AD74AFD4F4970828424AAE3232D37B744242932D9",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "95F8AF7E4EC2BCC4EA22E5746A13FB3648AE4F7618DC41A2A9CB511C5C353E84",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "B8DADB2EA6C94CFF9ED9E532F086FA1DA95F102F7C1A5F6F2A08287078B2D1D5",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "99806C7AB6BE2E7FC76340F7F88EA9BD2267E8225917AE6F9284282ED1B498A9",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "FED271DBB11892849940827E31F5C9B515BB1C844047A8D80C61FACF2AA9832F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "4F69B5316E4E198BD4DADF5FC1BF7515A0FC8852C01BFC33FAE99D55E7320A3F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "972A507C2CB1B9FE7AB868D3A3E8FA29A27DE4F983ACD3AC89E9F3C8282BEEC9",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/1920x1080/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "49E07043B4BDB2439CC60F047C3CA4FF481BDC7105325EAA10F9F0889435E3BE",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B31A51E9078C771A3F81055A0003F0807B1A81BEB76FE3DC8C29D4BD4F15CF80",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "9BEF3974A17600A49E1A488D68C260D05F5CA8AFF1AD65446C693B79983292DA",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "D9EA779F988383D15453D288B2C9C3AB283A068917BA1C7B8828E7B806B73DAA",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "74204F14319F60811F9F035122B55C140CDE501E2FFFD6BB87B872E18F5E0094",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "74204F14319F60811F9F035122B55C140CDE501E2FFFD6BB87B872E18F5E0094",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "2D7155F359C3D169373B5593DCC5CD703D97F99107E695427912130F1E0A5523",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "08ED7B446005ED3FEC9AC6F7E75370B8644CE492FA6F91366C54757C129F8C2F",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "808F81C73D5CABD445EC53D8ED6EE78649192ADBA935C4A66C64C462A273BB40",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "52E700FD3B0A92CE2B75EEB680D5DCBB2AFA2C3215615A4B4F2C4E4DB59EB6C8",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "B5304469320D3D1688DC2AC8C8277605DE734E01BEEA93DE534F7EA6136D9A74",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "B5304469320D3D1688DC2AC8C8277605DE734E01BEEA93DE534F7EA6136D9A74",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "F0D3E1964F6CC005B2CA192A4F28CDD8533EF12C82C8B07F34CFF0B2058F7531",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "58B71F8BB161FE5B3278C23673876B40D04E3BC08F9A7624738EE00CF9B12E3C",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "49E07043B4BDB2439CC60F047C3CA4FF481BDC7105325EAA10F9F0889435E3BE",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "79C145DE9DEBCC6405A3CC225F1DD01ED0845641724D5A6C062144E95E946EDB",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "27F9B383BE0988E3D72C239E42444CA29807EB92E39BDB3E02A1CCAD0947AA61",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "EFDBE631123F3B65136DD8E79047C0905BBA2D94EA301F7D0896B950721AA875",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AF524AFA6562B9C9AA796D30323D9C0711DAB7C043A7087C7DA696E82942CBBD",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "F075AE3573A31EF61B7C355F3DE206049C566CFB9A2A85FECFDDCF91090BF9FE",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "3D80AFA2E542E2127B70D87F1482EB89994A0120A8CB64BDFDB1398DE3BE7C81",
+        "groups": 189,
+        "rendered": 101
+      },
+      "guest-local/ready": {
+        "digest": "F1627A5558AD31E35E0B56147539D0461DF1E1E2D77640A4EE682EC8B8120D28",
+        "groups": 193,
+        "rendered": 101
+      },
+      "guest-local/ready-settled": {
+        "digest": "69DA54E1CF7FAE16E64D623B4BBDBD3D29E81600E14A8462C8A0F40CF0B28BB8",
+        "groups": 190,
+        "rendered": 102
+      },
+      "guest-paired/lobby": {
+        "digest": "CC9EB4EA93CA6083394CE2EB9D00873E65806AA7D2F38F8FEA3D90622CD25B45",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "A8894B911879B7C12264E079192E39EF4FF27A1ABDEA8E3330FCA3E4F7461D34",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "7027E1015814BF13C37BBF290998F2D1AC26684D560BA4963CA6B6923A712531",
+        "groups": 191,
+        "rendered": 103
+      },
+      "host-local/map-ballot": {
+        "digest": "78912C5C13DBB283FB369D664BF32C3FA3CE2E62FE8A2D2C3C34D85F79C21908",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "A3EAB61CE877C5F88F9046C663E43CD3D3D0D2272BB359CC411C430A132FC41C",
+        "groups": 195,
+        "rendered": 103
+      },
+      "host-local/ready-settled": {
+        "digest": "DE557B3172FFE98BA502CA27AC645B168D9EC2EC136A9E8E4FD65D5DDB79FFE9",
+        "groups": 192,
+        "rendered": 104
+      },
+      "host-paired/lobby": {
+        "digest": "AB7971DAE3782DE990D9749276277BA147B0F68622AEC37BBE4EB5B5C4A35FF1",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "50C52740034FF1D519D8F17FEA84D8125A3CF3A579C53DB57ED5B06E4CFD1EFF",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "EFDBE631123F3B65136DD8E79047C0905BBA2D94EA301F7D0896B950721AA875",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "5895A1930DA060A5B1CFEFC5B0E6C07656E05C8F05892E08D16FB01E8A84A6B2",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "222CBA49699AEF6940848E230C2E0F01BBE77FDA187028EDAC7BD7B43F9265C9",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "BE174F024B881B31BE732097E704D8AD36D955A80B998803087F81946CB6ED94",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AF524AFA6562B9C9AA796D30323D9C0711DAB7C043A7087C7DA696E82942CBBD",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "A4F93947679E88A587E2791A5EC4DC74A4B24455C6914591E9747BBE80AD6E8A",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "C581C52960C3F5C7B964820402CAB8ED3D20A47C3A58113B56A4B6258F99BBB2",
+        "groups": 188,
+        "rendered": 100
+      },
+      "guest-local/ready": {
+        "digest": "FC08B894E5460402927879DC35DF81EEF05BE58B4CA243A7101E9CEBE37F56B6",
+        "groups": 189,
+        "rendered": 101
+      },
+      "guest-local/ready-settled": {
+        "digest": "FC08B894E5460402927879DC35DF81EEF05BE58B4CA243A7101E9CEBE37F56B6",
+        "groups": 189,
+        "rendered": 101
+      },
+      "guest-paired/lobby": {
+        "digest": "153AA6D9E85B8EF73F49D0E145F50B2646111DF785A6B3969879BE1062095B79",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "F08D881E2C913CD9B6DC6F0A643B5F4E6F3D75132308A34BF867BEA51D4F4A88",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "68003A88AD3C09C4C55A1FA2B5E80BF636251A7D2642BEAF4AFB91C32D2CC744",
+        "groups": 190,
+        "rendered": 102
+      },
+      "host-local/map-ballot": {
+        "digest": "6F7B3735C529AD158F963426CBCAF5533298003A93E25517E082522A82C1B694",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "7E485411FAFBEACF072566D4955E2838026B4B59A33F050FE6CE7DDE48DC4BF0",
+        "groups": 191,
+        "rendered": 103
+      },
+      "host-local/ready-settled": {
+        "digest": "7E485411FAFBEACF072566D4955E2838026B4B59A33F050FE6CE7DDE48DC4BF0",
+        "groups": 191,
+        "rendered": 103
+      },
+      "host-paired/lobby": {
+        "digest": "3331727297E6B4C5196735C4FA763DD73A305DCA46F0662C9413531DB1EA7D36",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "277A3D91AC8253F07DA14F236DB6346CABF82EE8F476C217F8A4108DC6FB8D99",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "BE174F024B881B31BE732097E704D8AD36D955A80B998803087F81946CB6ED94",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "DF7837C504D1C87AEEB066B79D1862CB3147785365E4299D0E4E0D2A79E76157",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "179855A32E1EC12F13603F826A89D5B632F5046545F31181E526574A896F211A",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "D80EF4889B2173BECB0E84326934B10D025CB7E72CC2389949FEE29EF4408913",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "FFB84C3F39FC5C27C44D36BF58FE64CFC7B602081252226F0CAB4CEE2DA930EA",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "C0447DBFB18A4E1FB76B1122CBB499FAC024041FBA8DC584B4821E11198DC0E3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "391FF7A808644A14F7A5DAC07641301B3A2B82526241683FE559CA09E3D05F4C",
+        "groups": 189,
+        "rendered": 102
+      },
+      "guest-local/ready": {
+        "digest": "138A11D97858632589C3B227878674921B7FFAFDE061071EBFD94EB2322B0255",
+        "groups": 193,
+        "rendered": 102
+      },
+      "guest-local/ready-settled": {
+        "digest": "893D44E276F3B430E5E680F3230E22EA034E372F38E8285F014E78326330E68D",
+        "groups": 190,
+        "rendered": 103
+      },
+      "guest-paired/lobby": {
+        "digest": "1B4C7ADB0644E1072A78C6D00E47C7464EA9D3CC0FE96FECBC3A46DE06E910D0",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "79597FC24B4916569EF4E408CE6AE1A05AEA79BD4B9046E8F34AEE82734D216F",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "2940B6E42534475F66EA78DF6C182F3DD85F18CB25A999633EE393915FE3C995",
+        "groups": 191,
+        "rendered": 104
+      },
+      "host-local/map-ballot": {
+        "digest": "B04F336AE1D73EAE43AECD238930503B130E6C3C86A1312C762AFB95AE0D4B2A",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "46368EFEA59BE162B896C1A340BFCA6A59D6FFC543E0E61172181C373F47AAB2",
+        "groups": 195,
+        "rendered": 104
+      },
+      "host-local/ready-settled": {
+        "digest": "2959AB54E19334AF6390A73C6AA898D3CF9172F4ADAA7A4B7097111F3F1BC45F",
+        "groups": 192,
+        "rendered": 105
+      },
+      "host-paired/lobby": {
+        "digest": "A7FF4A0E7E0462D41C2F8A3046FEA3FBEDD3B565285A65C8AA44F7DBB0A268A3",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "11F6C2E75CD06ED64CB4EE37C598B0CA2910753AE6E8F422842F634EAF1F23D6",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "D80EF4889B2173BECB0E84326934B10D025CB7E72CC2389949FEE29EF4408913",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "04C2BDD8182D533175ADCBDCE7B22529969D9CA83D6FE2C11130B3C753C3AEDB",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "E4DC5436FAD15E710B409A69D94D11F532E5508EDD7AEDDAA1A15BB3590F87D0",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "CDA5E9048F92CA3CD4E5DF1489632218466AA9F0268319658AEBAE398556025D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "FFB84C3F39FC5C27C44D36BF58FE64CFC7B602081252226F0CAB4CEE2DA930EA",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "833B3BD0001F24CCC79CF8335A36F0B89207C408C15E5CBE0A5AABF60CA3C3FB",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F7E321075DE06FE521E37DE3B1B6B2F14CA33549E2F3799D703AB30B4BD6612B",
+        "groups": 188,
+        "rendered": 101
+      },
+      "guest-local/ready": {
+        "digest": "199812C971DE33666446387B81731EEAD789A8E446828CBE90E4336E0E8EDB45",
+        "groups": 189,
+        "rendered": 102
+      },
+      "guest-local/ready-settled": {
+        "digest": "199812C971DE33666446387B81731EEAD789A8E446828CBE90E4336E0E8EDB45",
+        "groups": 189,
+        "rendered": 102
+      },
+      "guest-paired/lobby": {
+        "digest": "4128CA597C0B7A1C7508115E20F55AD7525D4C3FFFB8D9F9F7557F36DEAFD8B3",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "3AF7E5AE18C65186F3CCEBED2C4B3A55E5154214AAD6EF8FCE2482A409FF89B6",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "661187D1E016065CA1C7A9E9915BB0BE524418BF05F1703DB78414A3B6D1252B",
+        "groups": 190,
+        "rendered": 103
+      },
+      "host-local/map-ballot": {
+        "digest": "A62680FCECABAC72F0498668EE97C5DF9BE9EEE6BD2C9EE58366B7B9AE3BA8EA",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "1FB3E4312CC0F88D442967D7AD79B90502E01C21F11C253A0C9D4F166459DF5D",
+        "groups": 191,
+        "rendered": 104
+      },
+      "host-local/ready-settled": {
+        "digest": "1FB3E4312CC0F88D442967D7AD79B90502E01C21F11C253A0C9D4F166459DF5D",
+        "groups": 191,
+        "rendered": 104
+      },
+      "host-paired/lobby": {
+        "digest": "4B90635BD5281C3940178E1A7E344DA331F12A6BBC5C857470002E57F4C110A4",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "D415C6A51D12C8AF095D35B7B6BD78E28A04FFC26E184C134B241FB0034DEC92",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "CDA5E9048F92CA3CD4E5DF1489632218466AA9F0268319658AEBAE398556025D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "2C1D2DFF49E0F8E7986B0CB24078BE2692E5C9E0B7EBA794E234EF5A58FAAF7E",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "87C0482703632EE8A810D4244FDC0113D58B91812AA100BA313BD6ED6803B994",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "B18B59F64EF1D42BFA9BE5247DAB2AE96EB374719ED0F27A619FBD95D02C89B0",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "003207A20430E2E79D8D9B09041F33B667A8FC031D2F8AA4424881E9F7F42B69",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "8E00287FDCD9447722FE2013E0C1DB9017374B10C854D6E6C499FAA2BC3C9402",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F0518409F427C92B761A15BC8E116298646F2BF82A6870C02CB1BD7115A28659",
+        "groups": 189,
+        "rendered": 98
+      },
+      "guest-local/ready": {
+        "digest": "5F94C8FEDBB1A4F2A86701F07570066E4404FF8E36CA52D50CF983BC33ECA0BB",
+        "groups": 193,
+        "rendered": 98
+      },
+      "guest-local/ready-settled": {
+        "digest": "233E4F312C4010E25E84DC2C89F5663D9A96C3083A0D4E1CA4CF14A290B58996",
+        "groups": 190,
+        "rendered": 99
+      },
+      "guest-paired/lobby": {
+        "digest": "E637B06588857EA16DAF197A442535863FF861E7038CA274950EE670F44F7FD9",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "4C6981DA135F5A0D5EB394220387E95BACFF0D7FCB697E68F079E2000904AB6F",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "0AD7E374C9FCBB38CC45F2919437CB5907BBEF61781063DBB7541BAD91738EBF",
+        "groups": 191,
+        "rendered": 100
+      },
+      "host-local/map-ballot": {
+        "digest": "4AA3F43DA870010B0A6B5EA7D6A97D489E32626ADCDB9EF1BE1BFCAEA9688257",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "D97B12FAA05AF0128B7DA553B3FF95184C4690C978FA4007A5CA1FCD95C95F06",
+        "groups": 195,
+        "rendered": 100
+      },
+      "host-local/ready-settled": {
+        "digest": "4A8E19A0F76A3B226CB33B10FB32DABA664A2833CA307D0A6704D1E6EC5A4671",
+        "groups": 192,
+        "rendered": 101
+      },
+      "host-paired/lobby": {
+        "digest": "874F7C9EFF9F5C81E09ACB2CE35D0AEC68961EEDCF06F7B32F4C0898A5AD2DCA",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "42A52F2649770C28CE2D89402CFEAE637FBAF31B472F3C73E48E521FB85F0361",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "B18B59F64EF1D42BFA9BE5247DAB2AE96EB374719ED0F27A619FBD95D02C89B0",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "D4A2593334470145E5A254720F37C99500EB213BD696DA1536D1BF71C1956F3D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "CEC9D75D029838D18CB2F18606285BC6112BB5DBE1FCD1ED5559CBC14DC69C9F",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "0F40BEF46E04F19F1F049B1CA622AEA008540A0D32896C3575CAAED9042A4E55",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "003207A20430E2E79D8D9B09041F33B667A8FC031D2F8AA4424881E9F7F42B69",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "B9B6883E83AA4FE4C2E4C6119479E52374E0312CC078CA5A415FD68682DE15A4",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F1A3E8CE94CB21C2BA25F6A7347EB2450307DB438DD85430C8A1557CADB4CBC5",
+        "groups": 188,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "058BABEB79E90604D5A0C43ED8C95E00F93950CDC7D45DAE39996BC084362DE6",
+        "groups": 189,
+        "rendered": 98
+      },
+      "guest-local/ready-settled": {
+        "digest": "058BABEB79E90604D5A0C43ED8C95E00F93950CDC7D45DAE39996BC084362DE6",
+        "groups": 189,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "8BDDC05B3E270B63F2555B8C2982DDBE56A8D21211A57CAE14905DAEBAF5A04F",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "42C76D61B9B6C14BA90C6FA06DBE9F1511A89A1D7B668FF3FB658C4BF0C95198",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "B10BF35E420F736CE7D598620A7A85BE006B898D42ECE7B1C226F1569FD01D5E",
+        "groups": 190,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "2029304428F27D9118819F5B209A73438B77F9E98452E459FCECAF11C3A2754F",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "729E36FFB548579258CD0FE03B4218A5ED1412BCF789BBD813CE3F7173F14D58",
+        "groups": 191,
+        "rendered": 100
+      },
+      "host-local/ready-settled": {
+        "digest": "729E36FFB548579258CD0FE03B4218A5ED1412BCF789BBD813CE3F7173F14D58",
+        "groups": 191,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "5049F169D29DB4E5D0A5845471883C4AFBFA563A95A35F053AE1FC07033B67B7",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "BB2C805DAA121DA4004A04339C299E1D7237AA59252C6558D39539DFD67DEEAF",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "0F40BEF46E04F19F1F049B1CA622AEA008540A0D32896C3575CAAED9042A4E55",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "F0FD9A10EAD5490E610EB2BE9A4720261A19447174B2B93C6D5C6AA85CCAF2D5",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "93D70B811C3D52AE200075C16C6C106BA6221DD093397411C6A94A8CCBF8F0A1",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "DC733B8319FDA85A9F87C2255B04F39132230BCD255516F5BC5A05EFF2383312",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "A210FF879F98A053E8A5D8A7D9873667582A11B94E48F77A7A2E25101271C08D",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "28F149A2532387C62D39D2955966EFDBB6529F668AAA0BB64962325F19DDC456",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F9DAC3B64B4108245F79036AB22B5D61001E7B889C8C90631A933E64D94BD34E",
+        "groups": 189,
+        "rendered": 98
+      },
+      "guest-local/ready": {
+        "digest": "EA7E215E45A3177827B070FBA38593342C53944B553CEE6EF5D225562F31B190",
+        "groups": 193,
+        "rendered": 98
+      },
+      "guest-local/ready-settled": {
+        "digest": "05DBC4B0DCF2160C0EB182BB68DB744B08C798DBC2E7FD977ADBA87904B88569",
+        "groups": 190,
+        "rendered": 99
+      },
+      "guest-paired/lobby": {
+        "digest": "194AC709252EE3EB8487E4813EFA08299A2EF1E4B837ECE0C806940DE8852B0C",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "439405FD27BEA9733B03BCFA1323942C2BA7135C90D950528DF7A3A90F4D189A",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "E88B9DFA9D3AE80878CA192EC74EE56C97154B05D88CDAA60C5C2F58FBE9A1D1",
+        "groups": 191,
+        "rendered": 100
+      },
+      "host-local/map-ballot": {
+        "digest": "60669FD6D0E2ABC40B62FD5F23AC3353B955761860F87BA90B7C10326AF47C73",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "BBA57063F5A469B1613A0B7CFA892E893AC1B25CC06D7D1174D863F4C23A7174",
+        "groups": 195,
+        "rendered": 100
+      },
+      "host-local/ready-settled": {
+        "digest": "655C4A4E09872C42422EB1414924AD7C20EC336C9C52B1DEE2751B95AFCD0F68",
+        "groups": 192,
+        "rendered": 101
+      },
+      "host-paired/lobby": {
+        "digest": "FCE76B01836763B39DD6BC59DB38BBC14426E898EFF94EDFC5146AF91CD62F15",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "8DFF5A20C5F1E801ACC136002E7C73FAB82CF5D0C4166EB61803FC8BCAE93C44",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "DC733B8319FDA85A9F87C2255B04F39132230BCD255516F5BC5A05EFF2383312",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "8EED59F3001EA50090D6690645F0AA26CD37F172353512F5696B4D906C822A71",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "0BFFC577D36D6E0186C5001BF68F0E097107B52FCCF7943310D0C16F04D670D9",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/hud/2560x1440/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "00D0708DE3D7C97674909C983952FF5397CA877EB2EF6395959BDCA7DBA49A04",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "A210FF879F98A053E8A5D8A7D9873667582A11B94E48F77A7A2E25101271C08D",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "6AF58D323374F83B5087DD59370D259CD7638EDACACF32BF6B303DECA4B9C856",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "DEDF21C14D9F000235874794338CDEED3EE3684E6B01E1929E7FA81C2C3B1AB7",
+        "groups": 188,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "C18A8DA3DAB394178A7592B4E0F3CC2C901756FD9E69EC7581B9463DF38A31B1",
+        "groups": 189,
+        "rendered": 98
+      },
+      "guest-local/ready-settled": {
+        "digest": "C18A8DA3DAB394178A7592B4E0F3CC2C901756FD9E69EC7581B9463DF38A31B1",
+        "groups": 189,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "6A396B2141143D519BBB15C6E09FF13B046C09B240207888E3EE456ECE2A3D15",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "1EA80E1A9FF8968B99DBBA1044C41BFCA12ABF87BFF5C252EBC470CA8B2C10FC",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "887A5473200748D4B9E4E62BC7B56802A0D48B1D0D8C4D941B42DE57E733FD45",
+        "groups": 190,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "EA45920E06F0E2CE44A6F4AE733B7F5503D01DE2A0E190460CC0BC7191E5E9F8",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "04ABD72E13AFF5AEF90461001C106DEF9C4DB01C73AF01470459B07BCFF08BF4",
+        "groups": 191,
+        "rendered": 100
+      },
+      "host-local/ready-settled": {
+        "digest": "04ABD72E13AFF5AEF90461001C106DEF9C4DB01C73AF01470459B07BCFF08BF4",
+        "groups": 191,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "10EB5EA0E09344088150E2AC3778212E66ECBC4E569A3C1B25005F0DDB1B7CFE",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "798E88BC0261096A5CAA4A08AB35DCF4834B898EC3D7D5AA2C32BDBFDE698264",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "00D0708DE3D7C97674909C983952FF5397CA877EB2EF6395959BDCA7DBA49A04",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "E069242798E5367B4C4E02B7ED01930AF998685E119908730B7309F047DF7062",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "A5D6AEF25B66C0BBF26C735627B7BC9046E15E6B0765AD25CA8B8E6E6BA65B81",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "kit/paper/1920x1080/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "3CA45DEA547F153798B54F3FC8FC39E6FB0981F1ED5B21B296948244E77A4951",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "16CA178308E88B106B98267DD12BFBDC2AE348EDF99BB9152BA2917A71A13C97",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "7989915A9F1F7D01DE44EC5779A6FCABC8849940FC6259FAE98615D090B1E65E",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "79FB3BC255ACC695C8F2C0471EB16303161B0AF98147E1F566710B1F3A03A4D4",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "549B76956710795A0E82DFF37E871B6D98E847D53ECC417084926CBD53AB65C1",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "2D3BF7F23F3F26B2355A7A102B80A48629C4DE8903B5F56AB3798440B5159BAA",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "76B883CEBA9E8726691A38952E14373796B3DBDCC9A82B72E8027D8A8D472710",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "8990F582D0ED3B96AE761CA44EC4299FDB181199EF7A6F610D1D8FD01801E970",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "32271AE6A56828E8452554B7CAC40747540C86967E3843A779F0759EF7876789",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "D2B8F9525D08D8A018E02816EB25202EDFCFFA17710FE9744FFC1EB10CAE96C7",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "4B179F77A8E4CFE65E6E8743586C8DE3B7C4963F4CE65AB1131FD07203F34CFB",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "72B7136C41AB54F9EC72248E7787C1AD70F590C9A8DD710F3524EAB6A8851E9D",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "99E8BA8EB68DB72BBA6C6EE3C646B43AF2586D275D0D2847153B7DA32837C11B",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "97EF9F8C5947B953392D5DCA4D6A700256A5FABD048ED4290D38CAC7FAE4A6C3",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "3CA45DEA547F153798B54F3FC8FC39E6FB0981F1ED5B21B296948244E77A4951",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "DDFA204107C466C1E76CF6F6917A571DD24D87007E03A0D1B7EB0E6BBC59D31A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9005DE238A53B895AA0A77CD510F98493070CC4D596CF0E33CCCAB84EAC30598",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/1920x1080/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "3CA45DEA547F153798B54F3FC8FC39E6FB0981F1ED5B21B296948244E77A4951",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "16CA178308E88B106B98267DD12BFBDC2AE348EDF99BB9152BA2917A71A13C97",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "7989915A9F1F7D01DE44EC5779A6FCABC8849940FC6259FAE98615D090B1E65E",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "A2B742299EAF1A7428230F79F548A6D6D766D99E7AF54732E71322BFA01695E8",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "E13E61A0F3200650FB0399E545C461C955CE6B0AB39ED1805D9D3D9EEAA364C2",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "E13E61A0F3200650FB0399E545C461C955CE6B0AB39ED1805D9D3D9EEAA364C2",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "F6D7127B8F232AFBBF6172B5B038E3D1116F7EAB6A0172E1A0CC2DE12515A8B6",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "D12A80D733B81690013241FE93094C7D76DD0B8F50AD443582510F7C87E6D3BA",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "DB9E9F45BBBBF7EC1543ACB4AEF931276EC32BA53E103BBC000858D669F4D90E",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "D2B8F9525D08D8A018E02816EB25202EDFCFFA17710FE9744FFC1EB10CAE96C7",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "E26D90359F2DDA92BACB5277BA82FE7EAC472593A84162ABA7AB951BD7EEA367",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "E26D90359F2DDA92BACB5277BA82FE7EAC472593A84162ABA7AB951BD7EEA367",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "6E2F977E151BE2BDC5C939AA535B7B8A40B398B7A3088F687161AF777C72EAE6",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "52AA7D5987625FC31AE0BA16B3097C84E04FD20942E86B8D45EA5114A38781F1",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "3CA45DEA547F153798B54F3FC8FC39E6FB0981F1ED5B21B296948244E77A4951",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "DDFA204107C466C1E76CF6F6917A571DD24D87007E03A0D1B7EB0E6BBC59D31A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9005DE238A53B895AA0A77CD510F98493070CC4D596CF0E33CCCAB84EAC30598",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/1920x1080/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "F599371B21763E0E5A7670D9CEE71122888191AD43F286548E272D8F1FA6768C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "6E5EBCDB2547B7E9E9A4BD2B2A1C505E7263C8EC876BFE5B5E7FBEFA734AFF8B",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "BBD0D55A6DB83FE33CFE922CE4F983C476D64347523E847FD4F3AC569061D5A7",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "26E2284523C941E64E20F6EB2367BCB13F2E7B403A1E187776B3BDB9BB7FF23E",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "B699C824C2C1A09C4B4925FD7B6108C0740644EE83D939C5958461DCCAB1B312",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "7A1CF382190CBF025519EFE1292430841A8D4EECF83246A9C35737BA0F9354DC",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "C6E0969CEC4FC0D9CFC556A4984E37E5527EA9F359B9C55F9D66AD1A5ADDBFE6",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "D016C2E663A7A8500A5E03147A11E1CA67480516AC89B58C4B88376F07731754",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "B4BB7F6472D567A3D4A82FBE661CCD8AD4F2415E2B55FCFBFD73C8A923768079",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "32DBD9C71BE23AE7CD98465B14C638ABAEAEDCD337F5278FFE3B4D3F34384537",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "1507D4DF42E60FE6CB28753235265E71DCA43E539E90B99699DED7015AC8AA5F",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "C98384B27FF8D22B6B10220F08FE5C6618BC5BA55901F3B84B2EDC18F4435D70",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "47FE86208547586954EC387440CBD6712E4CFA8103AFB405B9E24DBC6D3AFC66",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "5537922D8B81F796EF40C20C283205FAEE4EAC18EECFCFDC441AE89680C365FA",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "F599371B21763E0E5A7670D9CEE71122888191AD43F286548E272D8F1FA6768C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "56CE8D1974167A524F0DC27DC0B9C0D1AFF9B85294FA6C3A3A743A7C2DC6BB64",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "652A7813F59D102292FCDB953150210DDBC6F74F8ADF843316061698441B885C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/1920x1080/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "F599371B21763E0E5A7670D9CEE71122888191AD43F286548E272D8F1FA6768C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "6E5EBCDB2547B7E9E9A4BD2B2A1C505E7263C8EC876BFE5B5E7FBEFA734AFF8B",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "BBD0D55A6DB83FE33CFE922CE4F983C476D64347523E847FD4F3AC569061D5A7",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "655E01B140D77685E265EED39F65AE94FFB2A171FCD605348EE6A14E5CB86615",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "8F56CC9435B963F1B8C8C5F365E7EF46473FF0C0EEB98F5E6643437CA4FF1035",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "8F56CC9435B963F1B8C8C5F365E7EF46473FF0C0EEB98F5E6643437CA4FF1035",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "99B353677F56496C95377DB11111638A08311D09F0CCC9A72372670C55C405E7",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "4FDD4DA40EDA3010C447C92A8DA4DBF56DD4F73B7F93496EE37EFADDCE69DE14",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "9D3A82E1D27276CB58659C9D4B1EB58DA760DCEC8E682A0085E00CC91F759C4D",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "32DBD9C71BE23AE7CD98465B14C638ABAEAEDCD337F5278FFE3B4D3F34384537",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "95BCFFDF405A434DF373E9EED72E60AABAA8763AD246E7B88B44BBBDF91193C7",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "95BCFFDF405A434DF373E9EED72E60AABAA8763AD246E7B88B44BBBDF91193C7",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "2B3295753EEF4CBDAB1B8A1AD95E9DBD95CD356E2F9942C6E6D2AAC7E4D14EC6",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "030E5D324C34223E0CA614ABD820241A606A153A21483AA5BF6010D0E1BC9F03",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "F599371B21763E0E5A7670D9CEE71122888191AD43F286548E272D8F1FA6768C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "56CE8D1974167A524F0DC27DC0B9C0D1AFF9B85294FA6C3A3A743A7C2DC6BB64",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "652A7813F59D102292FCDB953150210DDBC6F74F8ADF843316061698441B885C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/1920x1080/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "D6776F9808E93B1B1193FE92BB7CC6D68C3ED0190657F6D5303986B4B5AB884D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AE88F59F3F3727F2FDDB6B14535BE6DFB3F60D600F5C5F05CDE98485C2AD8955",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "9B4C619E33F6251A652DC7C9D2CB1E649CAE482FDB073B99D7F85F035DB3268A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "C963BC55BBE017A6F979F71226E78B939218AEF003E29DFFB95D2608B8C7C96C",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "76F6A79447A1BBCEA7FC82EF302D19DFB4ADFB7DC359556D3EB5E43E9321FBF4",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "766549605B7663E8C39FCB8964F0097AA4AF3FD052BAEFF91E80DEFA0165AEE0",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "E2035688CC20257764FB11CEB6260388707DA8901D43CFFB2578D1ECED56392F",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "8DA95D761D7DC2CA6C7831C8EECD97B8E37E4D4847FFC7FAB3824A8B1A19BA74",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "3F83903AD38EACC9F844F24B171FEDE3D51B67F2232E1F85761750F4529AE4E8",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "A8DFE08F532075AFF2BDAE67C04697C0F1AA0BC927BB99E9853E83C9D059843A",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "6E7A22C74690223BCFB7FEAA59E1C2F8B08B8874BD7CC0B9F9495A9D8EDF7C8D",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "E05B4D23ED19E6E148AF6C6121484607CAD6087B4DAF4AD7B3F42E916B7A24EC",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "8EA8049EB3B6666BCB934A164BFA912734FA99DC7424DDDA1F10283D0B76E326",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "A1803B7A994DB4D1EA2C5DCD7F2E4E0D2679BC2F062FECAA8FA8EB6BD5AB564D",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "D6776F9808E93B1B1193FE92BB7CC6D68C3ED0190657F6D5303986B4B5AB884D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "B35EE55116D87E0EABC9976D70D704E9456A8973586E9BDFCE40CEE53AD68456",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "08CC8ADB003744065CC1688347A0D0DE76E6AD3A39EE2E693F8164915D7ABF7D",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/1920x1080/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "D6776F9808E93B1B1193FE92BB7CC6D68C3ED0190657F6D5303986B4B5AB884D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AE88F59F3F3727F2FDDB6B14535BE6DFB3F60D600F5C5F05CDE98485C2AD8955",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "9B4C619E33F6251A652DC7C9D2CB1E649CAE482FDB073B99D7F85F035DB3268A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "F4E0C95C93E0F4FC6453ACB0193CB2C684FBA0188575D0FB1378E1D743E36947",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "BD6DE8B704A50247F9BBC5997336DA942B9F0CD85A4F41EC4A58F64901C5E1F3",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "BD6DE8B704A50247F9BBC5997336DA942B9F0CD85A4F41EC4A58F64901C5E1F3",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "28E2879A2B4A1D03B833F852160CED835A23127C7704EC84D1C16FFE7690EBFC",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "42A30B0BB0A095F1B753A19E6ED63DA985EBBC06EC2C8A183AA0055BF0623A54",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "5F0F19213362FF423573ACE28A41DF5E746A6DACAA51970564A4273E12694F26",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "A8DFE08F532075AFF2BDAE67C04697C0F1AA0BC927BB99E9853E83C9D059843A",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "2E4B8DC2B85AF63A127D1A309919D3E66B05E6C328DABB8A38D614BE4F1C9C00",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "2E4B8DC2B85AF63A127D1A309919D3E66B05E6C328DABB8A38D614BE4F1C9C00",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "9C0973B0383CF8B9EF4591DE2B683CD3C42D43F2FC83C1CC60478B9A3D40D877",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "C039794C6D4B2AC0462562A243BF30E6A9822F646DE8D30C438B5E165DA211D2",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "D6776F9808E93B1B1193FE92BB7CC6D68C3ED0190657F6D5303986B4B5AB884D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "B35EE55116D87E0EABC9976D70D704E9456A8973586E9BDFCE40CEE53AD68456",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "08CC8ADB003744065CC1688347A0D0DE76E6AD3A39EE2E693F8164915D7ABF7D",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/1920x1080/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "0F750DD5CE62295E270D117172C923F1825AC4A6F9ABE39105B37B67577C019D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B31A51E9078C771A3F81055A0003F0807B1A81BEB76FE3DC8C29D4BD4F15CF80",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "055F1C4276DBBCD79DD0D8BBFBBDB365DEE0C7D2BDD2578104AACE91BA56D19A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "3D1DFEC441671CDA021BFD22E7600568DC15290E92E569E7632D0BA480EEFC94",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "FA68CCDF6678B10EDE31DE2331E254D6AF7F40F80C5C95F316A6F81F41A8389B",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "407A0FABAB9D606548E4A4B92BFDAE8F3D8D2C4F63EE60A9C5B23612A548D6E5",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "7240B8E8EFD053BD0722B29E913751347E7B7B892EE723424B8F8D9DC5FC7FA4",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "879C18057A07A8D18F7C960E6A63DEF3C95BB3A79A8ED547ADD15BF41B86D9FD",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "2DC30596D24D5CC3D98A9846BB69CFA571CEF857899D2E89C0625F215B736241",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "645FBD3855AD3C46EC2B4392A7084B7951FA70D4A8085297D99576BB7BC811C0",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "FBC525DB3412E4DE06693482F62FA302A057F62AEFB6D43F3439D29070FD63A0",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "4AB64570157936E71CBCB0091602DADFDD38870C487A93443D73B089CE15035C",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "7DE6B919B285BB8D8C9642EA858F3FBBF37B36DD48EB0B7521DEEBA0CC4E190D",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "26545F2F994DA6671CDCE34CE9713E6D7B7BF04634B23C37CDE7321E2DFCC0DD",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "0F750DD5CE62295E270D117172C923F1825AC4A6F9ABE39105B37B67577C019D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "666B1055622BE13739B2ED79BD7860CF741E7B07F96B022EFA98B0937A8001C9",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "3CBFB499F70B1B24C5CD0CBEF57E89360DCE85026ABC9F3C07598366B2C0CCE0",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/1920x1080/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "0F750DD5CE62295E270D117172C923F1825AC4A6F9ABE39105B37B67577C019D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B31A51E9078C771A3F81055A0003F0807B1A81BEB76FE3DC8C29D4BD4F15CF80",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "055F1C4276DBBCD79DD0D8BBFBBDB365DEE0C7D2BDD2578104AACE91BA56D19A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "5976659C043103369650729D825503F4463DCE36115B24A350863F7A6A913A70",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "1E4AFC79CC42081793A6D17F30C8AD11767FEA413262E465950622BAE3D0B10C",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "1E4AFC79CC42081793A6D17F30C8AD11767FEA413262E465950622BAE3D0B10C",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "A1BF50CBD36A1FA066CA47078B5F24DA8F11C7FEA8C1AE4E857BD83FCF130327",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "EB0DB9C3738B857F0FCDE5315793D1934C8D98A4A0B3BA521291F018F1AECE67",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "DD1781E6538EBE6FDD5152B0018503A749C1CA0FC5736F297A1CA0E801C2FCF4",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "645FBD3855AD3C46EC2B4392A7084B7951FA70D4A8085297D99576BB7BC811C0",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "FF422B87F29DE75DB307C7B993E8CDEFA2D489ABBF16858B87DB1E17636B5153",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "FF422B87F29DE75DB307C7B993E8CDEFA2D489ABBF16858B87DB1E17636B5153",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "C0C5B28CBEA61290AE91EDEA964517A8A9A34A5A8BD441487C6041E379E17E04",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "62920EB36EF4A1FC89BE0E49095A8944094CFA4089BF1838A67DC05FB92A9BEF",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "0F750DD5CE62295E270D117172C923F1825AC4A6F9ABE39105B37B67577C019D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "666B1055622BE13739B2ED79BD7860CF741E7B07F96B022EFA98B0937A8001C9",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "3CBFB499F70B1B24C5CD0CBEF57E89360DCE85026ABC9F3C07598366B2C0CCE0",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "910642565F063FB08C422F8571C8C27D8898BBF7553447D3669D45453A1B17EA",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AF524AFA6562B9C9AA796D30323D9C0711DAB7C043A7087C7DA696E82942CBBD",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "47E3CC316B1483E7EFDA1CECBFA7B4B3CA96282DDFDA43427ED64802F29872DF",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "27B0594AB7127550E1A2D36E24C2CEE1D47497A2EE70B529647F420BE90A6EAB",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "EF08B5F9FDE569F6E3D82FC1C420AD5E0B453A9FFBCFED41C68B1DECCF17733D",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "BFBDDBF87FC2C9287F9349E1462EA7FC29A3C69A9E27F28587BB501FE3669912",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "C8ADDC3DAD0A27AB0360C9E95849E9EDE3C925C109506BA7C99502B083F54A54",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "7EBD0C4FC2273DF51B40D96990E5743D94BC813011D745FBC0A631FF5010A3D3",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "73CC1AA579062BED36F02A954B08122AE62B180B1BE2199983BA367C4BE9D84D",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "26459AF636D5A70D3780601EDB1123124442D9333315C3DAF989E93991BC37A6",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "6517478CBDFBB6A095132E920B13AE3C16822243017859CBC412A0ECB0419D42",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "CE9074410C5F5EE9AAAE393303B3907726DB5302C6BF984A7833B5417A3B4C9E",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "FAA6B7AD3C4EBB59B51FB7330748F5F0172D4C259AA49ED6019B2B18D1CD4AF2",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "65ACF6259272CB0EAA52A61FFB5B801E65D31B2814DD03A747A4F489924AF2F5",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "910642565F063FB08C422F8571C8C27D8898BBF7553447D3669D45453A1B17EA",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "EDEADD616E40138684EA36AF58C600F69BC778282307BD78C5B14F5AD3035683",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "E53C6FA4A033B8691B2F2CABB6E7FA5D01ED25D60BDBA2DAC014279AF312DA3F",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "910642565F063FB08C422F8571C8C27D8898BBF7553447D3669D45453A1B17EA",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "AF524AFA6562B9C9AA796D30323D9C0711DAB7C043A7087C7DA696E82942CBBD",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "47E3CC316B1483E7EFDA1CECBFA7B4B3CA96282DDFDA43427ED64802F29872DF",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "5A28623277343D4CBA80DA8B7D2B310C1E6492852A5A9FCCC2943054B61B3751",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "C06A79A8F127E5E8BA6F0DCDECC868F59271F34DE9E3767982A374C0CB83390C",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "C06A79A8F127E5E8BA6F0DCDECC868F59271F34DE9E3767982A374C0CB83390C",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "DFDE76B7E4AC522AC7C3199B5827E949A622C37ECD2368A68B704788A83A9BA8",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "35C770C19B8BB6D2C092E66A950048C7869D62E7D913E1CE944F40DCB5A38217",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "07D781E102D67F7C53F0CC4307A5D5DF4CDD03AC0AAFF7E79D8C0260CBCA11E8",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "26459AF636D5A70D3780601EDB1123124442D9333315C3DAF989E93991BC37A6",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "0A2CFFB117AB4B69C04D6C61B2CBB0C0D41654BA6C84198ED71970C25C4828B0",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "0A2CFFB117AB4B69C04D6C61B2CBB0C0D41654BA6C84198ED71970C25C4828B0",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "F87FFAB13D81B797344BD4096DDDA7EEDA1E787F038B1331DA5930716148894E",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "ABB95B683384CC5229EA536DDCFDFA44E9A1946601DCA4398C88BE61B54E482A",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "910642565F063FB08C422F8571C8C27D8898BBF7553447D3669D45453A1B17EA",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "EDEADD616E40138684EA36AF58C600F69BC778282307BD78C5B14F5AD3035683",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "E53C6FA4A033B8691B2F2CABB6E7FA5D01ED25D60BDBA2DAC014279AF312DA3F",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "D442644B41832C8249093293888D34B6BEE26D89134304D44CF6BA957B48C686",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "FFB84C3F39FC5C27C44D36BF58FE64CFC7B602081252226F0CAB4CEE2DA930EA",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "B94A9B151E3094CFD1BCC958EC49C9B451A2A14DB6FC5D4510DCFFDCC97C44F8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "F58AC7DCA7356B98A768112CE2D5C93D346C9851AB9D520D7FAFF48B08149706",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "5E83E6B925D5AFA151D20B105E928A5F2B443B66894670F693A9B5E89FE85E4F",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "17E5D6132482F87A5039C7AFAACE584B24DF0229079912D962E6D85B6CB9A29A",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "D00A92E16B2D5304C137BE629562E66E47319A6AADA2CCC9AA2B13041132E040",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "AB07E035E989F08452FE34AED4E3A409B1907F2DFC1A19E6CAA702A6118E6FA5",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "5681E83245FD9936577C1333CE70A35D83388FE8EBCB0398000301EDAFADC92A",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "62DDC8BC50975FF0D4694D059B22504499B27B020CA1AAD54F322A38F39B1775",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "5D8F1F947F9924FBBC91E9675CBDCD7093F37CC8472C52C0134B0F13E4A69497",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "8CF1ECEFEA679510C57A6FDB4BDF2FA35E5ED67863DDF77646B4CA9FB99FEEA3",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "B97B543DD7F7027B182DEBE9421096280920BCFB11AD3D31960A54003AAE4E66",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "C595CDD91FC05F28E71A7B784C942686809DA4C768D95E695A9739F5634E8BCC",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "D442644B41832C8249093293888D34B6BEE26D89134304D44CF6BA957B48C686",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "A4A95D275BE7B08EFD63CC03C720CB3255E307A0D6A3820960DDF815AD6FBAEA",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9B5E78E61F5E3F91727A32A5C8CE6BFE0389A966CA84FB668A4C552969FA652C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "D442644B41832C8249093293888D34B6BEE26D89134304D44CF6BA957B48C686",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "FFB84C3F39FC5C27C44D36BF58FE64CFC7B602081252226F0CAB4CEE2DA930EA",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "B94A9B151E3094CFD1BCC958EC49C9B451A2A14DB6FC5D4510DCFFDCC97C44F8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "17E135933217F7765916144701526E830AB1E15BA94F14FD0503B48F2160B96E",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "1B5EDF5DBDAD1DA3CEE894E4EB095EB6D535C43F5469E12A06690A8EA138D9A0",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "1B5EDF5DBDAD1DA3CEE894E4EB095EB6D535C43F5469E12A06690A8EA138D9A0",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "E07B03B298210246A6DAA2B5B403F69E47876F95F2A61C113A493AE118C87BAB",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "4E56B236FA2A8BCA51B7B1EC61BF79E3886ACD2F59C0FD5E3F70A9E0456DB3BF",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "3F001501178458AC7C790D21F20B4539F929ABEFB29E1ADF7FC2C078FA6D1C32",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "62DDC8BC50975FF0D4694D059B22504499B27B020CA1AAD54F322A38F39B1775",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "422EB419A3D531C3AF4C4D2CF13724F713EE52CA23C7AF05229E5D7C18F48B1C",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "422EB419A3D531C3AF4C4D2CF13724F713EE52CA23C7AF05229E5D7C18F48B1C",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "A3CB248582958B5E68A7A8CB42B5728B41EDFBD458614B293E234AD5F0904BE3",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "AB6FF50D2CD24C3D0CA84D5A56613560E7C4C824FE5B839CDBDC17F5EB503B8F",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "D442644B41832C8249093293888D34B6BEE26D89134304D44CF6BA957B48C686",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "A4A95D275BE7B08EFD63CC03C720CB3255E307A0D6A3820960DDF815AD6FBAEA",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9B5E78E61F5E3F91727A32A5C8CE6BFE0389A966CA84FB668A4C552969FA652C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "777DF0935E1C16E02E17454C3076A9B3B6EBE54DAE5D1657C86F9B736E48E04A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "003207A20430E2E79D8D9B09041F33B667A8FC031D2F8AA4424881E9F7F42B69",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "DB530E5A9C2FB7754726EC518E360D65DDF76621701ED7E110995D32B6E317B3",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "D344A74D0B2A09AF7EB8CF82AD3170412BDD4F03AF8B1A54CC773CF756E92231",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "0DF2EA382DE4FFC19F30957B90805D425D1A4DB329CB88B434B140DDB8C33823",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "BB5177D66DB833286C1C8D75EDC0D9AA4CAAE16ECE4D12BB162E47389BF5366F",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "32AF5C40A9FCFCAC3C6161438B29FD148647DFF1C3CB66DCFEE1AEBA74612F6E",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "B5475AFE9E01B5B1EBE6F3A53818B1DE66F1B30FBA7C02C0D7716C1E9F487431",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "10F373B15B0DA7A37CD1F7324C65AF9886BC99A829823A2984CDC75DC784EE74",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "C2004301CFF5D8781CDA76E0D8CC69142A3FA7B673B392285AD1B7E73D68C81C",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "5E3CDE57381142D22EAE77ECBB28B2833A34584420BB2A8CD5B7416F66252F77",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "8C2E8CC7544F3BEE3D3593BDCD11B2A4A42D01D04FCADEA3114A66CAD53FC4A3",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "0921AFE0300C01A7D1F01814CE713AB154613A3B7341B2572C02E3B9979F5F82",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "723F9CFB364EF83CAFD1631C71687F01B14286DE7A3B40D3A7E78BB07EF42C92",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "777DF0935E1C16E02E17454C3076A9B3B6EBE54DAE5D1657C86F9B736E48E04A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "4EDC5C8E5056787BC92445CDE6EA7ABA274153E2A77B2DDF25F8BCC791788517",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "5BA4AED7EC59221D4D42142729894FD61DD4338FA995254949C05561BE876F2A",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "777DF0935E1C16E02E17454C3076A9B3B6EBE54DAE5D1657C86F9B736E48E04A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "003207A20430E2E79D8D9B09041F33B667A8FC031D2F8AA4424881E9F7F42B69",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "DB530E5A9C2FB7754726EC518E360D65DDF76621701ED7E110995D32B6E317B3",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "35FAD579B9A645D2704646DB015FB1C5D2B0A21F848B7A2B50F88C480B6A06CE",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "3C444309024DC4EAB2A70127A31333CB8AB3127E0B55C1D08F61D91F0DC134C6",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "3C444309024DC4EAB2A70127A31333CB8AB3127E0B55C1D08F61D91F0DC134C6",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "114537079AF9431D6E1ED3D1D1BBB973BAE846ECC1C1E1D11BBC5B7487297DF0",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "34CD35096B1662C064675739F5F19B2B056E4BAB2947453796AEB8359223EC16",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "2DC9364BC1EB09C058AE7851BE01015DAB5E7CDD8D294FB9990BA6E1CCF86E70",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "C2004301CFF5D8781CDA76E0D8CC69142A3FA7B673B392285AD1B7E73D68C81C",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "0C7782215BB3DC13D73D14FDD6BC4737F0BCE40D2E539A1BF282B04F20316579",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "0C7782215BB3DC13D73D14FDD6BC4737F0BCE40D2E539A1BF282B04F20316579",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "F37E1FFEE0278478C6B012983C8397DC3CCA21ED80FB18C98097F87FE64AF484",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "BA25B6B13FF4F5AB6B30E71F1DD5DA2C209A65DCF07305A14DEB7E643A59B6B7",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "777DF0935E1C16E02E17454C3076A9B3B6EBE54DAE5D1657C86F9B736E48E04A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "4EDC5C8E5056787BC92445CDE6EA7ABA274153E2A77B2DDF25F8BCC791788517",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "5BA4AED7EC59221D4D42142729894FD61DD4338FA995254949C05561BE876F2A",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "E31EE442077E85880F40ECB1686656B9937405C8973BB878F92E8A47A5E3C1E8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "A210FF879F98A053E8A5D8A7D9873667582A11B94E48F77A7A2E25101271C08D",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "F02F83FAF533245DB700609ACDDFF628F270EBE5C2B874CBF5F3B0988856ED43",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "D6FDD9C32D68E5244B79717D9078578118E1BC72C359011679490862515937CE",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "93EE5B533C0A24B42CD4B6DA090D9C3F6B67395FB32CA25A14CDD1E18F4EB2C4",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "D13D08975096F3D08EE077CE72EE4276AD2A0E9A21EB63BDBB9829CAAFC1F174",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "6A008FBB400384252411B94DCCAA0EE24161B6A5CC6380E3EAF94D1840659DBC",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "453980E36246A53DC0F9890575275A259642D9944CC5CF067159D11BB503AD2E",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "E610B49783E32B53E739301E3CC5762C089ED83D36458FFBFD1A98467EDBA017",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "88C45E41CF1F4B3A4E2B93B5C9118F2D53014F8DC15C2686FE0EFC79EC095B69",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "1A5A6BDBA02CEFE4BF78265D42B2C05C17B04072434198C1F2DFF3C822273366",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "55BB86F551CEEF58EE1CD1966BC6C3B508226848ADFAFAC19AFE99953A15D9D3",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "E7BE08462002299599796DA9EFFFA156C9198FD4C210805E5793AC8C57ACF551",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "90BCB17F90DE68B9336BAD2CE56568FDAD08EEC3D434DE0C470945E5BF3374A0",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "E31EE442077E85880F40ECB1686656B9937405C8973BB878F92E8A47A5E3C1E8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "DA91EF24A874A51221EBC4825B64E016335EE0096769DE699917804D2FE42949",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "06958DC73746E88B489D4F07D057A05CB3B2469A8B5DCE908C05EEBC2E6E7709",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "kit/paper/2560x1440/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "E31EE442077E85880F40ECB1686656B9937405C8973BB878F92E8A47A5E3C1E8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "A210FF879F98A053E8A5D8A7D9873667582A11B94E48F77A7A2E25101271C08D",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "F02F83FAF533245DB700609ACDDFF628F270EBE5C2B874CBF5F3B0988856ED43",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "6F4C2EFE14FE9CF7384987D80D9817727167DF0B4A1CDA27490C010696E72C01",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "9E36CE39811B7CBFA0C23E57D81C69DE8C66548D402978B5064D74BC4B83FC24",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "9E36CE39811B7CBFA0C23E57D81C69DE8C66548D402978B5064D74BC4B83FC24",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "37C8BDD16B9075C7473737A7882C36F519DB1EE7DDE854FA7D0D9F4EB8EC6C0E",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "7321D828CA38408E25FA0DA3E02CFEF213AA4C58851B1FBBA75E20AAD3681F24",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "EEFB82C2DB61967975A873BA20A78EE0243F347251FFD99AD9916B3791CF6EB6",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "88C45E41CF1F4B3A4E2B93B5C9118F2D53014F8DC15C2686FE0EFC79EC095B69",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "F5D7A914C1F1130636762B385A27D84325CA2332715CE4AA8FBF125DB4603A45",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "F5D7A914C1F1130636762B385A27D84325CA2332715CE4AA8FBF125DB4603A45",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "F212BD882ACC4CC9AB839A4386437656800C92109D5244E553B4FEB259F6735D",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "59EE5E798E55601F0EF0D9AB381E22A524243DE2BCB3383E3557F930145864C0",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "E31EE442077E85880F40ECB1686656B9937405C8973BB878F92E8A47A5E3C1E8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "DA91EF24A874A51221EBC4825B64E016335EE0096769DE699917804D2FE42949",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "06958DC73746E88B489D4F07D057A05CB3B2469A8B5DCE908C05EEBC2E6E7709",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/hud/1920x1080/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "B13703D4AFF5ACFA8FD29FF03AA02D23B57C282CFFAE76CD5EFFADE7FC69002F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "205FDD9B44CAA61CC5023267DB50D6124E2A10E891AE2B9AB4FEE105502863C1",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "1CACB3C7B12538585D85BB7C2D421B5D7B230C984F1848A15B05B8C693A82D07",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "27FC0CBA15517BB28BBC0DB74E14D0EEDB8F3B2F2A974B66373246695D1CC412",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "506BDBD559E0C6D758BF2C0341A5F5A80A397D18B34B3A121916C3390AC79419",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "02B5B77096CD4139DEC2638CE7BB1DD74879235BD4C946134EDB71331D22DA66",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "8BAE7C6C905B94A5F5F18BEF490B52700528DF4844BBA0CD3EF7B8FC86E22F20",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "ACEB67D63A42577C97CECF916C3B7FA561FCD86E5796FC8672BD3D44DA199E77",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "9EBC1D4E1B8D8F019ECFAA3D4E5C245362B6D5CD0F6D535E1092A2E00161925D",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "E5803CDD5AA34D64E1ECD31603393698A5C3828CF94D85FBE27579A36B9D4D77",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "FD24A79F3B8B63413D44739BDD4D9138CDADD3B9E90FC4B8068B32A206C26651",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "329893009190F18C7C86DAC7D37B7E0C6840EEBB48328090BCDAA884F21F5227",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "6CCF1D81CD8DED777145AE9180A8131E455A6FD16B439EFD21E0756EB18BD6D2",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "BB09B3EEEC3C5A136EAE711E5C37CE2A56D65148EDAB29DBAA0CBE88DF25D33D",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "B13703D4AFF5ACFA8FD29FF03AA02D23B57C282CFFAE76CD5EFFADE7FC69002F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "2EF5EEA0B7496F02A71D4FB95CCC17DAF6D9A36DBA3B08B87D7AF38D0B8C23D7",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "508E129CCB220568EBE1A41CB0408CFE3D0D0A69BA963D7AF73058A0A455A138",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/1920x1080/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "8D50712B7644A6153097AC1C8B4B306CA8BF2FBEC535973661592170BD649EFB",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "205FDD9B44CAA61CC5023267DB50D6124E2A10E891AE2B9AB4FEE105502863C1",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "EB56E69569E02DF39996442777ACDA57AC6ABD5522358A7461630EB4D1E454ED",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F42A8B91D6FCC8F9B71FAFA4F5A516B75B784DAAA371B9B2284ABEE78C9DE7F6",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "406658A0B55490D4B6C4A6401EFFF8672DB8671137D93165075BF3410604690B",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "406658A0B55490D4B6C4A6401EFFF8672DB8671137D93165075BF3410604690B",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "1648F8FE48457BB0E4E7AA5FB000DB3C3CF54B349B0CA524BA2105D49E2683BF",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "D1249BC8508C4A275B0D9E1B0744F01C2FE54A0625C159FD9750B832D83442FA",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "CBC0C473273EE0E29094D3051C979442FECB5B45D11297643CC2F0EB755E5C8D",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "7ED9123E6B9993D2160C5883778656C51B938600F1BF2BAF153076EE8981B70B",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "42C03D2D906D89DBF0537E4CDE2015FAB0457F248FFB86F63AE57A402D47D159",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "42C03D2D906D89DBF0537E4CDE2015FAB0457F248FFB86F63AE57A402D47D159",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "286776FFADC52ACFBA2E741140D0FBEDA455A861D8FBE65833C1E4CD60C06216",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "17C6D64B62507BBEA8891FE569798CDE03CA02F9A92FBB88A1465B234353B3C4",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "8D50712B7644A6153097AC1C8B4B306CA8BF2FBEC535973661592170BD649EFB",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "E5F58F3D33D186BF03D045D595C7C8AB7A7BF3E020A44109FC3E04FDA478ADC6",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "A0FE40B7BC922DB6A3AB5E90AD37E15876C5BFD107AE24F5BA6897A34187EEF5",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/1920x1080/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "DB02A0639AEFB39489A3353F388F96A55246C42DE8D443A4C8E9D3FCFE3027B3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "F1CD811CB17CEB72D57864F274B86B60A9B2914B2CC24141768CECCE30210ECE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "C57EDEC8A9DBF2AB3BC23C0EA1E870741A8DE4DF3CF16241B67028F525B1588E",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F6883D99105604E93604312B4EF640DE51A8AA21EE1B44ADC723C0B0EF5A29A1",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "46EEC9451586E05C06A040EE7340B2E17B78686168A917A243ABEAE5350CA6EC",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "1252A9BBB89B5D8B8B74E7C5EFFF1256940162CF285B23356939A1369B1BEB2A",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "82F9E7234E1E38193982A92911D1628531210DABD5CA2189F61F2BC77E36A864",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "F54C76314F7A23097070BE26FDA9ECD47BABFF05C88A31CCB2E90AE731DD8829",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "09C5B21A60F7600D60E624D3B25875E612E0B14A59505F6A0F72DAC542CA3ACF",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "A65F240DAFA35E19B99B0AE7FCD2EB04968F600806C15021C2B2D6383E1CC91F",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "F775979730FC305FB9750B799723BE79245083EFACD435F43A0E9E8B7CC1EEE9",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "0426FA722FC4EAD76CFB177615E00CA81A9F7E2981AB296B37004F0210DB2F3B",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "FE2F21D029F25F803F7E1194416C91FC72E221BFE331F160DCFCE8B2D7F5DFF9",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "3ED2FD6CDBCFDEF69A9C3988062DAD165306CE37FDE8834229300718FE69DC34",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "DB02A0639AEFB39489A3353F388F96A55246C42DE8D443A4C8E9D3FCFE3027B3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "A7CAEF7DBFD11EE9AE5522EDC5A745F6D2CB3905DDB1FACE6EC239F7678F64C9",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "5957790D2A268F2FC3BC26106293F45491FD2D865FD62A46118A643DFA70A4B0",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/1920x1080/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "1D752D7A8700496257C0F408D746338B565525A5B43AF534AD24E3A35A23C559",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "F1CD811CB17CEB72D57864F274B86B60A9B2914B2CC24141768CECCE30210ECE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "129E2AD88B6133AF28A6E9FD9CF9AA57B111A114882873751E84DF9C83E8F02B",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "D9BE24BFBD20DA2AD45703136FD9922AF4593ADCF862C63A364D2681F993F888",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "4D6D573999CDC53B6005AE4B1DC33B63CD88F7AD96CAEDDB59602B6CF89F1210",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "4D6D573999CDC53B6005AE4B1DC33B63CD88F7AD96CAEDDB59602B6CF89F1210",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "712F2A78BF9E7BF7AC17D92AB2083BD36DD3F56A30230648678FBAB7B1C5A096",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "06E47A312507C43DDF8B1B393D3A6AB4D445BAE5ECE7DEC29128EE20EFAB6361",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "BA820C3A20310C979A70AE1708814D5EA283DF6DE080FD3EFF72103589B65DB6",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "846D72C309538261C53BE817F1D83090CA2478198FAA32416113FA8F73942C25",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "603BA4D9C57178D8A0A3574E4C4BD8D8069E93712D9E40FAB7D31ED8C201A9A7",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "603BA4D9C57178D8A0A3574E4C4BD8D8069E93712D9E40FAB7D31ED8C201A9A7",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "F0296A489B8E76729DDC34FEFBC557061DE8B6320389BFE861541699090D4E10",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "840B6E0FAA767D5826AF5596745C69D8DF4A1EAE743760FD86124013A38BA087",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "1D752D7A8700496257C0F408D746338B565525A5B43AF534AD24E3A35A23C559",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "DAD430ECF961F1D49E29D275A3C82B1FE39A40BBCCE70E249715AF7A8B6DFF40",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "1F17B15B14EAF192479E6D873B9A2D5A503A1971044776E7E756900AC12B27D0",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/1920x1080/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "4805B07FEC7F57A130B9B0C7BDE91B6B3CBFEE965605D71F6ACBC35381A78FD6",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "21EC2DE5B5936AD828AE2A0BDCA37A4D5333BD5D023A95A19A4CBD634069760A",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "539C6C721818E972118FC5784808B7F084D04E267FE87B055DF296AB9BCD3436",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "529242B1C87613359349E1F809111B99189A466E17D56B60B82DC9A176E485B5",
+        "groups": 189,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "C06736B20E494899D10DA3BCAB0E949061B5CF17254FC866211EE7FD8B3DCDAA",
+        "groups": 193,
+        "rendered": 96
+      },
+      "guest-local/ready-settled": {
+        "digest": "30DACB63F8683F5AAC36465F080B721720B1215C0A51AC8A8320DB4526DE0915",
+        "groups": 190,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "1F4D39E41EB346F47B118A715AB6B47A3979162CA06FD196D66099C6430B6AC9",
+        "groups": 97,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "865CD9140210DDFB8025D2AA472947F3EC6E7D4DF192C79298ACFB8977ED22C5",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "D8DD3FCA320ADA8A3ADDA6ED8018843C16B5CB199F093486E2E6E8C16D14C4AF",
+        "groups": 191,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "D140F7E4D5E2B0C3A2C16DD359CA09443E8600F8DAAAD5E62F557598849636C4",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "63E71628D868133155B5700DBD4F3BF5EF553E911D6D8536755A1D1984C67916",
+        "groups": 195,
+        "rendered": 98
+      },
+      "host-local/ready-settled": {
+        "digest": "3A691AC5CA5A69DDB7EC01F6F879A087F1C990E3C9ECCF3C12EDC1B7BDAF6BE4",
+        "groups": 192,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "8000170249415DE8CFAC7F7BF8AB1AD0080C64040FD34637AFFEC998F7CB4D73",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "9A31F0B252F2DDD502E1FDD9AA0F68E8B8AAAC082891CC275FE63FC261FCDFA1",
+        "groups": 100,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "4805B07FEC7F57A130B9B0C7BDE91B6B3CBFEE965605D71F6ACBC35381A78FD6",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "D1ED91237288F5503CD61F2B57CC5AF131F09BF51D844E95EF53941A8B5AE1E8",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "8679C815D1AA59BE0F6759FB7FBD2EE0BBDF91D39843B75D9C20FA16DBC127D6",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/1920x1080/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "2B42653559B24F70BAA489EBC6642E9BDD01443A4324EE7F5E65D92BBC30A00F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "21EC2DE5B5936AD828AE2A0BDCA37A4D5333BD5D023A95A19A4CBD634069760A",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "598414FA88FC69F8A5DFE61648F58A81FEF68C04C6B49F9F42B31DD1DF37783A",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F119613B3FCCCF2D16A9A12C6DF973109BA1F571E2C4AF9EEDA8CFE74921A2A3",
+        "groups": 188,
+        "rendered": 95
+      },
+      "guest-local/ready": {
+        "digest": "FF0F164864C014BEE0CC9288CD390779E5A301E3AA9D157A50E48C5D05EFE11C",
+        "groups": 189,
+        "rendered": 96
+      },
+      "guest-local/ready-settled": {
+        "digest": "FF0F164864C014BEE0CC9288CD390779E5A301E3AA9D157A50E48C5D05EFE11C",
+        "groups": 189,
+        "rendered": 96
+      },
+      "guest-paired/lobby": {
+        "digest": "6F4B3E2FE3543766A0505D65AECB775F34624EFDFF21A3356447800CB5040329",
+        "groups": 96,
+        "rendered": 86
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "4EADFF6B3FC9C2B02A1823981CD4B0BA29F4C97321F16BB2094FB17E99387628",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-local/lobby": {
+        "digest": "B981E3C92ECD5B45AC35E4645D266F81C403F28BA674813930B0106E82AA4E22",
+        "groups": 190,
+        "rendered": 97
+      },
+      "host-local/map-ballot": {
+        "digest": "AC7CA42E9DB7066BA00235D3BD94435A086D62B050F836E808DD7CBC74018A11",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "191EEA09CC514E079A06A9E5C37AB50E44AA65CB79C226167BDE0EB6C56E97D9",
+        "groups": 191,
+        "rendered": 98
+      },
+      "host-local/ready-settled": {
+        "digest": "191EEA09CC514E079A06A9E5C37AB50E44AA65CB79C226167BDE0EB6C56E97D9",
+        "groups": 191,
+        "rendered": 98
+      },
+      "host-paired/lobby": {
+        "digest": "9B780F3A8015184743BFA85A97822229E494ADBA49A3F9D0382FEED368EB781A",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-paired/lobby-ready": {
+        "digest": "685DFC7E1917B1A29AE70A1F06B96607EB7C99E3D4632964DC00E978D7B793AB",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host/ballot-baseline": {
+        "digest": "2B42653559B24F70BAA489EBC6642E9BDD01443A4324EE7F5E65D92BBC30A00F",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "FB27220D84EC4DB6FF7E95E201BDF93596EE55A449B7EFCF64C65BE5EC7D05DA",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "6B0CA960E8AEE27C7D862E67AB87A429E2EFF23666BC00EDAEEA7897EB3AF7F5",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/1920x1080/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "105058471D4BD5E6908128E887D7723540662F263468F49502F71079DD2A0A79",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B7CB38F08015F08C2B369592A20B40B6A47068440AF237E82B65F5F1EA875ADC",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "7F17BC2CEAC093E9F68EE3A370D8B9CB6401A014835A5591B03461EBB2EC5536",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "8FCB7554F6C4AE84C9509D603B80BA3FC85E4D90D8BD7C70892B7A1F742E0771",
+        "groups": 189,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "56084243B7E03D7A77D618AFDCC06BD4524399A324D2CB7534C6D567C5B2DBC6",
+        "groups": 193,
+        "rendered": 96
+      },
+      "guest-local/ready-settled": {
+        "digest": "289D25AE306B02D14A5CC215C2AD3F7851793D937F5C96E4B0FEA0F0F06E0E91",
+        "groups": 190,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "E9FBE3F671413CB517BE30EF0AD386D548CEF0D4587C607CEDFD245E72AD336B",
+        "groups": 97,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "44F41E6DE6917861BE652785E3DDAE69A8D3726D3FAFE1A07BF56F557DEF90ED",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "23BE457777003446786777BB9355E17028891D6E126D4D6DB011EEE82365BD49",
+        "groups": 191,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "29EF4CBFB3165B7B72035E80E81DF0A1C6580931166BE1F8AF0AF52004DEB8D8",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "8BAC1E5FB3DE819ED6C78325086ECB7493862B8AE7DC26F78A035E7D4F981F88",
+        "groups": 195,
+        "rendered": 98
+      },
+      "host-local/ready-settled": {
+        "digest": "40134318276476D374C5C696CF01A158B50E6A8A7F1D9A739C06AB28089C2C61",
+        "groups": 192,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "6C7587A1C6218677472C0389C26BD74174A77DEBF2D19FA45AB26DCBE05625F1",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "9B89422E53E4B4B9D24D44F5813B5D6B256562A90F77AE4AFE9212939155D7A7",
+        "groups": 100,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "105058471D4BD5E6908128E887D7723540662F263468F49502F71079DD2A0A79",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "E1B5F39E5507E44460CC7012FD30ADEA74248E8A09312B9B065C2918FFCC8DE9",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "972A507C2CB1B9FE7AB868D3A3E8FA29A27DE4F983ACD3AC89E9F3C8282BEEC9",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/1920x1080/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "D5F210B88CEC338030E23912CA5F2605B4D542B6F9D5508A7891FD0AF9B682A3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B7CB38F08015F08C2B369592A20B40B6A47068440AF237E82B65F5F1EA875ADC",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "C9B4AFF8C31CC67687BF012636D275CAC7C38565C789F28EB0DDB783AFEE0DE9",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "E8D3793AC11AB0FF3F8920A5C370AA3DDAADE8A74DF1DE3BDFF0CAA3C4CF4715",
+        "groups": 188,
+        "rendered": 95
+      },
+      "guest-local/ready": {
+        "digest": "A0CE599E22C6655FBFBAE9404BABF99ACC031C65F2973A90349C339902C27B7A",
+        "groups": 189,
+        "rendered": 96
+      },
+      "guest-local/ready-settled": {
+        "digest": "A0CE599E22C6655FBFBAE9404BABF99ACC031C65F2973A90349C339902C27B7A",
+        "groups": 189,
+        "rendered": 96
+      },
+      "guest-paired/lobby": {
+        "digest": "99C7A14A5DE15AAACE5533DA4373636DE46E5B37B9C4E1532B92AF9D07AC6850",
+        "groups": 96,
+        "rendered": 86
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "2470148544EAB6FAC601E316ACB30141B41F30530942C7F6233439621D616B7B",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-local/lobby": {
+        "digest": "D18A6794FA5D4D59D8770F16375E8DD14AFA6F3482FA361F76F07943EA7E7CD9",
+        "groups": 190,
+        "rendered": 97
+      },
+      "host-local/map-ballot": {
+        "digest": "5A9E8FC98BEB27C1B20F5FED57E21B93AC0E006DBE532F9AC27765E7B240424C",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "3051ACD178B08468C463320C683D2869F62FF30C12E9B510C9DCC37D9D1E47C6",
+        "groups": 191,
+        "rendered": 98
+      },
+      "host-local/ready-settled": {
+        "digest": "3051ACD178B08468C463320C683D2869F62FF30C12E9B510C9DCC37D9D1E47C6",
+        "groups": 191,
+        "rendered": 98
+      },
+      "host-paired/lobby": {
+        "digest": "67A6F6B4C0D14C3444DA38902C1977009E4CC1C8D6D09A07D3B362F09C84E361",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-paired/lobby-ready": {
+        "digest": "8715A4F4B85A49F0A02D0ABC391178D43B025705784050285F10C9C861870FBF",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host/ballot-baseline": {
+        "digest": "D5F210B88CEC338030E23912CA5F2605B4D542B6F9D5508A7891FD0AF9B682A3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "98478DE51BBFBB4D2B8D68AD7A6ABCEDBA7890114FC2CE04ABE78D1818C8B6BF",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "27F9B383BE0988E3D72C239E42444CA29807EB92E39BDB3E02A1CCAD0947AA61",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "6F22B61E75ECE130734D8507FDB3A975F4609E7D5BF5D2473B32446E1EF4817B",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "547CDE6A074F0BD6FFC4DF06F84AD61FE4ACED74B2E75E39392BF2CB7FC68EEE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "D65768C1F958CF93AFB9D1204B79C3BC08A82D9739D1831F382A74BD9B19FCF3",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "C6D57E8B9B343C5029A2673F152E370E896475DAEEB99854659E2243B271A2B3",
+        "groups": 189,
+        "rendered": 101
+      },
+      "guest-local/ready": {
+        "digest": "6AD6110F08724A2052416A74FB6E86E690081ED65A950E5FEA4FCA11AFE6525E",
+        "groups": 193,
+        "rendered": 101
+      },
+      "guest-local/ready-settled": {
+        "digest": "788CA026496F7678326F706E326359E19C382A41318C1F5A2D07CA43E7813CBA",
+        "groups": 190,
+        "rendered": 102
+      },
+      "guest-paired/lobby": {
+        "digest": "F345A36A6FF60273253E8A6DB5C39F0C89630853D9522E93FCFC01C6AF809FDA",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "49D7781E79324CF6AE51EDBE73709DD1A4148EDF1CD7DB6D9571E1B7E4688C06",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "158152114177F672362DE7FA16C33310B63C5A135CB0D277CFB72FB55FB128DB",
+        "groups": 191,
+        "rendered": 103
+      },
+      "host-local/map-ballot": {
+        "digest": "E404C4B18DEF37EAF81D1BF25913BEA7E245B0EA843D5832CF1D1428E09DED52",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "A1A1AE9AFE4BFA3B6237305E29C49A6EA10100C9C1E9307821A2C90E4B1B7E6F",
+        "groups": 195,
+        "rendered": 103
+      },
+      "host-local/ready-settled": {
+        "digest": "EA22496D5A569BD24C6330DBDEF05EFE74E798C8AE767C7AEE57AAB64438332F",
+        "groups": 192,
+        "rendered": 104
+      },
+      "host-paired/lobby": {
+        "digest": "375E9156CF272C86F684530ECE88A17AF8046DD5AD14952FC9D9E0C95CF8AD4B",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "93C9D04ADA84CE9961AA17E58508F8B7828E89CEE577BAD2B8C96DB926E9FE77",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "6F22B61E75ECE130734D8507FDB3A975F4609E7D5BF5D2473B32446E1EF4817B",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "9308EB0D893F372B524188E05A685F008A952B9DC1A5E6BA9628EB9624B0D8CB",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "222CBA49699AEF6940848E230C2E0F01BBE77FDA187028EDAC7BD7B43F9265C9",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "1F4673494D7BA23EFFFD84B6CB86FC89AA83ABACA5F7F9CA8216CAA36EA2571D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "547CDE6A074F0BD6FFC4DF06F84AD61FE4ACED74B2E75E39392BF2CB7FC68EEE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "CE468DF961926CDDFF96388C65D6300655396B68090594634FA1D6DE7FE084C6",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "921A158D7777A65AFF54E0DC6E6EB148B790A859CDFFB7D30320535A4B3967CF",
+        "groups": 188,
+        "rendered": 100
+      },
+      "guest-local/ready": {
+        "digest": "7A201ABC06B8FDAFB3264341C4C34132BAC995A8DECAFB563DC0883E810B3316",
+        "groups": 189,
+        "rendered": 101
+      },
+      "guest-local/ready-settled": {
+        "digest": "7A201ABC06B8FDAFB3264341C4C34132BAC995A8DECAFB563DC0883E810B3316",
+        "groups": 189,
+        "rendered": 101
+      },
+      "guest-paired/lobby": {
+        "digest": "58016F6145664CF7F991C34E9DB441949358FC62F284EEC745B6AA5EBE9FC02D",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "EACE38E77C1F07F230E9759F0B9C7E94C1DF32F64CE780D5FBEA3E7EEF3F59D8",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "38FD5031336AE27015E496431A7606068FD1B675FF0EA1AB64029EF6D0ABEC2F",
+        "groups": 190,
+        "rendered": 102
+      },
+      "host-local/map-ballot": {
+        "digest": "C899A91CB1BD28B469A1CFB9E0C3EF6B04DC0E35C3129FC7DF098AE7F18C1C12",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "52FFFE591D6D7462582531B87F0FC00870E6E38A4352CC6E5E7281DAB6A7DCD4",
+        "groups": 191,
+        "rendered": 103
+      },
+      "host-local/ready-settled": {
+        "digest": "52FFFE591D6D7462582531B87F0FC00870E6E38A4352CC6E5E7281DAB6A7DCD4",
+        "groups": 191,
+        "rendered": 103
+      },
+      "host-paired/lobby": {
+        "digest": "72509FACD79D3C6CA454C81BA8A08FF1C06BF2FC17734D3564CE66BFD3A1F26E",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "E55AD038C1397578082399FE6A6C2436F8DD11D3E871E5642F5798EE5D8A3DF6",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "1F4673494D7BA23EFFFD84B6CB86FC89AA83ABACA5F7F9CA8216CAA36EA2571D",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "87EC1459EFEC9EB12F36F5465483F97EB477DA4D5A8081850810B6D3D83DB840",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "179855A32E1EC12F13603F826A89D5B632F5046545F31181E526574A896F211A",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "8B364C381098EE21CEB34D7C9DE1D539AE7DAC595D86564AE5B6ADABCD9D6D1C",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "35A3E96ADD8AEF0B5DEFBF1B71A7830515481DA3B2158487D56717389A00AD45",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "AE243B142CA04AA0B060F76CCC50FF85FDFB1CC31EB26A47A4955C45E8B2B8FF",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "2182B2359774927B2650F99B44C43B73A50C4200363695A5801DAA24A3140B5C",
+        "groups": 189,
+        "rendered": 102
+      },
+      "guest-local/ready": {
+        "digest": "46550C5D9342D5D6E037CC6A1BF18AD36E726D7E553C23973CE1DE4835ABBA93",
+        "groups": 193,
+        "rendered": 102
+      },
+      "guest-local/ready-settled": {
+        "digest": "053FAB08F3A151A5CB2281666775DE0FA5D09BE298F147ACB97D2D34938C36DB",
+        "groups": 190,
+        "rendered": 103
+      },
+      "guest-paired/lobby": {
+        "digest": "9A25616FECEEA2ED46FD6F0D406F0C01D90A0960146754F48E11EC2F13A74FC8",
+        "groups": 97,
+        "rendered": 88
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "D614BDE69C45A36729A9AC56E75D4832F8CC78DFA82D91BA2448B0EEE67BE008",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-local/lobby": {
+        "digest": "A1A9BBEA1B9104DA822D426CAC5C289BDCE4E1127AD29973F7BF00116424B687",
+        "groups": 191,
+        "rendered": 104
+      },
+      "host-local/map-ballot": {
+        "digest": "D3E9E5221AD7931D1F6D19B9075E68DC40A9C841D6E8E173508E755512AEE3F2",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "F236F1B788209E586C161B83C64C44A3F6994DA3B0A1E0871D9707E4A4FA7294",
+        "groups": 195,
+        "rendered": 104
+      },
+      "host-local/ready-settled": {
+        "digest": "1BCE2DC5EC46531CABA6A92F11373EE398A6A35E1D912B81B7414B3DD76AD30A",
+        "groups": 192,
+        "rendered": 105
+      },
+      "host-paired/lobby": {
+        "digest": "F1C7003762B417F13A881E4A0B2B6F317656674E84B6D9287C20059BCBAC8475",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host-paired/lobby-ready": {
+        "digest": "30318B75C8B165D8761E6B2898E03A00B51A742B2622E48518DA6648363F6BF3",
+        "groups": 100,
+        "rendered": 91
+      },
+      "host/ballot-baseline": {
+        "digest": "8B364C381098EE21CEB34D7C9DE1D539AE7DAC595D86564AE5B6ADABCD9D6D1C",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "B2CED29121964B4DAC83AF9CDE158BA74A37BB2E7AEB8D020A88322C747A36D8",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "E4DC5436FAD15E710B409A69D94D11F532E5508EDD7AEDDAA1A15BB3590F87D0",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "1B5818D8F25BFB691182DDEF22AB47E6EB591A68C57EDB3B9D076CFFD1315AAD",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "35A3E96ADD8AEF0B5DEFBF1B71A7830515481DA3B2158487D56717389A00AD45",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "163E7A407715B6A7314E11FB5AFDBA5F667E7388B0E70A3927A81A314F6B81D9",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "1E162895AF645F03A653211D25FBB3C94365A2CBAE1810BDE34D86C2F27B0237",
+        "groups": 188,
+        "rendered": 101
+      },
+      "guest-local/ready": {
+        "digest": "C3A94CB11C3AAF7C7C5298F5648325F19D326683CDA957E42F2952F45A8A4DDA",
+        "groups": 189,
+        "rendered": 102
+      },
+      "guest-local/ready-settled": {
+        "digest": "C3A94CB11C3AAF7C7C5298F5648325F19D326683CDA957E42F2952F45A8A4DDA",
+        "groups": 189,
+        "rendered": 102
+      },
+      "guest-paired/lobby": {
+        "digest": "D5EE9A6BDA5BB3239A01FC5B23F6825225F522142F08E15F2961386665B0CF85",
+        "groups": 96,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "17625668F607B473B2D76CD03ECDC5039E66CFE9329F2A829E86370C5E81EC54",
+        "groups": 97,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "B1D68D3D42C79FA8985684EA5D4AB9773E13730C6BE893EFBA0152AC04880D05",
+        "groups": 190,
+        "rendered": 103
+      },
+      "host-local/map-ballot": {
+        "digest": "BA3DCD92E27626ABA0CEE3517B0313FF6606B4BA84630577DF05493AFE0575C5",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "43C4D5B7F9368A1195564AA2DC373DB247D4324FB7BE3368C797E84BD08F9933",
+        "groups": 191,
+        "rendered": 104
+      },
+      "host-local/ready-settled": {
+        "digest": "43C4D5B7F9368A1195564AA2DC373DB247D4324FB7BE3368C797E84BD08F9933",
+        "groups": 191,
+        "rendered": 104
+      },
+      "host-paired/lobby": {
+        "digest": "97DF66FE2B5D1DCC881FB8672477D912029078F61A3038404D5577AC0A4DD6B2",
+        "groups": 98,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "482966EC3321E773B5965E76DB16893E74348F1A59073F82FB984ECDF2711B16",
+        "groups": 99,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "1B5818D8F25BFB691182DDEF22AB47E6EB591A68C57EDB3B9D076CFFD1315AAD",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "D3454FDE4B3982EE0297CEE84C9B122C72B20CE22FDE97864726D2D9A74F12FA",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "87C0482703632EE8A810D4244FDC0113D58B91812AA100BA313BD6ED6803B994",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "C18DA323B1FA45C0196B492FD2A7411253EF048C993538A8955951808B623AC9",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "C52024314FB6E001934FCA273E7C8C8C39CB4C12EFA4841A2C1417497524BDF8",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "AB8360C57C9D919B6F9A0BC1B075C5D8642C259434B8C39C5BEF8E177D94EC7E",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "682091331B8A4E5F972753727622AF95FB1F1067BEB40803B8EE1D6342E2BED0",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "EB7972F300ED6D67A3E5BA365FB5392426E7950C377567DF3EC13F3053952C52",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "7A5D92B280C452A99CA9E1B5C605AC74948B9CACF62925ABC73EEFE4E621306B",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "E54A00102E87C39383105C2B329EA1A2CD898311DF549404AE1CBC7EBFCA1421",
+        "groups": 97,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "AC95CF6DDC569BBF6D47FB0054A2E0AD930D191C523CD8C073A27ABEA0131B66",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "B97A8957A9C4853750390E91DCDA77F4F685A5819D1192EE9352ADBAA7A1DE44",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "504C4E61AE74872AF86648EB54833D3214412F2EA128CE268DA53A9308FC68C7",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "84937D9552E7B2034A637AB879F6FF8881C186D4D2F5475BD971053579740A01",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "F19849B710B74083FF6640E4F1BC4C8D17D0D6BD5B336276575DFB696E4E0C9A",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "EBCFAF5F40E110D56F32402C7E0BCD6426803B2346E25849F6E9869E7E87704B",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "CEF4B100661594FC9634F33D66C3895DE08CFBF1665F12EFF23DDAD1CA3D8BA9",
+        "groups": 100,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "C18DA323B1FA45C0196B492FD2A7411253EF048C993538A8955951808B623AC9",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "8911E0101B3EA79ACE1BA90044CE1B35E2BA1A596DBF4BA79D3220B22BB10ABF",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "CEC9D75D029838D18CB2F18606285BC6112BB5DBE1FCD1ED5559CBC14DC69C9F",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "9298835CF73F2AB65545E78558E0E0B278D67AF0DE4DEF9506F8423AF702BB28",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "C52024314FB6E001934FCA273E7C8C8C39CB4C12EFA4841A2C1417497524BDF8",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "0BBBC7F459D3A47AA9407A773841F4D0C3CA990600093C5FE63068214C8FF97A",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "4D4C66CA00D04D38D39F904A3B5AE01C5FED0C1D5B115665D26554AB8D588B74",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "0FF9200675D53901602EA1CBF7ECA7EE613DFABB75DE94F698BF9FC979F244FE",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "0FF9200675D53901602EA1CBF7ECA7EE613DFABB75DE94F698BF9FC979F244FE",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "53995AB848E2244B268132AF748D81427416EA7ACA7A73E65105964821969ACF",
+        "groups": 96,
+        "rendered": 86
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "4296A9B4C40FCB7A9FFBF0D04CB1D804F64A1B50D413C39B815D54D8E036F3FE",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-local/lobby": {
+        "digest": "710FC207BE66D0CD32F5E56D6A8AC323AB954B61783EBD1A7B7F48E8EA735EDC",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "6A9EE411BDB69E13197DD025471B3F6FF73ED82605EEE27D07A74BD8A5CB43F4",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "609CCE2D260BD0AFC1806AEE6AAFE76467212341BB0D6A4AF23CEFB6363E87F8",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "609CCE2D260BD0AFC1806AEE6AAFE76467212341BB0D6A4AF23CEFB6363E87F8",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "00B46999B4F3F8CCD6426805E49A7C846D48663B3667E631DFF7909D7DD290F9",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-paired/lobby-ready": {
+        "digest": "559206E972ABFDED1EA4AA6B7991383D7BC7B8854EF35A91781F1AD90F2F4641",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host/ballot-baseline": {
+        "digest": "9298835CF73F2AB65545E78558E0E0B278D67AF0DE4DEF9506F8423AF702BB28",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "BAF88BA8DD2BEADEB8105EFC171DED36FFEE19A087E0B457F93B9D62D79ED300",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "93D70B811C3D52AE200075C16C6C106BA6221DD093397411C6A94A8CCBF8F0A1",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "2EDABB0F21CAB319878DEA5E858B33AC3DADF9120EB853850410994337FE5D61",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "1CE42179A43343A629A273FE7CB49C33002C46701FC9A11D72D17D6B68203499",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "43C5D5BC33E94ED84787E56FE84DC41F1D2F48EFB42DDC897509E384AD6B8BDE",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "F625D5AE8DCCDADF7C80F074EA14AB5E16DB61E8C39448D08C56B09CEFE77346",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready": {
+        "digest": "9EE7649F0C251B1714331CF5BDC1452B6445EDDB88A8244D0A05064A5D8CB1E8",
+        "groups": 193,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "F129AB60E25C46D4C77AB646F7DF751CB1A1D1933AF1CB689673299DD172439C",
+        "groups": 190,
+        "rendered": 98
+      },
+      "guest-paired/lobby": {
+        "digest": "6483578617585E06602CBADD2DE85FB7BC6294DA053D7AA2CCDEC00DEBBB3A47",
+        "groups": 97,
+        "rendered": 87
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "3AC1E1A6A51C85C2142BCEAAF1432C9A48698529536FE957D436D11C805395D2",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-local/lobby": {
+        "digest": "B12CE82A01E930CB2174694F15F9970234012C0535D823E5BEA09CFAF9681578",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/map-ballot": {
+        "digest": "5827B29C354AA12A657F325FBF2DA8C68E541CDBF40A278E74164FA780EF83E8",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "437923614B04414EBE1415F61D43C7ACD3CD38496BD90D74E60940D2A85D11AF",
+        "groups": 195,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "D40F8479E1FD8911CF50DAAB111D0B1B1D06B5FC03C90C5C05B028C3E8894EFF",
+        "groups": 192,
+        "rendered": 100
+      },
+      "host-paired/lobby": {
+        "digest": "647ABDBB0763BC2B65197AF0038113B397B58E503284468996296F490E83E4D0",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host-paired/lobby-ready": {
+        "digest": "3FA17AD096F8E0E7A8ADFEF74A1915362B6755FD6D1B8A8716EEF0452CC64BA0",
+        "groups": 100,
+        "rendered": 90
+      },
+      "host/ballot-baseline": {
+        "digest": "2EDABB0F21CAB319878DEA5E858B33AC3DADF9120EB853850410994337FE5D61",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "5BBC241E346D532326BE75732B654CF486FEDA7227642DB6A0732367DF3D8C87",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "0BFFC577D36D6E0186C5001BF68F0E097107B52FCCF7943310D0C16F04D670D9",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/hud/2560x1440/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "1F8D578AC5844DAC4CAEEA05F5861CCA74CAA527F0770509C095533D8EE280BF",
+        "groups": 44,
+        "rendered": 42
+      },
+      "addressed-guest/final-hud": {
+        "digest": "1CE42179A43343A629A273FE7CB49C33002C46701FC9A11D72D17D6B68203499",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "8553A2EBD8DDA87FA0BC774CB00E969DD6F856B7F00CB431AA38F697912C9466",
+        "groups": 44,
+        "rendered": 42
+      },
+      "guest-local/lobby": {
+        "digest": "96546CD1FFEA46E4B08539F2C8D998F259FA957EC615B27E40C5756A195EC29C",
+        "groups": 188,
+        "rendered": 96
+      },
+      "guest-local/ready": {
+        "digest": "0B1F7FD226F2E49396CC5BCB4F7A33159A849277299ABDC255F5CB80E4A1C399",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-local/ready-settled": {
+        "digest": "0B1F7FD226F2E49396CC5BCB4F7A33159A849277299ABDC255F5CB80E4A1C399",
+        "groups": 189,
+        "rendered": 97
+      },
+      "guest-paired/lobby": {
+        "digest": "4330141131300228A22B1591BCC141A2AFD569197BE52AC7EA3B650FE99210F3",
+        "groups": 96,
+        "rendered": 86
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "D98ADC7F8CD166DBBDA2F984BD361EC6FCB5E7872E693FEB191788E43FEF94FB",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-local/lobby": {
+        "digest": "253FCC1C5C3FB0A0446CD1792BF0BDD48B22D8EA714DCD5B7AA1D2747FFD25CA",
+        "groups": 190,
+        "rendered": 98
+      },
+      "host-local/map-ballot": {
+        "digest": "1597874C51016BE648746F44AEABA6BAAF93D0AF6CD6ED7D67F70FC461E56094",
+        "groups": 30,
+        "rendered": 30
+      },
+      "host-local/ready": {
+        "digest": "B47F51D74AA44E351F84BBB062C1F43315F317E1F45653E69923C1C6265F781F",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-local/ready-settled": {
+        "digest": "B47F51D74AA44E351F84BBB062C1F43315F317E1F45653E69923C1C6265F781F",
+        "groups": 191,
+        "rendered": 99
+      },
+      "host-paired/lobby": {
+        "digest": "1D7B4C13E46D4A207A0BC4D181CA18A2F2494E76DBAA4AB1B2B6B3AA635D27F0",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host-paired/lobby-ready": {
+        "digest": "ECC92ED9B9B592A486C356C83F8974191E3BB1E73137EE389816717C4E11FF0D",
+        "groups": 99,
+        "rendered": 89
+      },
+      "host/ballot-baseline": {
+        "digest": "1F8D578AC5844DAC4CAEEA05F5861CCA74CAA527F0770509C095533D8EE280BF",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/ballot-remaining": {
+        "digest": "6F200506F52581C864E6C9D485CDBC58753BAE800BD5D1EAF473941B122ABB8B",
+        "groups": 44,
+        "rendered": 42
+      },
+      "host/retained-identity-fallback": {
+        "digest": "A5D6AEF25B66C0BBF26C735627B7BC9046E15E6B0765AD25CA8B8E6E6BA65B81",
+        "groups": 42,
+        "rendered": 40
+      }
+    },
+    "survival/paper/1920x1080/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "7A2032819F8E540320E8F3F0F1242970BEBCCF832977C698E3BF821567883A04",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "205FDD9B44CAA61CC5023267DB50D6124E2A10E891AE2B9AB4FEE105502863C1",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "86CAB0B409C49A3C36CD409088008279FA52EBD1AC2CBA412BCC7CD69DF6260B",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "5482BA3ACA969C91669732829BA2CFA1EA1C438B27628C3BFB65D9FB478FBD1B",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "BC4944CDAEA1BFEFAEF5EC0B01944CBEAE8C7625CF6029A320F319F3D7106DDD",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "8C885CF66FC8179C56D8B972452478BFB0C4BE6955CEC8425549D880ED8D0142",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "6CCEA206FB262543F25F21129494FE58149DF24392D31DCD7430CAEC65A49A8A",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "498914F833BF1057A8861D4EA054EB459972F272A891405C2FFEAC467CEC3AEC",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "BF43DA1DA0B2314F9D4C6927AA6349E0BADDC021A5884F4395AC952EE81DBE48",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "5192E5E7B96672A083F70071C6D321716B4EA20E79123684E3606B07A2481CAD",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "5AD407199EE89C6723DE1FA6232F255CF596FF12C7140AD9B67884B76489687E",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "DC41E78B5AF40EC012135E36FED88EED124BB299CE8826ECEF3ACB544E234720",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "C1452C3C0B72AECE0599C1A01CE27B3B971307BF778966268B39AB2707C05D4B",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "5C65B8F0FFBACF243F1BBAC056F8CBC0E243E8A105B06CFA55FA9B1142D9D1CC",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "7A2032819F8E540320E8F3F0F1242970BEBCCF832977C698E3BF821567883A04",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "A73BCFDE763F3DD4BF22F5016F58591DF7F5C18202C66BEB21BB71E232ECF529",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9005DE238A53B895AA0A77CD510F98493070CC4D596CF0E33CCCAB84EAC30598",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/1920x1080/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "7A2032819F8E540320E8F3F0F1242970BEBCCF832977C698E3BF821567883A04",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "205FDD9B44CAA61CC5023267DB50D6124E2A10E891AE2B9AB4FEE105502863C1",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "86CAB0B409C49A3C36CD409088008279FA52EBD1AC2CBA412BCC7CD69DF6260B",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "15CD7F2D0E56597DCFFB101E17D4D272D43B053113C4331E278C3E1EAC5DB219",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "C352D618D42B8F0F13F0BE9218366A763848DDC2BACC1B6728A01F2DA230668E",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "C352D618D42B8F0F13F0BE9218366A763848DDC2BACC1B6728A01F2DA230668E",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "0B98F3E482CF8A74976C89E16BB105441ECC1301E3A85C854261F61CE990DABF",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "5DDFBA2C72F72051252C6C3D1CCC919171472F89E87E71E7496400D1ADD6C923",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "795797496E67C08825C33C79D0D48FE9F99381180448FD5E81BD93A31AD573A0",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "5192E5E7B96672A083F70071C6D321716B4EA20E79123684E3606B07A2481CAD",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "9D007BF722E88479AD311C53C198BEE4A5B67A5FE77383408377DE7F0F396DAB",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "9D007BF722E88479AD311C53C198BEE4A5B67A5FE77383408377DE7F0F396DAB",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "88636BCDE91FCE051C2C0FF62969C88936E256107EEACBADF481F0A1E843411E",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "66983A8B02F0DAD508DBF2DDC075BEE3813E6383BB96D0005E4E88C3D253B903",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "7A2032819F8E540320E8F3F0F1242970BEBCCF832977C698E3BF821567883A04",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "A73BCFDE763F3DD4BF22F5016F58591DF7F5C18202C66BEB21BB71E232ECF529",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9005DE238A53B895AA0A77CD510F98493070CC4D596CF0E33CCCAB84EAC30598",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/1920x1080/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "18D9165790B738BF9C2E1EA28F9B787E60A58817911D93B8BD6D2281FDDDC574",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "F1CD811CB17CEB72D57864F274B86B60A9B2914B2CC24141768CECCE30210ECE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "4AFE2CA537DE5E4DD6E16569032AD3A040828EF0D10ABD179D7A44A16B70374C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "EA38CCCBE87021CF18FD2CE8760FB58A1E19CF78D09CED1EDC90AE642D73C8DD",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "81E420C8E17199C853C6631C0E0E14D925530DEB5022D8482821C54BA1EF54BD",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "7289C0DCF41FC6E5FF640A1C058FC6655278980517774A122E5E79396BF5AAA3",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "96B2C9B31BDF7AD039D968CBA3A68D41F1A917EF34A6025DB06AF2EA98BA7038",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "677DCC8A714748A3B2339CA3D3D16AB50A2384F23C215F3304F225ED8292F81D",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "0F15C1638B0DFF45620F20CF3AFB1FCC3F7F6AC41B9AFA0187236299C5D29312",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "F003289AF4F6E6A0970FE34281DF9E6083773AD3A9F14FA78CE17A2735A9E6DC",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "A6F066AE1F1D1D54B7B067B410103983DC98D6F85B80BFEC2FE8BDE50F074F6B",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "BCFBF339424E7C0519B60541FBDCEC43FA59985C26AB4D344F51931D9BFE546E",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "744641F150DEE3C14CDF534F172ED59E9166F886A9567A067DFC8466964A98D0",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "58991FF8B291C4C72B28D29EC76E3B253E1BE4FA3AF10F7C6485CD9A73FB0BBD",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "18D9165790B738BF9C2E1EA28F9B787E60A58817911D93B8BD6D2281FDDDC574",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "74C821C5B7199106E2EE0DE1D4101A4B5700BCEA51D31699D6C0871E524C8B5A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "652A7813F59D102292FCDB953150210DDBC6F74F8ADF843316061698441B885C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/1920x1080/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "18D9165790B738BF9C2E1EA28F9B787E60A58817911D93B8BD6D2281FDDDC574",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "F1CD811CB17CEB72D57864F274B86B60A9B2914B2CC24141768CECCE30210ECE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "4AFE2CA537DE5E4DD6E16569032AD3A040828EF0D10ABD179D7A44A16B70374C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "B82F56706425E1542A69A729AE11293AA998ED4BA259D57224CF3639B8FF5632",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "92A2DF8743FD9855EBCA05E81B94F59BD14907BE8BB3388A1104F1CAC7CC8451",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "92A2DF8743FD9855EBCA05E81B94F59BD14907BE8BB3388A1104F1CAC7CC8451",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "0B9256C8DD4899D3E7D4BE9E1A10B657C06E726BEF058877F93FDFF807525D15",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "7AE8D5C1D031777233EFC47908B518D44AA3923E5E69750EC976E55A4642CAD6",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "4E71DE7C058D667CA4A27BBA05C799346241362E37F8305C956EB4600431DA3A",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "F003289AF4F6E6A0970FE34281DF9E6083773AD3A9F14FA78CE17A2735A9E6DC",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "10819B73141DC8FCBA12594E5913CF236814A12E0C2B7038AE91EDF01D243C92",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "10819B73141DC8FCBA12594E5913CF236814A12E0C2B7038AE91EDF01D243C92",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "8D6530F2A77EDA91A85DA12AC5417B62CF681C4BC09D16D4D60D591F8D24704E",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "0D89312405078EA098105BC8838262D51F1E08ACF443BEEE63B785FDC52B22F2",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "18D9165790B738BF9C2E1EA28F9B787E60A58817911D93B8BD6D2281FDDDC574",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "74C821C5B7199106E2EE0DE1D4101A4B5700BCEA51D31699D6C0871E524C8B5A",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "652A7813F59D102292FCDB953150210DDBC6F74F8ADF843316061698441B885C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/1920x1080/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "B47288D7467F48B81449DE128629004C5AF20D90051A32B82A7C66E3519D5383",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "21EC2DE5B5936AD828AE2A0BDCA37A4D5333BD5D023A95A19A4CBD634069760A",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "936A9B2422DB45365F4B6E7ECBB53746B5CB7B4BA9FA235897EB9E27ABEF50E9",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "0ACD475A2E62EF4E302A0BDC903FE5B8103A43AFEAD11E49096CB2B1E5F1DFA4",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "1F6DB64CF437AA63B9109BD15087A5BD3DD78C66078C3488D2505E1AA8171548",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "05547746A1CD316BAA86775C02FDFA2E18FBAFEB6A1BA472E5E51BCF323A82AB",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "868E14A2787E2B58010022F004D80F554A412E9ACF30E0318910416366A57A91",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "47D370CD33CBDD23385044CBC5D053CD1C7FADDBAED30D1734429C2AE5F13FD4",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "35B51E89343D8077BBBDC20F4CD774E57721A193443B4CC960137EA4BBDC1062",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "1015A8718F6CF7B4CBAD80348CBF545788E83C8D682F5AAE8A7B089B4873DC8E",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "27D8B20E692C7D5FF5C846F217C1FDE7589D0E840E73C5894ED2B2303DF85502",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "5B4147D9E528C89B2AA9FFDAEC72BC1FFFEA43B30A8790628D90A2727D36CC38",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "56338172CE3D7E02203587FA05C8F11168DB6DE1753EC6512994CDFD24A2FDCA",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "41C156025C72C9F4370C1E7CDF5D670C3243F8CB1E720191AF281DAF10F1E62C",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "B47288D7467F48B81449DE128629004C5AF20D90051A32B82A7C66E3519D5383",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "C23B202EFCABC1A8E132AB1B48E3FE2B7D192648600595F2AB210C1B682454BC",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "08CC8ADB003744065CC1688347A0D0DE76E6AD3A39EE2E693F8164915D7ABF7D",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/1920x1080/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "B47288D7467F48B81449DE128629004C5AF20D90051A32B82A7C66E3519D5383",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "21EC2DE5B5936AD828AE2A0BDCA37A4D5333BD5D023A95A19A4CBD634069760A",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "936A9B2422DB45365F4B6E7ECBB53746B5CB7B4BA9FA235897EB9E27ABEF50E9",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "9D6601AF91ECBA240447C20F4F148C644E045F267582B0AA5C04D53799EA7DB8",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "F6BFD5EFB97D34FAB92F0805F078823B367F149B03A721202CA31BD01CA49025",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "F6BFD5EFB97D34FAB92F0805F078823B367F149B03A721202CA31BD01CA49025",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "C65FDD34329D89C547DBFABB1DC120716A4FF0568032A368C766C1CFA9F34C18",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "1FDE971D5E66D81DF022749065F02DE7C52D6D4EA6E340DF0094A6A98CE9AECB",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "B3D4A689290E79F9EA38C3543F6292112B21FCBF0852C9C0AA58DFCBA5E4E1F2",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "1015A8718F6CF7B4CBAD80348CBF545788E83C8D682F5AAE8A7B089B4873DC8E",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "EFB62FF14C078F3EA3AC33C037062C5D82963A01EC4E0A557F0FB8F3A79918B5",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "EFB62FF14C078F3EA3AC33C037062C5D82963A01EC4E0A557F0FB8F3A79918B5",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "53CC2B861A23B0B9EC0DBA8E73C3AFCEFD42148C27C31510ADCFC37682C2E1A6",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "238E7B2589FCF9B3EED55303219C8E34A7393EA34E5327A0D8C2032E79B01C68",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "B47288D7467F48B81449DE128629004C5AF20D90051A32B82A7C66E3519D5383",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "C23B202EFCABC1A8E132AB1B48E3FE2B7D192648600595F2AB210C1B682454BC",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "08CC8ADB003744065CC1688347A0D0DE76E6AD3A39EE2E693F8164915D7ABF7D",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/1920x1080/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "1197D723B0EEE133640CFB891AB2ADDE77EFAB6AE9E3A153E7731097C4D48E44",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B7CB38F08015F08C2B369592A20B40B6A47068440AF237E82B65F5F1EA875ADC",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "6235973DB92982932C39308FFCCE6620ED1CEE109E292FA7DAA3E9374005197D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "F5EF80982C791FB07402A6DC5E8784B77E0A7F4149B98CC252E4CC6B001F2390",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "3A30DBF612CADC430ED2493DC0700E0E6E59E57D54D114D1A91033DFF48F4D1F",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "BD5CF1080C90294526BB6D4E9C90D57CB514F7548CB139D10110DD42A6700A93",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "E15100E9F3890B13DBC5BF7018780BACB7FF179E96D16FC1B77E04376A9C02CC",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "8D41F30AB1AC1706D42DE268A4262C2D3E6F863986065D4E68699F2478B064ED",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "A2D906555198EA3CE06DBC759040DFEEA73831661E3DD6DACFE219D3CE3D618E",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "D544D384DEB772691F68E99A5C64DA5B591E6DD05259DFAACB6769004D68D8AE",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "511C4707753F733BB241E0480A7739D5137539285FFD428C91754526C69A923A",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "F14C44057FF0FFA5FB5E8DF5F26FA445FEA8705210F0B9F63B23119AFD61C142",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "E9A2E42DAC10335CF711250587CBECEF34637D8327BB2FA1586ACCBC6278A7AB",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "E82ED03514148752351F3BA0CE1FB4EAA29B7FCC49AC04D0E1C58DB2078C8421",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "1197D723B0EEE133640CFB891AB2ADDE77EFAB6AE9E3A153E7731097C4D48E44",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "059EA49982007603A5CCE6472AC474D50C61D35F031438ACFEA032BE37DC3C5C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "3CBFB499F70B1B24C5CD0CBEF57E89360DCE85026ABC9F3C07598366B2C0CCE0",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/1920x1080/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "1197D723B0EEE133640CFB891AB2ADDE77EFAB6AE9E3A153E7731097C4D48E44",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "B7CB38F08015F08C2B369592A20B40B6A47068440AF237E82B65F5F1EA875ADC",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "6235973DB92982932C39308FFCCE6620ED1CEE109E292FA7DAA3E9374005197D",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "BF39B40A8D03E51BF35D356AD09EEE699C57D4DFCF7836A9A57D7C24694CCF2E",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "3CF87BE55A1134EE7C5FFD893D1E0685D7CDEE0CF1F53913AEB6AE3644DD0B52",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "3CF87BE55A1134EE7C5FFD893D1E0685D7CDEE0CF1F53913AEB6AE3644DD0B52",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "568D5A3F15570C9A48928670C2AE29A9DD83907F024CE961BCE5CF30DDB9F500",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "8CEB71D378C114D807AA5EEF064CA5096ED1972330DA71F88E1A2E8BDBCF607B",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "1CC3792EEF9EFE50D4DEE2E0734CF35422801F2ACA00B5AD9E1AD4EA69C2C52B",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "D544D384DEB772691F68E99A5C64DA5B591E6DD05259DFAACB6769004D68D8AE",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "255BF983C40972225F0DFCF6AEE4504D60C8FDE9867E6328B567925C1FFA77D9",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "255BF983C40972225F0DFCF6AEE4504D60C8FDE9867E6328B567925C1FFA77D9",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "2156F4665DDBAE683F9BAEB22FB131DF2866B7E7D44E9EB5FB58924ABE910573",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "5405A5BC98A3D3796303F67B6CDAAE531F72BD161E2FD21BF240FA09BDCC4AD5",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "1197D723B0EEE133640CFB891AB2ADDE77EFAB6AE9E3A153E7731097C4D48E44",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "059EA49982007603A5CCE6472AC474D50C61D35F031438ACFEA032BE37DC3C5C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "3CBFB499F70B1B24C5CD0CBEF57E89360DCE85026ABC9F3C07598366B2C0CCE0",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/1x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "8967711F9F7134C04311C0827222C0FBFED4DBAD744ED920D8634DF4D920015C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "547CDE6A074F0BD6FFC4DF06F84AD61FE4ACED74B2E75E39392BF2CB7FC68EEE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "DC308DFB318593029FBB8166309E776F351CD9B58A3348B1F5052AF3373F3B05",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "094F103A81A8D0C3D064FD1225F7F8B1FC078FA69A97F1B98413AC57970BFB03",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "9F5B8A5D08604C99CB4EE0097CFEC391BCB6CDF34E5AD7DEE12AC8358652B583",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "88A5672823912412BD47FE5CEC8FE5EE91C677A8088698A65CA10EBBEEEEE8C5",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "A74FF156663BB8EC403FC9B42DA5B8AFC845266D76447F09898AFAE0DDEA994C",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "1714CBC7843C7265999EE3D5440739E6A25C416B07F10E18902AA94BC951BC07",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "8A83E34B41C41F0BFA2930FD1E9D98B87ED41628730EE841D9252C728939FF89",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "F743E85A342CB6BC3EC063E59028E43FFE58EEEFBDFBAEF76B7794F3FB5EF2EF",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "571DBC365E09390CDE5023F99B9A142A31D87E2563B2D3CF842CB99B51E8B8E8",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "60DEDC6743393F77960B72C2105781DDB5C739BFA8DA82B0C18FD6209F42E73A",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "D38ED9882BE876C325DE82DD30FB72BBA020AD2A801D21794A9AC8E96D4CF291",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "32F6C83DDBD5E25246D2D8A1FF27BCB7EA5ABFB79862E5E36FFE820AD705D000",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "8967711F9F7134C04311C0827222C0FBFED4DBAD744ED920D8634DF4D920015C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "641907D8ADE7E6B9505BD5C159055889C5AC992AB74384383F4BC9798155C2C8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "E53C6FA4A033B8691B2F2CABB6E7FA5D01ED25D60BDBA2DAC014279AF312DA3F",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/1x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "8967711F9F7134C04311C0827222C0FBFED4DBAD744ED920D8634DF4D920015C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "547CDE6A074F0BD6FFC4DF06F84AD61FE4ACED74B2E75E39392BF2CB7FC68EEE",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "DC308DFB318593029FBB8166309E776F351CD9B58A3348B1F5052AF3373F3B05",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "B5D4A8A1E1221F750F9C0A016B098D99F2579D238576D68F34D6CDC6F25E33C0",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "46A36E39BA81EEDC3E2DBA288963E79E89E1A44789AB4EF70D78C095B022E83C",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "46A36E39BA81EEDC3E2DBA288963E79E89E1A44789AB4EF70D78C095B022E83C",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "0AFF64570682C8FD0D4AA6E116694952051CDBE9688B2CF0E3C07A1A7273D08A",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "744EACAA8F0BA481710BD2EEE60E59576E3AFD3212FB80F20583A62848C39391",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "EBE38AF39E125E9E558BBC279A6F028153A07876780ECE4D6509F5F3277E7496",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "F743E85A342CB6BC3EC063E59028E43FFE58EEEFBDFBAEF76B7794F3FB5EF2EF",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "D4062DEC37BACDA8BC9427B45BE8A49B40291572D620111B664C4861F7D04D07",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "D4062DEC37BACDA8BC9427B45BE8A49B40291572D620111B664C4861F7D04D07",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "360C9E6D83A6ED189CF028703C6B67354F3C217E1246A055AD66B94EA2122A27",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "FD669E825635F91A000CEFCD8AEC61EE2257F6EB5AA0CDA0FA7D74337D19AE93",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "8967711F9F7134C04311C0827222C0FBFED4DBAD744ED920D8634DF4D920015C",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "641907D8ADE7E6B9505BD5C159055889C5AC992AB74384383F4BC9798155C2C8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "E53C6FA4A033B8691B2F2CABB6E7FA5D01ED25D60BDBA2DAC014279AF312DA3F",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/1x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "297002AF5821AD8B47B027839AC9140C2DC04FF47A1F8B61EA9257BA6C0926C0",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "35A3E96ADD8AEF0B5DEFBF1B71A7830515481DA3B2158487D56717389A00AD45",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "DFA290064ABE9B6FB218414A588EA374E083ED2D290785DB41CC2BEAD16F3BE8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "4497C5FF53F353D4636144A9A7CC86625FEBB24DFD8F1E5C81D50B6972E6AD73",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready": {
+        "digest": "E3FCF8FB4C7A0D393E8CC67D39F294CB41274FF2FBA9EDCBDEA3E3F4827BC426",
+        "groups": 191,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "4C7F5874B3560B599E88AB8617876FF8285CB17B79C821156469C026BD01D79F",
+        "groups": 188,
+        "rendered": 178
+      },
+      "guest-paired/lobby": {
+        "digest": "FE53085BB95E66321D0410F8010FCC500F44BE31BC124B950E45D56DA2896763",
+        "groups": 95,
+        "rendered": 94
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "C410DF219948EC67A8AFE315AE4679C907D1C125D75550BC128F7D233925BC12",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-local/lobby": {
+        "digest": "7EAD3A348815E5A5E36D5E589EFC6E32D182D23051737EA798E400944487DD8E",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/map-ballot": {
+        "digest": "D2E3B6CDB8B45836114755EC0315E3B31412F886D173FC24719753AC9C990C93",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "D5A44ADADDF7DDC58A23EEB1935D65C27572573A7788D8F9CC1342F56D8B3D3E",
+        "groups": 193,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "9CBD4C6BD33120137E2B55E821149BB6D25A1A80848C5DA82E3E8E578E731B2D",
+        "groups": 190,
+        "rendered": 180
+      },
+      "host-paired/lobby": {
+        "digest": "0B9E86FF4B99A204798969469CAC1E8EC6D575FDDDBFE8733D83E45F01BC5A48",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host-paired/lobby-ready": {
+        "digest": "04E0E24A13E6F829E68122B8A02454C03951E98D8ED64FFACF621C2696019B4C",
+        "groups": 98,
+        "rendered": 97
+      },
+      "host/ballot-baseline": {
+        "digest": "297002AF5821AD8B47B027839AC9140C2DC04FF47A1F8B61EA9257BA6C0926C0",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "163F569C5EE38C704E8F8F1044021984205031B42B43ED13BA0D26BF63A4CACD",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9B5E78E61F5E3F91727A32A5C8CE6BFE0389A966CA84FB668A4C552969FA652C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/1x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "297002AF5821AD8B47B027839AC9140C2DC04FF47A1F8B61EA9257BA6C0926C0",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "35A3E96ADD8AEF0B5DEFBF1B71A7830515481DA3B2158487D56717389A00AD45",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "DFA290064ABE9B6FB218414A588EA374E083ED2D290785DB41CC2BEAD16F3BE8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "E91B85869604D5F2E0790A23104609058356902D0001FBA1B5EE49503BFD61F7",
+        "groups": 186,
+        "rendered": 176
+      },
+      "guest-local/ready": {
+        "digest": "1BE3A23CB4A8690F8820D3D880B01719CCA2CB9E81FB71E0BA4AE5C54E49743D",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-local/ready-settled": {
+        "digest": "1BE3A23CB4A8690F8820D3D880B01719CCA2CB9E81FB71E0BA4AE5C54E49743D",
+        "groups": 187,
+        "rendered": 177
+      },
+      "guest-paired/lobby": {
+        "digest": "8385F5C47F04F498F946F5DE661ABA8934F3FCB0ECF28CD9D046C0B83AEFDD06",
+        "groups": 94,
+        "rendered": 93
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "6E6C87335EBD0431FD8C860A2566B7C675A4CE8F9BAC173D3CE556A8A43C9B05",
+        "groups": 95,
+        "rendered": 94
+      },
+      "host-local/lobby": {
+        "digest": "2A90B5C6DA4240498C1149577A291A44BFA6403BF76CDEFE6E1187F2692865D9",
+        "groups": 188,
+        "rendered": 178
+      },
+      "host-local/map-ballot": {
+        "digest": "D2E3B6CDB8B45836114755EC0315E3B31412F886D173FC24719753AC9C990C93",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "85F06363081B07174480E1C039691DF8C7E962A9D5183E63041EFDFD602CC5FC",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-local/ready-settled": {
+        "digest": "85F06363081B07174480E1C039691DF8C7E962A9D5183E63041EFDFD602CC5FC",
+        "groups": 189,
+        "rendered": 179
+      },
+      "host-paired/lobby": {
+        "digest": "838585A7C6652F200FB26CEF7F38F60B5355FC1D0CB8FF4C14F6474A167A0BD3",
+        "groups": 96,
+        "rendered": 95
+      },
+      "host-paired/lobby-ready": {
+        "digest": "AC8C1B60E2EC4FCC20A497D58157508D87225C719C00AC197C1CF22B9B96E4F9",
+        "groups": 97,
+        "rendered": 96
+      },
+      "host/ballot-baseline": {
+        "digest": "297002AF5821AD8B47B027839AC9140C2DC04FF47A1F8B61EA9257BA6C0926C0",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "163F569C5EE38C704E8F8F1044021984205031B42B43ED13BA0D26BF63A4CACD",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "9B5E78E61F5E3F91727A32A5C8CE6BFE0389A966CA84FB668A4C552969FA652C",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/2x/contrast/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "A6516556D8BB237800D80CBC106272C0398114B849D0C66A9D690F8549B83511",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "C52024314FB6E001934FCA273E7C8C8C39CB4C12EFA4841A2C1417497524BDF8",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "D9C96954FB60B1D81A1D0238FA37D8045939DC5A27A93D7C250B404E33D120F4",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "BDB5BD2F2F66925BF4754A8F1525D4DA1656C757346CC16A2A619FBD265E2F46",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "A4AD4CEACC7ED7939E02FC5A21476ECBB5C6FD243976933EAA5100D2850AF933",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "0BF613C58AF14BC2205C3301C195EF03CD88DD107CF1F621C33C8AF168D428E7",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "10F9F974AF81B9B20A787D50466E57041062626705C26D5CD9964467BDB1782A",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "1D1B348D6F868AF1D5C8D2A9E1E30193A706C71E2F3021E0DC18F8FC688A63AD",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "7C0A165AB279911E363B10B2EAA0F1483AD38A192C69F433419A61D7AFCA6B39",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "D75FB5D9C0D83EF3547FB8403C4933F97AF3E40C55A6F749C3B2844430D3C914",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "893A262D64E2E137F72621EBBE89364BE7222B17AD3521CC6C27D7AB661563CD",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "B137A84FAF30F7381808514ADDD3DFFDB5400584877894EFE74B18B879DED588",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "D67200575D6D149EDBABDCBB3B0077BF91B87498BE30C72779A8424192B5B617",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "CE43D317009F0DE19C68EF6F1884B67610977FD3C282D971EDE7585F18605971",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "A6516556D8BB237800D80CBC106272C0398114B849D0C66A9D690F8549B83511",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "63BC6EDBF64E41E8760F15982719AB2C25E7562E3106C8771F6EAE3FC710B9F3",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "5BA4AED7EC59221D4D42142729894FD61DD4338FA995254949C05561BE876F2A",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/2x/contrast/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "A6516556D8BB237800D80CBC106272C0398114B849D0C66A9D690F8549B83511",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "C52024314FB6E001934FCA273E7C8C8C39CB4C12EFA4841A2C1417497524BDF8",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "D9C96954FB60B1D81A1D0238FA37D8045939DC5A27A93D7C250B404E33D120F4",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "CFB19A73EB70FD0EF3FD2CCB69F3B2AA5D87A9FD397A93D734D941F8517A7BCE",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "4ADCD7FA60891B8E09B961329733C673E8FCA2F642A64A3167FCD926FE01F55F",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "4ADCD7FA60891B8E09B961329733C673E8FCA2F642A64A3167FCD926FE01F55F",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "024B6BC565A81F3EFEF8501AA38BB9B270930C528979919555231D08E1A10003",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "5DE96F774F3986EA1F3F96ABED86B0F7289A0E9A15609C5121C6AEB99C5A1F77",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "3A7EB54D20D4A00782D12F8B560E11E91F6CCECC569D9AC5D8EAB151BA08B0F2",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "D75FB5D9C0D83EF3547FB8403C4933F97AF3E40C55A6F749C3B2844430D3C914",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "B7DAF562D8912F508E80F9A09CD5AE58EB8469B12A30C5EA743D70044155DB13",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "B7DAF562D8912F508E80F9A09CD5AE58EB8469B12A30C5EA743D70044155DB13",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "69C5E82E648CF8C6637378AA3598348F007F3A94BFE0DD6FEFCB62A27678A659",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "CC401760C2D56A3DB90278608CA9618BE6F85337CAF115382553515A617F7146",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "A6516556D8BB237800D80CBC106272C0398114B849D0C66A9D690F8549B83511",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "63BC6EDBF64E41E8760F15982719AB2C25E7562E3106C8771F6EAE3FC710B9F3",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "5BA4AED7EC59221D4D42142729894FD61DD4338FA995254949C05561BE876F2A",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/2x/normal/full": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "A08441AB58A7542AE317B4498EA89D0CFD4B43BEC22B7AF8AE5311572782D105",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "1CE42179A43343A629A273FE7CB49C33002C46701FC9A11D72D17D6B68203499",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "71D98EF7DC4DA5BA277288C1A47FA4C7B376103DE287405BB310657A23FD44E4",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "C3AD6EE39E0AB49252C6B3088B1A449DA1DFC741EA6C110E14A9236C48D86EA1",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready": {
+        "digest": "0F4436DEF8A2428BB25487BE525F9C9452DE38E721027B3E478C57B8AD9E65A8",
+        "groups": 191,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "98F3EB62CF4912F9B25E61A5EC9E127575B61C2D16670469E8BB47990C604570",
+        "groups": 188,
+        "rendered": 140
+      },
+      "guest-paired/lobby": {
+        "digest": "89D88EB9FDF53C5FFB3A37CAF95C38D55486998AB06E79DDF7CEB40D794B0B09",
+        "groups": 95,
+        "rendered": 85
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "67E527B2D0C88C0C65E530323AAA127D89418201AB863D3527A136AE5034170C",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-local/lobby": {
+        "digest": "7F251BFAFDE2B1E553193F017EF959043251E061B43108BA0B6511BD7A5B722B",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/map-ballot": {
+        "digest": "39C120B25D670766AAE6D40ECAC5850F84FE96BAD0491334D0C0F85E80A6A3B7",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "FC71BF8A7800BFB987BEDA1A62DB1A66E40EBE336905494BAD8F748DF2EF5DFB",
+        "groups": 193,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "353C43F028C668F9BC7FAC9E29FA82E6DC4C1636EEFE9F63EFA29096EB00DCCA",
+        "groups": 190,
+        "rendered": 140
+      },
+      "host-paired/lobby": {
+        "digest": "D14398F98460DAA8532B68EC1F680351A5F96B4AC1C60E7D39DA08CAAC5C1781",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host-paired/lobby-ready": {
+        "digest": "F0460EFC304B64A233CA5C10C6DC38EC703F9378F1C5136F70C45351073EA0EB",
+        "groups": 98,
+        "rendered": 88
+      },
+      "host/ballot-baseline": {
+        "digest": "A08441AB58A7542AE317B4498EA89D0CFD4B43BEC22B7AF8AE5311572782D105",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "44AEEA705DCF567DD7ABF57FC79D13AA217514BEE4FF2416AAACB604D1EBCCF8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "06958DC73746E88B489D4F07D057A05CB3B2469A8B5DCE908C05EEBC2E6E7709",
+        "groups": 41,
+        "rendered": 39
+      }
+    },
+    "survival/paper/2560x1440/2x/normal/reduced": {
+      "addressed-guest/ballot-baseline": {
+        "digest": "A08441AB58A7542AE317B4498EA89D0CFD4B43BEC22B7AF8AE5311572782D105",
+        "groups": 43,
+        "rendered": 41
+      },
+      "addressed-guest/final-hud": {
+        "digest": "1CE42179A43343A629A273FE7CB49C33002C46701FC9A11D72D17D6B68203499",
+        "groups": 38,
+        "rendered": 38
+      },
+      "addressed-guest/selection": {
+        "digest": "71D98EF7DC4DA5BA277288C1A47FA4C7B376103DE287405BB310657A23FD44E4",
+        "groups": 43,
+        "rendered": 41
+      },
+      "guest-local/lobby": {
+        "digest": "F5DA68B520D899A58EA50964CE27B5DE4DD54D9DC2DDC5CA73BA164E39AB18DA",
+        "groups": 186,
+        "rendered": 138
+      },
+      "guest-local/ready": {
+        "digest": "E3FCB330FAFD2C0FBFD379AA2523FD3043C90EA66844CBD37A77BE4B397AC934",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-local/ready-settled": {
+        "digest": "E3FCB330FAFD2C0FBFD379AA2523FD3043C90EA66844CBD37A77BE4B397AC934",
+        "groups": 187,
+        "rendered": 139
+      },
+      "guest-paired/lobby": {
+        "digest": "EE7E8016B34AFEADE74DA4D8B184BE914F9E9E8323C675B6D0746CE298DE0920",
+        "groups": 94,
+        "rendered": 84
+      },
+      "guest-paired/lobby-ready": {
+        "digest": "2AD81ACB92448F1C5CA12202D8B7E6316D328C91DACD2A8E1ACBFA374CDD3870",
+        "groups": 95,
+        "rendered": 85
+      },
+      "host-local/lobby": {
+        "digest": "5E197811CC39F6ECC582D7483E3C69CCAEFE2582D03BDC975540ACB729FC36A7",
+        "groups": 188,
+        "rendered": 138
+      },
+      "host-local/map-ballot": {
+        "digest": "39C120B25D670766AAE6D40ECAC5850F84FE96BAD0491334D0C0F85E80A6A3B7",
+        "groups": 29,
+        "rendered": 29
+      },
+      "host-local/ready": {
+        "digest": "26505A52EE92959141914048672FC046A49CBF82AF616A04B10F47D7E9354E0E",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-local/ready-settled": {
+        "digest": "26505A52EE92959141914048672FC046A49CBF82AF616A04B10F47D7E9354E0E",
+        "groups": 189,
+        "rendered": 139
+      },
+      "host-paired/lobby": {
+        "digest": "79735E027B5CDBFC215E4A50854DE075ACA6C43BBE4F3B16715D85AF22D84F0D",
+        "groups": 96,
+        "rendered": 86
+      },
+      "host-paired/lobby-ready": {
+        "digest": "926718941223EA28C21DA6FDF90FBF97C3F02612D2BFA0663E4F746E1953C953",
+        "groups": 97,
+        "rendered": 87
+      },
+      "host/ballot-baseline": {
+        "digest": "A08441AB58A7542AE317B4498EA89D0CFD4B43BEC22B7AF8AE5311572782D105",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/ballot-remaining": {
+        "digest": "44AEEA705DCF567DD7ABF57FC79D13AA217514BEE4FF2416AAACB604D1EBCCF8",
+        "groups": 43,
+        "rendered": 41
+      },
+      "host/retained-identity-fallback": {
+        "digest": "06958DC73746E88B489D4F07D057A05CB3B2469A8B5DCE908C05EEBC2E6E7709",
+        "groups": 41,
+        "rendered": 39
+      }
+    }
+  }
+}

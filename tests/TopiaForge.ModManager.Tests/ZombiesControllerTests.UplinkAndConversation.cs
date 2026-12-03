@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TopiaForge.Mods;
 using TopiaForge.Mods.Testing;
 using TopiaForge.Zombies;
@@ -13,16 +14,23 @@ namespace TopiaForge.ModManager.Tests
             var config = FastConfig();
             config.ShopEnabled = true;
             using var harness = new Harness(config);
+            var ui = harness.Context.Ui;
+            ui.CompletePendingThemeRegistrations();
             harness.Advance(0.01f);
             harness.Controller.TestingSetWavePhase();
             harness.Advance(0.01f);
-            var ui = harness.Context.Ui;
             var first = ui.ActiveStinger;
             Assert(first?.Request is
-            { Title: "WAVE CLEAR", Subtitle: "Requisitions open", Glyph: UiGlyph.Check, Role: UiPaintRole.Success, DurationSeconds: 2.5 } &&
+            {
+                Title: "WAVE CLEAR", Subtitle: "Requisitions open", Glyph: UiGlyph.Check, Role: UiPaintRole.Success,
+                Style.Id: "stinger.wave", DurationSeconds: 2.5
+            } &&
                 ui.Stingers.Count == 1 && FindSurface(harness.Context, "zombies-status")
                     .TryFindNode(ZombiesHudPresenter.PhaseNodeId, out var phase) && phase is UiText { Text: "REQUISITIONS OPEN" },
-                "the wave clear transition announces its Success role once and leaves the available action in the HUD");
+                "the wave clear transition selects the Survival wave stinger once and leaves the available action in the HUD");
+            var capture = CaptureWaveStinger(ui, new UiCaptureViewport(1920, 1080));
+            Assert(capture.Nodes.Any(node => node is { Kind: "Stinger", ThemeId: "survival", StyleId: "stinger.wave", IsRendered: true }) &&
+                capture.CheckAccessibility().Count == 0, "the accepted wave stinger draws its resolved Survival style");
 
             harness.Advance(1f);
             Assert(ReferenceEquals(ui.ActiveStinger, first) && ui.Stingers.Count == 1,
@@ -39,12 +47,16 @@ namespace TopiaForge.ModManager.Tests
             Assert(ui.ActiveStinger == null, "ending the scoped Zombies controller clears an active wave announcement");
         }
 
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "CaptureStinger")]
+        private static extern UiTreeCapture CaptureWaveStinger(FakeUiService service, UiCaptureViewport viewport);
+
         // Keep deterministic uplink behavior testable even when optional live conversation services are enabled.
         private static void DisabledShopSkipsCreditsAndRequisitionFeedback()
         {
             var config = FastConfig();
             config.ScorePerKill = 100;
             using var harness = new Harness(config);
+            harness.Context.Ui.CompletePendingThemeRegistrations();
             harness.Advance(0.01f);
             harness.Controller.TestingSetWavePhase();
             Assert(harness.Controller.TestingSpawn(ZombieKind.Grunt, new Vec3(0f, 0f, 5f)),
@@ -64,7 +76,7 @@ namespace TopiaForge.ModManager.Tests
                 && !hud.TryFindNode(ZombiesHudPresenter.StandDownSlotId, out _)
                 && hud.TryFindNode(ZombiesHudPresenter.PhaseNodeId, out var phase) && phase is UiText { Text: "INTERMISSION" }
                 && harness.Context.Ui.ActiveStinger?.Request is
-                { Title: "WAVE CLEAR", Subtitle: "", Role: UiPaintRole.Success },
+                { Title: "WAVE CLEAR", Subtitle: "", Role: UiPaintRole.Success, Style.Id: "stinger.wave" },
                 "disabling requisitions removes its economy, HUD line, and wave-clear prompt while preserving score");
         }
 
@@ -287,7 +299,7 @@ namespace TopiaForge.ModManager.Tests
             config.ConvertThreshold = 0.1f;
             config.ConvertResistanceWeight = 0f;
             config.ConvertNudge = 1f;
-            using var harness = new Harness(config);
+            using var harness = new Harness(config, observeCaptionSpeaker: true);
             harness.Advance(0.01f);
             harness.Controller.TestingSetWavePhase();
             Assert(harness.Controller.TestingSpawn(ZombieKind.Grunt, new Vec3(0f, 0f, 1f)),
@@ -307,6 +319,11 @@ namespace TopiaForge.ModManager.Tests
                 && harness.Controller.TestingIntegrity == integrityBeforeOpen
                 && !harness.Controller.TestingCharging,
                 "live JACK IN blocks the final horde tick and clears any charge whose release may be consumed by UI focus");
+            var captionAgent = harness.CaptionAgents!.LastSpawn!;
+            Assert(ReferenceEquals(harness.CaptionConversation!.Request?.Speaker, harness.Controller.TestingEnemies[0].Agent)
+                && ReferenceEquals(captionAgent.Agent, harness.CaptionConversation.Request?.Speaker)
+                && captionAgent.CaptionCalls == 1 && captionAgent.Speaker?.Name == "Grunt",
+                "JACK IN names its actual answering agent and sets the archetype caption label");
             Assert(channel.ChangeText("jack-in-text", "You can choose your own side.").Succeeded
                 && channel.ActivateButton("jack-in-submit").Succeeded,
                 "typed dialogue submits through declarative TopiaForgeUi controls");

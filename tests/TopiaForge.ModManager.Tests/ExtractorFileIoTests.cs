@@ -89,6 +89,18 @@ namespace TopiaForge.ModManager.Tests
                 () => UiSmokeAssemblyFileIo.ReadStableBytes(assembly, 3, "smoke"),
                 "Unity smoke assemblies must be size-bounded");
 
+            var config = Path.Combine(directory, "ui-fixture.json");
+            File.WriteAllBytes(config, new byte[] { 0xEF, 0xBB, 0xBF, (byte)'{', (byte)'}' });
+            Assert(UiSmokeAssemblyFileIo.ReadStableUtf8(config, 5, "fixture configuration") == "{}",
+                "Unity fixture definitions should accept a UTF-8 BOM within the byte bound");
+            AssertThrows<InvalidDataException>(
+                () => UiSmokeAssemblyFileIo.ReadStableUtf8(config, 4, "fixture configuration"),
+                "Unity fixture definitions must be byte-bounded");
+            File.WriteAllBytes(config, new byte[] { 0xC3, 0x28 });
+            AssertThrows<InvalidDataException>(
+                () => UiSmokeAssemblyFileIo.ReadStableUtf8(config, 5, "fixture configuration"),
+                "Unity fixture definitions must reject malformed UTF-8");
+
             var link = Path.Combine(directory, "smoke-link.dll");
             if (TryCreateSymbolicLink(link, assembly))
             {

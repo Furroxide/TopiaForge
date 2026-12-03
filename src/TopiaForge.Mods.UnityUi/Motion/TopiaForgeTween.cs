@@ -42,6 +42,7 @@ namespace TopiaForge.Mods.UnityUi
         private static readonly Tween[] Pool = new Tween[Capacity];
         private static int highWater;
         private static bool overflowLogged;
+        private static TopiaForgeTweenGroup? groups;
 
         /// <summary>Gets or sets active count.</summary>
         public static int ActiveCount { get; private set; }
@@ -100,6 +101,13 @@ namespace TopiaForge.Mods.UnityUi
 
         internal static void Tick(float unscaledDelta)
         {
+            for (var group = groups; group != null;)
+            {
+                var next = group.Next;
+                group.Advance(unscaledDelta);
+                group = next;
+            }
+
             if (ActiveCount == 0)
             {
                 return;
@@ -149,10 +157,37 @@ namespace TopiaForge.Mods.UnityUi
 
         internal static void Reset()
         {
+            while (groups is { } group)
+            {
+                Detach(group);
+                group.Settle();
+            }
+
             Array.Clear(Pool, 0, Pool.Length);
             highWater = 0;
             overflowLogged = false;
             ActiveCount = 0;
+        }
+
+        internal static void Attach(TopiaForgeTweenGroup group)
+        {
+            if (group.Attached) return;
+            TopiaForgeRuntime.Ensure();
+            group.Next = groups;
+            if (groups != null) groups.Previous = group;
+            groups = group;
+            group.Attached = true;
+        }
+
+        internal static void Detach(TopiaForgeTweenGroup group)
+        {
+            if (!group.Attached) return;
+            if (group.Previous is { } previous) previous.Next = group.Next;
+            else groups = group.Next;
+            if (group.Next is { } next) next.Previous = group.Previous;
+            group.Previous = null;
+            group.Next = null;
+            group.Attached = false;
         }
 
         private static void Release(int index)
@@ -262,5 +297,16 @@ namespace TopiaForge.Mods.UnityUi
                     }
             }
         }
+    }
+
+    // A composited transition occupies one logical slot even when its paint uses multiple channels.
+    internal abstract class TopiaForgeTweenGroup
+    {
+        internal TopiaForgeTweenGroup? Previous;
+        internal TopiaForgeTweenGroup? Next;
+        internal bool Attached;
+
+        internal abstract void Advance(float unscaledDelta);
+        internal abstract void Settle();
     }
 }

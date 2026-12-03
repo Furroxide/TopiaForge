@@ -68,6 +68,10 @@ namespace TopiaForge.ModManager
                     if (font.atlasTextures != null)
                         foreach (var page in font.atlasTextures) Add(page);
                 }
+                else if (asset is AudioClip clip && clip != null)
+                {
+                    Add(clip);
+                }
             }
 
             void Add(UnityObject? asset)

@@ -7,6 +7,7 @@ namespace TopiaForge.Mods.Testing
 {
     internal sealed class FakeUiThemeScope : IUiThemeService
     {
+        internal Dictionary<FakeWorldMarker, FakeUiThemeRegistration?>? MarkerPacks { get; set; }
         private readonly FakeGameThread gameThread;
 
         internal FakeUiThemeScope(FakeModLifetime lifetime, FakeGameThread gameThread, FakeUiThemeScope? parent)

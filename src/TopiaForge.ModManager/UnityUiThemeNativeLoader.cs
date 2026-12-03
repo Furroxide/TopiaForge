@@ -11,7 +11,7 @@ using UnityObject = UnityEngine.Object;
 
 namespace TopiaForge.ModManager
 {
-    internal sealed class UnityUiThemeNativeLoader : IUiThemeNativeLoader
+    internal sealed partial class UnityUiThemeNativeLoader : IUiThemeNativeLoader
     {
         private readonly IHostDispatcher dispatcher;
         private readonly AdmittedUiCatalogue catalogue;

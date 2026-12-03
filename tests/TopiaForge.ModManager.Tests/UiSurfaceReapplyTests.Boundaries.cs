@@ -25,10 +25,16 @@ namespace TopiaForge.ModManager.Tests
                 public enum TopiaForgeTextStyle { Body, Heading, Caption, Banner, Display, Title, Label, Numeral, Mono }
                 public enum TopiaForgeScheme { Paper, Hud }
                 public static class TopiaForgeTokens { public const float ControlHeight = 40f; }
+                internal sealed class TopiaForgeDecorationGraphic : UnityEngine.UI.Graphic
+                {
+                    internal Sprite? Sprite { get; private set; }
+                    internal void SetArtwork(Sprite source, UiThemeDecoration decoration, Color tint) => Sprite = source;
+                    internal void ClearArtwork() => Sprite = null;
+                }
                 public sealed class TopiaForgeResolvedTheme
                 {
-                    internal UiThemeDescriptor? Descriptor { get; }
-                    internal bool HighContrast { get; }
+                    internal UiThemeDescriptor? Descriptor { get; init; }
+                    internal bool HighContrast { get; init; }
                     internal TopiaForgeScheme Scheme { get; }
                     internal Color Shadow { get; }
                 }
@@ -36,6 +42,8 @@ namespace TopiaForge.ModManager.Tests
                 public sealed class UiHost
                 {
                     public TopiaForgeResolvedTheme ResolvedTheme = new();
+                    internal bool EffectiveReducedMotion { get; set; }
+                    internal float EffectiveMotion { get; set; } = 1f;
                     public int ColumnsBuilt;
                     public int ComponentQueries;
                     public string? FailedLabel;
@@ -58,6 +66,27 @@ namespace TopiaForge.ModManager.Tests
                     }
                 }
 
+                internal static class TopiaForgeRuntime
+                {
+                    internal static void Ensure() { }
+                }
+
+                internal static class TopiaForgeCallbacks
+                {
+                    internal static void Invoke(Action? action, string context) => action?.Invoke();
+                    internal static void Resume(object? intent, Action? action, string context) => Invoke(action, context);
+                }
+
+                internal static class TopiaForgeIntent
+                {
+                    internal static object? Capture() => null;
+                }
+
+                internal static class TopiaForgeLog
+                {
+                    internal static void Warn(string message) { }
+                }
+
                 public class TopiaForgeWidget
                 {
                     internal TopiaForgeWidget(UiHost host, GameObject? go = null)
@@ -73,6 +102,13 @@ namespace TopiaForge.ModManager.Tests
                     internal TopiaForgeResolvedTheme ResolvedTheme => Host.ResolvedTheme;
                     public void SetShown(bool shown) => Go.Shown = shown;
                     public virtual void Destroy() => SetShown(false);
+                    internal CanvasGroup EnsureCanvasGroup() => Go.GetComponent<CanvasGroup>() ?? Go.AddComponent<CanvasGroup>();
+                    internal void ReleaseFocus()
+                    {
+                        var events = UnityEngine.EventSystems.EventSystem.current;
+                        if (events?.currentSelectedGameObject?.transform.IsChildOf(Rect) == true)
+                            events.SetSelectedGameObject(null);
+                    }
                     internal UnityEngine.UI.LayoutElement EnsureLayoutElement() =>
                         Go.GetComponent<UnityEngine.UI.LayoutElement>() ?? Go.AddComponent<UnityEngine.UI.LayoutElement>();
                 }
@@ -179,6 +215,10 @@ namespace TopiaForge.ModManager.Tests
                 internal sealed class TopiaForgeOverlay : TopiaForgeContainer
                 {
                     private Action? retired;
+                    private TopiaForgeSurfaceMotion? motion;
+                    internal TopiaForgeTransitionGroup? MotionTimeline => motion?.Timeline;
+                    internal void UseTransitions((UiTransition Enter, UiTransition Exit) transitions) =>
+                        motion = TopiaForgeSurfaceMotion.Install(this, this, Content, transitions);
                     public TopiaForgeOverlay(UiHost host, TopiaForgeContainer content, bool dismissible) : base(host)
                     {
                         Content = content;
@@ -272,6 +312,53 @@ namespace TopiaForge.ModManager.Tests
                 {
                     internal static UiInputDevice LastViewerDevice => UiInputDevice.KeyboardMouse;
                 }
+                internal sealed class TopiaForgeLogView
+                {
+                    internal TopiaForgeLogView(TopiaForgeContainer parent, UiLog content, bool hud, UiPaintRole backdrop)
+                    {
+                        Content = content;
+                    }
+                    internal UiLog Content { get; }
+                    internal UiLayoutExtent Measure(float availableWidth) => new UiLayoutExtent(180, 68);
+                    internal UiLayoutDecoration Decoration(float width, float height) => default;
+                    internal void SetBackdrop(UiPaintRole role) { }
+                    internal bool Apply(float width, float height, TopiaForgeLogView? previous) => width >= 180 && height >= 68;
+                }
+
+                internal sealed class TopiaForgeSteps
+                {
+                    internal TopiaForgeSteps(TopiaForgeContainer parent, UiSteps source, Func<double> clock, Func<string> epoch) { }
+                    internal UiLayoutLeafMeasurement Measure(UiLayoutConstraints limits, TopiaForgeResolvedTheme theme,
+                        UiThemeDescriptor descriptor) => new UiLayoutLeafMeasurement(new UiLayoutExtent(166, 58), UiLayoutPaintKind.Protected);
+                    internal void Apply(UiLayoutRect bounds, UiPaintRole backdrop, UiThemeScheme scheme,
+                        TopiaForgeResolvedTheme theme, UiThemeDescriptor descriptor) { }
+                }
+
+                internal sealed class TopiaForgeIdentitySwatchView
+                {
+                    internal TopiaForgeIdentitySwatchView(TopiaForgeContainer parent, UiIdentityRef identity, UiPaintRole backdrop) { }
+                    internal void ApplyBackdrop(UiPaintRole backdrop) { }
+                }
+
+                internal sealed class TopiaForgeParticipantView
+                {
+                    internal static TopiaForgeParticipantView Latest { get; private set; } = null!;
+                    internal string SemanticName { get; private set; } = string.Empty;
+                    internal UiParticipantTalkState State { get; private set; }
+                    internal TopiaForgeParticipantView(TopiaForgeContainer parent, UiParticipant node, UiPaintRole backdrop) => Latest = this;
+                    internal bool Update(string name, string displayName, string stateLabel, UiParticipantTalkState state)
+                    {
+                        if (SemanticName == displayName && State == state) return false;
+                        SemanticName = displayName;
+                        State = state;
+                        return true;
+                    }
+                    internal void SetBackdrop(UiPaintRole role) { }
+                    internal UiLayoutExtent Measure(float availableWidth) => new UiLayoutExtent(148, 32);
+                    internal UiLayoutDecoration Decoration(float width, float height) => default;
+                    internal bool Arrange(float width, float height) => width >= 148 && height >= 32;
+                }
+
                 internal sealed class TopiaForgeActionKeyCap
                 {
                     internal TopiaForgeActionKeyCap(TopiaForgeContainer parent) { }
@@ -320,6 +407,7 @@ namespace TopiaForge.ModManager.Tests
                     }
                     internal int DockVersion => 0;
                     internal void SetShown(int handle, bool shown) { }
+                    internal void HoldMotionPosition(int handle, bool hold) { }
                     internal void Remove(int handle) { }
                 }
 
@@ -440,7 +528,8 @@ namespace TopiaForge.ModManager.Tests
                             }
 
                             internal void Apply(UiLayoutRect bounds, UiPaintRole backdrop, UiThemeScheme scheme,
-                                TopiaForgeResolvedTheme theme, UiThemeDescriptor effective, UiThemeDescriptor? declared) { }
+                                TopiaForgeResolvedTheme theme, UiThemeDescriptor effective, UiThemeDescriptor? declared,
+                                UiThemeDecoration? placedArtwork) { }
                         }
 
                         private readonly Dictionary<UiNode, NativeActionSlot> actionSlots = new();

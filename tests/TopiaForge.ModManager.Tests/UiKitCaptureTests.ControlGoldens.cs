@@ -62,7 +62,11 @@ namespace TopiaForge.ModManager.Tests
                                 Check(context.Input.RegisterAction(ControlGalleryPages.Expedition()).Succeeded, "Register the Gallery shortcut.");
                                 Check(context.Input.RegisterAction(ControlGalleryPages.Ledger()).Succeeded, "Register the Gallery conflict action.");
                             }
-                            if (sample) Check(context.Ui.AddThemeCatalogue(declaration, Read).Succeeded, "Load the real Gallery theme catalogue.");
+                            if (sample)
+                            {
+                                GalleryDecorationAssets.Install(context.Ui);
+                                Check(context.Ui.AddThemeCatalogue(declaration, Read).Succeeded, "Load the real Gallery theme catalogue.");
+                            }
                             var request = ControlGalleryPages.Create(page, sample ? FoundationPages.SurvivalTheme : null);
                             using var surface = OpenControlGallery(context.Ui, request, owner, page, scenario, guest);
                             context.Ui.CompletePendingThemeRegistrations();

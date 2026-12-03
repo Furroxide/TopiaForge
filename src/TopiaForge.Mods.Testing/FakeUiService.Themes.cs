@@ -103,7 +103,12 @@ namespace TopiaForge.Mods.Testing
             if (ReferenceEquals(childLifetime, lifetime)) throw new ArgumentException("A child needs its own lifetime.", nameof(childLifetime));
             var lease = lifetime.Track(childLifetime);
             childLifetime.StoppingToken.Register(lease.Dispose);
-            return new FakeUiService(childLifetime, gameThread, themeScope, HudPackageDisplayName);
+            return new FakeUiService(childLifetime, gameThread, themeScope, HudPackageDisplayName)
+            {
+                participantState = ParticipantState,
+                markerViewer = MarkerViewer,
+                soundViewer = soundViewer,
+            };
         }
 
         internal FakeUiThemeResolution ResolveTheme(UiThemeRef? theme, UiWireEnvelope? receiver = null) =>
@@ -114,9 +119,9 @@ namespace TopiaForge.Mods.Testing
         internal UiThemeDescriptor? DeclaredTheme(UiThemeRef? theme, UiWireEnvelope? receiver) =>
             themeScope.Package.DescriptorForWire(themeScope, theme, receiver);
 
-        internal OperationResult<FakeUiImages> PrepareImages(UiNode? content, bool received, bool wireBounded = false)
+        internal OperationResult<FakeUiImages> PrepareImages(UiNode? content, UiThemeRef? theme, bool received, bool wireBounded = false)
         {
-            var prepared = themeScope.Package.PrepareImages(themeScope, content, received);
+            var prepared = themeScope.Package.PrepareImages(themeScope, content, theme, received);
             if (!wireBounded || !prepared.TryGetValue(out var images)) return prepared;
             try
             {

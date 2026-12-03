@@ -33,15 +33,16 @@ namespace TopiaForge.CreatorTools.Shared
                 return OperationResult<string>.Failure(ModErrorCode.Unavailable, "Choose a RobotKit-managed robot first.");
             }
 
+            var robot = entry.Robot;
             EndConversation();
             var knownTargets = objectives?.TargetNames
                 .Where(name => !string.Equals(name, entry.TargetName, StringComparison.OrdinalIgnoreCase))
                 .ToArray() ?? new[] { "PLAYER" };
             IRobotObjectiveHandle? objective = null;
-            objectives?.TryGetObjective(entry.Robot, out objective);
+            objectives?.TryGetObjective(robot, out objective);
             var baseRequest = RobotProgramDirector.BuildRequest(
                 entry.DisplayName,
-                RobotProgramDirector.DescribeActivity(entry.Robot.BrainMode, objective),
+                RobotProgramDirector.DescribeActivity(robot.BrainMode, objective),
                 knownTargets,
                 entry.TargetName,
                 () => DescribeTargets(entry, knownTargets),
@@ -74,17 +75,40 @@ namespace TopiaForge.CreatorTools.Shared
                     : baseRequest.ReplyGuidance + " " + personaReply,
                 baseRequest.DecisionGuidance,
                 baseRequest.MaxReplyChars,
-                baseRequest.ExtraOutputs);
+                baseRequest.ExtraOutputs).WithSpeaker(robot);
             var begun = conversations.BeginConversation(request);
             if (!begun.TryGetValue(out activeConversation))
             {
                 return OperationResult<string>.Failure(begun.ErrorCode, begun.ErrorMessage);
             }
+            robot.SetCaptionSpeaker(CaptionSpeaker(entry.DisplayName));
             conversationRobot = entry;
             graphConversationOwned = projectPersona != null;
             chatStatus = "Programming " + entry.DisplayName + ". Type a request, then send.";
             RefreshUi();
             return OperationResult<string>.Success(chatStatus);
+        }
+
+        private static UiSpeaker? CaptionSpeaker(string displayName)
+        {
+            const int maximumNameLength = 32;
+            var name = displayName.Trim();
+            if (name.Length > maximumNameLength)
+            {
+                var end = maximumNameLength - 1;
+                if (char.IsHighSurrogate(name[end - 1])) end--;
+                name = name.Substring(0, end).TrimEnd() + "\u2026";
+            }
+
+            try
+            {
+                return new UiSpeaker(name);
+            }
+            catch (ArgumentException)
+            {
+                // The default Robot speaker keeps the chat available for a name the kit cannot display.
+                return null;
+            }
         }
 
         private OperationResult<string> SubmitConversation()

@@ -5,7 +5,7 @@ namespace TopiaForge.Mods.Testing
     public sealed partial class FakePlayerDirectory
     {
         // Keep the runtime bridge out of the fake's public SDK surface.
-        private sealed class Backend : IInternalPlayerBackend
+        private sealed partial class Backend : IInternalPlayerBackend
         {
             private readonly FakePlayerDirectory owner;
             internal Backend(FakePlayerDirectory owner) { this.owner = owner; }

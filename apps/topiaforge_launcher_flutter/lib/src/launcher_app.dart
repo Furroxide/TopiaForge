@@ -359,6 +359,10 @@ class _StatusBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final install = state.gameInstall;
     final bloc = context.read<LauncherBloc>();
+    final error = state.errorMessage;
+    final statusSeverity = error == state.statusMessage
+        ? IssueSeverity.error
+        : state.statusSeverity;
     final noInstall = install == null;
     final setupBlocked = install != null && !install.canLaunch;
     final needsRepair = install?.needsRepair == true && !setupBlocked;
@@ -415,7 +419,7 @@ class _StatusBar extends StatelessWidget {
               label: label,
               tone: tone,
               icon: icon,
-              tooltip: tooltip,
+              tooltip: action == null ? null : tooltip,
               onPressed: action,
             ),
             const SizedBox(width: 10),
@@ -425,7 +429,7 @@ class _StatusBar extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: switch (state.statusSeverity) {
+                  color: switch (statusSeverity) {
                     IssueSeverity.warning => TopiaForgePalette.warning,
                     IssueSeverity.error => TopiaForgePalette.danger,
                     IssueSeverity.info => null,
@@ -433,10 +437,10 @@ class _StatusBar extends StatelessWidget {
                 ),
               ),
             ),
-            if (state.errorMessage != null)
+            if (error != null && error != state.statusMessage)
               Flexible(
                 child: Text(
-                  state.errorMessage!,
+                  error,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "decoration-preview",
+  "images": [
+    {"id": "band.diagonal", "bundlePath": "ui/art/decorations.bundle", "assetName": "band-diagonal", "licensePath": "LICENSES/ui-decorations-cc0.txt", "pixelWidth": 24, "pixelHeight": 12, "isMask": true},
+    {"id": "frame.panel", "bundlePath": "ui/art/decorations.bundle", "assetName": "panel", "licensePath": "LICENSES/ui-decorations-cc0.txt", "pixelWidth": 24, "pixelHeight": 24, "isMask": true, "slice": {"left": 4, "top": 4, "right": 4, "bottom": 4}},
+    {"id": "background.dots", "bundlePath": "ui/art/decorations.bundle", "assetName": "dots", "licensePath": "LICENSES/ui-decorations-cc0.txt", "pixelWidth": 16, "pixelHeight": 16, "isMask": true}
+  ],
+  "styles": [
+    {"id": "card.band", "target": "card", "radius": "medium", "decoration": {"mode": "band", "image": "band.diagonal", "edge": "left", "thickness": 6, "tone": "accent"}},
+    {"id": "card.framed", "target": "card", "radius": "small", "decoration": {"mode": "frame", "image": "frame.panel", "tone": "accent"}},
+    {"id": "card.dotted", "target": "card", "radius": "small", "decoration": {"mode": "background", "image": "background.dots"}},
+    {"id": "box.dotted", "target": "box", "radius": "small", "decoration": {"mode": "background", "image": "background.dots"}},
+    {"id": "box.frame", "target": "box", "radius": "small", "decoration": {"mode": "frame", "image": "frame.panel"}},
+    {"id": "box.band", "target": "box", "radius": "small", "decoration": {"mode": "band", "image": "band.diagonal", "edge": "top", "thickness": 6, "tone": "accent"}},
+    {"id": "badge.frame", "target": "badge", "radius": "small", "decoration": {"mode": "frame", "image": "frame.panel"}},
+    {"id": "badge.tilted", "target": "badge", "radius": "small", "tilt": -8, "decoration": {"mode": "frame", "image": "frame.panel", "tone": "accent"}}
+  ]
+}

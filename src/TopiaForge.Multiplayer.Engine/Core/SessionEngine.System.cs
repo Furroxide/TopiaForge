@@ -250,7 +250,10 @@ namespace TopiaForge.Multiplayer.Engine
                 return;
             }
 
-            endpoint.Deliver(sender, payload, stream);
+            // This queue can outlive a pump that also consumes newer participant records. Keep the ordered
+            // roster for private projections so consumers do not bind an older id to a replacement player.
+            var arrival = Role == EngineRole.Client && endpoint.Kind == InternalSystemChannelKind.PerPlayer ? Snapshot : null;
+            endpoint.Deliver(sender, payload, stream, arrival);
         }
 
         /// <summary>

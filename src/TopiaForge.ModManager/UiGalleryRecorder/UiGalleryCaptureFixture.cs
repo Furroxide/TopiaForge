@@ -43,6 +43,22 @@ namespace TopiaForge.ModManager
             if (remote != (envelope != null) || !MatchesOwner(owner, remote, envelope?.OwnerPackageId)) return null;
             var presentation = MatchPresentation(owner, envelope, request, declared);
             if (presentation != null) return presentation;
+            var pairedParticipants = MatchParticipantPair(owner, envelope, request);
+            if (pairedParticipants != null) return pairedParticipants;
+            var identities = MatchGalleryIdentity(owner, envelope, request, declared);
+            if (identities != null) return identities;
+            var stepsLog = MatchStepsLog(owner, envelope, request, declared);
+            if (stepsLog != null) return stepsLog;
+            var motion = MatchMotion(owner, envelope, request, declared);
+            if (motion != null) return motion;
+            var decorations = MatchDecorations(envelope, request, declared);
+            if (decorations != null) return decorations;
+            var nameTags = MatchNameTags(owner, envelope, request, declared);
+            if (nameTags != null) return nameTags;
+            var lobby = MatchLobby(owner, envelope, request, declared);
+            if (lobby != null) return lobby;
+            var ballot = MatchBallot(owner, envelope, request, declared);
+            if (ballot != null) return ballot;
             if (request.Kind != UiSurfaceKind.Window && request.Kind != UiSurfaceKind.Hud) return null;
             if (remote && request.Theme != null) return null;
             var transport = remote || owner == RemoteFixtureOwner;
@@ -111,6 +127,14 @@ namespace TopiaForge.ModManager
             return (actual, expected) switch
             {
                 (UiText left, UiText right) => left.Text == right.Text && left.Style == right.Style && left.Tone == right.Tone,
+                (UiAnimatedSwitcher left, UiAnimatedSwitcher right) => SameMotionSwitcher(left, right),
+                (UiStaggered left, UiStaggered right) => left.Key == right.Key && left.Transition == right.Transition &&
+                    left.IntervalMs == right.IntervalMs && SameNode(left.Child, right.Child),
+                (UiSteps left, UiSteps right) => SameSteps(left, right),
+                (UiLog left, UiLog right) => SameLog(left, right),
+                (UiIdentitySwatch left, UiIdentitySwatch right) => left.Identity.Equals(right.Identity),
+                (UiParticipant left, UiParticipant right) => left.Participant == right.Participant && left.Style == right.Style &&
+                    left.ShowTalkState == right.ShowTalkState && Equals(left.Identity, right.Identity),
                 (UiProgress left, UiProgress right) => left.Label == right.Label && left.Fraction == right.Fraction &&
                     left.Tone == right.Tone && SameThresholds(left.Thresholds, right.Thresholds),
                 (UiStatBar left, UiStatBar right) => left.Label == right.Label && left.Value == right.Value &&
@@ -206,7 +230,8 @@ namespace TopiaForge.ModManager
             left.MainAxisAlignment == right.MainAxisAlignment && left.CrossAxisAlignment == right.CrossAxisAlignment;
 
         private static bool SameImage(UiImage actual, UiImage expected) => actual.Image.Equals(expected.Image) &&
-            actual.SemanticLabel == expected.SemanticLabel && actual.Tint == expected.Tint && actual.Fit == expected.Fit &&
+            actual.SemanticLabel == expected.SemanticLabel && actual.Tint == expected.Tint &&
+            Equals(actual.IdentityTint, expected.IdentityTint) && actual.Fit == expected.Fit &&
             actual.Decorative == expected.Decorative && actual.Width == expected.Width && actual.Height == expected.Height &&
             actual.PackDescriptorDigest.Span.SequenceEqual(expected.PackDescriptorDigest.Span);
 
@@ -226,13 +251,19 @@ namespace TopiaForge.ModManager
             if (source.Length > UiThemeJson.MaximumBytes) throw new InvalidOperationException("The Gallery transport descriptor is too large.");
             using var bytes = new MemoryStream((int)source.Length);
             source.CopyTo(bytes);
-            var hash = new byte[32];
-            for (var index = 0; index < hash.Length; index++)
-                hash[index] = (byte)((UiThemeData.HexDigit(TransportBundleSha256[index * 2]) << 4) |
-                    UiThemeData.HexDigit(TransportBundleSha256[index * 2 + 1]));
+            var hash = ReadFixtureBundleDigest(TransportBundleSha256);
             var parsed = UiThemePackParser.Parse(bytes.ToArray(), packaged: true, expectedId: FoundationPages.TransportTheme.Id,
                 fileHash: path => path == FoundationArtPages.ArtBundle ? hash : null);
             return parsed.Value ?? throw new InvalidOperationException(parsed.ErrorMessage);
+        }
+
+        internal static byte[] ReadFixtureBundleDigest(string digest)
+        {
+            var hash = new byte[32];
+            for (var index = 0; index < hash.Length; index++)
+                hash[index] = (byte)((UiThemeData.HexDigit(digest[index * 2]) << 4) |
+                    UiThemeData.HexDigit(digest[index * 2 + 1]));
+            return hash;
         }
 
         private static bool SameGraphNode(UiGraphNode first, UiGraphNode second) => first.Id == second.Id && first.Type == second.Type &&

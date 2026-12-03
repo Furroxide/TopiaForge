@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using TopiaForge.ModManager.Core;
 using TopiaForge.Mods;
 using TopiaForge.Mods.Testing;
+using TopiaForge.MultiplayerAcceptance;
 using TopiaForge.UiGallery.Pages;
 
 namespace TopiaForge.ModManager.Tests
@@ -15,9 +16,16 @@ namespace TopiaForge.ModManager.Tests
         internal const string SurvivalPath = "ui/themes/survival.json";
         private const string NoticePath = "LICENSES/ui-art.txt";
         private static readonly string ReceiptPath = UiBundleReceipt.PathFor(FoundationArtPages.ArtBundle);
+        private const string SoundNotice = "LICENSES/ui-cues-cc0.txt";
+        private const string GalleryAudio = "ui/audio/gallery-cues.bundle";
+        private const string WaveAudio = "ui/audio/wave-start.bundle";
+        private const string DecorationDefinition = "ui/themes/decoration-preview.json";
+        private const string DecorationBundle = "ui/art/decorations.bundle";
+        private const string DecorationNotice = "LICENSES/ui-decorations-cc0.txt";
+        private static readonly string DecorationReceipt = UiBundleReceipt.PathFor(DecorationBundle);
 
         private readonly string root = Path.Combine(Program.FindRepoRoot(), "tests", "TopiaForge.MultiplayerAcceptanceMod");
-        private readonly string survivalSource = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge.UiGallery", SurvivalPath);
+        private readonly string gallery = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge.UiGallery");
         private readonly UiBundleReceipt receipt;
 
         internal AcceptanceGalleryPackage()
@@ -29,12 +37,35 @@ namespace TopiaForge.ModManager.Tests
             var stage = Directory.CreateTempSubdirectory("TopiaForgeGalleryPack-");
             try
             {
-                foreach (var file in new[] { ManifestPath, DefinitionPath, SurvivalPath, FoundationArtPages.ArtBundle, NoticePath, ReceiptPath })
+                foreach (var file in new[]
+                {
+                    ManifestPath, DefinitionPath, FoundationArtPages.ArtBundle, NoticePath, ReceiptPath,
+                    GalleryRemoteSounds.DefinitionPath, SoundNotice, GalleryAudio, WaveAudio,
+                    UiBundleReceipt.PathFor(GalleryAudio), UiBundleReceipt.PathFor(WaveAudio),
+                })
                 {
                     var target = Path.Combine(stage.FullName, file);
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    File.Copy(file == SurvivalPath ? survivalSource : Path.Combine(root, file), target);
+                    File.Copy(Path.Combine(root, file), target);
                 }
+                foreach (var file in new[]
+                {
+                    SurvivalPath, DecorationDefinition, DecorationBundle, DecorationNotice, DecorationReceipt,
+                    SoundNotice, WaveAudio, UiBundleReceipt.PathFor(WaveAudio),
+                })
+                {
+                    var target = Path.Combine(stage.FullName, file);
+                    var canonical = Path.Combine(gallery, file);
+                    if (File.Exists(target))
+                    {
+                        if (!File.ReadAllBytes(target).AsSpan().SequenceEqual(File.ReadAllBytes(canonical)))
+                            throw new InvalidOperationException("The paired package must stage the exact Gallery resources.");
+                        continue;
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Copy(canonical, target);
+                }
+
                 var manifestFile = Path.Combine(stage.FullName, ManifestPath);
                 var problems = UiThemePackage.Prepare(stage.FullName, ModManifestJson.LoadFile(manifestFile));
                 if (problems.Count != 0) throw new InvalidOperationException(string.Join(" ", problems));
@@ -45,9 +76,22 @@ namespace TopiaForge.ModManager.Tests
                     throw new InvalidOperationException("The acceptance package must re-admit its own two verified images. " + admitted.ErrorMessage);
                 if (OperatingSystem.IsWindows()) VerifyUnavailableBundle(bundle);
                 Descriptor = theme;
-                if (!assets.TryGet(FoundationPages.SurvivalTheme.Id, out var survival) || !UiGallerySurvivalTheme.Matches(survival))
-                    throw new InvalidOperationException("The staged Survival definition must match the Gallery source.");
-                Survival = survival;
+                if (!assets.TryGet(GalleryRemoteSounds.PackId, out var sound) ||
+                    sound.MinimumWireVersion != UiWireCodec.PolishContractVersion || sound.Sounds.Count != 3)
+                    throw new InvalidOperationException("The acceptance sound pack must re-admit all three cue categories.");
+                foreach (var cue in sound.Sounds)
+                    if (!assets.TryGetBundle(cue, out var audio) || !audio.Receipt.TryGetSound(cue.AssetName, out var native) ||
+                        native.Clip is not { Channels: 1, SampleRate: 48000 } ||
+                        !string.Equals(native.LicenseSha256, "7da4a58af5766cc1397ce60948e4a28c2d4df379f35a8211efac411c3b1350b1",
+                            StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("The acceptance sound pack must verify each clip and CC0 receipt.");
+                SoundDescriptor = sound;
+                if (!assets.TryGet(DecorationGalleryPages.Stock.Id, out var stock) || stock.Images.Count != 3 ||
+                    !assets.TryGet(FoundationPages.SurvivalTheme.Id, out var survival) ||
+                    survival.Images.Count != 3 || survival.Sounds.Count != 1 || !UiGallerySurvivalTheme.Matches(survival))
+                    throw new InvalidOperationException("The staged package must admit both palettes and their exact artwork and sound.");
+                DecorationDescriptor = stock;
+                SurvivalDescriptor = survival;
             }
             finally { stage.Delete(recursive: true); }
         }
@@ -55,7 +99,9 @@ namespace TopiaForge.ModManager.Tests
         internal string Manifest { get; }
         internal string BundleHash { get; }
         internal UiThemeDescriptor Descriptor { get; }
-        internal UiThemeDescriptor Survival { get; }
+        internal UiThemeDescriptor SoundDescriptor { get; }
+        internal UiThemeDescriptor DecorationDescriptor { get; }
+        internal UiThemeDescriptor SurvivalDescriptor { get; }
 
         private void VerifyUnavailableBundle(UiAdmittedBundle bundle)
         {
@@ -71,8 +117,9 @@ namespace TopiaForge.ModManager.Tests
 
         internal void Install(FakeUiService ui)
         {
-            var configured = ui.AddThemeCatalogue(Manifest, path => File.ReadAllText(
-                path == SurvivalPath ? survivalSource : Path.Combine(root, path)));
+            GalleryDecorationAssets.Install(ui);
+            var configured = ui.AddThemeCatalogue(Manifest, path => File.ReadAllText(Path.Combine(
+                path is SurvivalPath or DecorationDefinition ? gallery : root, path)));
             if (!configured.Succeeded) throw new InvalidOperationException(configured.ErrorMessage);
             foreach (var image in Descriptor.Images)
             {

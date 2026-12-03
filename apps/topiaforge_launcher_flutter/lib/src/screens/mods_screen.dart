@@ -12,6 +12,8 @@ class ModsScreen extends StatelessWidget {
     }
 
     final selected = state.selectedMod;
+    final showInstalled =
+        state.installPlan == null || state.installedMods.isNotEmpty;
     return Column(
       children: [
         ScreenHeader(
@@ -49,56 +51,55 @@ class ModsScreen extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-          child: TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              labelText: 'Search installed mods',
+        if (showInstalled)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                labelText: 'Search installed mods',
+              ),
+              onChanged: (value) => _add(context, ModSearchChanged(value)),
             ),
-            onChanged: (value) => _add(context, ModSearchChanged(value)),
           ),
-        ),
         if (state.installPlan != null)
           Flexible(
-            flex: 2,
+            flex: 3,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: SingleChildScrollView(
-                primary: false,
-                child: _InstallPlanPane(state: state),
+              child: _InstallPlanPane(state: state),
+            ),
+          ),
+        if (showInstalled)
+          Expanded(
+            flex: state.installPlan == null ? 1 : 2,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: _ModList(state: state, selected: selected),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: BorderedPane(
+                      child: selected == null
+                          ? const EmptyStatePanel(
+                              icon: Icons.info_outline,
+                              title: 'Select a mod',
+                              message:
+                                  'Details, conflicts, and actions appear here.',
+                              brandAsset: TopiaForgeBrandAssets.sheriff,
+                            )
+                          : _ModDetail(state: state, mod: selected),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        Expanded(
-          flex: state.installPlan == null ? 1 : 3,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: _ModList(state: state, selected: selected),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: BorderedPane(
-                    child: selected == null
-                        ? const EmptyStatePanel(
-                            icon: Icons.info_outline,
-                            title: 'Select a mod',
-                            message:
-                                'Details, conflicts, and actions appear here.',
-                            brandAsset: TopiaForgeBrandAssets.sheriff,
-                          )
-                        : _ModDetail(state: state, mod: selected),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -202,6 +203,7 @@ class _InstallPlanPane extends StatelessWidget {
     final plan = state.installPlan!;
     return BorderedPane(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -219,54 +221,64 @@ class _InstallPlanPane extends StatelessWidget {
                     ? StatusTone.danger
                     : StatusTone.good,
               ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: plan.hasBlockingIssues || state.isBusy
+                    ? null
+                    : () => _confirm(
+                        context,
+                        title: 'Install ${plan.manifest.name}?',
+                        message: _installConfirmationMessage(plan),
+                        confirmLabel: 'Install',
+                        action: () =>
+                            _add(context, const PreviewedPackageInstalled()),
+                      ),
+                icon: const Icon(Icons.check),
+                label: const Text('Install Plan'),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
-          _keyValue('Package SHA-256', plan.packageSha256),
-          if (plan.dependenciesToInstall.isNotEmpty)
-            _keyValue(
-              'Missing dependencies',
-              plan.dependenciesToInstall
-                  .map((dependency) => dependency.id)
-                  .join(', '),
-            ),
-          if (plan.optionalDependenciesMissing.isNotEmpty)
-            _keyValue(
-              'Optional missing',
-              plan.optionalDependenciesMissing
-                  .map((dependency) => dependency.id)
-                  .join(', '),
-            ),
-          _keyValue(
-            'Declared capabilities',
-            plan.requiredPermissions.isEmpty
-                ? 'None declared'
-                : plan.requiredPermissions.join(', '),
-          ),
-          if (plan.installActions.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Install actions',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 6),
-            ...plan.installActions.map(_installActionTile),
-          ],
-          ...plan.issues.map(_issueTile),
-          const SizedBox(height: 8),
-          FilledButton.icon(
-            onPressed: plan.hasBlockingIssues || state.isBusy
-                ? null
-                : () => _confirm(
-                    context,
-                    title: 'Install ${plan.manifest.name}?',
-                    message: _installConfirmationMessage(plan),
-                    confirmLabel: 'Install',
-                    action: () =>
-                        _add(context, const PreviewedPackageInstalled()),
+          Flexible(
+            child: SingleChildScrollView(
+              primary: false,
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _keyValue('Package SHA-256', plan.packageSha256),
+                  if (plan.dependenciesToInstall.isNotEmpty)
+                    _keyValue(
+                      'Missing dependencies',
+                      plan.dependenciesToInstall
+                          .map((dependency) => dependency.id)
+                          .join(', '),
+                    ),
+                  if (plan.optionalDependenciesMissing.isNotEmpty)
+                    _keyValue(
+                      'Optional missing',
+                      plan.optionalDependenciesMissing
+                          .map((dependency) => dependency.id)
+                          .join(', '),
+                    ),
+                  _keyValue(
+                    'Declared capabilities',
+                    plan.requiredPermissions.isEmpty
+                        ? 'None declared'
+                        : plan.requiredPermissions.join(', '),
                   ),
-            icon: const Icon(Icons.check),
-            label: const Text('Install Plan'),
+                  if (plan.installActions.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Install actions',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    const SizedBox(height: 6),
+                    ...plan.installActions.map(_installActionTile),
+                  ],
+                  ...plan.issues.map(_issueTile),
+                ],
+              ),
+            ),
           ),
         ],
       ),

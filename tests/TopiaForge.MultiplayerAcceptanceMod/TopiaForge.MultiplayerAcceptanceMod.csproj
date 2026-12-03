@@ -12,11 +12,19 @@
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationLayoutPages.cs" Link="Gallery/FoundationLayoutPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationGraphPages.cs" Link="Gallery/FoundationGraphPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationArtPages.cs" Link="Gallery/FoundationArtPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/DecorationGalleryPages.cs" Link="Gallery/DecorationGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FoundationIntegrationPages.cs" Link="Gallery/FoundationIntegrationPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/ControlGalleryPages.cs" Link="Gallery/ControlGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/StatusGalleryPages.cs" Link="Gallery/StatusGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/ActionGalleryPages.cs" Link="Gallery/ActionGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/PresentationPages.cs" Link="Gallery/PresentationPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/MotionGalleryPages.cs" Link="Gallery/MotionGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/NametagGalleryPages.cs" Link="Gallery/NametagGalleryPages.cs" />
+    <Compile Include="../../samples/ui/ExampleLobby/*.cs" Link="Examples/ExampleLobby/%(Filename)%(Extension)" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/LobbyGalleryPages.cs" Link="Gallery/LobbyGalleryPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/LobbyGalleryFixture.cs" Link="Gallery/LobbyGalleryFixture.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/BallotGalleryPage.cs" Link="Gallery/BallotGalleryPage.cs" />
+    <ProjectReference Include="../../src/TopiaForge.Ui.Ballot/TopiaForge.Ui.Ballot.csproj" />
     <ProjectReference Include="../../src/TopiaForge.Mods.Abstractions/TopiaForge.Mods.Abstractions.csproj" />
     <ProjectReference Include="../../src/TopiaForge.Mods.Multiplayer/TopiaForge.Mods.Multiplayer.csproj" Private="false" />
     <ProjectReference Include="../../src/TopiaForge.Mods.Analyzers/TopiaForge.Mods.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

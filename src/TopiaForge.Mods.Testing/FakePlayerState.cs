@@ -20,6 +20,8 @@ namespace TopiaForge.Mods.Testing
         public FakePlayerInput Input { get; } = new FakePlayerInput();
         /// <summary>Gets or sets the player's avatar entity.</summary>
         public IEntity? Entity { get; set; }
+
+        internal int UiContractVersion { get; set; } = UiWireCodec.PolishContractVersion;
     }
 
     /// <summary>Per-player input edges for a deterministic canonical tick.</summary>

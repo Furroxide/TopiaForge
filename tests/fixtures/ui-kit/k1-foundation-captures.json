@@ -8,8 +8,8 @@
   "assetIdentity": "Source package manifest and theme definition hashes. UI asset bundles are native visual evidence.",
   "hudSurfaceAlpha": 1,
   "hudSurfaceNote": "Opaque HUD panels keep the text background independent of gameplay.",
-  "packageManifestSha256": "8EC5DCEE0572F8F03CB7A2D953489B1E109BCF02FD50C0F7D14C760DC0FDE7C2",
-  "sampleDefinitionSha256": "CFA196D4BF56150EE6F24C8BE475C61EB8B329481E83FEFB5FCE78A16D75CC6F",
+  "packageManifestSha256": "C2FA9C52231F69E1FB00E52979193C8FEA1772049895DA8986DE85D23A56C0BA",
+  "sampleDefinitionSha256": "36B7C9E19EA0B5D7534D91F86BBE473984DA76C7F469F6C83E4953FC451A62EE",
   "kit": {
     "descriptorSha256": "4602CE2902CF9C95898AEA57EDFD9E9293DD563941CBF191240C299393D89E3A",
     "ascender": 0.8,
@@ -81,7 +81,7 @@
     ]
   },
   "survival": {
-    "descriptorSha256": "FBA6DB1860599F3CF81CC6FC6892B495F17A47CA8FF5D75ECE1DDC802DCF2E9F",
+    "descriptorSha256": "5D50DF90ACD06D92501BDB54A2E01D4CE34F4B54C8E76EF33E3F94A774FBA0AB",
     "ascender": 0.8,
     "descender": -0.2,
     "roles": [
@@ -6574,22 +6574,22 @@
     "LayoutNotice/kit/hud/high/1920x1080/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/high/1920x1080/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/high/1920x1080/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/high/1920x1080/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/high/2560x1440/1/guest-targeted/full/Rest": {
       "snapshots": 1,
@@ -6614,22 +6614,22 @@
     "LayoutNotice/kit/hud/high/2560x1440/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/kit/hud/high/2560x1440/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/kit/hud/high/2560x1440/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/kit/hud/high/2560x1440/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/kit/hud/standard/1920x1080/1/guest-targeted/full/Rest": {
       "snapshots": 1,
@@ -6654,22 +6654,22 @@
     "LayoutNotice/kit/hud/standard/1920x1080/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/standard/1920x1080/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/standard/1920x1080/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/standard/1920x1080/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "85B32B3566EDD4FECA29B04BD15E0165F8AA0EE77C2AEC0B2C76EA83444D275A"
+      "treeSha256": "88D082AFA05F4975AA71BDC765C295AC1A74A6C65378E9BF92C17BF005D2C92C"
     },
     "LayoutNotice/kit/hud/standard/2560x1440/1/guest-targeted/full/Rest": {
       "snapshots": 1,
@@ -6694,22 +6694,22 @@
     "LayoutNotice/kit/hud/standard/2560x1440/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/kit/hud/standard/2560x1440/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/kit/hud/standard/2560x1440/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/kit/hud/standard/2560x1440/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "BEB5A3BCFA03D4FFB92B5FDC6CE17FE0FA2C6FB0F34F60EC27424D21A4912603"
+      "treeSha256": "72B2F6383FB60A46C134C4E2C80C033E9F3250255AADB86025CAA595BFC0A430"
     },
     "LayoutNotice/survival/hud/high/1920x1080/1/guest-targeted/full/Rest": {
       "snapshots": 1,
@@ -6734,22 +6734,22 @@
     "LayoutNotice/survival/hud/high/1920x1080/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/high/1920x1080/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/high/1920x1080/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/high/1920x1080/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/high/2560x1440/1/guest-targeted/full/Rest": {
       "snapshots": 1,
@@ -6774,22 +6774,22 @@
     "LayoutNotice/survival/hud/high/2560x1440/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "LayoutNotice/survival/hud/high/2560x1440/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "LayoutNotice/survival/hud/high/2560x1440/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "LayoutNotice/survival/hud/high/2560x1440/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "LayoutNotice/survival/hud/standard/1920x1080/1/guest-targeted/full/Rest": {
       "snapshots": 1,
@@ -6814,22 +6814,22 @@
     "LayoutNotice/survival/hud/standard/1920x1080/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/standard/1920x1080/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/standard/1920x1080/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/standard/1920x1080/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "028F05E01CE62B5B8CA15A1D2B6EF58C1AF32AEAE43B1944A66C3444ECC96A90"
+      "treeSha256": "5D297A6D9F94225AED01E523B3E453016A599BE61ACB70207DB6A645F96A8D29"
     },
     "LayoutNotice/survival/hud/standard/2560x1440/1/guest-targeted/full/Rest": {
       "snapshots": 1,
@@ -6854,22 +6854,22 @@
     "LayoutNotice/survival/hud/standard/2560x1440/2/guest-targeted/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "LayoutNotice/survival/hud/standard/2560x1440/2/guest-targeted/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "LayoutNotice/survival/hud/standard/2560x1440/2/host-local/full/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "LayoutNotice/survival/hud/standard/2560x1440/2/host-local/reduced/Rest": {
       "snapshots": 1,
       "visibleGroups": 3,
-      "treeSha256": "C20672E262CAB442541371D70AA771084523171C82C59F5DE4F9426565A71A69"
+      "treeSha256": "A4DCE93D33AAFE9607487E0B36956A9073C741A964A280353E03AF407759117F"
     },
     "StackAndBounds/kit/hud/high/1920x1080/1/guest-targeted/full/Rest": {
       "snapshots": 1,

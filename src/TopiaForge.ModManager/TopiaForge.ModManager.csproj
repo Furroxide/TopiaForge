@@ -20,10 +20,22 @@
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\FoundationArtPages.cs" Link="UiGalleryRecorder\FoundationArtPages.cs" />
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\FoundationIntegrationPages.cs" Link="UiGalleryRecorder\FoundationIntegrationPages.cs" />
     <EmbeddedResource Include="../../tests/TopiaForge.MultiplayerAcceptanceMod/ui/themes/transport-preview.json" LogicalName="TopiaForge.UiGallery.TransportPreview.json" />
+    <Compile Include="../../samples/ui/ExampleLobby/ExampleLobbyLayout.cs" Link="UiGalleryRecorder/ExampleLobbyLayout.cs" />
+    <Compile Include="../TopiaForge.Ui.Ballot/BallotViewLayout.cs" Link="UiGalleryRecorder/BallotViewLayout.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/LobbyGalleryFixture.cs" Link="UiGalleryRecorder/LobbyGalleryFixture.cs" />
+    <EmbeddedResource Include="../../tests/TopiaForge.MultiplayerAcceptanceMod/ui/themes/f7-sound-preview.json" LogicalName="TopiaForge.UiGallery.LobbySound.json" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/DecorationGalleryPages.cs" Link="UiGalleryRecorder/DecorationGalleryPages.cs" />
+    <EmbeddedResource Include="../../mods/TopiaForge.UiGallery/ui/themes/decoration-preview.json" LogicalName="TopiaForge.UiGallery.Decorations.decoration-preview.json" />
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\ControlGalleryPages.cs" Link="UiGalleryRecorder\ControlGalleryPages.cs" />
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\StatusGalleryPages.cs" Link="UiGalleryRecorder\StatusGalleryPages.cs" />
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\ActionGalleryPages.cs" Link="UiGalleryRecorder\ActionGalleryPages.cs" />
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\PresentationPages.cs" Link="UiGalleryRecorder\PresentationPages.cs" />
+    <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\MotionGalleryPages.cs" Link="UiGalleryRecorder\MotionGalleryPages.cs" />
+    <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\NametagGalleryPages.cs" Link="UiGalleryRecorder\NametagGalleryPages.cs" />
+    <Compile Include="..\..\tests\TopiaForge.MultiplayerAcceptanceMod\ParticipantPairGallery.cs" Link="UiGalleryRecorder\ParticipantPairGallery.cs" />
+    <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\IdentityGalleryPages.cs" Link="UiGalleryRecorder\IdentityGalleryPages.cs" />
+    <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\IdentityGalleryPalette.cs" Link="UiGalleryRecorder\IdentityGalleryPalette.cs" />
+    <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\StepsLogGalleryPages.cs" Link="UiGalleryRecorder\StepsLogGalleryPages.cs" />
     <Compile Include="..\TopiaForge.Mods.Testing\UiCapturedNode.cs" Link="UiGalleryRecorder\UiCapturedNode.cs" />
     <Compile Include="..\TopiaForge.Mods.Testing\UiCaptureViewport.cs" Link="UiGalleryRecorder\UiCaptureViewport.cs" />
     <Compile Include="..\TopiaForge.Mods.Testing\UiTreeCapture.cs" Link="UiGalleryRecorder\UiTreeCapture.cs" />
@@ -89,6 +101,8 @@
     <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
     <Reference Include="Unity.InputSystem" HintPath="$(RobotopiaManagedDir)\Unity.InputSystem.dll" Private="false" />
     <Reference Include="UnityEngine.PhysicsModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="Unity.RenderPipelines.Core.Runtime" HintPath="$(RobotopiaManagedDir)\Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
+    <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime" HintPath="$(RobotopiaManagedDir)\Unity.RenderPipelines.HighDefinition.Runtime.dll" Private="false" />
     <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
     <Reference Include="UnityEngine.TextCoreFontEngineModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.TextCoreFontEngineModule.dll" Private="false" />
     <Reference Include="UnityEngine.UI" HintPath="$(RobotopiaManagedDir)\UnityEngine.UI.dll" Private="false" />

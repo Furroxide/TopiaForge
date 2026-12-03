@@ -111,6 +111,10 @@ namespace TopiaForge.Zombies
     /// <summary>Allocation-free-at-rest HUD bridge over the safe TopiaForgeUi surface.</summary>
     internal sealed class ZombiesHudPresenter : IDisposable
     {
+        private static readonly UiSoundRef WaveStartCue = new UiSoundRef("survival", "wave.start");
+        private static readonly UiStyleRef WaveCardStyle = new UiStyleRef("card.band");
+        private static readonly UiStyleRef ComboBadgeStyle = new UiStyleRef("badge.frame");
+        internal const string PhaseSwitcherId = "zombies-phase-switcher";
         internal const string PhaseNodeId = "zombies-phase";
         internal const string InterWaveTimerNodeId = "zombies-inter-wave-timer";
         internal const string WaveNodeId = "zombies-wave";
@@ -131,6 +135,8 @@ namespace TopiaForge.Zombies
         private static readonly UiFlexLayout IconAndLabel = new UiFlexLayout(
             spacing: UiSpace.Xs, crossAxisAlignment: UiCrossAxisAlignment.Center);
         private static readonly UiThresholds WaveThresholds = new UiThresholds(10, 5);
+        private static readonly UiFlexLayout CompactColumn = new UiFlexLayout(
+            spacing: UiSpace.Xs, crossAxisAlignment: UiCrossAxisAlignment.Stretch);
 
         private readonly IUiSurface surface;
         private readonly IModLogger logger;
@@ -147,7 +153,7 @@ namespace TopiaForge.Zombies
                 string.Empty,
                 UiSurfaceKind.Hud,
                 604f,
-                652f));
+                800f));
             if (!result.TryGetValue(out var created) || created == null)
             {
                 throw new InvalidOperationException(
@@ -209,25 +215,29 @@ namespace TopiaForge.Zombies
                 phase += "  //  " + value.Seconds.ToString(CultureInfo.InvariantCulture) + "s";
             }
 
+            var intermission = value.Phase == ZombiesPhase.InterWave;
+            var phaseLabel = new UiText(phase, intermission ? UiTextStyle.Heading : UiTextStyle.Title, UiTone.Primary, PhaseNodeId);
+            var phaseSwitcher = new UiAnimatedSwitcher(PhaseSwitcherId, phaseLabel, value.Phase.ToString(),
+                enter: UiTransition.Fade, cue: WaveStartCue);
             var wave = new UiText("WAVE  " + value.Wave.ToString(CultureInfo.InvariantCulture), UiTextStyle.Label, id: WaveNodeId);
             var score = new UiText("SCORE  " + value.Score.ToString(CultureInfo.InvariantCulture), UiTextStyle.Numeral, id: ScoreNodeId);
-            var waveStats = value.ComboMultiplier > 1 ? new UiNode[]
-            {
-                wave,
-                score,
-                new UiBadge("Combo ×" + value.ComboMultiplier.ToString(CultureInfo.InvariantCulture),
-                    UiPaintRole.Accent, UiBadgeStyle.Outlined, UiGlyph.Star, id: ComboNodeId),
-            } : new UiNode[] { wave, score };
+            var waveStats = new List<UiNode>(3) { wave, score };
+            if (value.ComboMultiplier > 1)
+                waveStats.Add(new UiBadge("Combo ×" + value.ComboMultiplier.ToString(CultureInfo.InvariantCulture),
+                    UiPaintRole.Accent, UiBadgeStyle.Outlined, UiGlyph.Star, style: ComboBadgeStyle, id: ComboNodeId));
+            UiNode waveHeader = WithGlyph(PhaseGlyph(value.Phase), PhaseIconId, phaseSwitcher, phaseLabel.Tone);
+            if (intermission)
+                waveHeader = new UiWrap(new[] { waveHeader, InterWaveTimer(value) }, spacing: UiSpace.Md, runSpacing: UiSpace.Xs);
 
             UiNode waveContent = new UiWrap(waveStats, spacing: UiSpace.Lg, runSpacing: UiSpace.Xs);
-            if (value.Phase == ZombiesPhase.InterWave)
-                waveContent = new UiColumn(waveContent, InterWaveTimer(value));
+            if (ZombiesWaveSteps.For(value.Phase) is { } steps)
+                waveContent = new UiColumn(new[] { waveContent, steps }, CompactColumn);
 
             UiNode counters = new UiText(BuildDetails(value), id: DetailsNodeId);
             if (value.ShopEnabled)
             {
                 var credits = WithGlyph(UiGlyph.Notes, CreditsIconId, new UiText(
-                    "CREDITS  " + value.Credits.ToString(CultureInfo.InvariantCulture), UiTextStyle.Label, id: CreditsNodeId));
+                    "CREDITS  " + value.Credits.ToString(CultureInfo.InvariantCulture), UiTextStyle.Label, id: CreditsNodeId), UiTone.Neutral);
                 counters = new UiWrap(new[] { credits, counters }, spacing: UiSpace.Lg, runSpacing: UiSpace.Xs);
             }
             var supplies = new List<UiNode>(3) { IntegrityStatus(value), counters };
@@ -235,20 +245,19 @@ namespace TopiaForge.Zombies
 
             var content = new List<UiNode>(3)
             {
-                new UiCard(waveContent,
-                    header: WithGlyph(PhaseGlyph(value.Phase), PhaseIconId, new UiText(phase, UiTextStyle.Title, UiTone.Primary, PhaseNodeId)),
-                    padding: new UiInsets(UiSpace.Md, UiSpace.Sm), id: "zombies-wave-card"),
-                new UiCard(new UiColumn(supplies),
+                new UiCard(waveContent, header: waveHeader, style: WaveCardStyle,
+                    padding: new UiInsets(UiSpace.Md, UiSpace.Xs), id: "zombies-wave-card"),
+                new UiCard(new UiColumn(supplies, CompactColumn),
                     padding: new UiInsets(UiSpace.Md, UiSpace.Sm), id: "zombies-supplies-card"),
             };
             var actions = ActionSlots(value, fire, overrideAction, broadcast, shop);
             if (actions.Count != 0)
                 content.Add(new UiWrap(actions, spacing: UiSpace.Sm, runSpacing: UiSpace.Sm));
-            return new UiColumn(content);
+            return new UiColumn(content, CompactColumn);
         }
 
-        private static UiRow WithGlyph(UiGlyph glyph, string id, UiText label) => new UiRow(
-            new UiNode[] { new UiIcon(glyph, size: 18f, tone: label.Tone, decorative: true, id: id), label }, IconAndLabel);
+        private static UiRow WithGlyph(UiGlyph glyph, string id, UiNode label, UiTone tone = UiTone.Neutral) => new UiRow(
+            new UiNode[] { new UiIcon(glyph, size: 18f, tone: tone, decorative: true, id: id), label }, IconAndLabel);
 
         private static UiNode IntegrityStatus(in ZombiesHudSnapshot value)
         {

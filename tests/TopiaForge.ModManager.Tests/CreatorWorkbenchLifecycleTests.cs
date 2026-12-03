@@ -8,7 +8,7 @@ using TopiaForge.Mods.Testing;
 
 namespace TopiaForge.ModManager.Tests
 {
-    internal static class CreatorWorkbenchLifecycleTests
+    internal static partial class CreatorWorkbenchLifecycleTests
     {
         public static void Run()
         {
@@ -18,6 +18,10 @@ namespace TopiaForge.ModManager.Tests
             TestGraphStopLeavesManualSpawn();
             TestConnectionsEditingAtBothScales();
             TestContentSourceUnloadReconcilesRoster();
+            TestSandboxEventLogTracksExecutedGraph();
+            TestSandboxEventLogKeepsItsBoundedHistory();
+            TestSandboxMarkersFollowOwnedSpawns();
+            TestSandboxRobotChatSetsItsCaptionSpeaker();
             Console.WriteLine("CreatorWorkbenchLifecycleTests passed.");
         }
 
@@ -90,7 +94,7 @@ namespace TopiaForge.ModManager.Tests
             for (var cycle = 0; cycle < 10; cycle++)
             {
                 var opened = workbench.Open();
-                Assert(opened.Succeeded, "cycle " + cycle + " should open. " + opened.ErrorMessage);
+                Assert(opened.Succeeded, "cycle " + cycle + " should open. " + opened.ErrorCode + " " + opened.ErrorMessage);
                 Assert(workbench.IsSessionActive && workbench.IsVisible
                     && content.ActiveSessionCount == 1
                     && context.LocalPlayer.ActiveControlLeaseCount == 1,
@@ -126,7 +130,8 @@ namespace TopiaForge.ModManager.Tests
                 "each visible-to-hidden transition should deliver one bounded dismissal request without recursion");
             workbench.Dispose();
             Assert(context.Lifetime.TrackedResourceCount == baselineResources,
-                "ten cycles should return lifetime resource ownership to its context baseline");
+                "ten cycles should return lifetime resource ownership to its context baseline, expected " + baselineResources +
+                " and got " + context.Lifetime.TrackedResourceCount);
             context.Dispose();
             context.AssertNoLeaks();
         }
@@ -189,6 +194,7 @@ namespace TopiaForge.ModManager.Tests
             context.Ui.Modals.Single().Confirm();
             Assert(safety.ActiveLeaseCount == 1 && workbench.SpawnRobot().Succeeded,
                 "acknowledgement should acquire isolation before mutation");
+            Assert(context.Ui.Markers.Count == 0, "a Global creator session does not publish Sandbox spawn markers");
 
             safety.SetState(CreatorMutationSafetyState.Unavailable, "Isolation bridge was revoked.");
             context.AdvanceFrame(TimeSpan.Zero);
@@ -262,17 +268,21 @@ namespace TopiaForge.ModManager.Tests
             var runResult = window.ActivateButton("run-project");
             Assert(runResult.Succeeded
                 && robots.Agents.ActiveAgents.Count == 1
-                && content.ActiveSpawnCount == 1,
+                && content.ActiveSpawnCount == 1
+                && context.Ui.Markers.Count == 2,
                 "run should add one graph-owned object beside the manual robot; result="
                 + runResult.ErrorCode + ", robots=" + robots.Agents.ActiveAgents.Count
                 + ", content=" + content.ActiveSpawnCount
                 + ", status=" + workbench.DescribeStatus()
                 + ", callbackErrors=" + string.Join(" | ", window.CallbackErrors));
+            var manualMarker = context.Ui.Markers.Single(marker => ReferenceEquals(marker.Request.Entity, robots.Agents.ActiveAgents[0]));
+            var projectMarker = context.Ui.Markers.Single(marker => !ReferenceEquals(marker, manualMarker));
             Assert(window.ActivateButton("stop-project").Succeeded
                 && robots.Agents.ActiveAgents.Count == 1
                 && content.ActiveSpawnCount == 0
+                && !projectMarker.IsAlive && ReferenceEquals(manualMarker, context.Ui.Markers.Single())
                 && workbench.DescribeStatus().Contains("roster=1", StringComparison.Ordinal),
-                "graph Stop should roll back only graph-owned content and retain manual session spawns");
+                "graph Stop should release graph-owned content and its marker while retaining the manual spawn");
 
             workbench.Dispose();
             projectSource.Dispose();
@@ -335,8 +345,8 @@ namespace TopiaForge.ModManager.Tests
             return context;
         }
 
-        private static CreatorWorkbenchOptions SandboxOptions(string id = "creator-lifecycle") =>
-            new CreatorWorkbenchOptions(id, "CREATOR TEST", CreatorProjectScope.Sandbox, 16, true, false, 4, 0f);
+        private static CreatorWorkbenchOptions SandboxOptions(string id = "creator-lifecycle", bool conversationEnabled = false) =>
+            new CreatorWorkbenchOptions(id, "CREATOR TEST", CreatorProjectScope.Sandbox, 16, true, conversationEnabled, 4, 0f);
 
         private static CreatorWorkbenchOptions GlobalOptions(string id) =>
             new CreatorWorkbenchOptions(id, "CREATOR TEST", CreatorProjectScope.Global, 16, true, false, 4, 0f);

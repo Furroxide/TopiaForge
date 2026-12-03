@@ -15,7 +15,7 @@ namespace TopiaForge.ModManager
         private const string ChronosProvider = "io.github.furroxide.topiaforge.chronos";
         private const string PromptsProvider = "io.github.furroxide.topiaforge.prompts";
 
-        internal static void Refresh(RuntimeInfo runtimeInfo, ModServiceRegistry registry)
+        internal static bool Refresh(RuntimeInfo runtimeInfo, ModServiceRegistry registry)
         {
             if (runtimeInfo == null) throw new ArgumentNullException(nameof(runtimeInfo));
             if (registry == null) throw new ArgumentNullException(nameof(registry));
@@ -52,7 +52,7 @@ namespace TopiaForge.ModManager
                 service => service.IsAvailable,
                 "RobotKit loaded, but did not register its conversation adapter.",
                 "RobotKit conversations are unavailable because the brain backend is not available.");
-            Report<IPlayerDialogueInputService>(
+            var voiceAvailable = Report<IPlayerDialogueInputService>(
                 runtimeInfo,
                 registry,
                 RobotKitProvider,
@@ -102,9 +102,10 @@ namespace TopiaForge.ModManager
                 _ => true,
                 "Prompts loaded, but did not register its prompt override service.",
                 "Prompt overrides are unavailable.");
+            return voiceAvailable;
         }
 
-        private static void Report<T>(
+        private static bool Report<T>(
             RuntimeInfo runtimeInfo,
             ModServiceRegistry registry,
             string providerId,
@@ -117,16 +118,14 @@ namespace TopiaForge.ModManager
             if (provider == null)
             {
                 runtimeInfo.ReportCapabilityAvailability(providerId, capability, false, missingReason);
-                return;
+                return false;
             }
 
             try
             {
-                runtimeInfo.ReportCapabilityAvailability(
-                    providerId,
-                    capability,
-                    isAvailable(provider),
-                    unavailableReason);
+                var available = isAvailable(provider);
+                runtimeInfo.ReportCapabilityAvailability(providerId, capability, available, unavailableReason);
+                return available;
             }
             catch (Exception exception)
             {
@@ -135,6 +134,7 @@ namespace TopiaForge.ModManager
                     capability,
                     false,
                     "The " + capability + " provider could not report availability: " + exception.Message);
+                return false;
             }
         }
     }

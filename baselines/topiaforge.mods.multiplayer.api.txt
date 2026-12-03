@@ -77,6 +77,10 @@ type public interface TopiaForge.Mods.IMultiplayerSession
   property TopiaForge.Mods.IPlayerDirectory Players { get [abstract,virtual,newslot]; }
   property TopiaForge.Mods.MultiplayerSessionSnapshot Snapshot { get [abstract,virtual,newslot]; }
 
+type public interface TopiaForge.Mods.INametagView [requires-topiaforge="0.2.0"]
+  method [abstract,virtual,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IViewLease> Decorate(TopiaForge.Mods.IPlayer target, TopiaForge.Mods.NametagDecoration decoration) [requires-topiaforge="0.2.0"]
+  method [abstract,virtual,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IViewLease> Hide(System.Collections.Generic.IEnumerable<TopiaForge.Mods.IPlayer>? targets = null) [requires-topiaforge="0.2.0"]
+
 type public interface TopiaForge.Mods.IPerPlayerState<T> : System.IDisposable where T : class [requires-topiaforge="0.2.0"]
   method [abstract,virtual,newslot] System.IDisposable SubscribeChanged(System.Action<T> handler) [requires-topiaforge="0.2.0"]
   method [abstract,virtual,newslot] TopiaForge.Mods.OperationResult<T> Get(TopiaForge.Mods.ParticipantId player) [requires-topiaforge="0.2.0"]
@@ -96,6 +100,7 @@ type public interface TopiaForge.Mods.IPlayer
   property System.Boolean IsPresent { get [abstract,virtual,newslot]; }
   property System.String DisplayName { get [abstract,virtual,newslot]; }
   property TopiaForge.Mods.IEntity? Entity { get [abstract,virtual,newslot]; }
+  property TopiaForge.Mods.INametagView Nametags { get [virtual,newslot]; } [requires-topiaforge="0.2.0"]
   property TopiaForge.Mods.IPlayerAppearance Appearance { get [abstract,virtual,newslot]; } [requires-topiaforge="0.2.0"]
   property TopiaForge.Mods.IPlayerInput Input { get [abstract,virtual,newslot]; }
   property TopiaForge.Mods.IPlayerUi Ui { get [abstract,virtual,newslot]; }
@@ -130,7 +135,10 @@ type public interface TopiaForge.Mods.IPlayerUi
   method [abstract,virtual,newslot] TopiaForge.Mods.OperationResult<System.Boolean> ShowToast(System.String message, TopiaForge.Mods.UiTone tone = 0 (Neutral))
   method [abstract,virtual,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IUiModal> ShowModal(TopiaForge.Mods.UiModalRequest request, System.Action<System.Boolean> completed)
   method [abstract,virtual,newslot] TopiaForge.Mods.OperationResult<TopiaForge.Mods.IUiSurface> CreateSurface(TopiaForge.Mods.UiSurfaceRequest request)
+  method [virtual,newslot] TopiaForge.Mods.OperationResult<System.Boolean> PlaySound(TopiaForge.Mods.UiSoundRef sound) [requires-topiaforge="0.2.0"]
   method [virtual,newslot] TopiaForge.Mods.OperationResult<System.Boolean> ShowStinger(TopiaForge.Mods.UiStingerRequest request) [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.IUiCaptions Captions { get [virtual,newslot]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.IUiWorldMarkers Markers { get [virtual,newslot]; } [requires-topiaforge="0.2.0"]
 
 type public interface TopiaForge.Mods.IPresentationEventRegistration : System.IDisposable
   property System.Boolean IsActive { get [abstract,virtual,newslot]; }
@@ -363,6 +371,13 @@ type public readonly struct TopiaForge.Mods.MultiplayerTickContext : System.Valu
   property System.Double DeltaSeconds { get; }
   property TopiaForge.Mods.NetworkTick Tick { get; }
 
+type public sealed class TopiaForge.Mods.NametagDecoration : System.Object [requires-topiaforge="0.2.0"]
+  constructor .ctor(System.String? badge = null, TopiaForge.Mods.UiTone badgeTone = 6 (Accent), TopiaForge.Mods.UiIdentityRef? identity = null, System.Nullable<TopiaForge.Mods.UiGlyph> marker = null) [requires-topiaforge="0.2.0"]
+  property System.Nullable<TopiaForge.Mods.UiGlyph> Marker { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property System.String? Badge { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.UiIdentityRef? Identity { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+  property TopiaForge.Mods.UiTone BadgeTone { get [requires-topiaforge="0.2.0"]; } [requires-topiaforge="0.2.0"]
+
 type public sealed class TopiaForge.Mods.NetworkBoundAttribute : System.Attribute
   constructor .ctor(System.Int32 maximum)
   property System.Int32 Maximum { get; }
@@ -404,6 +419,7 @@ type public sealed class TopiaForge.Mods.PerPlayerState<T> : System.Object, Syst
   method [virtual,final,newslot] TopiaForge.Mods.OperationResult<T> Set(TopiaForge.Mods.ParticipantId player, T value) [requires-topiaforge="0.2.0"]
 
 type public static class TopiaForge.Mods.PlayerViewExtensions : System.Object [requires-topiaforge="0.2.0"]
+  method extension [static] TopiaForge.Mods.INametagView Nametags(System.Collections.Generic.IEnumerable<TopiaForge.Mods.IPlayer> players) [requires-topiaforge="0.2.0"]
   method extension [static] TopiaForge.Mods.IViewControls View(System.Collections.Generic.IEnumerable<TopiaForge.Mods.IPlayer> players) [requires-topiaforge="0.2.0"]
 
 type public enum TopiaForge.Mods.PredictionMode : System.Int32
@@ -537,3 +553,8 @@ type public readonly struct TopiaForge.Mods.SessionSeed : System.ValueType, Syst
   method [virtual] System.Int32 GetHashCode()
   method [virtual] System.String ToString()
   property System.UInt64 Value { get; }
+
+type public static class TopiaForge.Mods.UiParticipants : System.Object [requires-topiaforge="0.2.0"]
+  method [static] TopiaForge.Mods.UiParticipant For(TopiaForge.Mods.IPlayer player, TopiaForge.Mods.UiIdentityRef? identity = null, TopiaForge.Mods.UiParticipantStyle style = 0 (Chip), System.Boolean showTalkState = true, System.String? id = null) [requires-topiaforge="0.2.0"]
+  method [static] TopiaForge.Mods.UiParticipant For(TopiaForge.Mods.ParticipantId participant, TopiaForge.Mods.UiIdentityRef? identity = null, TopiaForge.Mods.UiParticipantStyle style = 0 (Chip), System.Boolean showTalkState = true, System.String? id = null) [requires-topiaforge="0.2.0"]
+  method [static] TopiaForge.Mods.UiSpeaker Speaker(TopiaForge.Mods.IPlayer player, TopiaForge.Mods.UiIdentityRef? identity = null) [requires-topiaforge="0.2.0"]

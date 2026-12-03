@@ -9,34 +9,40 @@ namespace TopiaForge.Mods
         private readonly UiLayoutMeasureLeaf measureLeaf;
         private readonly double pixelsPerUnit;
         private readonly bool highContrast;
+        private readonly UiDecorationLayoutContext? decorations;
         private readonly List<UiLayoutPlacement> placements = new List<UiLayoutPlacement>();
 
-        private UiLayoutEngine(UiLayoutMeasureLeaf measureLeaf, double pixelsPerUnit, bool highContrast)
+        private UiLayoutEngine(UiLayoutMeasureLeaf measureLeaf, double pixelsPerUnit, bool highContrast,
+            UiDecorationLayoutContext? decorations)
         {
             this.measureLeaf = measureLeaf;
             this.pixelsPerUnit = pixelsPerUnit;
             this.highContrast = highContrast;
+            this.decorations = decorations;
         }
 
         internal static UiLayoutResult Arrange(UiNode? root, UiLayoutConstraints constraints, UiLayoutMeasureLeaf measureLeaf,
-            double pixelsPerUnit = 1, bool highContrast = false)
+            double pixelsPerUnit = 1, bool highContrast = false, UiDecorationLayoutContext? decorations = null)
         {
             if (measureLeaf == null) throw new ArgumentNullException(nameof(measureLeaf));
             if (!double.IsFinite(pixelsPerUnit) || pixelsPerUnit <= 0) throw new ArgumentOutOfRangeException(nameof(pixelsPerUnit));
             if (root == null) return UiLayoutResult.Empty;
 
             UiLayoutTree.Validate(root);
-            var engine = new UiLayoutEngine(measureLeaf, pixelsPerUnit, highContrast);
+            var engine = new UiLayoutEngine(measureLeaf, pixelsPerUnit, highContrast, decorations);
             var measured = engine.Measure(root, constraints, null, 0);
             var clip = new UiLayoutRect(0, 0, constraints.MaxWidth, constraints.MaxHeight);
             engine.Place(measured, clip, constraints.OuterScroll);
+            engine.ValidateBoxDecorationBounds();
             engine.ValidatePaint();
+            engine.ValidateDecorationText();
             return new UiLayoutResult(measured.Size, engine.placements.AsReadOnly());
         }
 
         private Slot Measure(UiNode node, UiLayoutConstraints constraints, UiLayoutPlacement? parent, int index)
         {
             var slot = new Slot(node, parent, index);
+            PrepareDecoration(slot);
             switch (node)
             {
                 case UiRow row: MeasureFlex(slot, row.Layout, constraints, horizontal: true); break;
@@ -47,6 +53,9 @@ namespace TopiaForge.Mods
                 case UiPadding padding: MeasurePadding(slot, padding, constraints); break;
                 case UiSizedBox sized: MeasureSized(slot, sized, constraints); break;
                 case UiExpanded expanded: MeasureSingle(slot, expanded.Child, constraints); break;
+                case UiAnimatedSwitcher { Child: { } child }: MeasureSingle(slot, child, constraints); break;
+                case UiAnimatedSwitcher: slot.Size = constraints.Fit(default); break;
+                case UiStaggered stagger: MeasureSingle(slot, stagger.Child, constraints); break;
                 case UiSpacer: slot.Size = constraints.Fit(default); break;
                 case UiCard card: MeasureCard(slot, card, constraints); break;
                 case UiBox box: MeasureBox(slot, box, constraints); break;
@@ -68,7 +77,7 @@ namespace TopiaForge.Mods
         {
             var metrics = slot.Node is UiGraphCanvas graph
                 ? MeasureGraph(graph, constraints)
-                : ReadMetrics(slot, constraints);
+                : slot.Node is UiIdentitySwatch ? UiIdentityPresentation.StandaloneMeasurement : ReadMetrics(slot, constraints);
             if (UiLayoutTree.IsInteractive(slot.Node) || slot.Node is UiText text && !string.IsNullOrWhiteSpace(text.Text) ||
                 slot.Node is UiCountdown || slot.Node is UiProgress progress && progress.Label.Length > 0)
                 slot.PaintKind = UiLayoutPaintKind.Protected;
@@ -168,8 +177,10 @@ namespace TopiaForge.Mods
 
         private void MeasureCard(Slot slot, UiCard card, UiLayoutConstraints constraints)
         {
-            var padding = card.Padding ?? new UiInsets(UiSpace.Lg);
-            var inner = constraints.Inset(padding.Horizontal, padding.Vertical);
+            var padding = UiDecorationGeometry.CardPadding(card, slot.Placement.Artwork);
+            var horizontal = padding.Left + padding.Right;
+            var vertical = padding.Top + padding.Bottom;
+            var inner = constraints.Inset(horizontal, vertical);
             var content = UiNodeChildren.Of(card);
             var height = 0d;
             var width = inner.MinWidth;
@@ -179,14 +190,14 @@ namespace TopiaForge.Mods
                 if (index > 0) height += (int)UiSpace.Sm;
                 var child = Measure(content[index], UiLayoutConstraints.Loose(inner.MaxWidth, Math.Max(0, inner.MaxHeight - height)),
                     slot.Placement, index);
-                child.X = (int)padding.Left;
-                child.Y = (int)padding.Top + height;
+                child.X = padding.Left;
+                child.Y = padding.Top + height;
                 children[index] = child;
                 height += child.Size.Height;
                 width = Math.Max(width, child.Size.Width);
             }
             slot.Children = children;
-            slot.Size = constraints.Fit(new UiLayoutExtent(width + padding.Horizontal, height + padding.Vertical));
+            slot.Size = constraints.Fit(new UiLayoutExtent(width + horizontal, height + vertical));
             SetDecoration(slot);
         }
 

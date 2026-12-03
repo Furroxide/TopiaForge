@@ -15,6 +15,14 @@
     "id": {
       "$ref": "#/$defs/themeId"
     },
+    "identities": {
+      "description": "An optional identity palette. Omit it to inherit the kit palette. IDs, names, numbers and patterns must each be unique. The kit validates pairwise color separation.",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/identity"
+      }
+    },
     "paper": {
       "$ref": "#/$defs/scheme"
     },
@@ -148,6 +156,15 @@
           "$ref": "#/$defs/component"
         },
         "stinger": {
+          "$ref": "#/$defs/stingerComponent"
+        },
+        "participant": {
+          "$ref": "#/$defs/component"
+        },
+        "steps": {
+          "$ref": "#/$defs/component"
+        },
+        "log": {
           "$ref": "#/$defs/component"
         }
       }
@@ -172,6 +189,13 @@
       "items": {
         "$ref": "#/$defs/font"
       }
+    },
+    "sounds": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/sound"
+      }
     }
   },
   "required": [
@@ -193,6 +217,37 @@
           "description": "Reserved identifier of the embedded kit defaults. Give a mod pack its own ID."
         }
       ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "number", "color", "pattern"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/assetId"
+        },
+        "name": {
+          "description": "A plain-text name of 1 to 16 units. Names are unique ignoring case.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "\\S"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "pattern": {
+          "enum": [
+            "solid", "stripes", "backslash", "dots", "grid", "checks",
+            "chevrons", "waves", "rings", "triangles", "crosses", "diamonds"
+          ]
+        }
+      }
     },
     "relativePath": {
       "type": "string",
@@ -374,6 +429,47 @@
         "shadow"
       ]
     },
+    "stingerTransition": {
+      "enum": [
+        "none",
+        "fade",
+        "fadeScale",
+        "slideUp",
+        "slideDown",
+        "slideLeft",
+        "slideRight",
+        "pop"
+      ]
+    },
+    "stingerComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/radius"
+        },
+        "border": {
+          "$ref": "#/$defs/border"
+        },
+        "shadow": {
+          "$ref": "#/$defs/shadow"
+        },
+        "enter": {
+          "$ref": "#/$defs/stingerTransition"
+        },
+        "exit": {
+          "$ref": "#/$defs/stingerTransition"
+        },
+        "cue": {
+          "$ref": "#/$defs/assetId"
+        }
+      },
+      "required": [
+        "radius",
+        "border",
+        "shadow"
+      ]
+    },
     "namedStyle": {
       "type": "object",
       "additionalProperties": false,
@@ -409,13 +505,117 @@
         },
         "shadow": {
           "$ref": "#/$defs/shadow"
+        },
+        "enter": {
+          "$ref": "#/$defs/stingerTransition"
+        },
+        "exit": {
+          "$ref": "#/$defs/stingerTransition"
+        },
+        "cue": {
+          "$ref": "#/$defs/assetId"
+        },
+        "decoration": {
+          "$ref": "#/$defs/decoration"
+        },
+        "tilt": {
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15,
+          "default": 0
         }
       },
       "required": [
         "id",
         "target",
         "radius"
+      ],
+      "allOf": [
+        {
+          "if": { "properties": { "target": { "const": "badge" } } },
+          "then": { "properties": { "decoration": { "properties": { "mode": { "const": "frame" } } } } }
+        },
+        {
+          "if": { "properties": { "target": { "enum": ["pips", "actionSlot", "stinger"] } } },
+          "then": { "not": { "required": ["decoration"] } }
+        }
+      ],
+      "if": {
+        "properties": {
+          "target": {
+            "const": "stinger"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["enter"] },
+            { "required": ["exit"] },
+            { "required": ["cue"] }
+          ]
+        }
+      }
+    },
+    "decoration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["frame", "band", "background"] },
+        "image": { "$ref": "#/$defs/assetId" },
+        "edge": { "enum": ["top", "bottom", "left", "right"] },
+        "thickness": { "type": "number", "minimum": 4, "maximum": 24 },
+        "tone": { "enum": ["neutral", "muted", "success", "warning", "danger", "primary", "accent"] },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 0.15, "default": 0.08 }
+      },
+      "required": ["mode", "image"],
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "band" } } },
+          "then": { "required": ["edge", "thickness"] },
+          "else": { "not": { "anyOf": [{ "required": ["edge"] }, { "required": ["thickness"] }] } }
+        },
+        {
+          "if": { "properties": { "mode": { "const": "background" } } },
+          "else": { "not": { "required": ["opacity"] } }
+        }
       ]
+    },
+    "sound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/assetId"
+        },
+        "bundlePath": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "assetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "licensePath": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "category": {
+          "enum": ["feedback", "notification", "alert"]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u061C\\u200E\\u200F\\u2028-\\u202E\\u2066-\\u2069]+$"
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        }
+      },
+      "required": ["id", "bundlePath", "assetName", "licensePath", "category", "label"]
     },
     "image": {
       "type": "object",
@@ -447,6 +647,9 @@
         },
         "isMask": {
           "type": "boolean"
+        },
+        "slice": {
+          "$ref": "#/$defs/slice"
         }
       },
       "required": [
@@ -455,6 +658,17 @@
         "assetName",
         "licensePath"
       ]
+    },
+    "slice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "left": { "type": "integer", "minimum": 0, "maximum": 2047 },
+        "top": { "type": "integer", "minimum": 0, "maximum": 2047 },
+        "right": { "type": "integer", "minimum": 0, "maximum": 2047 },
+        "bottom": { "type": "integer", "minimum": 0, "maximum": 2047 }
+      },
+      "required": ["left", "top", "right", "bottom"]
     },
     "font": {
       "type": "object",

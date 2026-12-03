@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TopiaForge.Mods.Internal;
 
 namespace TopiaForge.Mods.Testing
 {
@@ -37,7 +38,8 @@ namespace TopiaForge.Mods.Testing
             var capture = new VoiceCapture(
                 () => NextTranscript,
                 () => ActiveCaptureCount--,
-                lifetime.StoppingToken);
+                lifetime.StoppingToken,
+                lifetime.CaptionViewer);
             ActiveCaptureCount++;
             return lifetime.TrackResult<IVoiceCapture>(
                 capture,
@@ -51,15 +53,18 @@ namespace TopiaForge.Mods.Testing
             private readonly CancellationToken lifetimeToken;
             private Action? release;
             private IDisposable? lifetimeLease;
+            private IInternalListeningCaption? listening;
 
             public VoiceCapture(
                 Func<string> transcript,
                 Action release,
-                CancellationToken lifetimeToken)
+                CancellationToken lifetimeToken,
+                IInternalLocalCaptionInput? captions)
             {
                 this.transcript = transcript;
                 this.release = release;
                 this.lifetimeToken = lifetimeToken;
+                listening = lifetimeToken.IsCancellationRequested ? null : captions?.BeginListeningCaption();
             }
 
             public void AttachLifetimeLease(IDisposable lease)
@@ -74,7 +79,13 @@ namespace TopiaForge.Mods.Testing
             {
                 if (cancellationToken.IsCancellationRequested || lifetimeToken.IsCancellationRequested)
                 {
-                    Dispose();
+                    try
+                    {
+                        if (!lifetimeToken.IsCancellationRequested && IsRecording)
+                            Interlocked.Exchange(ref listening, null)?.Complete(null);
+                    }
+                    finally { Dispose(); }
+
                     return Task.FromResult(OperationResult<VoiceTranscriptResult>.Failure(
                         ModErrorCode.Cancelled,
                         "The fake voice capture was cancelled."));
@@ -88,7 +99,8 @@ namespace TopiaForge.Mods.Testing
                 }
 
                 var text = transcript();
-                Dispose();
+                try { Interlocked.Exchange(ref listening, null)?.Complete(text); }
+                finally { Dispose(); }
                 return Task.FromResult(string.IsNullOrWhiteSpace(text)
                     ? OperationResult<VoiceTranscriptResult>.Failure(
                         ModErrorCode.NotFound,
@@ -103,6 +115,7 @@ namespace TopiaForge.Mods.Testing
                 release = null;
                 try
                 {
+                    Interlocked.Exchange(ref listening, null)?.Dispose();
                     callback?.Invoke();
                 }
                 finally

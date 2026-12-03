@@ -104,9 +104,9 @@ namespace TopiaForge.Mods
             return builder.ToString();
         }
 
-        internal static bool IsSingleLine(string text)
+        internal static bool IsSingleLine(string text, bool allowBlank = false)
         {
-            if (string.IsNullOrWhiteSpace(text)) return false;
+            if (!allowBlank && string.IsNullOrWhiteSpace(text)) return false;
             for (var index = 0; index < text.Length; index++)
             {
                 var character = text[index];

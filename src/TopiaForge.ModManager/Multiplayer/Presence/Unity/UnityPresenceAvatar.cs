@@ -86,9 +86,17 @@ namespace TopiaForge.ModManager
         {
             get
             {
-                var top = rootTransform.position + Vector3.up * ((poweredDown ? 0.5f : crouching ? CrouchedHeight : Height) + NametagClearance);
-                return new NetVector3(top.x, top.y, top.z);
+                ReadNametagPoints(out var anchor, out _);
+                return anchor;
             }
+        }
+
+        public void ReadNametagPoints(out NetVector3 anchor, out NetVector3 head)
+        {
+            var feet = rootTransform.position;
+            var height = poweredDown ? 0.5f : crouching ? CrouchedHeight : Height;
+            head = new NetVector3(feet.x, feet.y + height, feet.z);
+            anchor = new NetVector3(head.X, head.Y + NametagClearance, head.Z);
         }
 
         public void SetVisible(bool visible)

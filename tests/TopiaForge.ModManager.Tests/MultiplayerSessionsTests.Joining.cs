@@ -209,11 +209,19 @@ namespace TopiaForge.ModManager.Tests
             rig.Presenter.Browse.Join();
             rig.Frame();
             var overlay = rig.Presenter.Connecting;
+            var progress = new ConnectingStepProgress();
             That(overlay.IsVisible && overlay.StepLabels.SequenceEqual(new[] { "RESOLVING", "CONNECTING", "AUTHENTICATING", "VERIFYING MODS", "LOADING WORLD", "SYNCHRONIZING", "SPAWNING" }),
                 "the overlay shows the join's seven phases");
             Step(rig, InternalJoinPhase.Resolving, null, ConnectingStep.Resolving, ConnectingStepMap.FindingHost);
             Step(rig, InternalJoinPhase.AwaitingPassword, null, ConnectingStep.Connecting, ConnectingStepMap.PasswordNeeded);
             That(overlay.NeedsPassword, "a session that needs a password asks for it");
+            var passwordSteps = progress.Read(overlay);
+            That(passwordSteps.Direction == UiAxis.Vertical &&
+                passwordSteps.Steps[(int)ConnectingStep.Resolving].Status == UiStepStatus.Done &&
+                passwordSteps.Steps[(int)ConnectingStep.Connecting] is
+                { Status: UiStepStatus.Active, Detail: ConnectingStepMap.PasswordNeeded } &&
+                passwordSteps.Steps[(int)ConnectingStep.Authenticating].Status == UiStepStatus.Pending,
+                "The connection Steps follow the actual password phase and keep the neighboring statuses.");
             overlay.SubmitPassword(string.Empty);
             That(overlay.PasswordError == ConnectingPresenter.PasswordRule && !rig.Control.Calls.Contains("SupplyPassword"), "an empty password is refused here");
             overlay.SubmitPassword("open sesame");
@@ -225,14 +233,26 @@ namespace TopiaForge.ModManager.Tests
             rig.Control.IsReadinessHeld = false;
             Step(rig, InternalJoinPhase.Synchronizing, MultiplayerSessionState.Synchronizing, ConnectingStep.Synchronizing, ConnectingStepMap.ReceivingWorld);
             That(!overlay.Steps.IsSkipped((int)ConnectingStep.LoadingWorld), "a world that loaded stays done, not skipped");
+            var beforeProgress = progress.Read(overlay);
+            var syncVersion = overlay.Steps.Version;
             ((ConnectingPresenter)overlay).ReportSynchronization(3, 7);
             rig.Frame();
             That(overlay.DetailOf((int)ConnectingStep.Synchronizing) == "3/7", "the world's synchronization reads n of m once reported");
+            var afterProgress = progress.Read(overlay);
+            That(syncVersion == overlay.Steps.Version && !ReferenceEquals(beforeProgress, afterProgress) &&
+                afterProgress.Steps[(int)ConnectingStep.Synchronizing] is { Status: UiStepStatus.Active, Detail: "3/7" },
+                "Late synchronization detail updates the retained Steps within the same phase.");
+            var settledBytes = TopiaForge.TestSupport.AllocationProbe.Measure("settled connection projection",
+                () => _ = progress.Read(overlay), frames: 1024, warmups: 64);
+            That(ReferenceEquals(afterProgress, progress.Read(overlay)) && settledBytes == 0,
+                "A settled presenter retains its Steps node and allocates zero bytes.");
             rig.Status(InternalSessionRole.Client, InternalJoinPhase.InSession);
             rig.Control.Status.Server = Server('1', "LAN game");
             rig.Environment.SessionSnapshot = SessionsRig.ClientSnapshot(MultiplayerSessionState.Ready, "s-ready", "p1");
             rig.Frame();
             That(overlay.Steps.Complete && rig.Noticed("Joined LAN game."), "in session, the steps complete and the join is toasted");
+            That(progress.Read(overlay).Steps.All(step => step.Status == UiStepStatus.Done),
+                "The ready session marks all of its completed steps Done.");
             rig.Frame(30);
             That(!overlay.IsVisible && rig.Store.Stored!.History.Single().ServerId == new string('1', 64), "the overlay closes and the server is remembered by id");
 

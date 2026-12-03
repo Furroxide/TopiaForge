@@ -24,6 +24,7 @@ namespace TopiaForge.ModManager.Tests
             RestartRestoresPartiallyInjuredNativeHealthExactly();
             DelayedNativeHealthCaptureStillRestores();
             SameIdPlayerReplacementDoesNotReceiveOldNativeHealth();
+            DamageEffectsFollowOnlyTheLocalPlayer();
             GameOverUiFailureRestartsSafely();
             StaleGameOverFreezeRecoversAfterChronosReset();
             GameOverControlRetryDoesNotSpamDiagnostics();
@@ -32,10 +33,13 @@ namespace TopiaForge.ModManager.Tests
             StaleSuperhotLeasesReacquireAfterRestart();
             HudSkipsSteadyStateContentWrites();
             InterWaveHudTracksAndFreezesControlTime();
+            WaveStepsFollowTheActualRun();
             ActionBarFollowsInputAndRequisitionsPhase();
             WaveClearAnnouncesOncePerTransition();
             DisabledShopSkipsCreditsAndRequisitionFeedback();
             UplinkFailuresExplainWithoutSpendingCharge();
+            UplinkMarkerFollowsTheAcceptedEnemy();
+            UplinkMarkerEndsWhenTheWaveClears();
             UplinkEconomyRunsOnTheWorldClock();
             AllyCrossfireIsNotReportedAsPlayerFire();
             FullyStabilizedAllyCheckIsFreeAtZeroCharge();
@@ -162,10 +166,14 @@ namespace TopiaForge.ModManager.Tests
                 string activeScene = "ZombiesArena",
                 string sessionScene = "ZombiesArena",
                 bool withChronos = false,
-                Func<CancellationToken, Task<OperationResult<bool>>>? returnToMenu = null)
+                Func<CancellationToken, Task<OperationResult<bool>>>? returnToMenu = null,
+                bool observeCaptionSpeaker = false,
+                IMultiplayerSession? multiplayer = null)
             {
                 Config = config;
                 Context = new FakeModContext();
+                UiKitThemeConsumerTests.RegisterZombiesTheme(Context);
+                if (multiplayer != null) Assert(Context.Extensions.Register(multiplayer).Succeeded, "Fake multiplayer registers for Zombies");
                 Context.Scenes.Load(activeScene);
                 Context.LocalPlayer.Snapshot = new PlayerSnapshot(
                     Vec3.Zero,
@@ -174,9 +182,15 @@ namespace TopiaForge.ModManager.Tests
                 Robots = new FakeRobotKit(Context.Lifetime);
                 Robots.Agents.AutoCompleteAgentMovement = false;
                 Robots.Agents.PlayerEntity = new FakeEntity("zombies-player", "Player", Vec3.Zero);
+                if (observeCaptionSpeaker)
+                {
+                    CaptionAgents = new RobotCaptionAgentService(Robots.Agents);
+                    CaptionConversation = new RobotCaptionConversationProbe(Robots.Conversations);
+                }
                 if (config.UseLiveBrain && config.ConversationEnabled)
                 {
-                    Assert(Context.Extensions.Register<IRobotConversationService>(Robots.Conversations).Succeeded,
+                    var service = (IRobotConversationService?)CaptionConversation ?? Robots.Conversations;
+                    Assert(Context.Extensions.Register(service).Succeeded,
                         "RobotKit conversations should register in the live JACK IN harness");
                     Assert(Context.Extensions.Register<IPlayerDialogueInputService>(Robots.DialogueInput).Succeeded,
                         "RobotKit dialogue input should register in the live JACK IN harness");
@@ -197,13 +211,16 @@ namespace TopiaForge.ModManager.Tests
                     return result.Succeeded ? OperationResult<bool>.Success(true)
                         : OperationResult<bool>.Failure(result.ErrorCode, result.ErrorMessage);
                 });
-                Controller = new ZombiesController(Context, config, Robots.Agents, Session);
+                var agents = (IRobotAgentService?)CaptionAgents ?? Robots.Agents;
+                Controller = new ZombiesController(Context, config, agents, Session);
             }
 
             public FakeGamemodeSession Session { get; }
             public ZombiesConfig Config { get; }
             public FakeModContext Context { get; }
             public FakeRobotKit Robots { get; }
+            public RobotCaptionAgentService? CaptionAgents { get; }
+            public RobotCaptionConversationProbe? CaptionConversation { get; }
             public FakeTimeControlService? Chronos { get; }
             public ZombiesController Controller { get; }
 

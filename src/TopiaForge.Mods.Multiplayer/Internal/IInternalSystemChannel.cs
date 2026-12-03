@@ -108,11 +108,17 @@ namespace TopiaForge.Mods.Internal
     /// <summary>One received system message. The receiver owns the payload.</summary>
     internal readonly struct InternalSystemMessage
     {
-        internal InternalSystemMessage(ParticipantId sender, byte[] payload)
+        internal InternalSystemMessage(ParticipantId sender, byte[] payload) : this(sender, payload, null) { }
+
+        internal InternalSystemMessage(ParticipantId sender, byte[] payload, MultiplayerSessionSnapshot? arrivalRoster)
         {
             Sender = sender;
             Payload = payload ?? throw new ArgumentNullException(nameof(payload));
+            ArrivalRoster = arrivalRoster;
         }
+
+        // The received PerPlayer message's position in the authenticated roster stream.
+        internal MultiplayerSessionSnapshot? ArrivalRoster { get; }
 
         /// <summary>
         /// Gets the sender a joined player sees on what a host without a player of its own sends, such as a dedicated

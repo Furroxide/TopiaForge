@@ -108,15 +108,22 @@ void main() {
   );
 
   test(
-    'pack includes the referenced bundle, receipt and notice bytes',
+    'pack includes referenced image and sound bundles, receipts and notices',
     () async {
       const bundle = 'ui/art/card.bundle';
       const notice = 'LICENSES/card.txt';
+      const soundBundle = 'ui/audio/feedback.bundle';
+      const soundNotice = 'LICENSES/feedback.txt';
       final receipt = 'ui/receipts/${sha256.convert(utf8.encode(bundle))}.json';
+      final soundReceipt =
+          'ui/receipts/${sha256.convert(utf8.encode(soundBundle))}.json';
       final resources = {
         bundle: [3, 1, 4],
         receipt: utf8.encode('fixture receipt'),
         notice: utf8.encode('fixture notice'),
+        soundBundle: [2, 7, 1],
+        soundReceipt: utf8.encode('fixture sound receipt'),
+        soundNotice: utf8.encode('fixture sound notice'),
       };
       for (final entry in resources.entries) {
         File(p.join(project.path, entry.key))
@@ -134,6 +141,16 @@ void main() {
           'schema': 1,
           'id': 'survival',
           'images': [image],
+          'sounds': [
+            {
+              'id': 'feedback',
+              'assetName': 'click',
+              'bundlePath': soundBundle,
+              'licensePath': soundNotice,
+              'category': 'feedback',
+              'label': 'click',
+            },
+          ],
         }),
       );
       final authored = definition(image);

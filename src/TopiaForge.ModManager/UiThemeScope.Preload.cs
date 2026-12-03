@@ -20,7 +20,7 @@ namespace TopiaForge.ModManager
             if (theme == null) throw new ArgumentNullException(nameof(theme));
             if (IsStopping || cancellationToken.IsCancellationRequested) return Cancelled;
             if (catalogue == null || !catalogue.TryGet(theme.Id, out var descriptor)) return NotFound;
-            if (!UiThemeAcquisitions.HasNativeResources(descriptor)) return Preloaded;
+            if (!UiThemeAcquisitions.RetainsResources(descriptor)) return Preloaded;
             if (acquisitions == null) return Unavailable;
 
             preloads ??= new Dictionary<string, Preload>(StringComparer.Ordinal);

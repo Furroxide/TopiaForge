@@ -12,6 +12,11 @@ namespace TopiaForge.Mods.UnityUi
         bool CanShow(Vec3 cameraPosition, Vec3 anchorPosition);
     }
 
+    internal interface ITopiaForgeNametagSightOpacity
+    {
+        float SightOpacity { get; }
+    }
+
     /// <summary>
     /// Supplies the world position a name tag follows. Queried once per frame on the main thread;
     /// keep it cheap and allocation-free. Returning false (no position yet, despawned) hides the tag

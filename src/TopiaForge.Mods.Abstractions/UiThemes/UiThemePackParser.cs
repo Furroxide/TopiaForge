@@ -12,7 +12,8 @@ namespace TopiaForge.Mods
         internal const int FoundationComponentCount = (int)UiThemeTarget.Button;
         private const int ControlComponentCount = (int)UiThemeTarget.StatBar;
         internal static readonly string[] Targets =
-            { "card", "box", "badge", "pips", "button", "input", "tabs", "tooltip", "statBar", "keyGlyph", "actionSlot", "overlay", "stinger" };
+            { "card", "box", "badge", "pips", "button", "input", "tabs", "tooltip", "statBar", "keyGlyph", "actionSlot", "overlay", "stinger",
+              "participant", "steps", "log" };
         internal static readonly string[] Radii = { "none", "small", "medium", "control", "card", "pill" };
         internal static readonly string[] Borders = { "none", "thin", "standard", "strong" };
         internal static readonly string[] Shadows = { "none", "small", "card" };
@@ -27,13 +28,13 @@ namespace TopiaForge.Mods
 
         internal static OperationResult<UiThemeDescriptor> Parse(ReadOnlySpan<byte> utf8, bool packaged = false,
             string? expectedId = null, Func<string, byte[]?>? fileHash = null,
-            Func<UiThemeImage, UiThemeImageMetadata?>? imageMetadata = null)
+            Func<UiThemeImage, UiThemeImageMetadata?>? imageMetadata = null, bool simulateUnboundAudio = false)
         {
             try
             {
                 var pack = UiThemeJson.Read(utf8, "$");
                 return OperationResult<UiThemeDescriptor>.Success(Parse(pack, Default, expectedId,
-                    new AssetInputs(packaged, fileHash, imageMetadata)));
+                    new AssetInputs(packaged, fileHash, imageMetadata, simulateUnboundAudio)));
             }
             catch (UiThemeDataException error)
             {
@@ -67,7 +68,7 @@ namespace TopiaForge.Mods
         private static UiThemeDescriptor Parse(UiThemeJsonObject pack, UiThemeDescriptor? defaults, string? expectedId,
             AssetInputs assets)
         {
-            pack.Allow("$schema", "schema", "id", "paper", "hud", "typography", "shape", "motion", "components", "styles", "images", "fonts");
+            pack.Allow("$schema", "schema", "id", "paper", "hud", "typography", "shape", "motion", "components", "styles", "images", "fonts", "identities", "sounds");
             pack.OptionalString("$schema");
             pack.RequiredInteger("schema", 1, 1);
             var id = UiThemeData.Id(pack.RequiredString("id"), pack.At("id"), allowReserved: defaults == null);
@@ -76,22 +77,29 @@ namespace TopiaForge.Mods
                 throw UiThemeDataException.Invalid(pack.At("id"), "Theme identifier differs from the catalogue entry.");
             }
 
+            var identities = ParseIdentities(pack, defaults?.Identities);
             var paper = ParseScheme(pack.Object("paper"), defaults?.SelectScheme(hud: false, highContrast: false));
             var hud = ParseScheme(pack.Object("hud"), defaults?.SelectScheme(hud: true, highContrast: false));
             var fonts = ParseFonts(pack, assets);
             var images = ParseImages(pack, assets);
-            var components = ParseComponents(pack.Object("components"), defaults, out var minimumWireVersion, out var canonicalComponentCount);
-            var styles = ParseStyles(pack);
+            var sounds = ParseSounds(pack, assets);
+            var components = ParseComponents(pack.Object("components"), defaults, sounds,
+                out var minimumWireVersion, out var canonicalComponentCount);
+            if (sounds.Length != 0 || Array.Exists(images, static image => image.Slice.HasValue))
+                minimumWireVersion = UiWireCodec.PolishContractVersion;
+            var styles = ParseStyles(pack, sounds, images, paper, hud);
             foreach (var style in styles.Values)
             {
+                if (style.RequiresPolish) minimumWireVersion = UiWireCodec.PolishContractVersion;
                 if (style.Target is not (UiThemeTarget.ActionSlot or UiThemeTarget.Stinger)) continue;
-                minimumWireVersion = UiWireCodec.ControlsContractVersion;
+                minimumWireVersion = Math.Max(minimumWireVersion, UiWireCodec.ControlsContractVersion);
                 canonicalComponentCount = Math.Max(canonicalComponentCount, (int)style.Target + 1);
             }
             var descriptor = new UiThemeDescriptor(id, paper, hud, ParseTypography(pack.Object("typography"), fonts, defaults),
                 ParseShape(pack.Object("shape"), defaults?.Shape), ParseMotion(pack.Object("motion"), defaults?.Motion),
-                components, styles, images, fonts, minimumWireVersion, canonicalComponentCount,
-                defaults?.Digest ?? ReadOnlyMemory<byte>.Empty);
+                components, styles, images, fonts,
+                defaults != null && pack.Has("identities") ? Math.Max(minimumWireVersion, UiWireCodec.IdentityContractVersion) : minimumWireVersion,
+                canonicalComponentCount, defaults?.Digest ?? ReadOnlyMemory<byte>.Empty, identities, sounds);
             ValidateScheme(descriptor.SelectScheme(false, false), pack.At("paper"), 4.5f);
             ValidateScheme(descriptor.SelectScheme(true, false), pack.At("hud"), 4.5f);
             ValidateScheme(descriptor.SelectScheme(false, true), pack.At("paper"), 7f);
@@ -233,7 +241,7 @@ namespace TopiaForge.Mods
         }
 
         private static Dictionary<UiThemeTarget, UiThemeComponent> ParseComponents(UiThemeJsonObject value, UiThemeDescriptor? defaults,
-            out int minimumWireVersion, out int canonicalComponentCount)
+            UiThemeSound[] sounds, out int minimumWireVersion, out int canonicalComponentCount)
         {
             value.Allow(Targets);
             minimumWireVersion = UiWireCodec.FoundationContractVersion;
@@ -251,18 +259,22 @@ namespace TopiaForge.Mods
                 }
                 if (defaults != null && index >= FoundationComponentCount)
                 {
-                    minimumWireVersion = UiWireCodec.ControlsContractVersion;
+                    var required = index >= (int)UiThemeTarget.Participant
+                        ? UiWireCodec.IdentityContractVersion
+                        : UiWireCodec.ControlsContractVersion;
+                    minimumWireVersion = Math.Max(minimumWireVersion, required);
                     if (target is not (UiThemeTarget.Overlay or UiThemeTarget.Stinger))
                         canonicalComponentCount = Math.Max(canonicalComponentCount, Math.Max(ControlComponentCount, index + 1));
                 }
 
                 var component = value.Object(name);
-                component.Allow("radius", "border", "shadow");
-                var resolved = ParseComponent(component, requireComplete: true);
+                component.Allow("radius", "border", "shadow", "enter", "exit", "cue");
+                var resolved = ParseComponent(component, target, sounds, requireComplete: true);
+                if (resolved.RequiresPolish) minimumWireVersion = UiWireCodec.PolishContractVersion;
                 if (target is (UiThemeTarget.Overlay or UiThemeTarget.Stinger) && defaults != null)
                 {
                     var preset = defaults.Components[target];
-                    if (resolved.Radius != preset.Radius || resolved.Border != preset.Border || resolved.Shadow != preset.Shadow)
+                    if (resolved.Radius != preset.Radius || resolved.Border != preset.Border || resolved.Shadow != preset.Shadow || resolved.RequiresPolish)
                         canonicalComponentCount = Math.Max(canonicalComponentCount, index + 1);
                 }
                 components.Add(target, resolved);
@@ -271,22 +283,27 @@ namespace TopiaForge.Mods
             return components;
         }
 
-        private static Dictionary<string, UiThemeNamedStyle> ParseStyles(UiThemeJsonObject pack)
+        private static Dictionary<string, UiThemeNamedStyle> ParseStyles(UiThemeJsonObject pack, UiThemeSound[] sounds,
+            UiThemeImage[] images, UiThemeScheme paper, UiThemeScheme hud)
         {
             var styles = new Dictionary<string, UiThemeNamedStyle>(StringComparer.Ordinal);
             var values = pack.Array("styles", 32);
             for (var index = 0; index < values.Count; index++)
             {
                 var style = UiThemeJsonObject.From(values[index], UiThemeData.Entry(pack.At("styles"), index));
-                style.Allow("id", "target", "radius", "border", "shadow", "fill");
+                style.Allow("id", "target", "radius", "border", "shadow", "fill", "enter", "exit", "cue", "decoration", "tilt");
                 var id = UiThemeData.Id(style.RequiredString("id"), style.At("id"));
                 var target = (UiThemeTarget)ReadEnum(style, "target", Targets);
                 if ((int)target >= FoundationComponentCount && target is not (UiThemeTarget.ActionSlot or UiThemeTarget.Stinger))
                     throw UiThemeDataException.Invalid(style.At("target"), "This component does not support named styles.");
                 var fill = style.OptionalString("fill", nullable: true);
                 UiPaintRole? role = fill == null ? null : (UiPaintRole)EnumIndex(fill, style.At("fill"), PaintRoles);
-                var component = ParseComponent(style, requireComplete: false);
-                if (!styles.TryAdd(id, new UiThemeNamedStyle(target, component, role)))
+                var component = ParseComponent(style, target, sounds, requireComplete: false);
+                var decoration = ReadDecoration(style, target, images);
+                var tilt = style.Number("tilt", -15d, 15d);
+                if (target == UiThemeTarget.Card && decoration is { Mode: UiThemeDecorationMode.Background })
+                    ValidateCardBackground(decoration, role ?? UiPaintRole.Surface, paper, hud, style.At("decoration"));
+                if (!styles.TryAdd(id, new UiThemeNamedStyle(target, component, role, decoration, tilt)))
                 {
                     throw UiThemeDataException.Invalid(style.At("id"), "Style identifier is already declared.");
                 }
@@ -295,10 +312,26 @@ namespace TopiaForge.Mods
             return styles;
         }
 
-        private static UiThemeComponent ParseComponent(UiThemeJsonObject value, bool requireComplete) => new UiThemeComponent(
-            (UiThemeRadius)ReadEnum(value, "radius", Radii),
-            (UiThemeBorder)ReadEnum(value, "border", Borders, requireComplete ? null : (int)UiThemeBorder.Standard),
-            (UiThemeShadow)ReadEnum(value, "shadow", Shadows, requireComplete ? null : (int)UiThemeShadow.None));
+        internal static readonly string[] StingerTransitions =
+            { "none", "fade", "fadeScale", "slideUp", "slideDown", "slideLeft", "slideRight", "pop" };
+
+        private static UiThemeComponent ParseComponent(UiThemeJsonObject value, UiThemeTarget target,
+            UiThemeSound[] sounds, bool requireComplete) =>
+            new UiThemeComponent(
+                (UiThemeRadius)ReadEnum(value, "radius", Radii),
+                (UiThemeBorder)ReadEnum(value, "border", Borders, requireComplete ? null : (int)UiThemeBorder.Standard),
+                (UiThemeShadow)ReadEnum(value, "shadow", Shadows, requireComplete ? null : (int)UiThemeShadow.None),
+                ReadStingerMotion(value, target, "enter"), ReadStingerMotion(value, target, "exit"),
+                ReadStingerCue(value, target, sounds));
+
+        private static UiTransition? ReadStingerMotion(UiThemeJsonObject style, UiThemeTarget target, string field)
+        {
+            var value = style.OptionalString(field);
+            if (value == null) return null;
+            if (target != UiThemeTarget.Stinger)
+                throw UiThemeDataException.Invalid(style.At(field), "Only a stinger style can declare a transition.");
+            return (UiTransition)EnumIndex(value, style.At(field), StingerTransitions);
+        }
 
         private static int ReadEnum(UiThemeJsonObject value, string name, string[] names, int? fallback = null) =>
             value.OptionalString(name) is string text ? EnumIndex(text, value.At(name), names) : fallback

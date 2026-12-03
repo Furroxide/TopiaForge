@@ -12,6 +12,7 @@ namespace TopiaForge.Zombies
                 return;
             }
 
+            PruneUplinkMarker();
             var worldDelta = WorldDelta(eventDeltaTime);
             var controlDelta = ControlDelta(eventDeltaTime);
             ProcessReturnTask();

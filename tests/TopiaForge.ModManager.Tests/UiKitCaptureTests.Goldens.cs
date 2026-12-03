@@ -72,7 +72,10 @@ namespace TopiaForge.ModManager.Tests
                             var recipient = players?.Add(new ParticipantId("gallery-guest"), "Sam");
                             var ui = recipient == null ? new FakeUiService(lifetime) : players!.State(recipient.Id).Ui;
                             if (sample)
+                            {
+                                GalleryDecorationAssets.Install(ui);
                                 Check(ui.AddThemeCatalogue(declaration, ReadFixture).Succeeded, "The Gallery's real theme catalogue validates.");
+                            }
 
                             var request = FoundationPages.CreateRequest(page, kind, sample ? FoundationPages.SurvivalTheme : null);
                             using var surface = recipient != null && !interactive ? Make(recipient.Ui.CreateSurface(request)) : Make(ui, request);

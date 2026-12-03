@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using TopiaForge.Mods;
+using TopiaForge.Mods.Internal;
 
 namespace TopiaForge.Multiplayer.Engine
 {
@@ -102,6 +103,13 @@ namespace TopiaForge.Multiplayer.Engine
         internal ParticipantId? LocalParticipantId => localParticipantId;
 
         internal bool IsOwnerThread => Thread.CurrentThread.ManagedThreadId == ownerThreadId;
+
+        /// <summary>Gets the same immutable participant list across ticks until the provider changes it.</summary>
+        internal UiParticipantRoster GetUiParticipantRoster()
+        {
+            RequireOwnerThread();
+            return new UiParticipantRoster(sessionId, state, participantView ??= BuildParticipantView(), ParticipantListGeneration);
+        }
 
         /// <summary>
         /// Gets the latest session snapshot. The owner thread rebuilds it lazily; other threads see the last snapshot

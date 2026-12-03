@@ -27,8 +27,11 @@ namespace TopiaForge.ModManager
                     foreach (var recipient in operation.Recipients) SendCancel(operation, recipient);
                     operation.DisposeLocal();
                 }
+                RetireThinking();
+                ResetReceivedCaptions();
                 ready.Clear(); handshakePaces.Clear(); speechPaces.Clear(); expiredPaces.Clear(); removed.Clear();
                 challenge = ""; readySent = false; seenNonce = 0; nextReady = 0;
+                presentationOffered = false; seenThinkingNonce = 0;
                 foreach (var operation in retired)
                     operation.Completion.TrySetResult(OperationResult<bool>.Failure(ModErrorCode.Cancelled, "Robot speech was cancelled."));
             }
@@ -70,14 +73,22 @@ namespace TopiaForge.ModManager
             if (realm == NetRealm.Client && instance != 0 && runningWorld != null && services.HasSpeechProvider && clock() >= nextReady)
             {
                 if (challenge.Length == 0) challenge = Guid.NewGuid().ToString("N");
-                RobotSpeechWire.Header(writer, RobotSpeechWire.Ready, instance, challenge, (ulong)clock(), 0);
+                var readyStamp = clock();
+                RobotSpeechWire.Header(writer, RobotSpeechWire.Ready, instance, challenge, (ulong)readyStamp, 0);
                 writer.WriteString(runningWorld);
-                if (world.Channel.TrySendToHost(writer)) { readySent = true; nextReady = clock() + 1_000_000; }
+                if (world.Channel.TrySendToHost(writer))
+                {
+                    readySent = true;
+                    nextReady = clock() + 1_000_000;
+                    OfferPresentation(readyStamp);
+                }
                 else nextReady = clock() + 250_000;
             }
+            TickThinking(clock());
             for (var i = active.Count - 1; i >= 0; i--)
             {
                 var operation = active[i];
+                if (operation.Task?.IsCompleted == true) operation.ReleaseCaptionHold();
                 var valid = operation.Current() && operation.Entity.IsAlive
                     && operation.Provider.IsSpeechVisible(operation.Entity, canonical: realm != NetRealm.Client);
                 if (!valid) operation.RequestCancellation();
@@ -185,6 +196,10 @@ namespace TopiaForge.ModManager
                 || !reader.TryReadUInt64(out var messageWorld) || messageWorld == 0
                 || !reader.TryReadString(32, out var messageChallenge) || !RobotSpeechWire.Hex(messageChallenge, 32)
                 || !reader.TryReadUInt64(out var lineNonce) || !reader.TryReadVarUInt(uint.MaxValue, out var entityId)) return false;
+            if (type == RobotSpeechWire.PresentationOffer)
+                return reader.AtEnd && entityId == 0 && AcceptPresentationOffer(sender, messageWorld, messageChallenge, lineNonce);
+            if (type == RobotSpeechWire.Thinking)
+                return ReceiveThinking(sender, reader, messageWorld, messageChallenge, lineNonce, (uint)entityId);
             if (type == RobotSpeechWire.Ready || type == RobotSpeechWire.Withdraw)
             {
                 var currentWorld = "";
@@ -197,9 +212,13 @@ namespace TopiaForge.ModManager
                 if (stream == 0) return false;
                 if (!handshakePaces.TryGetValue(sender, out var pace) || pace.Generation != stream)
                     handshakePaces[sender] = pace = new HandshakePace(stream, clock());
-                if (!pace.Budget.TryTake(clock())) return false;
+                var now = clock();
+                if (type == RobotSpeechWire.Ready && currentWorld == runningWorld)
+                    pace.ObserveReady(messageWorld, messageChallenge, lineNonce, now);
+                if (!pace.Budget.TryTake(now)) return false;
                 if (type == RobotSpeechWire.Withdraw)
                 {
+                    pace.Withdraw(messageChallenge);
                     if (ready.TryGetValue(sender, out var old) && old.Generation == stream && old.Challenge == messageChallenge) ready.Remove(sender);
                     return true;
                 }
@@ -207,7 +226,11 @@ namespace TopiaForge.ModManager
                 // A fresh challenge can recover a dropped withdrawal; no prior text is retained for it.
                 if (ready.TryGetValue(sender, out var known) && known.Generation == stream
                     && (lineNonce <= known.Stamp || clock() - known.ReceivedAt < 200_000)) return false;
-                ready[sender] = new ReadyPeer(stream, instance, messageChallenge, lineNonce, clock());
+                ready[sender] = new ReadyPeer(stream, instance, messageChallenge, lineNonce, clock())
+                {
+                    PresentationOffered = pace.HasOfferFor(messageWorld, messageChallenge) ||
+                        (known != null && known.Generation == stream && known.Challenge == messageChallenge && known.PresentationOffered),
+                };
                 return true;
             }
             if (type == RobotSpeechWire.Finished)
@@ -219,9 +242,11 @@ namespace TopiaForge.ModManager
                 || !reader.TryReadString(128, out kind) || !InternalReplicationLimits.IsText(kind, 128)
                 || !reader.TryReadString(64, out voice) || !RobotSpeechWire.Hex(voice, 64)
                 || !reader.TryReadString(2048, out text) || !RobotSpeechWire.Text(text))) return false;
-            if (!reader.AtEnd || entityId == 0 || lineNonce == 0 || realm != NetRealm.Client || messageWorld != instance
-                || messageChallenge != challenge || !readySent || generation != world.Channel.Generation
-                || !(services.Runtime.Control?.SessionSnapshot.HostParticipantId ?? InternalSystemMessage.HeadlessHostSender).Equals(sender)) return false;
+            if (entityId == 0 || lineNonce == 0 || !IsCurrentHost(sender, messageWorld, messageChallenge)) return false;
+            UiCaptionRequest? caption = null;
+            UiThemeDescriptor? palette = null;
+            if (!reader.AtEnd && (type != RobotSpeechWire.Line ||
+                !TryReadPresentation(reader, text, mod, out caption, out palette, out _))) return false;
             if (type == RobotSpeechWire.Cancel)
             {
                 foreach (var operation in active) if (operation.Nonce == lineNonce && operation.WireId == entityId) operation.RequestCancellation();
@@ -242,6 +267,9 @@ namespace TopiaForge.ModManager
             var playback = new Playback(entity, provider, lineNonce, clock(), Current) { WireId = (uint)entityId };
             active.Add(playback);
             playback.StartLocal(voice, text);
+            if (caption != null && !playback.CancellationRequested && playback.Current() &&
+                (playback.Task?.IsCompleted != true || playback.Task.Result.TryGetValue(out var played) && played))
+                playback.Caption = BeginReceivedCaption(mod, caption, entity, palette, thinking: false);
             return true;
         }
     }
