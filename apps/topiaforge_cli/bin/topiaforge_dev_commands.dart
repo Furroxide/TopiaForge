@@ -175,6 +175,22 @@ extension _TopiaForgeDevCommands on _TopiaForgeCli {
       await _runDevStage(_DevStage.validate, () async {
         final manifest = await developerRepository.checkPackage(packagePath);
         stdout.writeln('[validate] ${nativeModesNote(manifest)}');
+        final iconProblem = packageIconProblemInArchive(
+          SafeZipArchive.decode(
+            readBoundedRegularFileSync(
+              File(packagePath),
+              maxBytes: CliFileLimits.package,
+            ),
+            label: 'Package',
+          ),
+          manifest,
+        );
+        if (iconProblem != null) {
+          // A warning, never a stage failure: the field is optional.
+          stdout.writeln(
+            '[validate] warning: ${packageIconWarning(iconProblem)}',
+          );
+        }
         final assemblyErrors = await _managedPackageValidationErrors(
           packagePath,
           dotnetExecutable: dotnet.executable,

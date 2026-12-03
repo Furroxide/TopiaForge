@@ -62,6 +62,29 @@ void _devCliTests(_CliTestHarness Function() currentHarness) {
         reason: '${created.stdout}\n${created.stderr}',
       );
       final project = p.join(currentHarness().temp.path, 'test.dev.loop');
+      // An icon outside the content folders still ships, and one that breaks
+      // the contract is a warning: the loop goes on to install.
+      final manifestFile = File(p.join(project, 'topiaforge.mod.json'));
+      manifestFile.writeAsStringSync(
+        jsonEncode({
+          ...jsonDecode(manifestFile.readAsStringSync()) as Map,
+          'icon': 'art/icon.png',
+        }),
+      );
+      File(p.join(project, 'art', 'icon.png'))
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(
+          File(
+            p.join(
+              '..',
+              '..',
+              'tests',
+              'fixtures',
+              'package-icons',
+              'not-square-300x200.png',
+            ),
+          ).readAsBytesSync(),
+        );
       final game = Directory(p.join(currentHarness().temp.path, 'game'))
         ..createSync();
       File(p.join(game.path, 'Robotopia.exe')).writeAsStringSync('game');
@@ -96,6 +119,13 @@ void _devCliTests(_CliTestHarness Function() currentHarness) {
         expect(output, contains('[$stage] complete.'), reason: stage);
       }
       expect(output, contains("[validate] Robotopia's own modes: "));
+      expect(
+        output,
+        contains(
+          '[validate] warning: The icon will not be shown: The icon must be '
+          'square; it is 300 × 200.',
+        ),
+      );
       expect(output, contains('[launch] skipped'));
       expect(output, contains('[tail] skipped'));
       expect(output, contains('TopiaForge dev loop completed:'));

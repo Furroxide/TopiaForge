@@ -26,7 +26,11 @@ For a code mod, `pack` builds Release configuration and stages:
 | Entry DLL and symbols | Selected target output. |
 | `apiAssemblies` | Explicit public dependency contracts only. |
 | `assets/`, `AssetBundles/`, `Resources/` | Declared project content when present. |
+| `icon` | The file the manifest's `icon` names, wherever it lives in the project; by convention `assets/icon.png`. A missing file stops the pack. |
 | license/provenance files | Manifest-declared package metadata. |
+
+`topiaforge check package` warns, without failing, when a declared icon is missing or breaks the
+[icon contract](ManifestV6.md#package-icons): `The icon will not be shown:` and the reason.
 
 Reference-only TopiaForge SDK assemblies are supplied by the loader and must not be bundled. The
 analyzer and package validator reject copied framework assemblies.

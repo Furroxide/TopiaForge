@@ -68,7 +68,8 @@ extensions. Refer to the versioned schema for the exact ASCII regular expression
 | `supportedGameVersionRange`, `supportedLoaderVersionRange`, `supportedSdkVersionRange` | **Required** range strings, 1–256 characters each. Missing values are never publishable defaults. |
 | `category` | Optional string, up to 64 characters. |
 | `tags` | Optional unique list of up to 64 strings, each 1–64 characters. |
-| `icon`, `screenshots` | Optional portable relative image path and unique list of up to 32 such paths. |
+| `icon` | Optional portable relative path to the package's icon: a square PNG, 128 to 512 pixels on a side and at most 256 KiB. By convention `assets/icon.png`; see [Package icons](#package-icons). |
+| `screenshots` | Optional unique list of up to 32 portable relative image paths. |
 | `homepage`, `source` | Optional URL strings, up to 2,048 characters each. |
 | `license` | Optional nonempty SPDX expression string, up to 256 characters. Public registry publication requires a concrete license. |
 | `licenseFiles` | Optional unique list of 1–32 portable relative notice/license paths; an empty list is invalid. |
@@ -224,6 +225,34 @@ rather than only when another package asks, it should declare `modified`.
 A profile's packages roll up to one decision. One `unsupported` package turns Robotopia's own modes off; otherwise one
 `modified` package marks them as modded; otherwise they play as normal. The resolver exists twice, in the launcher's
 Dart and in the runtime's C#, and the shared cases in `tests/fixtures/native-modes` keep the two equal.
+
+## Package icons
+
+`icon` names the package's picture. The convention is `"icon": "assets/icon.png"`: `topiaforge pack` ships a built
+mod's `assets/` folder, and it packs the file `icon` names wherever else in the project it lives. A missing file stops
+the pack, because the manifest asks for it.
+
+The file must be:
+
+- a PNG: the 8-byte PNG signature, then an `IHDR` chunk of length 13 as the first chunk;
+- square, 128 to 512 pixels on a side. Hosts draw it at 40 to 96 points, so 256 is the recommended size and covers 2×
+  displays;
+- at most 256 KiB (262,144 bytes).
+
+Any PNG colour type and bit depth works, interlaced or not, and transparency is allowed. Hosts clip the icon to a
+rounded square, so fill the square and keep important detail away from the corners.
+
+The rules are checked on the header, before anything decodes the image, and a check names the first rule an icon
+breaks. `topiaforge check package`, on a project folder or a packed `.topiaforgemod`, and `topiaforge dev` print a
+missing or invalid icon as a warning:
+
+```text
+warning: The icon will not be shown: The icon must be square; it is 300 × 200.
+```
+
+A warning never fails the command: the field is optional, and a package without a usable icon still installs and
+loads. The checker exists twice, in the launcher's Dart and in the runtime's C#, and the shared cases in
+`tests/fixtures/package-icons` keep the two equal.
 
 ## Worlds, gamemodes and launch targets
 

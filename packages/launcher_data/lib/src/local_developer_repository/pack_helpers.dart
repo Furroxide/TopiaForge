@@ -221,6 +221,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
         : const <_GeneratedMultiplayerContract>[];
     if (csproj == null) {
       _stageProjectTree(root, addFile);
+      _stageManifestIcon(manifest, root, addFile, exactAdded.contains);
     }
 
     _validateMultiplayerContractLock(
@@ -409,6 +410,13 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       }
       addFile(archivePath, source);
     }
+    _stageManifestIcon(
+      manifest,
+      root,
+      addFile,
+      hasArchivePath,
+      buildOutput: tfmDir,
+    );
     return build.contracts;
   }
 

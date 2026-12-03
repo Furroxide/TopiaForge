@@ -33,6 +33,7 @@ namespace TopiaForge.ModManager.Tests
                 UiGalleryFrontDoorTests.Run(); FrontDoorViewKitTests.Run();
                 return 0;
             }
+            if (args.Length == 1 && args[0] == "--package-icons") { PackageIconTests.Run(FindRepoRoot()); return 0; }
             if (args.Length == 1 && args[0] == "--ui-epoch-lifetimes")
             {
                 PlayersRemoteContractTests.CountdownWidgets();
@@ -724,6 +725,7 @@ namespace TopiaForge.ModManager.Tests
                 ManifestRetirementTests.Run();
                 ManifestV6Tests.Run(root);
                 NativeModesPolicyTests.Run(FindRepoRoot());
+                PackageIconTests.Run(FindRepoRoot());
                 FrontDoorChannelTests.Run(FindRepoRoot());
                 FrontDoorTests.Run();
                 UiGalleryFrontDoorTests.Run();

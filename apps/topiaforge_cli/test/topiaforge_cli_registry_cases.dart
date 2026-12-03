@@ -197,6 +197,92 @@ void _registryCliTests(_CliTestHarness Function() currentHarness) {
     expect(failed.stderr.toString(), isNot(contains('Bad state:')));
   });
 
+  test('check package warns about an icon it will not show', () async {
+    final harness = currentHarness();
+    const entryAssembly = 'TopiaForge.ValidTestMod.dll';
+    final repository = p.join(Directory.current.path, '..', '..');
+    final assembly = File(
+      p.join(
+        repository,
+        'tests',
+        'TopiaForge.ValidTestMod',
+        'bin',
+        'Release',
+        'netstandard2.1',
+        entryAssembly,
+      ),
+    );
+    expect(
+      assembly.existsSync(),
+      isTrue,
+      reason: 'Build TopiaForge.slnx -c Release before running CLI tests.',
+    );
+    final iconBytes = File(
+      p.join(
+        repository,
+        'tests',
+        'fixtures',
+        'package-icons',
+        'not-square-300x200.png',
+      ),
+    ).readAsBytesSync();
+    final manifest = {
+      'schemaVersion': 6,
+      'name': 'cli.iconic',
+      'displayName': 'Iconic',
+      'version': '1.0.0',
+      'author': {'name': 'Tester'},
+      'entryAssembly': entryAssembly,
+      'entryType': 'TopiaForge.ValidTestMod.ValidMod',
+      'supportedGameVersionRange': '*',
+      'supportedLoaderVersionRange': '*',
+      'supportedSdkVersionRange': '*',
+      'icon': 'assets/icon.png',
+    };
+    const notSquareWarning =
+        'warning: The icon will not be shown: The icon must be square; it is '
+        '300 × 200.';
+
+    final project = Directory(p.join(harness.temp.path, 'iconic'))
+      ..createSync();
+    File(
+      p.join(project.path, 'topiaforge.mod.json'),
+    ).writeAsStringSync(jsonEncode(manifest));
+    final missing = await harness.runCli(['check', 'package', project.path]);
+    expect(missing.exitCode, 0, reason: '${missing.stdout}\n${missing.stderr}');
+    expect(
+      missing.stdout.toString(),
+      contains(
+        'warning: The icon will not be shown: The icon file assets/icon.png '
+        'is missing.',
+      ),
+    );
+
+    File(p.join(project.path, 'assets', 'icon.png'))
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(iconBytes);
+    final directory = await harness.runCli(['check', 'package', project.path]);
+    expect(
+      directory.exitCode,
+      0,
+      reason: '${directory.stdout}\n${directory.stderr}',
+    );
+    expect(directory.stdout.toString(), contains(notSquareWarning));
+
+    final package = _writeTestPackage(
+      harness.temp,
+      fileName: 'iconic.topiaforgemod',
+      manifest: manifest,
+      entryAssembly: entryAssembly,
+      entryAssemblyBytes: assembly.readAsBytesSync(),
+      files: {'assets/icon.png': iconBytes},
+    );
+    final packed = await harness.runCli(['check', 'package', package.path]);
+    expect(packed.exitCode, 0, reason: '${packed.stdout}\n${packed.stderr}');
+    expect(packed.stdout.toString(), contains(notSquareWarning));
+    expect(packed.stdout.toString(), contains('Managed assembly metadata'));
+  });
+
   test(
     'registry add-entry writes a valid entry and enforces the bar',
     () async {

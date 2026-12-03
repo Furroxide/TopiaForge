@@ -7,6 +7,7 @@ File _writeTestPackage(
   String fileName = 'package.topiaforgemod',
   String entryAssembly = 'Mod.dll',
   List<int>? entryAssemblyBytes,
+  Map<String, List<int>> files = const {},
 }) {
   final archive = Archive()
     ..addFile(ArchiveFile.string('topiaforge.mod.json', jsonEncode(manifest)))
@@ -15,6 +16,9 @@ File _writeTestPackage(
           ? ArchiveFile.string(entryAssembly, 'dll-bytes')
           : ArchiveFile.bytes(entryAssembly, entryAssemblyBytes),
     );
+  files.forEach(
+    (name, bytes) => archive.addFile(ArchiveFile.bytes(name, bytes)),
+  );
   final licenseFiles = manifest['licenseFiles'];
   if (licenseFiles is List) {
     for (final path in licenseFiles.whereType<String>()) {
@@ -49,6 +53,10 @@ class _CliTestHarness {
         'TOPIAFORGE_DATA_ROOT': p.join(temp.path, 'data'),
         ...environment,
       },
+      // The CLI writes UTF-8 whatever the console code page is. Decoding it
+      // with the system code page garbles text such as "300 × 200" on Windows.
+      stdoutEncoding: const Utf8Codec(allowMalformed: true),
+      stderrEncoding: const Utf8Codec(allowMalformed: true),
     );
   }
 

@@ -141,7 +141,8 @@ so the command does not continue. Common fixes are:
 - build: fix the first compiler or analyzer diagnostic;
 - test: run `dotnet test --configuration Release` for full assertion output;
 - pack: ensure the entry assembly/type and declared content exist;
-- validate: fix every blocking package finding before installation;
+- validate: fix every blocking package finding before installation. An icon that will not be shown is a
+  warning, not a failure; see [Package icons](ManifestV6.md#package-icons);
 - install: choose a writable Robotopia installation/profile and repair its loader if requested; or
 - launch: run `topiaforge doctor` and use the reported platform-specific Robotopia path remediation.
 
