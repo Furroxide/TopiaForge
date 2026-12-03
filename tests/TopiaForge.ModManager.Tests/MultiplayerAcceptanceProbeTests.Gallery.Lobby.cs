@@ -19,35 +19,35 @@ namespace TopiaForge.ModManager.Tests
             var receiver = UiPresentationTheme.ReceiverOwner;
 
             foreach (var kind in new[] { UiSurfaceKind.Window, UiSurfaceKind.Overlay })
-            foreach (var palette in new UiThemeDescriptor?[] { null, package.SurvivalDescriptor })
-            {
-                var owner = new UiWireEnvelope(publisher, new byte[32], 9, palette?.Id,
-                    palette == null ? new byte[32] : palette.Digest.Span);
-                var local = Build(kind, pairedGuest: false, ready: false, host, package.SoundDescriptor.Digest.Span);
-                var first = Build(kind, pairedGuest: true, ready: false, host, package.SoundDescriptor.Digest.Span);
-                var admitted = UiGalleryCaptureFixture.Match(receiver, true, owner, first, palette);
-                Check(UiGalleryCaptureFixture.Match(publisher, false, null, local, palette) != null && admitted != null,
-                    "The native recorder admits the exact authored Lobby for both paired viewers.");
-                var next = Build(kind, pairedGuest: true, ready: true, host, package.SoundDescriptor.Digest.Span);
-                Check(UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, next.Content, null, palette, palette, owner, owner) != null,
-                    "An authenticated Ready revision retains the native Lobby recorder.");
-                var won = Build(kind, pairedGuest: true, ready: true, host, package.SoundDescriptor.Digest.Span, winner: 0);
-                Check(UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, won.Content, null, palette, palette, owner, owner) != null,
-                    "A completed map vote keeps the exact winner label in the retained native Lobby capture.");
-                var edited = Build(kind, pairedGuest: true, ready: true, other, package.SoundDescriptor.Digest.Span);
-                var changedDigest = package.SoundDescriptor.Digest.ToArray();
-                changedDigest[0] ^= 1;
-                var wrongCue = Build(kind, pairedGuest: true, ready: false, host, changedDigest);
-                var wrongOrigin = new UiWireEnvelope(publisher, new byte[32], 10, palette?.Id,
-                    palette == null ? new byte[32] : palette.Digest.Span);
-                Check(UiGalleryCaptureFixture.Match(receiver, true, owner, wrongCue, palette) == null &&
-                    UiGalleryCaptureFixture.Match(receiver, true, null, first, palette) == null,
-                    "The Lobby recorder refuses an unbound route or another cue digest.");
-                Check(UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, edited.Content, null, palette, palette, owner, owner) == null &&
-                    UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, next.Content, "Other text", palette, palette, owner, owner) == null &&
-                    UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, next.Content, null, palette, palette, owner, wrongOrigin) == null,
-                    "Retained Lobby capture rejects a different roster, arbitrary text and a replacement route.");
-            }
+                foreach (var palette in new UiThemeDescriptor?[] { null, package.SurvivalDescriptor })
+                {
+                    var owner = new UiWireEnvelope(publisher, new byte[32], 9, palette?.Id,
+                        palette == null ? new byte[32] : palette.Digest.Span);
+                    var local = Build(kind, pairedGuest: false, ready: false, host, package.SoundDescriptor.Digest.Span);
+                    var first = Build(kind, pairedGuest: true, ready: false, host, package.SoundDescriptor.Digest.Span);
+                    var admitted = UiGalleryCaptureFixture.Match(receiver, true, owner, first, palette);
+                    Check(UiGalleryCaptureFixture.Match(publisher, false, null, local, palette) != null && admitted != null,
+                        "The native recorder admits the exact authored Lobby for both paired viewers.");
+                    var next = Build(kind, pairedGuest: true, ready: true, host, package.SoundDescriptor.Digest.Span);
+                    Check(UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, next.Content, null, palette, palette, owner, owner) != null,
+                        "An authenticated Ready revision retains the native Lobby recorder.");
+                    var won = Build(kind, pairedGuest: true, ready: true, host, package.SoundDescriptor.Digest.Span, winner: 0);
+                    Check(UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, won.Content, null, palette, palette, owner, owner) != null,
+                        "A completed map vote keeps the exact winner label in the retained native Lobby capture.");
+                    var edited = Build(kind, pairedGuest: true, ready: true, other, package.SoundDescriptor.Digest.Span);
+                    var changedDigest = package.SoundDescriptor.Digest.ToArray();
+                    changedDigest[0] ^= 1;
+                    var wrongCue = Build(kind, pairedGuest: true, ready: false, host, changedDigest);
+                    var wrongOrigin = new UiWireEnvelope(publisher, new byte[32], 10, palette?.Id,
+                        palette == null ? new byte[32] : palette.Digest.Span);
+                    Check(UiGalleryCaptureFixture.Match(receiver, true, owner, wrongCue, palette) == null &&
+                        UiGalleryCaptureFixture.Match(receiver, true, null, first, palette) == null,
+                        "The Lobby recorder refuses an unbound route or another cue digest.");
+                    Check(UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, edited.Content, null, palette, palette, owner, owner) == null &&
+                        UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, next.Content, "Other text", palette, palette, owner, owner) == null &&
+                        UiGalleryCaptureFixture.MatchRetainedLobby(receiver, admitted!, next.Content, null, palette, palette, owner, wrongOrigin) == null,
+                        "Retained Lobby capture rejects a different roster, arbitrary text and a replacement route.");
+                }
 
             UiSurfaceRequest Build(UiSurfaceKind kind, bool pairedGuest, bool ready, IPlayer first, ReadOnlySpan<byte> digest,
                 int? winner = null)

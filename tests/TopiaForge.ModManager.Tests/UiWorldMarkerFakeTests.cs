@@ -13,15 +13,15 @@ namespace TopiaForge.ModManager.Tests
         private static readonly UiCaptureCamera Camera = new UiCaptureCamera(Vec3.Zero, 0, 0);
         private static readonly UiIdentityRef Sky = new UiIdentityRef("sky");
 
-        internal static void Run()
+        internal static void Run(bool report)
         {
             CaptureViewer();
             ReleaseScopedMarkers();
             RetireMarkerEvents();
             ResolvePaint();
             AddressPlayers();
-            SteadyLeaseReads();
-            Console.WriteLine("Fake world marker capture, leases and addressed viewers passed.");
+            SteadyLeaseReads(report);
+            if (report) Console.WriteLine("Fake world marker capture, leases and addressed viewers passed.");
         }
 
         private static void CaptureViewer()
@@ -286,7 +286,7 @@ namespace TopiaForge.ModManager.Tests
                 "Removing a player retires their viewer and markers in other viewers that followed that avatar.");
         }
 
-        private static void SteadyLeaseReads()
+        private static void SteadyLeaseReads(bool report)
         {
             using var lifetime = new FakeModLifetime();
             var viewer = new FakeUiService(lifetime);
@@ -306,8 +306,9 @@ namespace TopiaForge.ModManager.Tests
             var before = GC.GetAllocatedBytesForCurrentThread();
             for (var frame = 0; frame < 100; frame++) viewer.CaptureMarkers(Camera, Viewport);
             var snapshotBytes = GC.GetAllocatedBytesForCurrentThread() - before;
-            Console.WriteLine("Fake marker lease reads allocated " + leaseBytes + " bytes over 10000 frames. " +
-                "Explicit snapshot reads allocated " + snapshotBytes + " bytes over 100 captures.");
+            if (report)
+                Console.WriteLine("Fake marker lease reads allocated " + leaseBytes + " bytes over 10000 frames. " +
+                    "Explicit snapshot reads allocated " + snapshotBytes + " bytes over 100 captures.");
         }
 
         private static FakeWorldMarker Add(FakeUiService viewer, UiWorldMarkerRequest request)

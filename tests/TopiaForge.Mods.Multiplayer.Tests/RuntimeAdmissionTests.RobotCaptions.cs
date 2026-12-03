@@ -72,8 +72,11 @@ internal static partial class RuntimeAdmissionTests
         That(rig.Run(() => previous.Factory.Plays == 1 && v3.Factory.Plays == 1 && updated.Factory.Plays == 1 &&
             updated.Ui.RobotNotes.Count == 1), "The old readers play and only the offered stream begins a remote caption.");
         var line = updated.Ui.RobotNotes.Single();
-        That(line is { Thinking: false, Owner: "io.example.sandbox", Request.Text: ProbeLine, Request.Speaker.Name: "<b>Guide</b>",
-            Request.Speaker.Identity.Id: "sky" } && line.Request.Tags.SequenceEqual(ProbeTags) && ReferenceEquals(line.Palette, theme) &&
+        That(line is
+        {
+            Thinking: false, Owner: "io.example.sandbox", Request.Text: ProbeLine, Request.Speaker.Name: "<b>Guide</b>",
+            Request.Speaker.Identity.Id: "sky"
+        } && line.Request.Tags.SequenceEqual(ProbeTags) && ReferenceEquals(line.Palette, theme) &&
             ReferenceEquals(line.Request.Source, updated.Factory.Replica),
             "The same eligible playback carries the exact attested theme, literal speaker, two tags and viewer-side body.");
         That(!playing.IsCompleted && previous.Ui.RobotNotes.Count == 0 && v3.Ui.RobotNotes.Count == 0 &&

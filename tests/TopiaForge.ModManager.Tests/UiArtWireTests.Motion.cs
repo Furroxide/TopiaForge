@@ -14,8 +14,11 @@ namespace TopiaForge.ModManager.Tests
                 UiTransition.Typewriter, UiTransition.SlideUp, cue);
             var switchPayload = SwitcherPayload();
             var read = RoundTrip(switcher, switchPayload);
-            Check(read is { Id: "switch", Key: "phase", Enter: UiTransition.Typewriter, Exit: UiTransition.SlideUp,
-                    Child: UiText { Text: "Prepare" }, Cue.PackId: "survival", Cue.SoundId: "wave.start" } &&
+            Check(read is
+            {
+                Id: "switch", Key: "phase", Enter: UiTransition.Typewriter, Exit: UiTransition.SlideUp,
+                Child: UiText { Text: "Prepare" }, Cue.PackId: "survival", Cue.SoundId: "wave.start"
+            } &&
                 read.Cue.DescriptorDigest.Span.SequenceEqual(AssetDigest),
                 "Tag 80 preserves the stable key, exact transition bytes, cue fingerprint and typed text child.");
             Check(RoundTrip(new UiAnimatedSwitcher("switch", null, ""), SwitcherPayload(key: "", enter: 1,

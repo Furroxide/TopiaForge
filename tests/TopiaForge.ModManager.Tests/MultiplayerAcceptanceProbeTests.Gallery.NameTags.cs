@@ -23,17 +23,17 @@ namespace TopiaForge.ModManager.Tests
             var package = new AcceptanceGalleryPackage();
             var manifest = new SortedDictionary<string, string>(StringComparer.Ordinal);
             foreach (var (width, height) in NametagViewports)
-            foreach (var scale in new[] { 1f, 2f })
-            foreach (var contrast in new[] { false, true })
-            foreach (var reduced in new[] { false, true })
-            {
-                var settings = new UiAccessibilityPreferences(contrast, scale, reduced);
-                var viewport = new UiCaptureViewport(width, height);
-                var profile = FormattableString.Invariant($"{width}x{height}/{scale}/{contrast}/{reduced}");
-                var pixelScale = (float)Math.Sqrt((width / 1920d) * (height / 1080d)) * scale;
-                LocalNameTagPage(sample, settings, viewport, profile, pixelScale, manifest);
-                PairedNameTagPage(package, settings, viewport, profile, manifest);
-            }
+                foreach (var scale in new[] { 1f, 2f })
+                    foreach (var contrast in new[] { false, true })
+                        foreach (var reduced in new[] { false, true })
+                        {
+                            var settings = new UiAccessibilityPreferences(contrast, scale, reduced);
+                            var viewport = new UiCaptureViewport(width, height);
+                            var profile = FormattableString.Invariant($"{width}x{height}/{scale}/{contrast}/{reduced}");
+                            var pixelScale = (float)Math.Sqrt((width / 1920d) * (height / 1080d)) * scale;
+                            LocalNameTagPage(sample, settings, viewport, profile, pixelScale, manifest);
+                            PairedNameTagPage(package, settings, viewport, profile, manifest);
+                        }
 
             var serialized = JsonSerializer.Serialize(manifest,
                 new JsonSerializerOptions { WriteIndented = true, NewLine = "\n" }) + "\n";
@@ -51,26 +51,26 @@ namespace TopiaForge.ModManager.Tests
             AddSample(context.Ui, sample);
             Check(context.Ui.ApplyAccessibility(settings).Succeeded, "Apply local viewer settings.");
             foreach (var kind in new[] { UiSurfaceKind.Window, UiSurfaceKind.Hud })
-            foreach (var theme in new UiThemeRef?[] { null, FoundationPages.SurvivalTheme })
-            {
-                var request = NametagGalleryPages.Local(kind, theme);
-                var descriptor = theme == null ? null : UiGalleryCaptureFixture.NameTagSampleBackdrop;
-                var preview = context.Ui.CreateSurface(request);
-                Check(preview.TryGetValue(out var surface), "Open the authored F8 name-tag page. " + preview.ErrorMessage);
-                using (surface!)
+                foreach (var theme in new UiThemeRef?[] { null, FoundationPages.SurvivalTheme })
                 {
-                    var capture = ((FakeUiSurface)surface!).Capture(viewport);
-                    var key = $"F8/{profile}/{kind}/{theme?.Id ?? "kit"}";
-                    manifest.Add(key, Fingerprint(capture, path: key, expectedTheme: theme?.Id));
-                    var label = capture.Nodes.Single(node => node.Id == "gallery-tag-badge");
-                    Check(label is { SemanticLabel: "Survey", IsRendered: true } && label.TextHeightPixels + 0.001f >= 18f * pixelScale,
-                        $"F8 Label floor at {key}, text {label.Text}, semantic {label.SemanticLabel}, rendered {label.IsRendered}, " +
-                        $"height {label.TextHeightPixels}, floor {18f * pixelScale}.");
-                    Check(UiGalleryCaptureFixture.Match(UiGalleryCaptureFixture.Owner, false, null, request, descriptor) != null &&
-                        UiGalleryCaptureFixture.Match("example.untrusted", false, null, request, descriptor) == null,
-                        "Only the exact Gallery owner can record the F8 guide.");
+                    var request = NametagGalleryPages.Local(kind, theme);
+                    var descriptor = theme == null ? null : UiGalleryCaptureFixture.NameTagSampleBackdrop;
+                    var preview = context.Ui.CreateSurface(request);
+                    Check(preview.TryGetValue(out var surface), "Open the authored F8 name-tag page. " + preview.ErrorMessage);
+                    using (surface!)
+                    {
+                        var capture = ((FakeUiSurface)surface!).Capture(viewport);
+                        var key = $"F8/{profile}/{kind}/{theme?.Id ?? "kit"}";
+                        manifest.Add(key, Fingerprint(capture, path: key, expectedTheme: theme?.Id));
+                        var label = capture.Nodes.Single(node => node.Id == "gallery-tag-badge");
+                        Check(label is { SemanticLabel: "Survey", IsRendered: true } && label.TextHeightPixels + 0.001f >= 18f * pixelScale,
+                            $"F8 Label floor at {key}, text {label.Text}, semantic {label.SemanticLabel}, rendered {label.IsRendered}, " +
+                            $"height {label.TextHeightPixels}, floor {18f * pixelScale}.");
+                        Check(UiGalleryCaptureFixture.Match(UiGalleryCaptureFixture.Owner, false, null, request, descriptor) != null &&
+                            UiGalleryCaptureFixture.Match("example.untrusted", false, null, request, descriptor) == null,
+                            "Only the exact Gallery owner can record the F8 guide.");
+                    }
                 }
-            }
 
         }
 
@@ -230,18 +230,35 @@ namespace TopiaForge.ModManager.Tests
                 "The selected palette paints the name-tag Gallery report " + path + ".");
             var fields = capture.Nodes.Select(node => new
             {
-                node.Path, node.Id, node.Kind, node.Text, node.SemanticLabel, node.ThemeId,
-                node.X, node.Y, node.Width, node.Height, node.TextHeightPixels, node.IsRendered,
-                node.InkColor, node.FillColor, node.UsedFallback,
+                node.Path,
+                node.Id,
+                node.Kind,
+                node.Text,
+                node.SemanticLabel,
+                node.ThemeId,
+                node.X,
+                node.Y,
+                node.Width,
+                node.Height,
+                node.TextHeightPixels,
+                node.IsRendered,
+                node.InkColor,
+                node.FillColor,
+                node.UsedFallback,
             });
             return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
             {
                 nodes = fields,
                 participantTag = tag == null ? null : new
                 {
-                    tag.Shown, tag.HiddenByLease, tag.TextScale, badge = tag.Decoration?.Badge,
-                    identity = IdentityLabel(tag), marker = tag.Decoration?.Marker?.ToString(),
-                    pattern = IdentityPattern(tag)?.ToString(), color = IdentityColor(tag),
+                    tag.Shown,
+                    tag.HiddenByLease,
+                    tag.TextScale,
+                    badge = tag.Decoration?.Badge,
+                    identity = IdentityLabel(tag),
+                    marker = tag.Decoration?.Marker?.ToString(),
+                    pattern = IdentityPattern(tag)?.ToString(),
+                    color = IdentityColor(tag),
                 },
             })));
         }

@@ -48,8 +48,11 @@ namespace TopiaForge.ModManager.Tests
             var remote = target.Surfaces.Single();
             var view = new UiCaptureViewport(1920, 1080);
             Check(ReferenceEquals(local.Request, remote.Request) &&
-                local.Request is { Id: MotionGalleryPages.HudSurface, Kind: UiSurfaceKind.Hud, Theme: null,
-                    Enter: UiTransition.SlideUp, Exit: UiTransition.Fade } &&
+                local.Request is
+                {
+                    Id: MotionGalleryPages.HudSurface, Kind: UiSurfaceKind.Hud, Theme: null,
+                    Enter: UiTransition.SlideUp, Exit: UiTransition.Fade
+                } &&
                 local.Capture(view).Nodes[0].TransitionPhase == "entering" &&
                 remote.Capture(view).Nodes[0].TransitionPhase == "entering",
                 "The real F7 handler creates the same kit HUD locally and through the exact player route, even with the other markers.");

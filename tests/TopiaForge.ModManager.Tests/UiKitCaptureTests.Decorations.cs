@@ -53,20 +53,20 @@ namespace TopiaForge.ModManager.Tests
                 guest.CompletePendingThemeRegistrations();
 
                 foreach (var (viewport, screenScale) in new[] { (Viewport, 1f), (new UiCaptureViewport(2560, 1440), 4f / 3f) })
-                foreach (var scale in new[] { 1f, 2f })
-                foreach (var reduced in new[] { false, true })
-                foreach (var high in new[] { false, true })
-                {
-                    var preferences = new UiAccessibilityPreferences(highContrast: high, uiScale: scale, reducedMotion: reduced);
-                    Check(host.ApplyAccessibility(preferences).Succeeded && guest.ApplyAccessibility(preferences).Succeeded,
-                        "Apply independent viewer settings.");
-                    foreach (var capture in new[] { local.Capture(viewport), remote.Capture(viewport) })
-                    {
-                        CheckAppliedDecorations(capture, scale * screenScale, high,
-                            $"{kind} scale {scale} high {high} reduced {reduced}");
-                        captures++;
-                    }
-                }
+                    foreach (var scale in new[] { 1f, 2f })
+                        foreach (var reduced in new[] { false, true })
+                            foreach (var high in new[] { false, true })
+                            {
+                                var preferences = new UiAccessibilityPreferences(highContrast: high, uiScale: scale, reducedMotion: reduced);
+                                Check(host.ApplyAccessibility(preferences).Succeeded && guest.ApplyAccessibility(preferences).Succeeded,
+                                    "Apply independent viewer settings.");
+                                foreach (var capture in new[] { local.Capture(viewport), remote.Capture(viewport) })
+                                {
+                                    CheckAppliedDecorations(capture, scale * screenScale, high,
+                                        $"{kind} scale {scale} high {high} reduced {reduced}");
+                                    captures++;
+                                }
+                            }
 
                 var unchanged = true;
                 for (var index = 0; index < 512; index++) unchanged &= local.SetContent(content).Succeeded;

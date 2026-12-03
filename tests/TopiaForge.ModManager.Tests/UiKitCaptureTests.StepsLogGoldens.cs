@@ -58,34 +58,34 @@ namespace TopiaForge.ModManager.Tests
             var sampleDescriptor = ThemeForWire(sender, IdentityGalleryPages.SampleTheme)!;
 
             foreach (var sample in new[] { false, true })
-            foreach (var kind in new[] { UiSurfaceKind.Window, UiSurfaceKind.Hud })
-            foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
-            foreach (var scale in new[] { 1, 2 })
-            foreach (var high in new[] { false, true })
-            {
-                var view = new UiCaptureViewport(width, height);
-                var descriptor = sample ? sampleDescriptor : UiThemePackParser.Default;
-                var environment = FormattableString.Invariant(
-                    $"{descriptor.Id}/{kind}/{width}x{height}/{scale}/{(high ? "high" : "standard")}");
+                foreach (var kind in new[] { UiSurfaceKind.Window, UiSurfaceKind.Hud })
+                    foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
+                        foreach (var scale in new[] { 1, 2 })
+                            foreach (var high in new[] { false, true })
+                            {
+                                var view = new UiCaptureViewport(width, height);
+                                var descriptor = sample ? sampleDescriptor : UiThemePackParser.Default;
+                                var environment = FormattableString.Invariant(
+                                    $"{descriptor.Id}/{kind}/{width}x{height}/{scale}/{(high ? "high" : "standard")}");
 
-                foreach (var guest in new[] { false, true })
-                {
-                    foreach (var reduced in new[] { false, true })
-                    foreach (var direction in new[] { UiAxis.Horizontal, UiAxis.Vertical })
-                    {
-                        var key = $"steps/{direction}/{environment}/{(guest ? "guest-local" : "host-local")}/{(reduced ? "reduced" : "full")}";
-                        var preferences = new UiAccessibilityPreferences(high, scale, reduced);
-                        cases.Add(key, CaptureStepExample(key, sampleJson, sample, kind, direction, guest, view, preferences));
-                    }
+                                foreach (var guest in new[] { false, true })
+                                {
+                                    foreach (var reduced in new[] { false, true })
+                                        foreach (var direction in new[] { UiAxis.Horizontal, UiAxis.Vertical })
+                                        {
+                                            var key = $"steps/{direction}/{environment}/{(guest ? "guest-local" : "host-local")}/{(reduced ? "reduced" : "full")}";
+                                            var preferences = new UiAccessibilityPreferences(high, scale, reduced);
+                                            cases.Add(key, CaptureStepExample(key, sampleJson, sample, kind, direction, guest, view, preferences));
+                                        }
 
-                    foreach (var newestFirst in new[] { false, true })
-                    {
-                        var key = $"log/{(newestFirst ? "newest-first" : "oldest-first")}/{environment}/{(guest ? "guest-wire-bounded" : "host-local")}";
-                        var preferences = new UiAccessibilityPreferences(high, scale);
-                        cases.Add(key, CaptureLogExample(key, sampleJson, descriptor, sample, kind, newestFirst, guest, view, preferences));
-                    }
-                }
-            }
+                                    foreach (var newestFirst in new[] { false, true })
+                                    {
+                                        var key = $"log/{(newestFirst ? "newest-first" : "oldest-first")}/{environment}/{(guest ? "guest-wire-bounded" : "host-local")}";
+                                        var preferences = new UiAccessibilityPreferences(high, scale);
+                                        cases.Add(key, CaptureLogExample(key, sampleJson, descriptor, sample, kind, newestFirst, guest, view, preferences));
+                                    }
+                                }
+                            }
 
             return JsonSerializer.Serialize(new
             {
@@ -375,7 +375,12 @@ namespace TopiaForge.ModManager.Tests
                     nodes = capture.Nodes.Select(node => new
                     {
                         basic = GoldenNode(node),
-                        node.State, node.StateText, node.RemainingSeconds, node.Identity, node.IdentityNumber, node.IdentityPattern,
+                        node.State,
+                        node.StateText,
+                        node.RemainingSeconds,
+                        node.Identity,
+                        node.IdentityNumber,
+                        node.IdentityPattern,
                     }),
                 }, CaptureJson));
                 snapshots++;

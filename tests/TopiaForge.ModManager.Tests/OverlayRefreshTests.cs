@@ -76,7 +76,7 @@ namespace TopiaForge.ModManager.Tests
                     if (!(call.Expression is MemberAccessExpressionSyntax member) || !factories.Contains(member.Name.Identifier.ValueText)) continue;
                     if (member.Name.Identifier.ValueText == "HudLayer" &&
                         call.ArgumentList.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax
-                            { Token.ValueText: "gallery-nametags" or "gallery-distance-tags" })
+                        { Token.ValueText: "gallery-nametags" or "gallery-distance-tags" })
                     {
                         sceneBound++;
                         continue;

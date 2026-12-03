@@ -66,42 +66,42 @@ namespace TopiaForge.ModManager.Tests
             var survival = File.ReadAllText(Path.Combine(root, GalleryPath, "ui", "themes", "survival-identities.json"));
             var cases = new SortedDictionary<string, GoldenCase>(StringComparer.Ordinal);
             foreach (var useSample in new[] { false, true })
-            foreach (var hudShell in new[] { false, true })
-            foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
-            foreach (var scale in new[] { 1, 2 })
-            foreach (var contrast in new[] { false, true })
-            foreach (var reduced in new[] { false, true })
-            foreach (var guest in new[] { false, true })
-            {
-                var name = string.Create(CultureInfo.InvariantCulture,
-                    $"{(useSample ? "survival" : "kit")}/{(hudShell ? "hud" : "paper")}/{width}x{height}/{scale}x/" +
-                    $"{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{(guest ? "guest-local" : "host-local")}");
-                var viewport = new UiCaptureViewport(width, height);
-                var pixels = UiHudViewport.ScreenScale(width, height) * scale;
-                var preferences = new UiAccessibilityPreferences(contrast, scale, reduced);
-                using var context = new FakeModContext();
-                using var players = new FakePlayerDirectory { IsAuthoritative = !guest };
-                using var playerDirectory = context.Extensions.Register<IPlayerDirectory>(players).Value!;
-                GalleryDecorationAssets.Install(context.Ui);
-                Check(context.Ui.AddThemeFixture(survival).Succeeded, "The real Gallery Survival identity palette validates.");
-                context.Scenes.Load("Caption Gallery");
-                context.LocalPlayer.Snapshot = new PlayerSnapshot(CaptionEye, new Ray(CaptionEye, new Vec3(0, 0, 1)));
-                var source = context.Entities.Create("Caption fixture prop", new Vec3(0, 0, 6));
-                context.Physics.RaycastHit = new PhysicsHit(source, source.Position, new Vec3(0, 0, -1), 6f);
-                using var presentation = GalleryPresentation.Open(context, PresentationPage.Captions,
-                    useSample ? IdentityGalleryPages.SampleTheme : null, preferences, new FakeGalleryCaptionPreview(context.Ui));
-                Check(presentation != null, name + " opens the real caption launcher.");
-                var launcher = context.Ui.Surfaces.Single(surface => surface.Id == CaptionGalleryPages.Id);
-                var frames = new List<UiTreeCapture>
+                foreach (var hudShell in new[] { false, true })
+                    foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
+                        foreach (var scale in new[] { 1, 2 })
+                            foreach (var contrast in new[] { false, true })
+                                foreach (var reduced in new[] { false, true })
+                                    foreach (var guest in new[] { false, true })
+                                    {
+                                        var name = string.Create(CultureInfo.InvariantCulture,
+                                            $"{(useSample ? "survival" : "kit")}/{(hudShell ? "hud" : "paper")}/{width}x{height}/{scale}x/" +
+                                            $"{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{(guest ? "guest-local" : "host-local")}");
+                                        var viewport = new UiCaptureViewport(width, height);
+                                        var pixels = UiHudViewport.ScreenScale(width, height) * scale;
+                                        var preferences = new UiAccessibilityPreferences(contrast, scale, reduced);
+                                        using var context = new FakeModContext();
+                                        using var players = new FakePlayerDirectory { IsAuthoritative = !guest };
+                                        using var playerDirectory = context.Extensions.Register<IPlayerDirectory>(players).Value!;
+                                        GalleryDecorationAssets.Install(context.Ui);
+                                        Check(context.Ui.AddThemeFixture(survival).Succeeded, "The real Gallery Survival identity palette validates.");
+                                        context.Scenes.Load("Caption Gallery");
+                                        context.LocalPlayer.Snapshot = new PlayerSnapshot(CaptionEye, new Ray(CaptionEye, new Vec3(0, 0, 1)));
+                                        var source = context.Entities.Create("Caption fixture prop", new Vec3(0, 0, 6));
+                                        context.Physics.RaycastHit = new PhysicsHit(source, source.Position, new Vec3(0, 0, -1), 6f);
+                                        using var presentation = GalleryPresentation.Open(context, PresentationPage.Captions,
+                                            useSample ? IdentityGalleryPages.SampleTheme : null, preferences, new FakeGalleryCaptionPreview(context.Ui));
+                                        Check(presentation != null, name + " opens the real caption launcher.");
+                                        var launcher = context.Ui.Surfaces.Single(surface => surface.Id == CaptionGalleryPages.Id);
+                                        var frames = new List<UiTreeCapture>
                 {
                     CaptureForFixture(launcher, viewport, "Rest", 0f, hudShell),
                 };
-                foreach (var example in Enum.GetValues<CaptionExample>())
-                    Check(frames[0].Nodes.Any(node => node.Id == CaptionGalleryPages.ButtonId(example) && node.IsRendered),
-                        name + " keeps the " + example + " action visible.");
-                CaptureCaptionExamples(context, viewport, launcher, source, useSample, hudShell, pixels, height, reduced, frames);
-                cases.Add(name, CaptionGoldenCase(name, frames));
-            }
+                                        foreach (var example in Enum.GetValues<CaptionExample>())
+                                            Check(frames[0].Nodes.Any(node => node.Id == CaptionGalleryPages.ButtonId(example) && node.IsRendered),
+                                                name + " keeps the " + example + " action visible.");
+                                        CaptureCaptionExamples(context, viewport, launcher, source, useSample, hudShell, pixels, height, reduced, frames);
+                                        cases.Add(name, CaptionGoldenCase(name, frames));
+                                    }
 
             return JsonSerializer.Serialize(new { schema = 1, cases },
                 new JsonSerializerOptions(CaptureJson) { WriteIndented = true, NewLine = "\n" }) + "\n";
@@ -279,8 +279,14 @@ namespace TopiaForge.ModManager.Tests
                 groups += frame.Nodes.Count(node => node.IsRendered);
                 digest.AppendData(JsonSerializer.SerializeToUtf8Bytes(frame.Nodes.Select(node => new
                 {
-                    facts = GoldenNode(node), node.State, node.StateText, node.Identity, node.IdentityNumber, node.IdentityPattern,
-                    FillOpacity = CaptionFillOpacity(node), RemainingSeconds = node.RemainingSeconds is double remaining ? Math.Round(remaining, 4) : (double?)null,
+                    facts = GoldenNode(node),
+                    node.State,
+                    node.StateText,
+                    node.Identity,
+                    node.IdentityNumber,
+                    node.IdentityPattern,
+                    FillOpacity = CaptionFillOpacity(node),
+                    RemainingSeconds = node.RemainingSeconds is double remaining ? Math.Round(remaining, 4) : (double?)null,
                     node.Fraction,
                 }), CaptureJson));
             }

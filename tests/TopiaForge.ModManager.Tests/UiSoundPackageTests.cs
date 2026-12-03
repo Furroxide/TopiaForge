@@ -23,12 +23,12 @@ namespace TopiaForge.ModManager.Tests
             try
             {
                 foreach (var name in new[] { "ui", "LICENSES" })
-                foreach (var file in Directory.EnumerateFiles(Path.Combine(source, name), "*", SearchOption.AllDirectories))
-                {
-                    var target = Path.Combine(stage.FullName, Path.GetRelativePath(source, file));
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    File.Copy(file, target);
-                }
+                    foreach (var file in Directory.EnumerateFiles(Path.Combine(source, name), "*", SearchOption.AllDirectories))
+                    {
+                        var target = Path.Combine(stage.FullName, Path.GetRelativePath(source, file));
+                        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                        File.Copy(file, target);
+                    }
 
                 var manifestPath = Path.Combine(stage.FullName, manifestName);
                 File.Copy(Path.Combine(source, manifestName), manifestPath);

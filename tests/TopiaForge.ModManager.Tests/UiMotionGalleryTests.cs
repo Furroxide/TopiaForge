@@ -70,44 +70,49 @@ namespace TopiaForge.ModManager.Tests
             var cases = new SortedDictionary<string, GoldenCase>(StringComparer.Ordinal);
             var hudCases = new SortedDictionary<string, GoldenCase>(StringComparer.Ordinal);
             foreach (var sample in new[] { false, true })
-            foreach (var hud in new[] { false, true })
-            foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
-            foreach (var scale in new[] { 1f, 2f })
-            foreach (var contrast in new[] { false, true })
-            foreach (var reduced in new[] { false, true })
-            foreach (var guest in new[] { false, true })
-            {
-                var name = FormattableString.Invariant($"{(sample ? "survival" : "kit")}/{(hud ? "hud" : "paper")}/{width}x{height}/{scale}x/{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{(guest ? "guest-local" : "host-local")}");
-                using var session = new FakePlayerDirectory();
-                var id = guest ? session.Add(new ParticipantId("motion-viewer"), "Viewer").Id : session.Local!.Id;
-                var viewer = session.State(id).Ui;
-                GalleryDecorationAssets.Install(viewer);
-                Ready(viewer.AddThemeFixture(survival));
-                UiThemeRef? theme = sample ? new UiThemeRef("survival") : null;
-                Ready(viewer.Themes.UseTheme(theme));
-                viewer.CompletePendingThemeRegistrations();
-                Ready(viewer.ApplyAccessibility(new UiAccessibilityPreferences(contrast, scale, reduced)));
+                foreach (var hud in new[] { false, true })
+                    foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
+                        foreach (var scale in new[] { 1f, 2f })
+                            foreach (var contrast in new[] { false, true })
+                                foreach (var reduced in new[] { false, true })
+                                    foreach (var guest in new[] { false, true })
+                                    {
+                                        var name = FormattableString.Invariant($"{(sample ? "survival" : "kit")}/{(hud ? "hud" : "paper")}/{width}x{height}/{scale}x/{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{(guest ? "guest-local" : "host-local")}");
+                                        using var session = new FakePlayerDirectory();
+                                        var id = guest ? session.Add(new ParticipantId("motion-viewer"), "Viewer").Id : session.Local!.Id;
+                                        var viewer = session.State(id).Ui;
+                                        GalleryDecorationAssets.Install(viewer);
+                                        Ready(viewer.AddThemeFixture(survival));
+                                        UiThemeRef? theme = sample ? new UiThemeRef("survival") : null;
+                                        Ready(viewer.Themes.UseTheme(theme));
+                                        viewer.CompletePendingThemeRegistrations();
+                                        Ready(viewer.ApplyAccessibility(new UiAccessibilityPreferences(contrast, scale, reduced)));
 
-                using var frames = new Frames(name, new UiCaptureViewport(width, height), hud,
-                    sample ? "survival" : UiThemePackParser.Default.Id);
-                var timing = sample ? survivalMotion : UiThemePackParser.Default.Motion;
-                SwitcherExamples(viewer, theme, timing, reduced, frames);
-                StaggerExamples(viewer, theme, reduced, frames);
-                cases.Add(name, frames.Result());
-                if (hud)
-                {
-                    using var hudFrames = new Frames(name, new UiCaptureViewport(width, height), hud: null,
-                        sample ? "survival" : UiThemePackParser.Default.Id);
-                    HudExample(viewer, theme, timing, reduced, hudFrames);
-                    hudCases.Add(name, hudFrames.Result());
-                }
-            }
+                                        using var frames = new Frames(name, new UiCaptureViewport(width, height), hud,
+                                            sample ? "survival" : UiThemePackParser.Default.Id);
+                                        var timing = sample ? survivalMotion : UiThemePackParser.Default.Motion;
+                                        SwitcherExamples(viewer, theme, timing, reduced, frames);
+                                        StaggerExamples(viewer, theme, reduced, frames);
+                                        cases.Add(name, frames.Result());
+                                        if (hud)
+                                        {
+                                            using var hudFrames = new Frames(name, new UiCaptureViewport(width, height), hud: null,
+                                                sample ? "survival" : UiThemePackParser.Default.Id);
+                                            HudExample(viewer, theme, timing, reduced, hudFrames);
+                                            hudCases.Add(name, hudFrames.Result());
+                                        }
+                                    }
 
             return JsonSerializer.Serialize(new
-                {
-                    schema = 1, caseCount = cases.Count, snapshots = cases.Values.Sum(row => row.Snapshots), cases,
-                    hudCaseCount = hudCases.Count, hudSnapshots = hudCases.Values.Sum(row => row.Snapshots), hudCases,
-                }, new JsonSerializerOptions(Json) { WriteIndented = true, NewLine = "\n" }) + "\n";
+            {
+                schema = 1,
+                caseCount = cases.Count,
+                snapshots = cases.Values.Sum(row => row.Snapshots),
+                cases,
+                hudCaseCount = hudCases.Count,
+                hudSnapshots = hudCases.Values.Sum(row => row.Snapshots),
+                hudCases,
+            }, new JsonSerializerOptions(Json) { WriteIndented = true, NewLine = "\n" }) + "\n";
         }
 
         private static void SwitcherExamples(FakeUiService viewer, UiThemeRef? theme, UiThemeMotion tokens,
@@ -264,13 +269,29 @@ namespace TopiaForge.ModManager.Tests
                 rows += frame.Nodes.Count;
                 digest.AppendData(JsonSerializer.SerializeToUtf8Bytes(frame.Nodes.Select(row => new
                 {
-                    row.Path, row.Id, row.Kind, row.Text, row.SemanticLabel, row.TransitionPhase,
-                    row.TransitionProgress, row.IsInert, row.VisibleCharacters, row.IsRendered,
-                    x = Math.Round(row.X, 3), y = Math.Round(row.Y, 3), width = Math.Round(row.Width, 3),
-                    height = Math.Round(row.Height, 3), textHeight = Math.Round(row.TextHeightPixels, 3),
-                    row.ThemeId, row.InkColor, row.FillColor, Opacity = Opacity(row),
+                    row.Path,
+                    row.Id,
+                    row.Kind,
+                    row.Text,
+                    row.SemanticLabel,
+                    row.TransitionPhase,
+                    row.TransitionProgress,
+                    row.IsInert,
+                    row.VisibleCharacters,
+                    row.IsRendered,
+                    x = Math.Round(row.X, 3),
+                    y = Math.Round(row.Y, 3),
+                    width = Math.Round(row.Width, 3),
+                    height = Math.Round(row.Height, 3),
+                    textHeight = Math.Round(row.TextHeightPixels, 3),
+                    row.ThemeId,
+                    row.InkColor,
+                    row.FillColor,
+                    Opacity = Opacity(row),
                     transform = ObservedMotion(row) is { } sample ? new { sample.Scale, sample.OffsetX, sample.OffsetY, sample.Waiting } : null,
-                    row.Clipped, row.UsedFallback, row.Occluded,
+                    row.Clipped,
+                    row.UsedFallback,
+                    row.Occluded,
                 }), Json));
                 return frame;
             }

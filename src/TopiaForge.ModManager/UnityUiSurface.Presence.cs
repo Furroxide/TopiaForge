@@ -124,8 +124,8 @@ namespace TopiaForge.ModManager
                 if (!hudPainted)
                 {
                     CancelHudMotion();
-                placement?.Remove(dockHandle);
-                placement = null;
+                    placement?.Remove(dockHandle);
+                    placement = null;
                 }
                 var currentWidget = Interlocked.Exchange(ref widget, null);
                 var releaseOwner = Interlocked.Exchange(ref release, null);
@@ -240,10 +240,10 @@ namespace TopiaForge.ModManager
                     if (hudPainted) StartHudExit();
                     else
                     {
-                    widget.SetShown(false);
-                    placement?.SetShown(dockHandle, false);
+                        widget.SetShown(false);
+                        placement?.SetShown(dockHandle, false);
+                    }
                 }
-            }
             }
 
             private void DetachNativeClosed()

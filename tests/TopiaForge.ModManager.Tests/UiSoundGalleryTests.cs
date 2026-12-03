@@ -40,26 +40,26 @@ namespace TopiaForge.ModManager.Tests
             var definitions = FixtureDefinitions();
             var cases = new SortedDictionary<string, SoundGolden>(StringComparer.Ordinal);
             foreach (var sample in new[] { false, true })
-            foreach (var hud in new[] { false, true })
-            foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
-            foreach (var scale in new[] { 1f, 2f })
-            foreach (var contrast in new[] { false, true })
-            foreach (var reduced in new[] { false, true })
-            foreach (var guest in new[] { false, true })
-            {
-                var id = FormattableString.Invariant(
-                    $"{(sample ? "survival" : "kit")}/{(hud ? "hud" : "paper")}/{width}x{height}/{scale}x/{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{(guest ? "guest-local" : "host-local")}");
-                using var players = new FakePlayerDirectory();
-                var viewerId = guest ? players.Add(new ParticipantId("sound-guest"), "Sound guest").Id : players.Local!.Id;
-                var viewer = players.State(viewerId).Ui;
-                Install(viewer, definitions);
-                Ready(viewer.ApplyAccessibility(new UiAccessibilityPreferences(contrast, scale, reduced)));
-                var theme = sample ? SoundGalleryPages.StingerTheme : null;
-                var viewport = new UiCaptureViewport(width, height);
-                using var observations = new Observations(id, viewport, hud, theme?.Id ?? UiThemePackParser.Default.Id);
-                Exercise(viewer, theme, guest, observations);
-                cases.Add(id, observations.Result());
-            }
+                foreach (var hud in new[] { false, true })
+                    foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
+                        foreach (var scale in new[] { 1f, 2f })
+                            foreach (var contrast in new[] { false, true })
+                                foreach (var reduced in new[] { false, true })
+                                    foreach (var guest in new[] { false, true })
+                                    {
+                                        var id = FormattableString.Invariant(
+                                            $"{(sample ? "survival" : "kit")}/{(hud ? "hud" : "paper")}/{width}x{height}/{scale}x/{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{(guest ? "guest-local" : "host-local")}");
+                                        using var players = new FakePlayerDirectory();
+                                        var viewerId = guest ? players.Add(new ParticipantId("sound-guest"), "Sound guest").Id : players.Local!.Id;
+                                        var viewer = players.State(viewerId).Ui;
+                                        Install(viewer, definitions);
+                                        Ready(viewer.ApplyAccessibility(new UiAccessibilityPreferences(contrast, scale, reduced)));
+                                        var theme = sample ? SoundGalleryPages.StingerTheme : null;
+                                        var viewport = new UiCaptureViewport(width, height);
+                                        using var observations = new Observations(id, viewport, hud, theme?.Id ?? UiThemePackParser.Default.Id);
+                                        Exercise(viewer, theme, guest, observations);
+                                        cases.Add(id, observations.Result());
+                                    }
 
             return JsonSerializer.Serialize(new { schema = 1, caseCount = cases.Count, snapshots = cases.Values.Sum(x => x.Snapshots), cases }, Json) + "\n";
         }
@@ -238,9 +238,22 @@ namespace TopiaForge.ModManager.Tests
                 rows += tree.Nodes.Count;
                 hash.AppendData(JsonSerializer.SerializeToUtf8Bytes(tree.Nodes.Select(row => new
                 {
-                    row.Path, row.Id, row.Kind, row.Text, row.SemanticLabel, row.ThemeId, row.State,
-                    row.InkColor, row.FillColor, row.Clipped, row.IsRendered, row.TransitionPhase,
-                    x = Math.Round(row.X, 3), y = Math.Round(row.Y, 3), width = Math.Round(row.Width, 3), height = Math.Round(row.Height, 3),
+                    row.Path,
+                    row.Id,
+                    row.Kind,
+                    row.Text,
+                    row.SemanticLabel,
+                    row.ThemeId,
+                    row.State,
+                    row.InkColor,
+                    row.FillColor,
+                    row.Clipped,
+                    row.IsRendered,
+                    row.TransitionPhase,
+                    x = Math.Round(row.X, 3),
+                    y = Math.Round(row.Y, 3),
+                    width = Math.Round(row.Width, 3),
+                    height = Math.Round(row.Height, 3),
                 })));
             }
 

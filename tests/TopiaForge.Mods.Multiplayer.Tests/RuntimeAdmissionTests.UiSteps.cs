@@ -116,9 +116,15 @@ internal static partial class RuntimeAdmissionTests
                 surface.ReceivedContent is not UiColumn { Children.Count: 2 } received ||
                 received.Children[0] is not UiCard { Child: UiSteps { Steps.Count: 2 } retained } ||
                 received.Children[1] is not UiText { Text: "Ordinary 0:00", Tone: UiTone.Neutral }) return false;
-            return retained.Steps[1] is { Label: "Contact", Status: UiStepStatus.Active, Detail: "Wait for relay",
-                Countdown: { IsPermanentlyExpired: true, EndsAt: 0d, Label: "Signal", Format: UiCountdownFormat.MinutesSeconds,
-                    Tone: UiTone.Primary, Thresholds: { Warning: 10, Critical: 5 } } countdown } &&
+            return retained.Steps[1] is
+            {
+                Label: "Contact", Status: UiStepStatus.Active, Detail: "Wait for relay",
+                Countdown:
+                {
+                    IsPermanentlyExpired: true, EndsAt: 0d, Label: "Signal", Format: UiCountdownFormat.MinutesSeconds,
+                    Tone: UiTone.Primary, Thresholds: { Warning: 10, Critical: 5 }
+                } countdown
+            } &&
                 countdown.ClockEpoch == guest.Players.UiClockEpoch &&
                 UiCountdownFormatting.Digits(countdown.RemainingSeconds(0d), countdown.Format) == "0:00" &&
                 UiStatusPresentation.For(countdown, UiStepPresentation.Remaining(countdown, 0d, guest.Players.UiClockEpoch))
@@ -129,8 +135,14 @@ internal static partial class RuntimeAdmissionTests
     private static bool LiveSteps(UiColumn root, UiCountdown authored, string epoch) =>
         root.Children[0] is UiCard { Child: UiSteps { Id: "uplink", Steps.Count: 2 } steps } &&
         steps.Steps[0] is { Label: "Ready", Status: UiStepStatus.Done, Countdown: null } &&
-        steps.Steps[1] is { Label: "Contact", Status: UiStepStatus.Active, Detail: "Wait for relay",
-            Countdown: { Id: "signal", Label: "Signal", Tone: UiTone.Primary, Format: UiCountdownFormat.MinutesSeconds,
-                Thresholds: { Warning: 10, Critical: 5 }, IsPermanentlyExpired: false } deadline } &&
+        steps.Steps[1] is
+        {
+            Label: "Contact", Status: UiStepStatus.Active, Detail: "Wait for relay",
+            Countdown:
+            {
+                Id: "signal", Label: "Signal", Tone: UiTone.Primary, Format: UiCountdownFormat.MinutesSeconds,
+                Thresholds: { Warning: 10, Critical: 5 }, IsPermanentlyExpired: false
+            } deadline
+        } &&
         deadline.EndsAt == authored.EndsAt && deadline.ClockEpoch == epoch;
 }

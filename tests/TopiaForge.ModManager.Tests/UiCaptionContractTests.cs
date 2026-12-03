@@ -40,7 +40,7 @@ namespace TopiaForge.ModManager.Tests
                 request.Tags.Count == 0 && request.Source == null && request.MinimumDuration == 0d,
                 "Caption options keep independent snapshots and an opaque source reference.");
             Require(copy.WithTags(null).WithSource(null).WithMinimumDuration(0d) is
-                { Source: null, Tags.Count: 0, MinimumDuration: 0d }, "Optional caption values can be cleared.");
+            { Source: null, Tags.Count: 0, MinimumDuration: 0d }, "Optional caption values can be cleared.");
             Throws<NotSupportedException>(() => ((IList<string>)copy.Tags)[0] = "Changed");
 
             Require(new UiCaptionRequest(new string('a', 510) + "\U0001F4A1").Text.Length == 512,
@@ -177,10 +177,10 @@ namespace TopiaForge.ModManager.Tests
             Require(queue.Reflow(cue, Prepare(request, 4d), 4.25d) && queue.GetShown(0).ReadingEndsAt == 8d,
                 "Reflow with unchanged text and timing keeps the existing deadline.");
             Require(queue.Reflow(cue, wide, 4.5d) && queue.GetShown(0) is
-                { PageIndex: 0, PageCount: 2, Page.SecondLine: "six red", WaitingForPlayback: true, ReadingEndsAt: 10.5d } &&
+            { PageIndex: 0, PageCount: 2, Page.SecondLine: "six red", WaitingForPlayback: true, ReadingEndsAt: 10.5d } &&
                 queue.GetShown(0).Cue == cue, "A wider layout includes the same source anchor and keeps playback ownership.");
             Require(queue.Reflow(cue, narrow, 4.75d) && queue.GetShown(0) is
-                { PageIndex: 1, Page.FirstLine: "six", ReadingEndsAt: 10.5d },
+            { PageIndex: 1, Page.FirstLine: "six", ReadingEndsAt: 10.5d },
                 "Switching size again keeps the original source anchor and does not shorten outstanding reading time.");
             Require(!queue.Reflow(cue, narrow, 4.75d) && queue.FinishPlayback(cue, 5d) &&
                 !queue.GetShown(0).WaitingForPlayback, "Reflow is idempotent and the original playback end still applies.");

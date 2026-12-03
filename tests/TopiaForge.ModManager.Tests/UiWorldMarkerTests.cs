@@ -17,7 +17,7 @@ namespace TopiaForge.ModManager.Tests
         private static readonly UiWorldMarkerRequest Request = UiWorldMarkerRequest.At(Vec3.Zero, "Relay", UiGlyph.Signal);
         private static readonly UiIdentityRef Identity = new UiIdentityRef("sky");
 
-        internal static void Run()
+        internal static void Run(bool report)
         {
             Contract();
             RangeAndPaint();
@@ -25,8 +25,8 @@ namespace TopiaForge.ModManager.Tests
             Edges();
             Overlap();
             DistanceText();
-            SteadyFrames();
-            Console.WriteLine("World marker contract and shared projection passed.");
+            SteadyFrames(report);
+            if (report) Console.WriteLine("World marker contract and shared projection passed.");
         }
 
         private static void Contract()
@@ -252,7 +252,7 @@ namespace TopiaForge.ModManager.Tests
             finally { CultureInfo.CurrentCulture = culture; }
         }
 
-        private static void SteadyFrames()
+        private static void SteadyFrames(bool report)
         {
             var edgePosition = new Vec3(180, 0, 120);
             var position = new Vec3(0, 0, 225);
@@ -272,7 +272,7 @@ namespace TopiaForge.ModManager.Tests
             }, 10_000, 256);
             Check(bytes == 0 && stable && placements.All(marker => marker.Visible) && placements[0].OnEdge,
                 "Settled placement, draw order and distance formatting allocate no memory.");
-            Console.WriteLine("Settled world markers allocated " + bytes + " bytes over 10000 frames.");
+            if (report) Console.WriteLine("Settled world markers allocated " + bytes + " bytes over 10000 frames.");
         }
 
         private static UiLayoutRect Extent(UiWorldMarkerPlacement placement)

@@ -46,12 +46,12 @@ namespace TopiaForge.ModManager.Tests
             var decorative = UiImage.IdentityTinted(imageRef, "", new UiIdentityRef(longest), decorative: true)
                 .WithWireMetadata(36f, 36f, AssetDigest);
             Check(RoundTrip(decorative, IdentityImagePayload("", "", 36, 36, 0, longest, 1)) is
-                { Id: null, Decorative: true, IdentityTint.Id.Length: 64 }, "The full identity bound fits at the minimum normalized size.");
+            { Id: null, Decorative: true, IdentityTint.Id.Length: 64 }, "The full identity bound fits at the minimum normalized size.");
 
             var legacy = new UiImage(imageRef, "Station emblem", fit: UiImageFit.Cover, tint: UiTone.Primary, id: "art")
                 .WithWireMetadata(120f, 64f, AssetDigest);
             Check(UiWireCodec.RequiredContractVersion(legacy) == 2 && RoundTrip(legacy, ImagePayload()) is
-                { IdentityTint: null, Tint: UiTone.Primary }, "Ordinary tag 28 keeps its exact K1 bytes and capability.");
+            { IdentityTint: null, Tint: UiTone.Primary }, "Ordinary tag 28 keeps its exact K1 bytes and capability.");
         }
 
         private static void IdentityNodesRequireTheEnvelope()

@@ -10,7 +10,7 @@ namespace TopiaForge.ModManager.Tests
 {
     internal static class UiParticipantContractTests
     {
-        internal static void Run()
+        internal static void Run(bool report)
         {
             IdentityAndSpeakerValues();
             FactoriesKeepTheParticipantOpaque();
@@ -19,7 +19,7 @@ namespace TopiaForge.ModManager.Tests
             FakeViewersResolveTheirOwnRosterAndMutes();
             IdentityAdmissionIsTransactional();
             RequiresK3OnTheNewSurface();
-            Console.WriteLine("K3 participant contracts passed for opaque identities, speaker snapshots, and verified mask tints.");
+            if (report) Console.WriteLine("K3 participant contracts passed for opaque identities, speaker snapshots, and verified mask tints.");
         }
 
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "ReadParticipant")]

@@ -25,51 +25,51 @@ namespace TopiaForge.ModManager.Tests
                 UiParticipantTalkState.Left, UiParticipantTalkState.Unknown,
             };
             foreach (var style in IdentityParticipantStyles)
-            for (var index = 0; index < states.Length; index++)
-            {
-                var state = states[index];
-                var id = IdentityGalleryPages.ParticipantIdFor(style, index);
-                var node = Row(capture, id);
-                var word = state switch
+                for (var index = 0; index < states.Length; index++)
                 {
-                    UiParticipantTalkState.Idle => style == UiParticipantStyle.Row ? "Idle" : null,
-                    UiParticipantTalkState.Talking => "Talking",
-                    UiParticipantTalkState.MutedByYou => "Muted",
-                    UiParticipantTalkState.MutedByHost => "Muted by host",
-                    UiParticipantTalkState.VoiceOff => "Voice off",
-                    UiParticipantTalkState.Left => "Left",
-                    UiParticipantTalkState.Unknown => "Unknown player",
-                    _ => throw new InvalidOperationException("Unexpected fixture state."),
-                };
-                Check(node.Kind == nameof(UiParticipant) && node.State == state.ToString() && node.StateText == word,
-                    "Each participant slot resolves its state from the capturing viewer.");
-                if (word != null)
-                {
-                    Check(Child(capture, id, "ParticipantState").Text == word &&
-                        Child(capture, id, "ParticipantStateGlyph").ContrastRatio >= 3f,
-                        "Every visible state has a readable word and glyph across participant styles.");
-                }
+                    var state = states[index];
+                    var id = IdentityGalleryPages.ParticipantIdFor(style, index);
+                    var node = Row(capture, id);
+                    var word = state switch
+                    {
+                        UiParticipantTalkState.Idle => style == UiParticipantStyle.Row ? "Idle" : null,
+                        UiParticipantTalkState.Talking => "Talking",
+                        UiParticipantTalkState.MutedByYou => "Muted",
+                        UiParticipantTalkState.MutedByHost => "Muted by host",
+                        UiParticipantTalkState.VoiceOff => "Voice off",
+                        UiParticipantTalkState.Left => "Left",
+                        UiParticipantTalkState.Unknown => "Unknown player",
+                        _ => throw new InvalidOperationException("Unexpected fixture state."),
+                    };
+                    Check(node.Kind == nameof(UiParticipant) && node.State == state.ToString() && node.StateText == word,
+                        "Each participant slot resolves its state from the capturing viewer.");
+                    if (word != null)
+                    {
+                        Check(Child(capture, id, "ParticipantState").Text == word &&
+                            Child(capture, id, "ParticipantStateGlyph").ContrastRatio >= 3f,
+                            "Every visible state has a readable word and glyph across participant styles.");
+                    }
 
-                if (style == UiParticipantStyle.Compact)
-                    Check(!capture.Nodes.Any(child => child.Kind == "ParticipantName" &&
-                        child.Path.StartsWith(node.Path + "/", StringComparison.Ordinal)),
-                        "Compact keeps the participant name in its semantic label.");
-                if (index == 0)
-                {
-                    Check(node.SemanticLabel.StartsWith(ParticipantMarkup, StringComparison.Ordinal) &&
-                        (style == UiParticipantStyle.Compact || Child(capture, id, "ParticipantName").Text == ParticipantMarkup),
-                        "Participant markup appears literally in the visible and semantic name.");
+                    if (style == UiParticipantStyle.Compact)
+                        Check(!capture.Nodes.Any(child => child.Kind == "ParticipantName" &&
+                            child.Path.StartsWith(node.Path + "/", StringComparison.Ordinal)),
+                            "Compact keeps the participant name in its semantic label.");
+                    if (index == 0)
+                    {
+                        Check(node.SemanticLabel.StartsWith(ParticipantMarkup, StringComparison.Ordinal) &&
+                            (style == UiParticipantStyle.Compact || Child(capture, id, "ParticipantName").Text == ParticipantMarkup),
+                            "Participant markup appears literally in the visible and semantic name.");
+                    }
+                    if (index == 1)
+                    {
+                        Check(node.SemanticLabel == LongParticipantName, "Ellipsis preserves the full semantic name.");
+                        if (style != UiParticipantStyle.Compact)
+                            Check(Child(capture, id, "ParticipantName").Text.EndsWith("…", StringComparison.Ordinal),
+                                "A long painted name ends in an ellipsis.");
+                    }
+                    if (index == 5) Check(node.SemanticLabel == "Riley", "Left keeps the last observed name.");
+                    if (index == 6) Check(node.SemanticLabel == "Unknown player", "Unknown keeps the viewer's opaque ID private.");
                 }
-                if (index == 1)
-                {
-                    Check(node.SemanticLabel == LongParticipantName, "Ellipsis preserves the full semantic name.");
-                    if (style != UiParticipantStyle.Compact)
-                        Check(Child(capture, id, "ParticipantName").Text.EndsWith("…", StringComparison.Ordinal),
-                            "A long painted name ends in an ellipsis.");
-                }
-                if (index == 5) Check(node.SemanticLabel == "Riley", "Left keeps the last observed name.");
-                if (index == 6) Check(node.SemanticLabel == "Unknown player", "Unknown keeps the viewer's opaque ID private.");
-            }
             var ownChip = IdentityGalleryPages.ParticipantIdFor(UiParticipantStyle.Chip, guest ? 0 : 4);
             Check(Child(capture, ownChip, "ParticipantSelf").Text == "(you)",
                 "The local Chip shows its own visible (you) suffix.");
@@ -141,7 +141,10 @@ namespace TopiaForge.ModManager.Tests
             canonicalSha256 = Convert.ToHexString(theme.Digest.Span),
             entries = theme.Identities.Entries.Select(entry => new
             {
-                entry.Id, entry.Name, entry.Number, pattern = UiThemePackParser.IdentityPatternName(entry.Pattern),
+                entry.Id,
+                entry.Name,
+                entry.Number,
+                pattern = UiThemePackParser.IdentityPatternName(entry.Pattern),
                 normal = entry.Color.ToString(),
                 protanopia = entry.GetColor(UiIdentityVision.Protanopia).ToString(),
                 deuteranopia = entry.GetColor(UiIdentityVision.Deuteranopia).ToString(),
@@ -149,14 +152,24 @@ namespace TopiaForge.ModManager.Tests
             }),
             pairs = theme.Identities.Pairs.Select(pair => new
             {
-                pair.FirstId, pair.SecondId, normal = Math.Round(pair.Normal, 6), protanopia = Math.Round(pair.Protanopia, 6),
-                deuteranopia = Math.Round(pair.Deuteranopia, 6), tritanopia = Math.Round(pair.Tritanopia, 6), pair.IsWeak,
+                pair.FirstId,
+                pair.SecondId,
+                normal = Math.Round(pair.Normal, 6),
+                protanopia = Math.Round(pair.Protanopia, 6),
+                deuteranopia = Math.Round(pair.Deuteranopia, 6),
+                tritanopia = Math.Round(pair.Tritanopia, 6),
+                pair.IsWeak,
             }),
         };
 
         private static object GoldenIdentityNode(UiCapturedNode node) => new
         {
-            paint = GoldenNode(node), node.State, node.StateText, node.Identity, node.IdentityNumber, node.IdentityPattern,
+            paint = GoldenNode(node),
+            node.State,
+            node.StateText,
+            node.Identity,
+            node.IdentityNumber,
+            node.IdentityPattern,
         };
     }
 }

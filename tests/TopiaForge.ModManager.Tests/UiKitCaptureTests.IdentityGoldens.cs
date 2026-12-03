@@ -66,41 +66,41 @@ namespace TopiaForge.ModManager.Tests
             VerifyIdentityFallbackLifecycle(assets);
 
             foreach (var useSample in new[] { false, true })
-            foreach (var kind in IdentityKinds)
-            foreach (var guest in new[] { false, true })
-            foreach (var participants in new[] { false, true })
-            {
-                using var life = new FakeModLifetime();
-                var viewer = new FakeUiService(life);
-                assets.Install(viewer);
-                SeedIdentityRoster(viewer, guest);
-                var palette = useSample ? sample : kit;
-                var request = participants
-                    ? IdentityGalleryPages.Participants(kind, useSample, IdentityParticipants)
-                    : IdentityGalleryPages.Palette(kind, useSample, IdentityParticipants[0]);
-                using var surface = guest ? OpenIdentityGuest(viewer, source, request) : Make(viewer, request);
-                viewer.CompletePendingThemeRegistrations();
+                foreach (var kind in IdentityKinds)
+                    foreach (var guest in new[] { false, true })
+                        foreach (var participants in new[] { false, true })
+                        {
+                            using var life = new FakeModLifetime();
+                            var viewer = new FakeUiService(life);
+                            assets.Install(viewer);
+                            SeedIdentityRoster(viewer, guest);
+                            var palette = useSample ? sample : kit;
+                            var request = participants
+                                ? IdentityGalleryPages.Participants(kind, useSample, IdentityParticipants)
+                                : IdentityGalleryPages.Palette(kind, useSample, IdentityParticipants[0]);
+                            using var surface = guest ? OpenIdentityGuest(viewer, source, request) : Make(viewer, request);
+                            viewer.CompletePendingThemeRegistrations();
 
-                foreach (var size in IdentityViewports)
-                foreach (var scale in new[] { 1, 2 })
-                foreach (var high in new[] { false, true })
-                {
-                    var viewport = new UiCaptureViewport(size.Width, size.Height);
-                    var offsetScale = IdentityCaptureScale(size.Width, size.Height, scale);
-                    foreach (var reduced in new[] { false, true })
-                    {
-                        Check(viewer.ApplyAccessibility(new UiAccessibilityPreferences(high, scale, reduced)).Succeeded,
-                            "Apply this viewer's identity capture preferences.");
-                        var suffix = IdentityCaseSuffix(kind, size, scale, high, guest, reduced);
-                        var theme = useSample ? sample.Id : "kit";
-                        var capture = surface.Capture(viewport);
-                        if (participants) VerifyParticipantBoard(capture, guest);
-                        else VerifyIdentitySwatches(capture, palette, high, offsetScale);
-                        var caseId = (participants ? "participants/" : "swatches/") + theme + "/" + suffix;
-                        cases.Add(caseId, CaptureCase(caseId, surface, viewport, "Rest", null, offsetScale, GoldenIdentityNode));
-                    }
-                }
-            }
+                            foreach (var size in IdentityViewports)
+                                foreach (var scale in new[] { 1, 2 })
+                                    foreach (var high in new[] { false, true })
+                                    {
+                                        var viewport = new UiCaptureViewport(size.Width, size.Height);
+                                        var offsetScale = IdentityCaptureScale(size.Width, size.Height, scale);
+                                        foreach (var reduced in new[] { false, true })
+                                        {
+                                            Check(viewer.ApplyAccessibility(new UiAccessibilityPreferences(high, scale, reduced)).Succeeded,
+                                                "Apply this viewer's identity capture preferences.");
+                                            var suffix = IdentityCaseSuffix(kind, size, scale, high, guest, reduced);
+                                            var theme = useSample ? sample.Id : "kit";
+                                            var capture = surface.Capture(viewport);
+                                            if (participants) VerifyParticipantBoard(capture, guest);
+                                            else VerifyIdentitySwatches(capture, palette, high, offsetScale);
+                                            var caseId = (participants ? "participants/" : "swatches/") + theme + "/" + suffix;
+                                            cases.Add(caseId, CaptureCase(caseId, surface, viewport, "Rest", null, offsetScale, GoldenIdentityNode));
+                                        }
+                                    }
+                        }
 
             CaptureIdentityFallbacks(assets, source, diagnostics);
             CaptureIdentitySwatchesWithoutRoster(assets, kit, sample, diagnostics);
@@ -158,38 +158,38 @@ namespace TopiaForge.ModManager.Tests
                 var expected = ThemeForWire(source, IdentityGalleryPages.SampleTheme)!;
                 using var missingPalette = OpenIdentityGuest(guest, source, request, expected);
                 foreach (var size in IdentityViewports)
-                foreach (var scale in new[] { 1, 2 })
-                foreach (var high in new[] { false, true })
-                foreach (var reduced in new[] { false, true })
-                {
-                    var viewport = new UiCaptureViewport(size.Width, size.Height);
-                    var prefs = new UiAccessibilityPreferences(high, scale, reduced);
-                    var offsetScale = IdentityCaptureScale(size.Width, size.Height, scale);
-                    Check(host.ApplyAccessibility(prefs).Succeeded && guest.ApplyAccessibility(prefs).Succeeded,
-                        "Apply accessibility for both palette fallback viewers.");
-                    var suffix = IdentityCaseSuffix(kind, size, scale, high, false, reduced);
-                    var remoteSuffix = IdentityCaseSuffix(kind, size, scale, high, true, reduced);
-                    var ready = retained.Capture(viewport);
-                    Check(Row(ready, IdentityGalleryPages.FallbackSwatchId) is { IdentityNumber: 1, IdentityPattern: "grid", UsedFallback: false },
-                        "The initial palette-change swatch shows its admitted number and pattern.");
-                    Record("ready/" + suffix, retained);
-                    Check(host.Themes.UseTheme(FoundationPages.SurvivalTheme).Succeeded,
-                        "Selecting the original Survival theme leaves the already-admitted reference alive.");
-                    host.CompletePendingThemeRegistrations();
-                    retained.SetBody(IdentityGalleryPages.FallbackChanged);
-                    Check(ReferenceEquals(retained.Content, admitted) && retained.IsVisible && retained.SetContent(admitted).Succeeded,
-                        "The fallback retains the same tree even when its identity is absent from the replacement palette.");
-                    VerifyMissing(retained.Capture(viewport));
-                    VerifyMissing(missingPalette.Capture(viewport));
-                    Record("palette-changed/" + suffix, retained);
-                    Record("package-missing/" + remoteSuffix, missingPalette);
-                    Check(host.Themes.UseTheme(IdentityGalleryPages.SampleTheme).Succeeded, "Restore the Survival identity palette.");
-                    host.CompletePendingThemeRegistrations();
-                    retained.SetBody(IdentityGalleryPages.FallbackStart);
+                    foreach (var scale in new[] { 1, 2 })
+                        foreach (var high in new[] { false, true })
+                            foreach (var reduced in new[] { false, true })
+                            {
+                                var viewport = new UiCaptureViewport(size.Width, size.Height);
+                                var prefs = new UiAccessibilityPreferences(high, scale, reduced);
+                                var offsetScale = IdentityCaptureScale(size.Width, size.Height, scale);
+                                Check(host.ApplyAccessibility(prefs).Succeeded && guest.ApplyAccessibility(prefs).Succeeded,
+                                    "Apply accessibility for both palette fallback viewers.");
+                                var suffix = IdentityCaseSuffix(kind, size, scale, high, false, reduced);
+                                var remoteSuffix = IdentityCaseSuffix(kind, size, scale, high, true, reduced);
+                                var ready = retained.Capture(viewport);
+                                Check(Row(ready, IdentityGalleryPages.FallbackSwatchId) is { IdentityNumber: 1, IdentityPattern: "grid", UsedFallback: false },
+                                    "The initial palette-change swatch shows its admitted number and pattern.");
+                                Record("ready/" + suffix, retained);
+                                Check(host.Themes.UseTheme(FoundationPages.SurvivalTheme).Succeeded,
+                                    "Selecting the original Survival theme leaves the already-admitted reference alive.");
+                                host.CompletePendingThemeRegistrations();
+                                retained.SetBody(IdentityGalleryPages.FallbackChanged);
+                                Check(ReferenceEquals(retained.Content, admitted) && retained.IsVisible && retained.SetContent(admitted).Succeeded,
+                                    "The fallback retains the same tree even when its identity is absent from the replacement palette.");
+                                VerifyMissing(retained.Capture(viewport));
+                                VerifyMissing(missingPalette.Capture(viewport));
+                                Record("palette-changed/" + suffix, retained);
+                                Record("package-missing/" + remoteSuffix, missingPalette);
+                                Check(host.Themes.UseTheme(IdentityGalleryPages.SampleTheme).Succeeded, "Restore the Survival identity palette.");
+                                host.CompletePendingThemeRegistrations();
+                                retained.SetBody(IdentityGalleryPages.FallbackStart);
 
-                    void Record(string name, FakeUiSurface surface) =>
-                        diagnostics.Add(name, CaptureCase(name, surface, viewport, "Rest", null, offsetScale, GoldenIdentityNode));
-                }
+                                void Record(string name, FakeUiSurface surface) =>
+                                    diagnostics.Add(name, CaptureCase(name, surface, viewport, "Rest", null, offsetScale, GoldenIdentityNode));
+                            }
             }
 
             static void VerifyMissing(UiTreeCapture capture)

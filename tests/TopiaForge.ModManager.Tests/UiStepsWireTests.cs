@@ -49,8 +49,11 @@ namespace TopiaForge.ModManager.Tests
                     Label: "B", Status: UiStepStatus.Active, Detail: "B detail",
                     Countdown: { Id: "legacy", Label: "L", Tone: UiTone.Success, EndsAt: 1.5d, ClockEpoch: Epoch, IsPermanentlyExpired: false },
                 } && decoded.Steps[2].Countdown is { Id: "tinted", Tone: UiTone.Accent, EndsAt: 2.5d } &&
-                decoded.Steps[3].Countdown is { Id: "formatted", EndsAt: 3.5d, Format: UiCountdownFormat.HoursMinutesSeconds,
-                    Thresholds.Critical: 5d, Tone: UiTone.Primary } &&
+                decoded.Steps[3].Countdown is
+                {
+                    Id: "formatted", EndsAt: 3.5d, Format: UiCountdownFormat.HoursMinutesSeconds,
+                    Thresholds.Critical: 5d, Tone: UiTone.Primary
+                } &&
                 Encode(decoded, Epoch, retained: false).SequenceEqual(golden),
                 "Decoded live Steps preserve metadata, timer types, authored deadlines and exact round-trip bytes.");
 

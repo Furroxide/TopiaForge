@@ -11,7 +11,7 @@ namespace TopiaForge.ModManager.Tests
 {
     internal static class UiLogContractTests
     {
-        internal static void Run()
+        internal static void Run(bool report)
         {
             ConstructionCopiesAndBoundsTheInput();
             PlainTextAndVersionMarkers();
@@ -20,7 +20,7 @@ namespace TopiaForge.ModManager.Tests
             ReversalAndMissingAnchorsStayDeterministic();
             UnkeyedCopiesKeepAuthorPosition();
             HudAndSettledReadsAllocateNothing();
-            Console.WriteLine("K3 UiLog passed immutable contracts, exact invariant times, retained anchors, HUD projection and 4,096 settled frames at 0 B.");
+            if (report) Console.WriteLine("K3 UiLog passed immutable contracts, exact invariant times, retained anchors, HUD projection and 4,096 settled frames at 0 B.");
         }
 
         private static void ConstructionCopiesAndBoundsTheInput()

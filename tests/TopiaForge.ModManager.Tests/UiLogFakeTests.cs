@@ -10,7 +10,7 @@ namespace TopiaForge.ModManager.Tests
     {
         private static readonly UiCaptureViewport Viewport = new UiCaptureViewport(1920, 1080);
 
-        internal static void Run()
+        internal static void Run(bool report = true)
         {
             using var lifetime = new FakeModLifetime();
             var viewer = new FakeUiService(lifetime);
@@ -71,7 +71,7 @@ namespace TopiaForge.ModManager.Tests
             CheckAccessibility(hud);
             hudResult.Value!.Dispose();
             LongLineAtDoubleScale(viewer);
-            Console.WriteLine("Fake Log passed literal paint, numbered identities, two-axis scroll anchoring and HUD ellipsis at scale 2.0.");
+            if (report) Console.WriteLine("Fake Log passed literal paint, numbered identities, two-axis scroll anchoring and HUD ellipsis at scale 2.0.");
         }
 
         private static void LongLineAtDoubleScale(FakeUiService viewer)

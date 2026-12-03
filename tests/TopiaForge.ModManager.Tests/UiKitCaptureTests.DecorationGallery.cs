@@ -52,47 +52,62 @@ namespace TopiaForge.ModManager.Tests
                 using var remote = Make(CreateReceivedSurface(guest, targeted, envelope));
 
                 foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
-                foreach (var scale in new[] { 1f, 2f })
-                foreach (var contrast in new[] { false, true })
-                foreach (var reduced in new[] { false, true })
-                {
-                    var preferences = new UiAccessibilityPreferences(contrast, scale, reduced);
-                    Check(host.ApplyAccessibility(preferences).Succeeded && guest.ApplyAccessibility(preferences).Succeeded,
-                        "Apply independent host and guest capture settings.");
-                    var viewport = new UiCaptureViewport(width, height);
-                    foreach (var hudScheme in new[] { false, true })
-                    foreach (var (surface, viewer) in new[] { (local, "host"), (remote, "guest") })
-                    {
-                        var key = FormattableString.Invariant(
-                            $"{theme.Id}/{(hudScheme ? "hud" : "paper")}/{width}x{height}/{scale}x/{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{viewer}");
-                        var tree = CaptureForFixture(surface, viewport, "Rest", 0, hudScheme);
-                        var issues = tree.CheckAccessibility();
-                        Check(issues.Count == 0, key + ": " + string.Join(", ", issues.Select(issue => issue.Kind + " " + issue.Path)));
-                        Check(tree.Nodes[0].ThemeId == theme.Id && !tree.Nodes[0].UsedFallback,
-                            key + ": the exact admitted pack supplies the active palette.");
-                        foreach (var (node, mode) in DecorationRows)
-                        {
-                            var row = Row(tree, node);
-                            Check(row.IsRendered && !row.Clipped && row.DecorationMode == (contrast ? null : mode), key + ": " + node);
-                            if (contrast && node is "decoration-box-frame" or "decoration-box-band" or "decoration-box-background")
+                    foreach (var scale in new[] { 1f, 2f })
+                        foreach (var contrast in new[] { false, true })
+                            foreach (var reduced in new[] { false, true })
                             {
-                                var physicalScale = height / 1080f * scale;
-                                Check(Nearly(row.Height, 24f * physicalScale) && Nearly(row.BorderWidthPixels!.Value, 3f * physicalScale),
-                                    key + ": strong Box borders preserve the measured extent.");
-                            }
-                        }
+                                var preferences = new UiAccessibilityPreferences(contrast, scale, reduced);
+                                Check(host.ApplyAccessibility(preferences).Succeeded && guest.ApplyAccessibility(preferences).Succeeded,
+                                    "Apply independent host and guest capture settings.");
+                                var viewport = new UiCaptureViewport(width, height);
+                                foreach (var hudScheme in new[] { false, true })
+                                    foreach (var (surface, viewer) in new[] { (local, "host"), (remote, "guest") })
+                                    {
+                                        var key = FormattableString.Invariant(
+                                            $"{theme.Id}/{(hudScheme ? "hud" : "paper")}/{width}x{height}/{scale}x/{(contrast ? "contrast" : "normal")}/{(reduced ? "reduced" : "full")}/{viewer}");
+                                        var tree = CaptureForFixture(surface, viewport, "Rest", 0, hudScheme);
+                                        var issues = tree.CheckAccessibility();
+                                        Check(issues.Count == 0, key + ": " + string.Join(", ", issues.Select(issue => issue.Kind + " " + issue.Path)));
+                                        Check(tree.Nodes[0].ThemeId == theme.Id && !tree.Nodes[0].UsedFallback,
+                                            key + ": the exact admitted pack supplies the active palette.");
+                                        foreach (var (node, mode) in DecorationRows)
+                                        {
+                                            var row = Row(tree, node);
+                                            Check(row.IsRendered && !row.Clipped && row.DecorationMode == (contrast ? null : mode), key + ": " + node);
+                                            if (contrast && node is "decoration-box-frame" or "decoration-box-band" or "decoration-box-background")
+                                            {
+                                                var physicalScale = height / 1080f * scale;
+                                                Check(Nearly(row.Height, 24f * physicalScale) && Nearly(row.BorderWidthPixels!.Value, 3f * physicalScale),
+                                                    key + ": strong Box borders preserve the measured extent.");
+                                            }
+                                        }
 
-                        var tilt = Row(tree, "decoration-badge-tilt").TiltDegrees;
-                        Check(tilt == (contrast ? null : -8f), key + ": badge tilt follows viewer contrast.");
-                        var projected = tree.Nodes.Select(row => new
-                        {
-                            row.Path, row.Id, row.Kind, row.SemanticLabel, row.Text, row.ThemeId, row.InkColor, row.FillColor,
-                            row.DecorationMode, row.DecorationImageId, row.TiltDegrees, row.BorderWidthPixels, row.IsRendered, row.Clipped,
-                            x = Math.Round(row.X, 3), y = Math.Round(row.Y, 3), width = Math.Round(row.Width, 3), height = Math.Round(row.Height, 3),
-                        });
-                        profiles.Add(key, Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(projected))));
-                    }
-                }
+                                        var tilt = Row(tree, "decoration-badge-tilt").TiltDegrees;
+                                        Check(tilt == (contrast ? null : -8f), key + ": badge tilt follows viewer contrast.");
+                                        var projected = tree.Nodes.Select(row => new
+                                        {
+                                            row.Path,
+                                            row.Id,
+                                            row.Kind,
+                                            row.SemanticLabel,
+                                            row.Text,
+                                            row.ThemeId,
+                                            row.InkColor,
+                                            row.FillColor,
+                                            row.DecorationMode,
+                                            row.DecorationImageId,
+                                            row.TiltDegrees,
+                                            row.BorderWidthPixels,
+                                            row.IsRendered,
+                                            row.Clipped,
+                                            x = Math.Round(row.X, 3),
+                                            y = Math.Round(row.Y, 3),
+                                            width = Math.Round(row.Width, 3),
+                                            height = Math.Round(row.Height, 3),
+                                        });
+                                        profiles.Add(key, Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(projected))));
+                                    }
+                            }
 
                 var activation = local.ActivateButton("decoration-reject");
                 Check(activation.Succeeded &&

@@ -40,7 +40,7 @@ namespace TopiaForge.ModManager.Tests
 
             var inherited = Parse("").Components;
             Check(inherited[UiThemeTarget.Participant] is
-                { Radius: UiThemeRadius.Pill, Border: UiThemeBorder.Thin, Shadow: UiThemeShadow.None } &&
+            { Radius: UiThemeRadius.Pill, Border: UiThemeBorder.Thin, Shadow: UiThemeShadow.None } &&
                 inherited[UiThemeTarget.Steps] is
                 { Radius: UiThemeRadius.Medium, Border: UiThemeBorder.Standard, Shadow: UiThemeShadow.None } &&
                 inherited[UiThemeTarget.Log] is

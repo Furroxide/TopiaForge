@@ -39,8 +39,11 @@ internal static partial class RuntimeAdmissionTests
         That(fixedId == 130 && fixedEnvelope.OwnerPackageId == owner && fixedEnvelope.ThemeId == "survey" &&
             fixedEnvelope.PackageDigest.Span.SequenceEqual(ownerDigest) && fixedEnvelope.DescriptorDigest.Span.SequenceEqual(themeDigest) &&
             !fixedTarget.IsSpecified && fixedMask.IsEmpty && fixedDecoded.Position == position &&
-            fixedDecoded is { Label: "<b>Relay</b>", Glyph: UiGlyph.Signal, Tone: UiTone.Warning, Identity.Id: "sky",
-                MaximumDistance: 894f, DistanceShown: false, EdgeArrow: true, ThroughWalls: true },
+            fixedDecoded is
+            {
+                Label: "<b>Relay</b>", Glyph: UiGlyph.Signal, Tone: UiTone.Warning, Identity.Id: "sky",
+                MaximumDistance: 894f, DistanceShown: false, EdgeArrow: true, ThroughWalls: true
+            },
             "The fixed anchor, literal label and each independent presentation field round-trip.");
 
         var avatar = new MarkerEntity();

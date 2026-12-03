@@ -32,7 +32,7 @@ namespace TopiaForge.ModManager.Tests
             var enteredBoot = UiSwitcherChange.Between(waitingTree, ready);
             Assert(enteredBoot.Enters && enteredBoot.Exits, "The real phase change switches both Fade presentations");
             Assert(harness.Context.Ui.PlayedSounds.Count == 1 && harness.Context.Ui.PlayedSounds[0] is
-                { PackId: "survival", SoundId: "wave.start", Source: "switcher:" + ZombiesHudPresenter.PhaseSwitcherId },
+            { PackId: "survival", SoundId: "wave.start", Source: "switcher:" + ZombiesHudPresenter.PhaseSwitcherId },
                 "The committed Zombies phase change uses the actual Survival sound once");
             var bootTree = hud.Content;
 
@@ -91,9 +91,12 @@ namespace TopiaForge.ModManager.Tests
         {
             var style = label is "INTERMISSION" or "REQUISITIONS OPEN" ? UiTextStyle.Heading : UiTextStyle.Title;
             hud.TryFindNode(ZombiesHudPresenter.PhaseSwitcherId, out var found);
-            Assert(found is UiAnimatedSwitcher { Enter: UiTransition.Fade, Exit: UiTransition.Fade,
-                    Cue: { PackId: "survival", SoundId: "wave.start" },
-                    Child: UiText { Id: ZombiesHudPresenter.PhaseNodeId, Tone: UiTone.Primary } text } &&
+            Assert(found is UiAnimatedSwitcher
+            {
+                Enter: UiTransition.Fade, Exit: UiTransition.Fade,
+                Cue: { PackId: "survival", SoundId: "wave.start" },
+                Child: UiText { Id: ZombiesHudPresenter.PhaseNodeId, Tone: UiTone.Primary } text
+            } &&
                 text.Style == style && text.Text == label && hud.TryFindNode(ZombiesHudPresenter.PhaseNodeId, out var visible) &&
                 ReferenceEquals(visible, text),
                 "The stable phase switcher fades the existing accessible phase label");

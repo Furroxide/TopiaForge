@@ -7,7 +7,7 @@ namespace TopiaForge.ModManager.Tests
 {
     internal static class UiStepsFakeTests
     {
-        internal static void Run()
+        internal static void Run(bool report)
         {
             using var lifetime = new FakeModLifetime();
             var viewer = new FakeUiService(lifetime);
@@ -43,7 +43,7 @@ namespace TopiaForge.ModManager.Tests
                 "Enable the contrast and reduced-motion settings.");
             var next = viewer.Capture("workflow-window", viewport);
             Require(next.Nodes.Single(node => node.Kind == "StepCountdownDigits") is
-                    { Text: "0:00", State: "Critical", RemainingSeconds: 0 } &&
+            { Text: "0:00", State: "Critical", RemainingSeconds: 0 } &&
                 next.Nodes.Any(node => node.Kind == "StepCountdownCue") &&
                 next.Nodes.All(node => node.Kind != "StepActiveRing") &&
                 next.Nodes.Any(node => node is { Kind: "StepNumber", Text: "2" }) && next.CheckAccessibility().Count == 0,
@@ -59,7 +59,7 @@ namespace TopiaForge.ModManager.Tests
             Require(cards.Length == 12 && cards.Select(node => node.Y).Distinct().Count() > 1 &&
                 cards.All(node => node.IsRendered && !node.Clipped) && capture.CheckAccessibility().Count == 0,
                 "The twelve-step board wraps at scale 2.0 with all state words and step labels readable.");
-            Console.WriteLine("Fake Steps passed all state cues, reduced motion, formatted epoch zero and 12-step wrapping at scale 2.0.");
+            if (report) Console.WriteLine("Fake Steps passed all state cues, reduced motion, formatted epoch zero and 12-step wrapping at scale 2.0.");
         }
 
         private static void Require(bool satisfied, string message)

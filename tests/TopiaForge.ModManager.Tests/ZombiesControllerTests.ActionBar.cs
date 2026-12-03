@@ -106,22 +106,22 @@ namespace TopiaForge.ModManager.Tests
                 "After the held shot ends the wave, FIRE clears its charge and Requisitions becomes ready again. " +
                 string.Join(", ", harness.Context.Logger.Entries.Select(entry => entry.Message)));
             foreach (var scale in new[] { .75f, 1f, 2f })
-            foreach (var highContrast in new[] { false, true })
-            foreach (var viewport in new[] { keyboard, new UiCaptureViewport(2560, 1440) })
-            {
-                Assert(harness.Context.Ui.ApplyAccessibility(new UiAccessibilityPreferences(highContrast, scale)).Succeeded,
-                    "Apply the same settings to the intermission HUD");
-                var capture = hud.Capture(viewport);
-                var progress = capture.Nodes.SingleOrDefault(node => node.Id == ZombiesWaveSteps.NodeId);
-                Assert(progress is { IsRendered: true, Clipped: false, Occluded: false } &&
-                    capture.Nodes.Any(node => node.Kind == nameof(UiStep) && node.SemanticLabel == "Intermission, Active" &&
-                        node.IsRendered && node.Path.StartsWith(progress.Path + "/", StringComparison.Ordinal)) &&
-                    capture.Nodes.Any(node => node.Id == ZombiesHudPresenter.InterWaveTimerNodeId && node.RemainingSeconds > 0) &&
-                    CapturedSlot(capture, ZombiesHudPresenter.RequisitionsSlotId).State == "ready" &&
-                    capture.CheckAccessibility().Count == 0,
-                    "The intermission tracker, countdown and ready requisitions all fit at scale " + scale + ". " +
-                    string.Join(", ", capture.CheckAccessibility().Select(issue => issue.Kind + " at " + issue.Path)));
-            }
+                foreach (var highContrast in new[] { false, true })
+                    foreach (var viewport in new[] { keyboard, new UiCaptureViewport(2560, 1440) })
+                    {
+                        Assert(harness.Context.Ui.ApplyAccessibility(new UiAccessibilityPreferences(highContrast, scale)).Succeeded,
+                            "Apply the same settings to the intermission HUD");
+                        var capture = hud.Capture(viewport);
+                        var progress = capture.Nodes.SingleOrDefault(node => node.Id == ZombiesWaveSteps.NodeId);
+                        Assert(progress is { IsRendered: true, Clipped: false, Occluded: false } &&
+                            capture.Nodes.Any(node => node.Kind == nameof(UiStep) && node.SemanticLabel == "Intermission, Active" &&
+                                node.IsRendered && node.Path.StartsWith(progress.Path + "/", StringComparison.Ordinal)) &&
+                            capture.Nodes.Any(node => node.Id == ZombiesHudPresenter.InterWaveTimerNodeId && node.RemainingSeconds > 0) &&
+                            CapturedSlot(capture, ZombiesHudPresenter.RequisitionsSlotId).State == "ready" &&
+                            capture.CheckAccessibility().Count == 0,
+                            "The intermission tracker, countdown and ready requisitions all fit at scale " + scale + ". " +
+                            string.Join(", ", capture.CheckAccessibility().Select(issue => issue.Kind + " at " + issue.Path)));
+                    }
             PressShop();
             Assert(FindSurface(harness.Context, "zombies-requisitions").IsVisible,
                 "The existing Requisitions action also opens the shop during InterWave");

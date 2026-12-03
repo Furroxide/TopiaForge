@@ -246,17 +246,17 @@ namespace TopiaForge.ModManager.Tests
         private static void ReducedMotionSettles()
         {
             foreach (var preset in Enum.GetValues<UiTransition>())
-            foreach (var (reduced, intensity) in new[] { (true, 1f), (false, 0f) })
-            {
-                var entrance = new UiTransitionPlan(preset, true, Back, 10);
-                var exit = new UiTransitionPlan(preset, false, Back, 10);
-                var shown = entrance.Sample(0f, reduced, intensity);
-                That(shown is { IsComplete: true, Opacity: 1f, Scale: 1f, OffsetX: 0f, OffsetY: 0f } &&
-                    (preset != UiTransition.Typewriter || shown.VisibleCharacters == 10) &&
-                    exit.Sample(0f, reduced, intensity) is { IsComplete: true, Opacity: 0f, OffsetX: 0f, OffsetY: 0f } &&
-                    UiStaggerTiming.Sample(entrance, 199, 120, 0f, reduced, intensity) is { Waiting: false, IsComplete: true },
-                    "Reduced motion and zero intensity settle each transition, typed reveal and stagger immediately.");
-            }
+                foreach (var (reduced, intensity) in new[] { (true, 1f), (false, 0f) })
+                {
+                    var entrance = new UiTransitionPlan(preset, true, Back, 10);
+                    var exit = new UiTransitionPlan(preset, false, Back, 10);
+                    var shown = entrance.Sample(0f, reduced, intensity);
+                    That(shown is { IsComplete: true, Opacity: 1f, Scale: 1f, OffsetX: 0f, OffsetY: 0f } &&
+                        (preset != UiTransition.Typewriter || shown.VisibleCharacters == 10) &&
+                        exit.Sample(0f, reduced, intensity) is { IsComplete: true, Opacity: 0f, OffsetX: 0f, OffsetY: 0f } &&
+                        UiStaggerTiming.Sample(entrance, 199, 120, 0f, reduced, intensity) is { Waiting: false, IsComplete: true },
+                        "Reduced motion and zero intensity settle each transition, typed reveal and stagger immediately.");
+                }
         }
 
         private static void SampleWithoutAllocations()

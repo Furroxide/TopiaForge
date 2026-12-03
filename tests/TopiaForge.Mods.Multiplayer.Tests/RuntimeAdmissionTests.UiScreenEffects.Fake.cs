@@ -32,7 +32,7 @@ internal static partial class RuntimeAdmissionTests
         guestUi.PlayerSettings = new FakeUiPlayerSettings(screenEffects: FakeScreenEffectsMode.Reduced,
             effectStrength: .5f, reducedMotion: true);
         That(heldTint.IsActive && view.GetEffects(there.Id) is
-            { FadeOpacity: .75f, TintStrength: .1f, VignetteStrength: .2f, VignettePulse: false },
+        { FadeOpacity: .75f, TintStrength: .1f, VignetteStrength: .2f, VignettePulse: false },
             "The fake resamples its private preferences while the authoritative leases stay identical.");
 
         using var cancelled = NeedEffectLease(there.View.Effect(flash));

@@ -50,81 +50,101 @@ namespace TopiaForge.ModManager.Tests
             var kit = UiThemePackParser.Default;
             var cases = new SortedDictionary<string, GoldenCase>(StringComparer.Ordinal);
             foreach (var survival in new[] { false, true })
-            foreach (var guest in new[] { false, true })
-            foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
-            foreach (var scale in new[] { 1f, 2f })
-            foreach (var high in new[] { false, true })
-            foreach (var reduced in new[] { false, true })
-            {
-                using var context = new FakeModContext();
-                Fixtures(context);
-                GalleryDecorationAssets.Install(context.Ui);
-                Check(context.Ui.AddThemeFixture(packText).Succeeded, "Register the exact Gallery sample theme.");
-                var viewport = new UiCaptureViewport(width, height);
-                var frame = guest ? new UiCaptureCamera(Origin + new Vec3(.25f, .15f, .4f), 2, -1) :
-                    new UiCaptureCamera(Origin, 0, 0);
-                var mode = new UiAccessibilityPreferences(high, scale, reduced);
-                var descriptor = survival ? sample : kit;
-                var name = FormattableString.Invariant($"{(survival ? "survival" : "kit")}/hud/{(high ? "high" : "standard")}/{width}x{height}/{scale}/{(guest ? "remote-guest-local" : "host-local")}/{(reduced ? "reduced" : "full")}");
-                foreach (var page in Enum.GetValues<WorldMarkerGalleryPage>())
-                {
-                    context.Ui.SetLineOfSight(page == WorldMarkerGalleryPage.Walls ? static (_, _) => true : null);
-                    using var preview = GalleryWorldMarkers.Open(context, page, survival, mode);
-                    Check(preview?.IsShowing == true, "Open the authored Gallery marker setup " + page + " at " + name + ".");
-                    context.Ui.CompletePendingThemeRegistrations();
-                    var guide = context.Ui.Surfaces.Single();
-                    var original = Record(page.ToString().ToLowerInvariant(), descriptor, guide);
-                    CheckBoard(page, original, survival);
-                    if (page != WorldMarkerGalleryPage.Palette) continue;
-                    Check(preview!.SwitchOnce() && !preview.SwitchOnce() && preview.IsShowing,
-                        "The Gallery switches the retained marker palette exactly once.");
-                    context.Ui.CompletePendingThemeRegistrations();
-                    var fallback = Record("palette-fallback", survival ? kit : sample, guide).Single();
-                    Check(fallback is { Visible: true, IdentityNumber: null } && fallback.Identity == original[0].Identity &&
-                        fallback.X == original[0].X && fallback.Y == original[0].Y,
-                        "The authored identity disappears from the palette while the same marker stays put.");
-                }
+                foreach (var guest in new[] { false, true })
+                    foreach (var (width, height) in new[] { (1920, 1080), (2560, 1440) })
+                        foreach (var scale in new[] { 1f, 2f })
+                            foreach (var high in new[] { false, true })
+                                foreach (var reduced in new[] { false, true })
+                                {
+                                    using var context = new FakeModContext();
+                                    Fixtures(context);
+                                    GalleryDecorationAssets.Install(context.Ui);
+                                    Check(context.Ui.AddThemeFixture(packText).Succeeded, "Register the exact Gallery sample theme.");
+                                    var viewport = new UiCaptureViewport(width, height);
+                                    var frame = guest ? new UiCaptureCamera(Origin + new Vec3(.25f, .15f, .4f), 2, -1) :
+                                        new UiCaptureCamera(Origin, 0, 0);
+                                    var mode = new UiAccessibilityPreferences(high, scale, reduced);
+                                    var descriptor = survival ? sample : kit;
+                                    var name = FormattableString.Invariant($"{(survival ? "survival" : "kit")}/hud/{(high ? "high" : "standard")}/{width}x{height}/{scale}/{(guest ? "remote-guest-local" : "host-local")}/{(reduced ? "reduced" : "full")}");
+                                    foreach (var page in Enum.GetValues<WorldMarkerGalleryPage>())
+                                    {
+                                        context.Ui.SetLineOfSight(page == WorldMarkerGalleryPage.Walls ? static (_, _) => true : null);
+                                        using var preview = GalleryWorldMarkers.Open(context, page, survival, mode);
+                                        Check(preview?.IsShowing == true, "Open the authored Gallery marker setup " + page + " at " + name + ".");
+                                        context.Ui.CompletePendingThemeRegistrations();
+                                        var guide = context.Ui.Surfaces.Single();
+                                        var original = Record(page.ToString().ToLowerInvariant(), descriptor, guide);
+                                        CheckBoard(page, original, survival);
+                                        if (page != WorldMarkerGalleryPage.Palette) continue;
+                                        Check(preview!.SwitchOnce() && !preview.SwitchOnce() && preview.IsShowing,
+                                            "The Gallery switches the retained marker palette exactly once.");
+                                        context.Ui.CompletePendingThemeRegistrations();
+                                        var fallback = Record("palette-fallback", survival ? kit : sample, guide).Single();
+                                        Check(fallback is { Visible: true, IdentityNumber: null } && fallback.Identity == original[0].Identity &&
+                                            fallback.X == original[0].X && fallback.Y == original[0].Y,
+                                            "The authored identity disappears from the palette while the same marker stays put.");
+                                    }
 
-                Check(context.Ui.Themes.UseTheme(WorldMarkerGalleryPages.Theme(survival)).Succeeded &&
-                    context.Ui.ApplyAccessibility(mode).Succeeded, "Select the independent avatar viewer profile.");
-                context.Ui.CompletePendingThemeRegistrations();
-                AvatarChecks(context.Ui, guest, id => Record(id, descriptor, null));
+                                    Check(context.Ui.Themes.UseTheme(WorldMarkerGalleryPages.Theme(survival)).Succeeded &&
+                                        context.Ui.ApplyAccessibility(mode).Succeeded, "Select the independent avatar viewer profile.");
+                                    context.Ui.CompletePendingThemeRegistrations();
+                                    AvatarChecks(context.Ui, guest, id => Record(id, descriptor, null));
 
-                IReadOnlyList<UiCapturedMarker> Record(string id, UiThemeDescriptor paint, FakeUiSurface? guide)
-                {
-                    var observations = context.Ui.CaptureMarkers(frame, viewport);
-                    foreach (var marker in observations)
-                        CheckMarker(marker, width, height, scale, paint, high);
-                    var tree = guide?.Capture(viewport);
-                    if (tree != null)
-                        Check(tree.CheckAccessibility().Count == 0 &&
-                            tree.Nodes.Any(node => node.Id == "world-marker-instructions" && node.IsRendered && !string.IsNullOrEmpty(node.Text)),
-                            "The native Gallery guide fixture has a visible and accessible instruction in " + name + " " + id + ".");
+                                    IReadOnlyList<UiCapturedMarker> Record(string id, UiThemeDescriptor paint, FakeUiSurface? guide)
+                                    {
+                                        var observations = context.Ui.CaptureMarkers(frame, viewport);
+                                        foreach (var marker in observations)
+                                            CheckMarker(marker, width, height, scale, paint, high);
+                                        var tree = guide?.Capture(viewport);
+                                        if (tree != null)
+                                            Check(tree.CheckAccessibility().Count == 0 &&
+                                                tree.Nodes.Any(node => node.Id == "world-marker-instructions" && node.IsRendered && !string.IsNullOrEmpty(node.Text)),
+                                                "The native Gallery guide fixture has a visible and accessible instruction in " + name + " " + id + ".");
 
-                    var nodes = tree?.Nodes.Select(node => new
-                    {
-                        node.Id, node.Kind, node.Text, node.InkColor, node.FillColor, node.IsRendered,
-                        X = Round(node.X), Y = Round(node.Y), Width = Round(node.Width), Height = Round(node.Height),
-                    });
-                    var digest = Hash(JsonSerializer.SerializeToUtf8Bytes(new
-                    {
-                        Guide = nodes,
-                        MarkerPaint = MarkerPaint(paint, high),
-                        Authored = context.Ui.Markers.Select(marker => new
-                        {
-                            marker.Request.Label, marker.Request.Glyph, marker.Request.Tone, marker.Request.ThroughWalls,
-                        }),
-                        Markers = observations.Select(marker => new
-                        {
-                            marker.Label, marker.Visible, marker.HiddenReason, marker.OnEdge, Arrow = Round(marker.ArrowDegrees),
-                            Opacity = Round(marker.Opacity), marker.DistanceText, marker.GlyphOnly,
-                            X = Round(marker.X), Y = Round(marker.Y), marker.Identity, marker.IdentityNumber,
-                        }),
-                    }, CaptureJson));
-                    cases.Add(name + "/" + id, new GoldenCase(digest, observations.Count, observations.Count(marker => marker.Visible)));
-                    return observations;
-                }
-            }
+                                        var nodes = tree?.Nodes.Select(node => new
+                                        {
+                                            node.Id,
+                                            node.Kind,
+                                            node.Text,
+                                            node.InkColor,
+                                            node.FillColor,
+                                            node.IsRendered,
+                                            X = Round(node.X),
+                                            Y = Round(node.Y),
+                                            Width = Round(node.Width),
+                                            Height = Round(node.Height),
+                                        });
+                                        var digest = Hash(JsonSerializer.SerializeToUtf8Bytes(new
+                                        {
+                                            Guide = nodes,
+                                            MarkerPaint = MarkerPaint(paint, high),
+                                            Authored = context.Ui.Markers.Select(marker => new
+                                            {
+                                                marker.Request.Label,
+                                                marker.Request.Glyph,
+                                                marker.Request.Tone,
+                                                marker.Request.ThroughWalls,
+                                            }),
+                                            Markers = observations.Select(marker => new
+                                            {
+                                                marker.Label,
+                                                marker.Visible,
+                                                marker.HiddenReason,
+                                                marker.OnEdge,
+                                                Arrow = Round(marker.ArrowDegrees),
+                                                Opacity = Round(marker.Opacity),
+                                                marker.DistanceText,
+                                                marker.GlyphOnly,
+                                                X = Round(marker.X),
+                                                Y = Round(marker.Y),
+                                                marker.Identity,
+                                                marker.IdentityNumber,
+                                            }),
+                                        }, CaptureJson));
+                                        cases.Add(name + "/" + id, new GoldenCase(digest, observations.Count, observations.Count(marker => marker.Visible)));
+                                        return observations;
+                                    }
+                                }
 
             Check(cases.Count == 512, "Markers capture eight states across both palettes, contrasts, resolutions, scales, viewers and motion profiles.");
             foreach (var pair in cases.Where(pair => pair.Key.Contains("/full/", StringComparison.Ordinal)))

@@ -32,8 +32,10 @@ namespace TopiaForge.ModManager.Tests
             ui.CompletePendingThemeRegistrations();
             var styled = surface.Capture(Viewport);
             Check(styled.CheckAccessibility().Count == 0 && Row(styled, "standalone-mark") is
-                    { IdentityNumber: 12, IdentityPattern: "dots", SemanticLabel: "Mark, 12",
-                        Width: 36, Height: 36, UsedFallback: false, IsRendered: true } &&
+            {
+                IdentityNumber: 12, IdentityPattern: "dots", SemanticLabel: "Mark, 12",
+                Width: 36, Height: 36, UsedFallback: false, IsRendered: true
+            } &&
                 Child(styled, "standalone-mark", "IdentityNumber") is { Text: "12", ContrastRatio: >= 4.5f } &&
                 Child(styled, "standalone-mark", "IdentitySwatch").FillColor == "#226699",
                 "The independent 36-unit swatch emits the inferred name and number, readable digits, and real palette paint. " +
@@ -52,8 +54,11 @@ namespace TopiaForge.ModManager.Tests
             var fallback = surface.Capture(Viewport);
             var missing = Row(fallback, "standalone-mark");
             Check(fallback.CheckAccessibility().Count == 0 &&
-                missing is { IsRendered: true, UsedFallback: true, IdentityNumber: null, IdentityPattern: null,
-                    SemanticLabel: "Unknown identity" } &&
+                missing is
+                {
+                    IsRendered: true, UsedFallback: true, IdentityNumber: null, IdentityPattern: null,
+                    SemanticLabel: "Unknown identity"
+                } &&
                 (missing.X, missing.Y, missing.Width, missing.Height) == (prior.X, prior.Y, prior.Width, prior.Height) &&
                 Child(fallback, "standalone-mark", "IdentityNumber").Text == "?" &&
                 Child(fallback, "standalone-mark", "IdentitySwatch").FillColor == "#7F7F7F",

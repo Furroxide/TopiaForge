@@ -236,7 +236,7 @@ internal static partial class RuntimeAdmissionTests
                 prior.Id != request.Id && prior.SurfaceKind != request.Kind)
                 Surfaces[request.Title] = canvas;
             else
-            Surfaces.Add(request.Title, canvas);
+                Surfaces.Add(request.Title, canvas);
             lifetime.Track(canvas);
             return OperationResult<IUiSurface>.Success(canvas);
 

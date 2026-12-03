@@ -124,7 +124,12 @@ namespace TopiaForge.ModManager.Tests
                 return 0;
             }
             if (args.Length == 1 && args[0] == "--world-widgets")
-            { TestingKitTests.RunWorldWidgets(); WorldWidgetAdapterTests.Run(); return 0; }
+            {
+                TestingKitTests.RunWorldWidgets();
+                UiStepsWireTests.Run();
+                WorldWidgetAdapterTests.Run();
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--world-widget-adapter")
             { WorldWidgetAdapterTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--ui-k1-outer-scroll")
@@ -140,6 +145,7 @@ namespace TopiaForge.ModManager.Tests
                 UiKitSourceConventionTests.Run(); UiKitMultiplayerConventionTests.Run();
                 UiKitLayerLedgerTests.Run(); UiKitHudLayoutTests.Run();
                 UiSurfaceLifetimeTests.Run(); UiSurfaceLifetimeConventionTests.Run(); UiKitEventSystemTests.Run();
+                UiStepsWireTests.Run();
                 WorldWidgetAdapterTests.Run();
                 TestingKitTests.Run(); return 0;
             }
@@ -921,6 +927,7 @@ namespace TopiaForge.ModManager.Tests
                 ContextBoundExtensionTests.Run();
                 ScopedExtensionFacadeTests.Run();
                 TestingKitTests.Run();
+                UiStepsWireTests.Run();
                 SdkPublicApiBaselineTests.Run();
                 PromptRegistryTests.Run();
                 RobotDirectiveTests.Run();

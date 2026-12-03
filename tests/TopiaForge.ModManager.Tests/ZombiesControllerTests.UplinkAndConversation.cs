@@ -21,8 +21,10 @@ namespace TopiaForge.ModManager.Tests
             harness.Advance(0.01f);
             var first = ui.ActiveStinger;
             Assert(first?.Request is
-            { Title: "WAVE CLEAR", Subtitle: "Requisitions open", Glyph: UiGlyph.Check, Role: UiPaintRole.Success,
-                Style.Id: "stinger.wave", DurationSeconds: 2.5 } &&
+            {
+                Title: "WAVE CLEAR", Subtitle: "Requisitions open", Glyph: UiGlyph.Check, Role: UiPaintRole.Success,
+                Style.Id: "stinger.wave", DurationSeconds: 2.5
+            } &&
                 ui.Stingers.Count == 1 && FindSurface(harness.Context, "zombies-status")
                     .TryFindNode(ZombiesHudPresenter.PhaseNodeId, out var phase) && phase is UiText { Text: "REQUISITIONS OPEN" },
                 "the wave clear transition selects the Survival wave stinger once and leaves the available action in the HUD");

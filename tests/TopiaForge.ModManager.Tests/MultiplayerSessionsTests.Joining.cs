@@ -219,7 +219,7 @@ namespace TopiaForge.ModManager.Tests
             That(passwordSteps.Direction == UiAxis.Vertical &&
                 passwordSteps.Steps[(int)ConnectingStep.Resolving].Status == UiStepStatus.Done &&
                 passwordSteps.Steps[(int)ConnectingStep.Connecting] is
-                    { Status: UiStepStatus.Active, Detail: ConnectingStepMap.PasswordNeeded } &&
+                { Status: UiStepStatus.Active, Detail: ConnectingStepMap.PasswordNeeded } &&
                 passwordSteps.Steps[(int)ConnectingStep.Authenticating].Status == UiStepStatus.Pending,
                 "The connection Steps follow the actual password phase and keep the neighboring statuses.");
             overlay.SubmitPassword(string.Empty);
