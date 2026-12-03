@@ -229,8 +229,10 @@ Dart and in the runtime's C#, and the shared cases in `tests/fixtures/native-mod
 ## Package icons
 
 `icon` names the package's picture. The convention is `"icon": "assets/icon.png"`: `topiaforge pack` ships a built
-mod's `assets/` folder, and it packs the file `icon` names wherever else in the project it lives. A missing file stops
-the pack, because the manifest asks for it.
+mod's `assets/` folder, and it packs the file `icon` names wherever else it lives: in the project or, for a mod with a
+C# project, in the build output, as it does for `apiAssemblies`. The file's name must match the manifest exactly, letter
+case and Unicode form included. A missing file stops `pack`, and so `topiaforge dev`, because the manifest names a
+file that is not there.
 
 The file must be:
 
@@ -242,9 +244,11 @@ The file must be:
 Any PNG colour type and bit depth works, interlaced or not, and transparency is allowed. Hosts clip the icon to a
 rounded square, so fill the square and keep important detail away from the corners.
 
-The rules are checked on the header, before anything decodes the image, and a check names the first rule an icon
-breaks. `topiaforge check package`, on a project folder or a packed `.topiaforgemod`, and `topiaforge dev` print a
-missing or invalid icon as a warning:
+The rules are checked on the header, before anything decodes the image: only the file's length and its first 33 bytes
+are read, and a check names the first rule an icon breaks. `topiaforge check package` warns about an icon that breaks
+a rule or is missing, in a packed `.topiaforgemod` or a project folder. In the folder of a mod with a C# project, an
+icon that is not there gets a note instead, because `pack` may take it from the build output; check the packed
+package to see it. `topiaforge dev`, which packs first, warns about an icon that breaks a rule:
 
 ```text
 warning: The icon will not be shown: The icon must be square; it is 300 × 200.

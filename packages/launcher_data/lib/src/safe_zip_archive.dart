@@ -223,6 +223,41 @@ class SafeZipEntry {
     return output.getBytes();
   }
 
+  /// The first [count] bytes of the entry, decoding no more of it than that.
+  ///
+  /// The decoder stops once [count] bytes are out, so a large entry is never
+  /// expanded or held: a stored entry is sliced, a deflated one inflated only
+  /// up to its first output chunk. An entry no larger than [count] is read
+  /// whole and held to its declared size, as [readBytes] does. The entry can
+  /// be read again afterwards.
+  List<int> readHead(int count, {String label = 'Archive entry'}) {
+    RangeError.checkValueInInterval(count, 1, maxHeadBytes, 'count');
+    if (!isFile || size < 0) {
+      throw StateError('$label is not a readable file: $name');
+    }
+    if (size <= count) {
+      return readBytes(maxBytes: count, label: label);
+    }
+    // The decoder leaves the raw data part read when it is stopped, so its
+    // position is put back for the next reader.
+    final raw = _entry.rawContent?.getStream(decompress: false);
+    final start = raw?.position;
+    final head = _HeadOutput(count);
+    try {
+      _decodeInto(head, label);
+    } on _HeadComplete {
+      return head.bytes;
+    } finally {
+      if (start != null) raw!.setPosition(start);
+    }
+    throw StateError(
+      '$label expanded to ${head.length} bytes but declared $size: $name.',
+    );
+  }
+
+  /// The most [readHead] keeps: it is for headers, not content.
+  static const maxHeadBytes = 64 * 1024;
+
   void _writeTo(
     File output, {
     required int maxBytes,
@@ -370,5 +405,74 @@ class _BoundedSafeArchiveOutput extends OutputStream {
   void writeStream(InputStream stream) {
     _reserve(stream.length);
     _output.writeStream(stream);
+  }
+}
+
+/// Tells [SafeZipEntry.readHead] that the head is complete. The decoders pass
+/// on unchanged any error that is not about the data, as they do for the
+/// bounded output's [StateError], so this stops them where they are.
+final class _HeadComplete implements Exception {
+  const _HeadComplete();
+}
+
+/// Keeps the first [limit] bytes written to it, then stops the decoder.
+class _HeadOutput extends OutputStream {
+  _HeadOutput(this.limit)
+    : _head = OutputMemoryStream(size: limit),
+      super(byteOrder: ByteOrder.littleEndian);
+
+  final int limit;
+  final OutputMemoryStream _head;
+
+  Uint8List get bytes => _head.getBytes();
+
+  int get _room => limit - _head.length;
+
+  @override
+  int get length => _head.length;
+  @override
+  void clear() => _head.clear();
+  @override
+  void flush() {}
+  @override
+  Uint8List subset(int start, [int? end]) => _head.subset(start, end);
+
+  @override
+  void writeByte(int value) {
+    if (_room == 0) throw const _HeadComplete();
+    _head.writeByte(value);
+  }
+
+  @override
+  void writeBytes(List<int> bytes, {int? length}) {
+    final count = length ?? bytes.length;
+    if (count > _room) {
+      _head.writeBytes(bytes, length: _room);
+      throw const _HeadComplete();
+    }
+    _head.writeBytes(bytes, length: count);
+  }
+
+  /// A stored entry arrives as one stream: only its head is copied, and the
+  /// stream is left where it was.
+  @override
+  void writeStream(InputStream stream) {
+    final start = stream.position;
+    final count = stream.length;
+    final room = _room;
+    _head.writeBytes(
+      stream.readBytes(count < room ? count : room).toUint8List(),
+    );
+    stream.setPosition(start);
+    if (count > room) throw const _HeadComplete();
+  }
+
+  @override
+  void writeBackReference(int distance, int count) {
+    if (count > _room) {
+      _head.writeBackReference(distance, _room);
+      throw const _HeadComplete();
+    }
+    _head.writeBackReference(distance, count);
   }
 }

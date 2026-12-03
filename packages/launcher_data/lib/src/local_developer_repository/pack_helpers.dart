@@ -215,13 +215,13 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
             manifest,
             configuration,
             addFile,
-            exactAdded.contains,
+            exactAdded,
             emitContractMetadata: packsLock,
           )
         : const <_GeneratedMultiplayerContract>[];
     if (csproj == null) {
       _stageProjectTree(root, addFile);
-      _stageManifestIcon(manifest, root, addFile, exactAdded.contains);
+      _stageManifestIcon(manifest, root, addFile, exactAdded);
     }
 
     _validateMultiplayerContractLock(
@@ -317,7 +317,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     Map<String, Object?> manifest,
     String configuration,
     void Function(String archivePath, File source) addFile,
-    bool Function(String archivePath) hasArchivePath, {
+    Set<String> staged, {
     required bool emitContractMetadata,
   }) async {
     final build = await _buildTopiaForgeMod(
@@ -398,7 +398,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       );
       // Project-referenced contract assemblies are normally copied beside the
       // entry assembly and staged by the build-output DLL pass above.
-      if (hasArchivePath(archivePath)) {
+      if (staged.contains(archivePath)) {
         continue;
       }
       var source = File(p.join(root.path, entry));
@@ -410,13 +410,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       }
       addFile(archivePath, source);
     }
-    _stageManifestIcon(
-      manifest,
-      root,
-      addFile,
-      hasArchivePath,
-      buildOutput: tfmDir,
-    );
+    _stageManifestIcon(manifest, root, addFile, staged, buildOutput: tfmDir);
     return build.contracts;
   }
 

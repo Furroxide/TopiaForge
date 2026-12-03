@@ -144,6 +144,44 @@ void main() {
         ),
       );
     });
+
+    group('refuses a file named other than the manifest says', () {
+      Future<void> refused(String declared, String found) => expectLater(
+        repository.packModDirectory(
+          projectDir.path,
+          outputDir: p.join(root.path, 'out'),
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('icon names $declared; the file is $found.'),
+          ),
+        ),
+      );
+
+      test('in letter case, already staged from assets/', () async {
+        writeManifest('assets/icon.png');
+        writeIcon('assets/Icon.png');
+        await refused('assets/icon.png', 'assets/Icon.png');
+      });
+
+      test('in letter case, found where the project tree skips', () async {
+        writeManifest('dist/Listing/icon.png');
+        writeIcon('dist/listing/Icon.png');
+        await refused('dist/Listing/icon.png', 'dist/listing/Icon.png');
+      });
+
+      test('in Unicode form', () async {
+        // Manifests hold composed (NFC) names; macOS may store the file
+        // decomposed (NFD), and every host keeps whichever form it was given.
+        const composed = 'assets/icône.png';
+        const decomposed = 'assets/icône.png';
+        writeManifest(composed);
+        writeIcon(decomposed);
+        await refused(composed, decomposed);
+      });
+    });
   });
 
   group('a mod with a C# project', () {

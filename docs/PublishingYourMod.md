@@ -21,8 +21,9 @@ topiaforge check package .
 
 Fix every line it prints — warnings included. Typical last-mile fixes are a valid SPDX expression and declared license
 file, only known [capability values](ManifestV6.md#package-contract), explicit author identity, and a real SemVer `version`.
-A declared icon that is missing or breaks the [icon contract](ManifestV6.md#package-icons) prints
-`warning: The icon will not be shown:` and the reason, such as the icon not being square.
+A declared icon that breaks the [icon contract](ManifestV6.md#package-icons), or is missing, prints
+`warning: The icon will not be shown:` and the reason, such as the icon not being square. In a C# project `pack` may
+take the icon from the build output instead, so step 3 checks it in the package.
 If your mod has dependencies, add
 `--resolve` to dry-run resolution against your configured sources.
 

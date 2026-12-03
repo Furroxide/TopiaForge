@@ -206,6 +206,42 @@
         "problem": "not-ihdr",
         "message": "The icon must start with a 13-byte IHDR chunk; its first chunk has an invalid type."
       }
+    },
+    {
+      "id": "signature-with-crlf-turned-into-lf",
+      "length": 4096,
+      "headerHex": "89504e470a1a0a0000000d4948445200000100000001000802000000d3103f3100",
+      "expect": {
+        "problem": "not-png",
+        "message": "The icon must be a PNG file; it does not start with the PNG signature."
+      }
+    },
+    {
+      "id": "header-one-byte-short",
+      "length": 32,
+      "headerHex": "89504e470d0a1a0a0000000d4948445200000100000001000802000000d3103f",
+      "expect": {
+        "problem": "truncated",
+        "message": "The icon must have a complete PNG header; it ends after 32 bytes."
+      }
+    },
+    {
+      "id": "ihdr-shorter-than-13",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000c49484452000001000000010008020000c9a1ba4100",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; it starts with a 12-byte IHDR chunk."
+      }
+    },
+    {
+      "id": "first-chunk-idat-of-length-13",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000d4944415400000100000001000802000000bf7719c4",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; it starts with a 13-byte IDAT chunk."
+      }
     }
   ]
 }

@@ -56,7 +56,8 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
 
     final ModManifest manifest;
     ModPackageSummary? package;
-    final String? iconProblem;
+    SafeZipArchive? archive;
+    final LauncherIssue? icon;
     if (FileSystemEntity.isDirectorySync(path)) {
       final file = File(p.join(path, 'topiaforge.mod.json'));
       if (!file.existsSync()) {
@@ -66,7 +67,7 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
       manifest = ModManifest.fromJson(
         readBoundedJsonObjectSync(file, maxBytes: CliFileLimits.manifest),
       );
-      iconProblem = packageIconProblemInDirectory(Directory(path), manifest);
+      icon = packageIconIssueInDirectory(Directory(path), manifest);
     } else {
       final file = File(path);
       if (!file.existsSync()) {
@@ -79,10 +80,8 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
       );
       package = readModPackage(bytes);
       manifest = package.manifest;
-      iconProblem = packageIconProblemInArchive(
-        SafeZipArchive.decode(bytes, label: 'Package'),
-        manifest,
-      );
+      archive = SafeZipArchive.decode(bytes, label: 'Package');
+      icon = packageIconIssueInArchive(archive, manifest);
     }
 
     stdout.writeln('${manifest.name} ${manifest.version} (${manifest.id})');
@@ -94,18 +93,16 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
     final issues = [
       ...manifest.validate(),
       ...developerRepository.manifestFeatures.validate(manifest),
-      // A warning, never an error: the field is optional.
-      if (iconProblem != null)
-        LauncherIssue(
-          severity: IssueSeverity.warning,
-          subjectId: manifest.id,
-          message: packageIconWarning(iconProblem),
-        ),
+      // A warning or a note, never an error: the field is optional.
+      ?icon,
     ];
     _printIssues(issues);
     var failed = issues.any((issue) => issue.isBlocking);
     if (package != null) {
-      final assemblyErrors = await _managedPackageValidationErrors(path);
+      final assemblyErrors = await _managedPackageValidationErrors(
+        path,
+        archive: archive,
+      );
       if (assemblyErrors.isEmpty) {
         stdout.writeln('Managed assembly metadata is valid.');
       } else {

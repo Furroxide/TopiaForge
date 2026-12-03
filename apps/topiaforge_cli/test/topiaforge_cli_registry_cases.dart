@@ -258,6 +258,22 @@ void _registryCliTests(_CliTestHarness Function() currentHarness) {
       ),
     );
 
+    // pack also looks in a C# project's build output, so there the file is
+    // only expected, not missing.
+    File(
+      p.join(project.path, 'Iconic.csproj'),
+    ).writeAsStringSync('<Project />');
+    final built = await harness.runCli(['check', 'package', project.path]);
+    expect(built.exitCode, 0, reason: '${built.stdout}\n${built.stderr}');
+    expect(
+      built.stdout.toString(),
+      contains(
+        'info: assets/icon.png is not in the project folder, so the icon is '
+        'expected from the build output.',
+      ),
+    );
+    expect(built.stdout.toString(), isNot(contains('is missing')));
+
     File(p.join(project.path, 'assets', 'icon.png'))
       ..createSync(recursive: true)
       ..writeAsBytesSync(iconBytes);
@@ -281,6 +297,39 @@ void _registryCliTests(_CliTestHarness Function() currentHarness) {
     expect(packed.exitCode, 0, reason: '${packed.stdout}\n${packed.stderr}');
     expect(packed.stdout.toString(), contains(notSquareWarning));
     expect(packed.stdout.toString(), contains('Managed assembly metadata'));
+
+    // A valid header padded with zeros to 256 MiB deflates to well under a
+    // megabyte. Only its header is inflated for the icon check, so it warns
+    // at once; package_icon_warning_test.dart pins that no whole read is left.
+    final header = File(
+      p.join(
+        repository,
+        'tests',
+        'fixtures',
+        'package-icons',
+        'too-many-bytes.png',
+      ),
+    ).readAsBytesSync().sublist(0, 33);
+    final large = _writeTestPackage(
+      harness.temp,
+      fileName: 'iconic-large.topiaforgemod',
+      manifest: manifest,
+      entryAssembly: entryAssembly,
+      entryAssemblyBytes: assembly.readAsBytesSync(),
+      files: {
+        'assets/icon.png': Uint8List(256 << 20)
+          ..setRange(0, header.length, header),
+      },
+    );
+    final padded = await harness.runCli(['check', 'package', large.path]);
+    expect(padded.exitCode, 0, reason: '${padded.stdout}\n${padded.stderr}');
+    expect(
+      padded.stdout.toString(),
+      contains(
+        'warning: The icon will not be shown: The icon must be at most '
+        '262,144 bytes; it is 268,435,456 bytes.',
+      ),
+    );
   });
 
   test(
