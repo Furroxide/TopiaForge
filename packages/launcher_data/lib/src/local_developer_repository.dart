@@ -35,6 +35,7 @@ part 'local_developer_repository/pack_helpers.dart';
 part 'local_developer_repository/pack_metadata.dart';
 part 'local_developer_repository/map_pack_helpers.dart';
 part 'local_developer_repository/icon_pack_helpers.dart';
+part 'local_developer_repository/assembly_pack_helpers.dart';
 part 'local_developer_repository/ui_pack_helpers.dart';
 part 'local_developer_repository/multiplayer_contract_lock.dart';
 part 'local_developer_repository/mod_scaffolding.dart';

@@ -76,20 +76,24 @@ extension _ManifestIconPackaging on LocalDeveloperRepository {
     Map<String, Object?> manifest,
     String path,
     File? previous,
-    File source,
-  ) {
-    try {
-      if (previous != null &&
-          FileSystemEntity.identicalSync(previous.path, source.path)) {
-        return;
-      }
-    } on FileSystemException {
-      throw StateError('The icon file could not be read.');
-    }
-    if (previous == null || _requiredPackagePath(manifest, path) != null) {
+    File source, {
+    bool requiredSource = false,
+  }) {
+    if (previous != null && _samePackageFile(previous, source)) return;
+    if (requiredSource ||
+        previous == null ||
+        _requiredPackagePath(manifest, path) != null) {
       throw StateError(
         'icon $path conflicts with a different required package source.',
       );
+    }
+  }
+
+  bool _samePackageFile(File first, File second) {
+    try {
+      return FileSystemEntity.identicalSync(first.path, second.path);
+    } on FileSystemException {
+      throw StateError('The package file identity could not be checked.');
     }
   }
 

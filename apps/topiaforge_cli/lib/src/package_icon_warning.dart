@@ -31,15 +31,20 @@ LauncherIssue? packageIconIssueInDirectory(
 ) {
   final path = _iconPath(manifest);
   if (path == null) return null;
-  final PackageIconFile found;
+  PackageIconFile found;
   try {
-    found = PackageIconFile.inProject(
-      root,
-      path,
-      buildOutput: _hasRootProject(root)
-          ? findExistingModBuildOutput(root)
-          : null,
-    );
+    found = PackageIconFile.find(root, path);
+    if (found.file == null && !found.blocked && _hasRootProject(root)) {
+      final output = findExistingModBuildOutput(
+        root,
+        requireOrdinaryDirectories: true,
+      );
+      if (output != null) {
+        found = PackageIconFile.inProject(root, path, buildOutput: output);
+      }
+    }
+  } on UnsafeModBuildOutput {
+    return _warning(manifest, packageIconLinkMessage(path));
   } on FileSystemException catch (error) {
     return _warning(manifest, _unreadable(path, error.message));
   }
