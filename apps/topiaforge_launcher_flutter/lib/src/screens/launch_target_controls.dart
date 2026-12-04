@@ -109,7 +109,7 @@ class _LaunchTargetControls extends StatelessWidget {
         if (showPicker) _LaunchTargetPicker(state: state),
         if (preview == null) ...[
           const SizedBox(height: 10),
-          const Text('Loading launch optionsâ€¦'),
+          const Text('Loading launch options…'),
         ] else if (preview.targets.isEmpty) ...[
           const SizedBox(height: 10),
           const Text('No launch targets available'),
