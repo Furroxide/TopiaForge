@@ -32,6 +32,7 @@ namespace TopiaForge.ModManager.Tests
                 WrapNavigationScenarios,
                 ReentrantNavigationScenarios,
                 EventOriginNavigationScenarios,
+                LiveOriginNavigationScenarios,
             };
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
                 .Select(path => MetadataReference.CreateFromFile(path));
@@ -58,6 +59,8 @@ namespace TopiaForge.ModManager.Tests
                 "WrapCallbackCanCoverTheSurface", "LateMoveCanCoverTheSurface", "RestoringSelectionCanCoverBeforeSubmit",
                 "WrapCallbackCanReplaceTheEventSystem", "CoveredGuardLeavesSharedKeysAlone", "SelectedWindowSurvivesALateOutsideMove",
                 "KitMoveKeepsReplacementFocus", "ModuleMoveKeepsReplacementFocus", "SharedKeyMoveKeepsReplacementFocus",
+                "OldKitMoveCannotWrapWithoutModules", "OldModuleMoveCannotWrapWithoutModules", "OldSharedMoveCannotRestoreWithoutModules",
+                "InitializedReplacementAcceptsFreshMoves", "NoModuleTickStaysInert",
             })
             {
                 try
