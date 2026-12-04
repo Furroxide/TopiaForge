@@ -56,6 +56,23 @@ Future<void> _eventually(Future<bool> Function() done) async {
   }
 }
 
+/// Observes the exit writer's receipt without settling exits or recovering
+/// backups. Both callers keep their existing deadlines while a Windows writer
+/// holds the index, or the index is absent between its rename steps.
+bool _saveChangePersisted(File index) {
+  try {
+    return index.readAsStringSync().contains('"lastChange"');
+  } on FileSystemException catch (error) {
+    if (Platform.isWindows && error.osError?.errorCode == 32) return false;
+    if (error is PathNotFoundException &&
+        error.osError?.errorCode == 2 &&
+        index.parent.existsSync()) {
+      return false;
+    }
+    rethrow;
+  }
+}
+
 /// The save is per user: a game from another install the launcher knows
 /// writes it too, so nothing is checked or restored while it runs.
 Future<void> _otherInstallWaits({
@@ -227,7 +244,7 @@ void _registerGameSaveLaunchTests({
           p.join(dataRoot().path, 'save-copies', 'index.json'),
         );
         final deadline = DateTime.now().add(const Duration(seconds: 10));
-        while (!index.readAsStringSync().contains('"lastChange"')) {
+        while (!_saveChangePersisted(index)) {
           expect(DateTime.now().isBefore(deadline), isTrue);
           await Future<void>.delayed(const Duration(milliseconds: 50));
         }
