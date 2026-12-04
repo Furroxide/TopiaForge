@@ -88,13 +88,14 @@ namespace TopiaForge.ModManager
         }
         // A view counts for a world when it is that world's, or when the host has no world view at all (nothing to hold).
         private static bool ViewsWorld(ViewSnapshot view, string world) => view.World.Length == 0 || view.World == world;
-        // Whether a view this player applies names the root: a listed player on a client, a local lease on the host.
+        // Whether this viewer's complete view names the current root, including targets that arrived before
+        // the next projection retry. Resolve the received names directly: reverse naming can allocate network IDs.
         private bool ShouldHold(IEntity root)
         {
             if (Client)
             {
                 foreach (var target in received.Hidden)
-                    if (target.Kind == 3 && ReferenceEquals(ResolveListed(target), root)) return true;
+                    if (ReferenceEquals(ResolveListed(target), root)) return true;
                 return false;
             }
             foreach (var world in worlds.Values) if (world.Wants(root)) return true;
