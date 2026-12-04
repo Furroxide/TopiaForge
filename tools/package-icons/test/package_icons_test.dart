@@ -31,7 +31,7 @@ void main() {
           reason: 'Run `flutter test tool/render_icons_test.dart` to write it.',
         );
         final drawn = await _pixels(await renderPng(icon.painter));
-        final committed = await _pixels(shipped.readAsBytesSync());
+        final committed = await _checkedPixels(shipped.readAsBytesSync());
         expect(
           _differingPixels(drawn, committed),
           lessThan(iconSide * iconSide ~/ 1000),
@@ -41,6 +41,25 @@ void main() {
         );
       });
     }
+
+    test('rejects oversized shipped bytes even when pixels match', () async {
+      final original = File(
+        '${_repositoryRoot().path}/${packageIcons.last.repositoryPath}',
+      ).readAsBytesSync();
+      final oversized = _withPaddingChunk(original, iconByteLimit + 1);
+      expect(oversized, hasLength(iconByteLimit + 1));
+      expect(await _pixels(oversized), orderedEquals(await _pixels(original)));
+      expect(
+        () => _checkedPixels(oversized),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            'The file is 262145 bytes, over the 262144 limit.',
+          ),
+        ),
+      );
+    });
 
     test('each lives at its own assets/icon.png', () {
       final paths = {for (final icon in packageIcons) icon.repositoryPath};
@@ -77,7 +96,36 @@ void main() {
     });
 
     test('names the first rule a file breaks', () {
-      expect(() => checkIconContract(Uint8List(10)), throwsFormatException);
+      for (final bytes in [
+        Uint8List(0),
+        Uint8List(7),
+        Uint8List(10),
+        Uint8List.fromList(header().take(7).toList()),
+        Uint8List.fromList([0, ...header().skip(1).take(7)]),
+      ]) {
+        expect(
+          () => checkIconContract(bytes),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              'The file does not start with the PNG signature.',
+            ),
+          ),
+        );
+      }
+      for (final length in [8, 10, 32]) {
+        expect(
+          () => checkIconContract(Uint8List.sublistView(header(), 0, length)),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              'The file is shorter than a PNG header.',
+            ),
+          ),
+        );
+      }
       expect(
         () => checkIconContract(Uint8List.fromList([0, ...header().skip(1)])),
         throwsA(
@@ -154,6 +202,35 @@ Directory _repositoryRoot() {
     directory = parent;
   }
   return directory;
+}
+
+Future<Uint8List> _checkedPixels(Uint8List png) {
+  checkIconContract(png);
+  return _pixels(png);
+}
+
+/// Adds a CRC-valid ancillary chunk before IEND without touching image data.
+Uint8List _withPaddingChunk(Uint8List png, int byteCount) {
+  final dataLength = byteCount - png.length - 12;
+  if (dataLength < 8) throw ArgumentError('The padding chunk needs a keyword.');
+  final chunk = Uint8List(dataLength + 12);
+  final view = ByteData.sublistView(chunk)..setUint32(0, dataLength);
+  chunk.setAll(4, 'tEXt'.codeUnits);
+  chunk.setAll(8, 'padding'.codeUnits);
+  chunk.fillRange(16, 8 + dataLength, 32);
+  var crc = 0xffffffff;
+  for (var i = 4; i < 8 + dataLength; i++) {
+    crc ^= chunk[i];
+    for (var bit = 0; bit < 8; bit++) {
+      crc = (crc >>> 1) ^ ((crc & 1) == 1 ? 0xedb88320 : 0);
+    }
+  }
+  view.setUint32(8 + dataLength, crc ^ 0xffffffff);
+  return Uint8List.fromList([
+    ...png.take(png.length - 12),
+    ...chunk,
+    ...png.skip(png.length - 12),
+  ]);
 }
 
 Future<Uint8List> _pixels(Uint8List png) async {

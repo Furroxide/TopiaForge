@@ -47,18 +47,18 @@ class PngHeader {
 
 /// Reads [bytes] the way the contract does, from the header alone, and
 /// returns the header or throws a [FormatException] naming the first rule
-/// the file breaks: the PNG signature, an `IHDR` chunk of length 13 as the
+/// the file breaks: the PNG signature, a complete header, an `IHDR` of length 13 as the
 /// first chunk, a square of 128 to 512 pixels, and at most 256 KiB.
 PngHeader checkIconContract(Uint8List bytes) {
-  if (bytes.length < 33) {
-    throw const FormatException('The file is shorter than a PNG header.');
-  }
   for (var i = 0; i < _signature.length; i++) {
-    if (bytes[i] != _signature[i]) {
+    if (i >= bytes.length || bytes[i] != _signature[i]) {
       throw const FormatException(
         'The file does not start with the PNG signature.',
       );
     }
+  }
+  if (bytes.length < 33) {
+    throw const FormatException('The file is shorter than a PNG header.');
   }
   final view = ByteData.sublistView(bytes);
   final firstChunkLength = view.getUint32(8);

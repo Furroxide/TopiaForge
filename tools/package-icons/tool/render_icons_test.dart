@@ -11,12 +11,19 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_icons/package_icons.dart';
+import 'package:package_icons/src/output_paths.dart';
 
 const String _sheetPath = String.fromEnvironment('PACKAGE_ICONS_SHEET');
 
 void main() {
   test('render the first-party package icons', () async {
     final root = _repositoryRoot();
+    if (_sheetPath.isNotEmpty) {
+      checkContactSheetPath(
+        File(_sheetPath),
+        packageIcons.map((icon) => File('${root.path}/${icon.repositoryPath}')),
+      );
+    }
     final rendered = <Uint8List>[];
     for (final icon in packageIcons) {
       final bytes = await renderPng(icon.painter);
