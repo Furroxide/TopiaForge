@@ -106,7 +106,7 @@ namespace TopiaForge.ModManager
             Assets = new NetAssetService(gameplay.Assets, replication);
             if (Assets is IParentAssetScope assetScope) assetScope.AttachParent(parent.Assets);
             Audio = new NetAudioService(gameplay.Audio, replication);
-            Ui = new NetUiService(gameplay.Ui, replication);
+            Ui = new NetUiService(gameplay.Ui, replication, MatchesViewLabel);
             replication.Ui = gameplay.Ui;
             playerContext = replicationServices.Players?.Bind(
                 Identity.Id, NetProfile.NetworkClass == ModNetworkClass.Shared, Logger, Lifetime, LocalPlayer, gameplay.Ui, inputActivity);

@@ -111,14 +111,14 @@ namespace TopiaForge.ModManager
     {
         private readonly IUiService inner;
 
-        internal NetUiService(IUiService inner, RuntimeReplication replication)
+        internal NetUiService(IUiService inner, RuntimeReplication replication, Func<IEntity, IEntity, bool>? matchesLabelTarget = null)
         {
             this.inner = inner ?? throw new ArgumentNullException(nameof(inner));
             Replication = replication ?? throw new ArgumentNullException(nameof(replication));
             if (inner is IUiClockReceiver owner) owner.FollowClock(
                 () => replication.Services.Runtime.UiClockTime, () => replication.Services.Runtime.UiClockEpoch);
             if (inner is IEntityLabelViewReceiver labels)
-                labels.FollowEntityView(replication.Services.Views.CanShowEntityLabel);
+                labels.FollowEntityView(entity => replication.Services.Views.CanShowEntityLabel(entity, matchesLabelTarget));
 #if TOPIAFORGE_NATIVE_CAPTURE
             if (inner is OwnerUiService gallery && gallery.CanRecordLocalGallery)
                 gallery.FollowGalleryViewer(() => replication.Services.Runtime.Realm);

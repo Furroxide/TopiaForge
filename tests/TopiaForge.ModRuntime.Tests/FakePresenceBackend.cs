@@ -12,7 +12,9 @@ namespace TopiaForge.ModManager.TestDoubles
     /// </summary>
     internal sealed class FakePresenceBackend : IPresenceBackend
     {
-        private readonly FakeEntity playerEntity = new FakeEntity("player");
+        private FakeEntity playerEntity = new FakeEntity("player");
+        internal int LocalPlayerEntityReads { get; private set; }
+        internal IEntity ReplaceLocalPlayer() => playerEntity = new FakeEntity("replacement-player");
 
         /// <summary>Gets or sets whether there is a local player in a world.</summary>
         internal bool HasPlayer { get; set; } = true;
@@ -56,7 +58,8 @@ namespace TopiaForge.ModManager.TestDoubles
 
         internal int GroundProbes { get; private set; }
 
-        public IEntity? LocalPlayerEntity => HasPlayer ? playerEntity : null;
+        public IEntity? LocalPlayerEntity { get { LocalPlayerEntityReads++; return HasPlayer ? playerEntity : null; } }
+        public bool IsLocalPlayerEntity(IEntity candidate) => HasPlayer && ReferenceEquals(playerEntity, candidate);
 
         public bool TryReadLocalPlayer(out PresenceLocalSample sample)
         {
