@@ -105,6 +105,88 @@ void main() {
     );
   }, skip: Platform.isWindows);
 
+  test('rejects dangling file links to missing package icons', () {
+    final missing = files.last..deleteSync();
+    final relativeTarget = packageIcons.last.repositoryPath;
+    for (final target in [missing.path, relativeTarget]) {
+      final alias = Link('${root.path}/preview.png')..createSync(target);
+      try {
+        expect(alias.existsSync(), isTrue);
+        expect(File(alias.path).existsSync(), isFalse);
+        expect(
+          () => checkContactSheetPath(File(alias.path), files),
+          throwsArgumentError,
+        );
+        expect(missing.existsSync(), isFalse);
+        for (final file in files.take(files.length - 1)) {
+          expect(file.readAsBytesSync(), [1, 2, 3]);
+        }
+      } finally {
+        alias.deleteSync();
+      }
+    }
+  });
+
+  test('keeps a dangling link to a distinct preview destination available', () {
+    final alias = Link('${root.path}/preview.png')
+      ..createSync('new/nested/sheet.png');
+    checkContactSheetPath(File(alias.path), files);
+    expect(Directory('${root.path}/new').existsSync(), isFalse);
+    expect(alias.existsSync(), isTrue);
+  });
+
+  test('bounds a file link loop before any output is written', () {
+    final a = Link('${root.path}/a.png')..createSync('b.png');
+    Link('${root.path}/b.png').createSync('a.png');
+    expect(
+      () => checkContactSheetPath(File(a.path), files),
+      throwsA(isA<FileSystemException>()),
+    );
+    for (final file in files) {
+      expect(file.readAsBytesSync(), [1, 2, 3]);
+    }
+  });
+
+  test(
+    'rejects missing Windows outputs with trailing dots or spaces',
+    () {
+      for (final file in files) {
+        file.deleteSync();
+        for (final suffix in ['.', ' ', '. ', ' .', '...  ']) {
+          expect(
+            () => checkContactSheetPath(File('${file.path}$suffix'), files),
+            throwsArgumentError,
+          );
+        }
+        checkContactSheetPath(File('${file.path}.preview. '), files);
+        expect(file.existsSync(), isFalse);
+      }
+    },
+    skip: !Platform.isWindows,
+  );
+
+  test(
+    'rejects a Windows namespace spelling of a missing package output',
+    () {
+      final missing = files.last..deleteSync();
+      final verbatim = File(r'\\?\' + missing.absolute.uri.toFilePath() + '.');
+      expect(() => checkContactSheetPath(verbatim, files), throwsArgumentError);
+      expect(missing.existsSync(), isFalse);
+    },
+    skip: !Platform.isWindows,
+  );
+
+  test(
+    'keeps non-Windows trailing-dot and space filenames distinct',
+    () {
+      final missing = files.last..deleteSync();
+      checkContactSheetPath(File('${missing.path}.'), files);
+      checkContactSheetPath(File('${missing.path} '), files);
+      expect(missing.existsSync(), isFalse);
+    },
+    skip: Platform.isWindows,
+  );
+
   test('rejects a Windows hard-link alias', () {
     final alias = File('${root.path}/alias.png');
     _windowsLink('/H', alias.path, files.last.path);

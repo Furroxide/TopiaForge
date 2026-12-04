@@ -34,9 +34,15 @@ void main() {
       rendered.add(bytes);
     }
     if (_sheetPath.isNotEmpty) {
-      File(_sheetPath)
+      final sheetBytes = await buildContactSheet(rendered);
+      final sheet = File(_sheetPath);
+      checkContactSheetPath(
+        sheet,
+        packageIcons.map((icon) => File('${root.path}/${icon.repositoryPath}')),
+      );
+      sheet
         ..parent.createSync(recursive: true)
-        ..writeAsBytesSync(await buildContactSheet(rendered));
+        ..writeAsBytesSync(sheetBytes);
     }
   });
 }

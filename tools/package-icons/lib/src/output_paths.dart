@@ -17,20 +17,57 @@ void checkContactSheetPath(File sheet, Iterable<File> packageFiles) {
 
 /// Resolves links in existing ancestry even when the final file is new.
 String _resolvedPath(File file) {
-  var ancestor = File.fromUri(file.absolute.uri.normalizePath());
-  final missing = <String>[];
-  while (FileSystemEntity.typeSync(ancestor.path) ==
-      FileSystemEntityType.notFound) {
-    missing.add(ancestor.uri.pathSegments.last);
-    final parent = ancestor.parent;
-    if (parent.path == ancestor.path) {
-      throw const FileSystemException('The output path cannot be resolved.');
+  var pending = file;
+  var remainingLinks = 40;
+  while (true) {
+    final absolute = pending.absolute;
+    var ancestor = File.fromUri(absolute.uri.normalizePath());
+    final missing = <String>[];
+    var type = FileSystemEntity.typeSync(ancestor.path, followLinks: false);
+    while (type == FileSystemEntityType.notFound) {
+      missing.add(ancestor.uri.pathSegments.last);
+      final parent = ancestor.parent;
+      if (parent.path == ancestor.path) {
+        throw const FileSystemException('The output path cannot be resolved.');
+      }
+      ancestor = File(parent.path);
+      type = FileSystemEntity.typeSync(ancestor.path, followLinks: false);
     }
-    ancestor = File(parent.path);
+    if (type == FileSystemEntityType.link) {
+      if (remainingLinks-- == 0) {
+        throw const FileSystemException('The output path has too many links.');
+      }
+      final target = File(Link(ancestor.path).targetSync());
+      final path = target.isAbsolute
+          ? target.path
+          : '${ancestor.parent.path}${Platform.pathSeparator}${target.path}';
+      pending = File(_append(path, missing.reversed));
+      continue;
+    }
+    final path = _append(ancestor.resolveSymbolicLinksSync(), missing.reversed);
+    return _comparisonPath(path);
   }
-  var path = ancestor.resolveSymbolicLinksSync();
-  for (final segment in missing.reversed) {
+}
+
+String _append(String path, Iterable<String> segments) {
+  for (final segment in segments) {
     path = '$path${Platform.pathSeparator}$segment';
   }
-  return Platform.isWindows ? path.toLowerCase() : path;
+  return path;
+}
+
+String _comparisonPath(String path) {
+  if (!Platform.isWindows) return path;
+  // Match the Win32 component spelling used by the renderer's File writes.
+  var native = path
+      .replaceAll('/', r'\')
+      .split(r'\')
+      .map((part) => part.replaceFirst(RegExp(r'[ .]+$'), ''))
+      .join(r'\');
+  if (native.toUpperCase().startsWith(r'\\?\UNC\')) {
+    native = r'\\' + native.substring(8);
+  } else if (native.startsWith(r'\\?\')) {
+    native = native.substring(4);
+  }
+  return native.toLowerCase();
 }
