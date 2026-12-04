@@ -38,22 +38,22 @@ namespace TopiaForge.UiGallery.Pages
 
         internal static readonly FrontDoorGame Zombies = new FrontDoorGame("io.github.furroxide.topiaforge.zombies.menu", "Zombies",
             "Survive escalating waves of infected robots with a built-in zapper.", "Open Sandbox", canPlay: true, canHost: true,
-            blockText: string.Empty);
+            blockText: string.Empty, packageId: "io.github.furroxide.topiaforge.zombies", packageName: "Zombies");
 
         private static readonly FrontDoorGame Sandbox = new FrontDoorGame("io.github.furroxide.topiaforge.sandbox.creator.menu",
             "Sandbox", "Freeform creator sandbox: an open arena with a spawn menu for props and robots.", "Open Sandbox",
-            canPlay: true, canHost: true, blockText: string.Empty);
+            canPlay: true, canHost: true, blockText: string.Empty, packageId: "io.github.furroxide.topiaforge.sandbox", packageName: "Sandbox");
 
         private static readonly FrontDoorGame FreePlay = new FrontDoorGame("io.github.furroxide.topiaforge.worlds.freeplay.menu",
             "Free Play", "Explore a world with no gameplay rules.", "Open Sandbox", canPlay: true, canHost: true,
-            blockText: string.Empty);
+            blockText: string.Empty, packageId: "io.github.furroxide.topiaforge.worlds", packageName: "TopiaForge Worlds");
 
         private static readonly FrontDoorGame Siege = new FrontDoorGame("example.clockwork-siege.menu", "Clockwork Siege",
-            "Hold the clock tower against wind-up robots.", "Clockwork Tower", canPlay: true, canHost: false, blockText: string.Empty);
+            "Hold the clock tower against wind-up robots.", "Clockwork Tower", canPlay: true, canHost: false, blockText: string.Empty, packageId: "example.clockwork-siege", packageName: "Clockwork Siege");
 
         private static readonly FrontDoorGame SiegeBlocked = new FrontDoorGame("example.clockwork-siege.menu", "Clockwork Siege",
             "Hold the clock tower against wind-up robots.", "Clockwork Tower", canPlay: false, canHost: false,
-            blockText: "Install the required package or choose another target: example.clockwork-siege 1.2.0.");
+            blockText: "Install the required package or choose another target: example.clockwork-siege 1.2.0.", packageId: "example.clockwork-siege", packageName: "Clockwork Siege");
 
         private static readonly PackageNativeModes[] Frameworks =
         {

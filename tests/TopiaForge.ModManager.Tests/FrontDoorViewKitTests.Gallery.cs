@@ -27,9 +27,42 @@ namespace TopiaForge.ModManager.Tests
                         ShownLayersHoldTheCursor();
                         BackStaysWithTheViewsAndCancelHasTheFocus();
                         TheDoorPageFoldsWithTheUiScale();
+                        GalleryMonogramsUseEachOwner();
                         return "In the gallery, each shown layer holds the cursor and gives it back once, Back stays with the front door "
                             + "and the curtain while they show, the held curtain's Cancel has the focus, and the front door folds with the "
                             + "UI scale, its opened Robotopia list still asking the gate.";
+                    }
+
+                    private static void GalleryMonogramsUseEachOwner()
+                    {
+                        Fresh();
+                        using var host = Host();
+                        var page = Page(host);
+                        var demo = Demo(page);
+                        foreach (var scale in new[] { 1f, 1.25f, 1.5f })
+                        foreach (var screen in new[] { (1920, 1080), (2560, 1080), (1920, 1200), (1280, 720), (1600, 1200) })
+                        {
+                            Screen.width = screen.Item1; Screen.height = screen.Item2;
+                            host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: scale));
+                            foreach (FrontDoorState state in Enum.GetValues(typeof(FrontDoorState)))
+                            {
+                                demo.Show(state); Frame();
+                                var model = Field<FrontDoorModel>(demo, "model");
+                                if (model.Surface is not (FrontDoorSurface.FrontDoor or FrontDoorSurface.Waiting)) continue;
+                                var root = ViewRoot(demo, "frontDoor");
+                                Canvas.ForceUpdateCanvases();
+                                CheckPackageIcons(root, model, false, new Dictionary<string, Texture2D>());
+                                if (Folded(root) && model.MoreGames.Count > 0)
+                                {
+                                    Live(root, FrontDoorText.MoreFolded(model.MoreGames.Count)).Click(); Frame();
+                                    Canvas.ForceUpdateCanvases();
+                                    CheckPackageIcons(root, model, false, new Dictionary<string, Texture2D>(), opened: true);
+                                    PressBack(); Frame();
+                                }
+                            }
+                        }
+                        FrontDoorPage.Reset(); Frame();
+                        Screen.width = 1920; Screen.height = 1080;
                     }
 
                     /// <summary>

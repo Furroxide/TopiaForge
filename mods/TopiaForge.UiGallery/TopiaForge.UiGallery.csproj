@@ -50,6 +50,7 @@
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\FrontDoorText.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\NativeModesGate.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\NativeModesDecision.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager.Core\PackageMonogram.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoorChannels.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\TopiaForge.ModManager.Core\LaunchContractValues.Tokens.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
   </ItemGroup>

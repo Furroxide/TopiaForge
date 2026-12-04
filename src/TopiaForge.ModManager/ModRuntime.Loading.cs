@@ -142,7 +142,7 @@ namespace TopiaForge.ModManager
                 // Log before committing to loadedMods. Even a custom/failing log sink must leave this path in
                 // the partial-load catch, where OnUnload and owner cleanup run, rather than stranding a ghost.
                 logger.Info("Loaded mod " + manifest.Id + " " + manifest.Version + ".");
-                loadedMods.Add(new LoadedMod(manifest, instance, context));
+                loadedMods.Add(new LoadedMod(package.PackagePath, manifest, instance, context));
                 loadedModIds.Add(manifest.Id);
                 recorded = true;
                 multiplayer.Host.Inventory.Add(manifest, package.PackagePath);

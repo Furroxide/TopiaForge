@@ -24,7 +24,7 @@ namespace TopiaForge.ModManager.Core
     public sealed class FrontDoorGame
     {
         public FrontDoorGame(string id, string title, string description, string worldName, bool canPlay, bool canHost,
-            string blockText)
+            string blockText, string packageId = "", string packageName = "")
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
             Title = string.IsNullOrWhiteSpace(title) ? id : title;
@@ -33,6 +33,8 @@ namespace TopiaForge.ModManager.Core
             CanPlay = canPlay;
             CanHost = canHost;
             BlockText = blockText ?? string.Empty;
+            PackageId = packageId ?? string.Empty;
+            PackageName = packageName ?? string.Empty;
         }
 
         public string Id { get; }
@@ -49,6 +51,8 @@ namespace TopiaForge.ModManager.Core
         public bool CanHost { get; }
 
         public string BlockText { get; }
+        public string PackageId { get; }
+        public string PackageName { get; }
     }
 
     /// <summary>Everything the main menu needs to decide what to show. Gathered by the runtime each time it changes.</summary>

@@ -31,7 +31,8 @@ namespace TopiaForge.ModManager.Tests
             {
                 var type = FrontDoorType(view);
                 var constructor = type.Members.OfType<ConstructorDeclarationSyntax>().Single();
-                That(HasStatement(constructor, "layers = new MenuLayers(host, Lost);"), view + " listens for its layer being destroyed");
+                That(HasStatement(constructor, view == "FrontDoorView"
+                    ? "layers = makeLayers?.Invoke(Lost) ?? new MenuLayers(host, Lost);" : "layers = new MenuLayers(host, Lost);"), view + " listens for its layer being destroyed");
                 That(HasStatement(Method(type, "Dispose"), "layers.Dispose();"), view + " stops listening when disposed");
                 That(IsExactly(ExpressionBody(type, "Owns"), "ReferenceEquals(layer, gone)"),
                     view + " forgets only its current layer, never one it made before");
@@ -72,7 +73,7 @@ namespace TopiaForge.ModManager.Tests
         {
             var layers = FrontDoorType("MenuLayers");
             That(HasStatement(Method(layers, "Create"),
-                    "var layer = new MenuLayer(host.KitLayer(name, band, scheme, interactive: true, persistent: persistent));"),
+                    "var layer = new MenuLayer(host.KitLayer(name, band, scheme, interactive: true, persistent: persistent), iconTexture);"),
                 "every view's layer is an interactive kit layer, in the scene unless it is persistent");
             That(layers.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(variable => variable.Identifier.ValueText == "Overlay"
                     && variable.Initializer != null && IsExactly(variable.Initializer.Value, "TopiaForgeLayerPriority.Overlay")),

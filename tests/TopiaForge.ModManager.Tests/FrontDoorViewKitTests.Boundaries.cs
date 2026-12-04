@@ -21,15 +21,42 @@ namespace TopiaForge.ModManager.Tests
             using UnityEngine;
             using UnityEngine.UI;
 
+            namespace TMPro
+            {
+                [Flags] public enum FontStyles { Normal = 0, Bold = 1, UpperCase = 2 }
+                public enum TextWrappingModes { Normal, NoWrap }
+                public enum TextOverflowModes { Overflow, Ellipsis }
+                public enum TextAlignmentOptions { Left, Center, Right, TopLeft }
+                public partial class TMP_Text : Graphic
+                {
+                    public float fontSize { get => gameObject.GetComponent<TopiaForge.Mods.UnityUi.TextLayout>().FontSize;
+                        set => gameObject.GetComponent<TopiaForge.Mods.UnityUi.TextLayout>().FontSize = value; }
+                    public string text { get => gameObject.GetComponent<TopiaForge.Mods.UnityUi.TextLayout>().Text;
+                        set => gameObject.GetComponent<TopiaForge.Mods.UnityUi.TextLayout>().Text = value; }
+                    public bool enableAutoSizing, richText = true, parseCtrlCharacters = true;
+                    public TMP_FontAsset? font;
+                    public FontStyles fontStyle;
+                    public float characterSpacing;
+                    public TextWrappingModes textWrappingMode;
+                    public TextOverflowModes overflowMode;
+                    public TextAlignmentOptions alignment;
+                    public void ForceMeshUpdate() { UpdateMesh(); }
+                    partial void UpdateMesh();
+                    public Vector2 GetPreferredValues(string value, float width, float height) => new(width,
+                        gameObject.GetComponent<TopiaForge.Mods.UnityUi.TextLayout>().preferredHeight);
+                }
+                public sealed class TextMeshProUGUI : TMP_Text { }
+            }
+
             namespace UnityEngine
             {
-                public record struct Color(float r, float g, float b, float a)
+                public partial record struct Color(float r, float g, float b, float a)
                 {
                     public static Color clear => default;
                     public static Color white => new(1, 1, 1, 1);
                 }
 
-                public readonly record struct Color32(byte r, byte g, byte b, byte a)
+                public readonly partial record struct Color32(byte r, byte g, byte b, byte a)
                 {
                     public static explicit operator Color32(Color color) =>
                         new Color32(Channel(color.r), Channel(color.g), Channel(color.b), Channel(color.a));
@@ -37,14 +64,15 @@ namespace TopiaForge.ModManager.Tests
                     private static byte Channel(float value) => (byte)MathF.Round(Math.Clamp(value, 0f, 1f) * 255f);
                 }
 
-                public readonly record struct Vector2(float x, float y)
+                public readonly partial record struct Vector2(float x, float y)
                 {
                     public static Vector2 zero => default;
                     public static Vector2 one => new(1, 1);
                 }
 
-                public readonly record struct Rect(float x, float y, float width, float height);
-                public sealed class Sprite { }
+                public readonly partial record struct Rect(float x, float y, float width, float height);
+                public sealed class Sprite { public int Radius; public float Thickness; }
+                public sealed class Texture2D : Object { }
                 public enum RenderMode { ScreenSpaceOverlay }
                 public enum CursorLockMode { None, Locked, Confined }
 
@@ -105,10 +133,10 @@ namespace TopiaForge.ModManager.Tests
                     public T? GetComponent<T>() where T : class => gameObject.GetComponent<T>();
                 }
 
-                public class Behaviour : Component { public bool enabled = true; }
+                public partial class Behaviour : Component { public bool enabled = true; }
                 public class MonoBehaviour : Behaviour { }
 
-                public sealed class Canvas : Behaviour
+                public sealed partial class Canvas : Behaviour
                 {
                     public RenderMode renderMode;
                     public int sortingOrder;
@@ -137,7 +165,7 @@ namespace TopiaForge.ModManager.Tests
                     public bool blocksRaycasts = true;
                 }
 
-                public class Transform : Component
+                public partial class Transform : Component
                 {
                     private readonly List<Transform> children = new();
                     internal Transform? Parent { get; private set; }
@@ -157,7 +185,7 @@ namespace TopiaForge.ModManager.Tests
                     }
                 }
 
-                public sealed class RectTransform : Transform
+                public sealed partial class RectTransform : Transform
                 {
                     private Vector2 size = new(100f, 100f);
                     public Vector2 anchorMin = new(0.5f, 0.5f);
@@ -252,6 +280,12 @@ namespace TopiaForge.ModManager.Tests
                     {
                         this.name = name;
                         transform = new RectTransform { gameObject = this };
+                        foreach (var type in types.Where(type => !typeof(Transform).IsAssignableFrom(type)))
+                        {
+                            var component = (Component)Activator.CreateInstance(type, nonPublic: true)!;
+                            component.gameObject = this;
+                            components.Add(component);
+                        }
                         Made.Add(this);
                     }
 
@@ -299,7 +333,11 @@ namespace TopiaForge.ModManager.Tests
 
             namespace TMPro
             {
-                public sealed class TMP_FontAsset { }
+                public sealed partial class TMP_FontAsset
+                {
+                    public Face faceInfo = new(1f, 1f, 0f, 1f);
+                    public readonly partial record struct Face(float pointSize, float ascentLine, float descentLine, float scale);
+                }
             }
 
             namespace UnityEngine.UI
@@ -313,15 +351,17 @@ namespace TopiaForge.ModManager.Tests
                 }
 
                 public sealed class GraphicRaycaster : Behaviour { }
-                public sealed class ScrollRect : Behaviour { }
+                public sealed partial class ScrollRect : Behaviour { }
 
-                public class Graphic : Behaviour
+                public partial class Graphic : Behaviour
                 {
                     public Color color = Color.white;
                     public bool raycastTarget = true;
                     public RectTransform rectTransform => (RectTransform)transform;
                 }
 
+                public sealed class RawImage : Graphic { public Texture2D? texture; }
+                public sealed class Mask : MonoBehaviour { public bool showMaskGraphic; }
                 public sealed class Image : Graphic
                 {
                     public enum Type { Simple, Sliced }

@@ -247,6 +247,11 @@ namespace TopiaForge.ModManager.Tests
                         var shell = host.Windows.Single(window => window.Scheme == scheme);
                         Check(shell.IsOpen && !shell.Content.Buttons.ContainsKey("Stingers") && shell.Content.Page.Buttons.Count == 0,
                             "The presentation launchers only appear on the existing Overlays tab.");
+                        var monogramBuilds = MonogramsPage.BuildCount;
+                        shell.Content.TabBar.Select("MONOGRAMS");
+                        Check(MonogramsPage.BuildCount == monogramBuilds + 1 &&
+                            ReferenceEquals(MonogramsPage.LastPage, shell.Content.Page),
+                            "The registered MONOGRAMS tab invokes its page boundary with this shell's page host.");
                         shell.Content.TabBar.Select("OVERLAYS");
                         Check(shell.Content.Page.Buttons.ContainsKey("Existing overlay demos") &&
                             shell.Content.Page.Buttons.ContainsKey("Stingers") && shell.Content.Page.Buttons.ContainsKey("Overlay examples") &&

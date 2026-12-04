@@ -9,6 +9,15 @@ namespace TopiaForge.ModManager
     /// <summary>The facts the main menu's front door reads, and the two things it asks of the process: start again, or quit.</summary>
     public sealed partial class TopiaForgeModManagerPlugin
     {
+        internal bool TryGetPackageRoot(string packageId, out string packageRoot)
+        {
+            var package = runtime?.LoadedPackageIcon(packageId);
+            packageRoot = package?.Root ?? string.Empty;
+            return package != null;
+        }
+
+        internal string? IconPathOf(string packageId) => runtime?.LoadedPackageIcon(packageId)?.Icon;
+
         private MenuFrontDoor menuFrontDoor = null!;
         private SaveCopyRecord? saveCopy;
         private IReadOnlyList<ModManifest>? loadedManifests;

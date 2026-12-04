@@ -29,12 +29,32 @@ namespace TopiaForge.ModManager.Tests
             if (args.Length == 1 && args[0] == "--front-door-input")
             { UiKitInputOwnershipTests.RunFrontDoorInput(); UiKitNativeBindingTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--front-door-kit") { FrontDoorViewKitTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--ui-monogram-gallery")
+            {
+                UiGalleryMonogramTests.Run();
+                UiGalleryInteractionPreviewTests.Run();
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--native-modes")
             {
                 NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); FrontDoorTests.Run();
                 UiGalleryFrontDoorTests.Run(); FrontDoorViewKitTests.Run();
                 return 0;
             }
+            if (args.Length == 2 && args[0] == "--package-monogram-kit-reference")
+            { PackageMonogramKitApiTests.RunReference(args[1]); return 0; }
+            if (args.Length == 1 && args[0] == "--package-monogram-kit")
+            { PackageMonogramTests.Run(); PackageMonogramKitTests.Run(); PackageMonogramKitApiTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--game-icon-volume")
+            { PackageIconVolumeTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--game-icon-native")
+            { PackageIconNativeTests.Run(); PackageIconVolumeTests.Run(); PackageIconFileTests.Run(); PackageIconWiringTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--game-icon-review-fixes")
+            { PackageIconFileTests.Run(); PackageIconOwnerTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--game-icon-core")
+            { PackageMonogramTests.Run(); PackageMonogramKitTests.Run(); PackageIconNativeTests.Run(); PackageIconVolumeTests.Run(); PackageIconFileTests.Run(); PackageIconTextureTests.Run(); PackageIconOwnerTests.Run(); PackageIconWiringTests.Run(); FrontDoorTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--game-icons")
+            { PackageMonogramTests.Run(); PackageMonogramKitTests.Run(); PackageIconNativeTests.Run(); PackageIconVolumeTests.Run(); PackageIconFileTests.Run(); PackageIconTextureTests.Run(); PackageIconOwnerTests.Run(); PackageIconWiringTests.Run(); FrontDoorTests.Run(); UiGalleryFrontDoorTests.Run(); FrontDoorViewKitTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--package-icons") { PackageIconTests.Run(FindRepoRoot()); return 0; }
             if (args.Length == 1 && args[0] == "--ui-epoch-lifetimes")
             {
@@ -164,6 +184,11 @@ namespace TopiaForge.ModManager.Tests
             {
                 try { InSessionHudLayoutTests.Run(); return 0; }
                 catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }
+            }
+            if (args.Length == 2 && args[0] == "--write-ui-monogram-gallery-goldens")
+            {
+                UiGalleryMonogramTests.WriteGoldenManifest(args[1]);
+                return 0;
             }
             if (args.Length == 2 && args[0] == "--write-ui-kit-goldens")
             {
@@ -313,6 +338,7 @@ namespace TopiaForge.ModManager.Tests
                 string.Equals(args[0], "--sdk-api-baselines", StringComparison.Ordinal))
             {
                 SdkPublicApiBaselineTests.Run();
+                PackageMonogramKitApiTests.Run();
                 return 0;
             }
 
@@ -733,6 +759,13 @@ namespace TopiaForge.ModManager.Tests
                 NativeModesPolicyTests.Run(FindRepoRoot());
                 PackageIconTests.Run(FindRepoRoot());
                 FrontDoorChannelTests.Run(FindRepoRoot());
+                PackageMonogramTests.Run();
+                PackageMonogramKitTests.Run();
+                PackageIconNativeTests.Run(); PackageIconVolumeTests.Run();
+                PackageIconFileTests.Run();
+                PackageIconTextureTests.Run();
+                PackageIconOwnerTests.Run();
+                PackageIconWiringTests.Run();
                 FrontDoorTests.Run();
                 UiGalleryFrontDoorTests.Run();
                 FrontDoorViewKitTests.Run();
@@ -799,6 +832,7 @@ namespace TopiaForge.ModManager.Tests
                 ScopedExtensionFacadeTests.Run();
                 TestingKitTests.Run();
                 SdkPublicApiBaselineTests.Run();
+                PackageMonogramKitApiTests.Run();
                 PromptRegistryTests.Run();
                 RobotDirectiveTests.Run();
                 OverrideTests.Run();

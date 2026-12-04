@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TopiaForge.Mods.UnityUi;
+using TopiaForge.ModManager.Core;
 
 namespace TopiaForge.ModManager
 {
@@ -58,6 +59,13 @@ namespace TopiaForge.ModManager
         }
 
         internal TopiaForgeContainer Root { get; }
+
+        internal void PackageIcon(TopiaForgeContainer parent, string packageId, string packageName, float size)
+        {
+            var monogram = PackageMonogram.Of(packageName, packageId);
+            parent.Monogram(monogram.Letter, size, TopiaForgeRgba.Hex(monogram.Colors.TileArgb & 0xffffff),
+                TopiaForgeRgba.Hex(monogram.Colors.LetterArgb & 0xffffff));
+        }
 
         internal bool Alive => !destroyed;
 

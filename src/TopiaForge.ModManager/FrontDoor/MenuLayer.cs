@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using TopiaForge.Mods.UnityUi;
+using TopiaForge.ModManager.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,13 +21,15 @@ namespace TopiaForge.ModManager
 
         private readonly UiHost host;
         private readonly Action<MenuLayer> lost;
+        private readonly Func<string, Texture2D?> iconTexture;
         private readonly List<MenuLayer> made = new List<MenuLayer>();
 
         /// <summary>Listens, until disposed, for the layers this makes being destroyed, and passes each one on to its view.</summary>
-        internal MenuLayers(UiHost host, Action<MenuLayer> lost)
+        internal MenuLayers(UiHost host, Action<MenuLayer> lost, Func<string, Texture2D?>? iconTexture = null)
         {
             this.host = host;
             this.lost = lost;
+            this.iconTexture = iconTexture ?? (_ => null);
             host.LayerLost += Lost;
         }
 
@@ -34,7 +38,7 @@ namespace TopiaForge.ModManager
         {
             // A layer the scene destroyed before the host could say so is not listened for any longer.
             made.RemoveAll(layer => !layer.Alive);
-            var layer = new MenuLayer(host.KitLayer(name, band, scheme, interactive: true, persistent: persistent));
+            var layer = new MenuLayer(host.KitLayer(name, band, scheme, interactive: true, persistent: persistent), iconTexture);
             made.Add(layer);
             return layer;
         }
@@ -59,7 +63,33 @@ namespace TopiaForge.ModManager
     /// <summary>One kit layer of a main menu view, with the Unity calls the view makes on it.</summary>
     internal sealed class MenuLayer
     {
-        internal MenuLayer(TopiaForgeContainer root) => Root = root;
+        private readonly Func<string, Texture2D?> iconTexture;
+        internal MenuLayer(TopiaForgeContainer root, Func<string, Texture2D?> iconTexture)
+        { Root = root; this.iconTexture = iconTexture; }
+
+        internal void PackageIcon(TopiaForgeContainer parent, string packageId, string packageName, float size)
+        {
+            var texture = iconTexture(packageId);
+            if (texture == null)
+            {
+                var monogram = PackageMonogram.Of(packageName, packageId);
+                parent.Monogram(monogram.Letter, size, TopiaForgeRgba.Hex(monogram.Colors.TileArgb & 0xffffff),
+                    TopiaForgeRgba.Hex(monogram.Colors.LetterArgb & 0xffffff));
+                return;
+            }
+            var slot = parent.Stack("PackageIcon").FixedWidth(size).FixedHeight(size).Flex(0f, 0f);
+            var radius = size >= 56f ? TopiaForgeRadius.Control : TopiaForgeRadius.Chip;
+            var fill = slot.FreeImage("PackageIconFill").Stretch().Sprite(TopiaForgeSprites.Fill(radius), sliced: true);
+            fill.Image.raycastTarget = false;
+            fill.SetColor(Color.white);
+            fill.Go.AddComponent<Mask>().showMaskGraphic = false;
+            var image = new GameObject("PackageIconTexture", typeof(RectTransform), typeof(RawImage));
+            image.transform.SetParent(fill.Go.transform, false);
+            TopiaForgeAnchors.Stretch((RectTransform)image.transform);
+            var raw = image.GetComponent<RawImage>();
+            raw.texture = texture;
+            raw.raycastTarget = false;
+        }
 
         /// <summary>The layer's own container, which the view builds in.</summary>
         internal TopiaForgeContainer Root { get; }

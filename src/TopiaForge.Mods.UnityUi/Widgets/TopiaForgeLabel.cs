@@ -17,6 +17,7 @@ namespace TopiaForge.Mods.UnityUi
         private UiPaintRole backdrop = UiPaintRole.Surface;
         private bool hasCustomColor;
         private bool uppercase;
+        private float? monogramSize;
         private string lastText;
         private byte cachedComposition;
         private string cachedPrefix = string.Empty;
@@ -265,6 +266,12 @@ namespace TopiaForge.Mods.UnityUi
             if (text.color != color) text.color = color;
         }
 
+        internal void SetMonogramSize(float size)
+        {
+            monogramSize = size;
+            ApplyTypeface(Theme);
+        }
+
         /// <summary>Grows the rect to the wrapped text height (absolute-placement labels).</summary>
         public void FitHeight()
         {
@@ -316,6 +323,13 @@ namespace TopiaForge.Mods.UnityUi
 
         private void ApplyTypeface(TopiaForgeResolvedTheme theme)
         {
+            if (monogramSize is float size)
+            {
+                TopiaForgeTypography.ApplyMonogram(text, theme, size, Host.EffectiveUiScale);
+                text.fontStyle &= ~FontStyles.UpperCase;
+                if (uppercase) { uppercase = false; WriteText(lastText); }
+                return;
+            }
             var expected = frozenTypeface is { } frozen
                 ? TopiaForgeTypography.Apply(text, frozen.Role, frozen.Font, Host.EffectiveUiScale)
                 : TopiaForgeTypography.Apply(text, theme, style, Host.EffectiveUiScale);

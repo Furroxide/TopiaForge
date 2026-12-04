@@ -29,6 +29,7 @@ namespace TopiaForge.ModManager.Tests
                 "UiGalleryRecorder/UiGalleryCaptureFixture.Actions.cs", "UiGalleryRecorder/UiGalleryCaptureFixture.Presentation.cs",
                 "UiGalleryRecorder/UiGallerySurvivalTheme.cs", "UiGalleryRecorder/UiGalleryToastArm.cs",
                 "UiGalleryRecorder/UnityUiGalleryCaptureDriver.cs", "UiGalleryRecorder/UnityUiGalleryInteractionPreview.cs",
+                "UiGalleryRecorder/UnityUiGalleryMonogramPreview.cs",
             }.Select(path => Path.Combine(manager, path))
                 .Append(Path.Combine(gallery, "Pages", "FoundationPages.cs"))
                 .Append(Path.Combine(gallery, "Pages", "FoundationLayoutPages.cs"))
@@ -38,7 +39,8 @@ namespace TopiaForge.ModManager.Tests
                 .Append(Path.Combine(gallery, "Pages", "ControlGalleryPages.cs"))
                 .Append(Path.Combine(gallery, "Pages", "StatusGalleryPages.cs"))
                 .Append(Path.Combine(gallery, "Pages", "ActionGalleryPages.cs"))
-                .Append(Path.Combine(gallery, "Pages", "PresentationPages.cs"));
+                .Append(Path.Combine(gallery, "Pages", "PresentationPages.cs"))
+                .Append(Path.Combine(gallery, "Pages", "MonogramsPage.cs"));
             var jsonSource = Path.Combine(manager, "UiGalleryRecorder", "UiGalleryCaptureJson.cs");
             var viewer = CSharpSyntaxTree.ParseText(File.ReadAllText(jsonSource)).GetRoot().DescendantNodes()
                 .OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.ValueText == "Viewer");

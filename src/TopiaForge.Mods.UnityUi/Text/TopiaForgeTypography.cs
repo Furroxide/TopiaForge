@@ -6,6 +6,18 @@ namespace TopiaForge.Mods.UnityUi
     /// <summary>Applies one resolved type role to the actual TMP handle without changing its readable data.</summary>
     internal static class TopiaForgeTypography
     {
+        internal static void ApplyMonogram(TMP_Text text, TopiaForgeResolvedTheme theme, float size, float uiScale)
+        {
+            var role = (theme.Descriptor ?? UiThemePackParser.Default).GetText(UiTextStyle.Heading);
+            var font = theme.RegisteredFont?.Invoke(UiTextStyle.Heading)
+                ?? TopiaForgeFonts.ForThemeRole(role.Font, TopiaForgeTextStyle.Heading) ?? text.font;
+            var face = font == null ? default : font.faceInfo;
+            var metrics = TopiaForgeTypographyMetrics.Resolve(role, uiScale, face.pointSize, face.ascentLine, face.descentLine, face.scale, size);
+            if (font != null && text.font != font) text.font = font;
+            text.fontSize = metrics.PointSize;
+            text.characterSpacing = metrics.CharacterSpacing;
+        }
+
         internal static bool Apply(TMP_Text text, TopiaForgeResolvedTheme theme, TopiaForgeTextStyle style, float uiScale)
         {
             if (theme.Descriptor is not { } descriptor) return false;

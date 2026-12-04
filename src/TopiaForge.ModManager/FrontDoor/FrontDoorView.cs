@@ -59,11 +59,11 @@ namespace TopiaForge.ModManager
         private float seenScale = float.NaN;
         private float seenColumn = float.NaN;
 
-        internal FrontDoorView(UiHost host, FrontDoorActions actions)
+        internal FrontDoorView(UiHost host, FrontDoorActions actions, Func<Action<MenuLayer>, MenuLayers>? makeLayers = null)
         {
             this.host = host;
             this.actions = actions;
-            layers = new MenuLayers(host, Lost);
+            layers = makeLayers?.Invoke(Lost) ?? new MenuLayers(host, Lost);
         }
 
         internal bool IsShown => shown && Alive;
@@ -194,11 +194,16 @@ namespace TopiaForge.ModManager
         {
             var card = column.FittedPanel(TopiaForgePanelStyle.Card);
             var body = card.Column(TopiaForgeGap.Sm, TopiaForgeGap.Lg);
-            body.Label(hero.Eyebrow, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Accent);
-            body.Label(hero.Game.Title, TopiaForgeTextStyle.Display).PlainText();
+            var heading = body.Row(TopiaForgeGap.Lg);
+            var iconColumn = heading.Column(TopiaForgeGap.None).FixedWidth(72f).Flex(0f, 1f);
+            layer!.PackageIcon(iconColumn, hero.Game.PackageId, hero.Game.PackageName, 72f);
+            var title = heading.Column(TopiaForgeGap.Sm);
+            title.Flex(1f, 0f);
+            title.Label(hero.Eyebrow, TopiaForgeTextStyle.Label).Tone(TopiaForgeTone.Accent);
+            title.Label(hero.Game.Title, TopiaForgeTextStyle.Display).PlainText();
             if (hero.Game.Description.Length != 0)
-                body.Label(hero.Game.Description, TopiaForgeTextStyle.Body).Tone(TopiaForgeTone.Muted).PlainText();
-            var chips = body.Row(TopiaForgeGap.Sm);
+                title.Label(hero.Game.Description, TopiaForgeTextStyle.Body).Tone(TopiaForgeTone.Muted).PlainText();
+            var chips = title.Row(TopiaForgeGap.Sm);
             if (hero.Game.WorldName.Length != 0) chips.Badge(hero.Game.WorldName).PlainText();
             chips.Badge(hero.CanHost ? "Solo or hosted" : "Solo");
             if (hero.Failure.Length != 0)

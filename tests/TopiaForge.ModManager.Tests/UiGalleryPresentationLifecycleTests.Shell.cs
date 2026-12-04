@@ -156,6 +156,12 @@ namespace TopiaForge.ModManager.Tests
                 internal static class ListsPage { public static void Build(TopiaForgeContainer page) { } }
                 internal static class GraphPage { public static void Build(TopiaForgeContainer page) { } }
                 internal static class MotionPage { public static void Build(TopiaForgeContainer page) { } }
+                internal static class MonogramsPage
+                {
+                    internal static int BuildCount { get; private set; }
+                    internal static TopiaForgeContainer? LastPage { get; private set; }
+                    public static void Build(TopiaForgeContainer page) { BuildCount++; LastPage = page; }
+                }
                 internal static class ShopPage { public static void Build(TopiaForgeContainer page) { } public static void Reset() { } }
                 internal static class HudPage { public static void Build(TopiaForgeContainer page) { } public static void Reset() { } }
                 internal static class OverlaysPage

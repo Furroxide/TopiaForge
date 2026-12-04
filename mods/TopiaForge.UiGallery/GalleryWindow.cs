@@ -195,7 +195,7 @@ namespace TopiaForge.UiGallery
             statusPages.Button("Key glyphs", () => ShowActions(ActionGalleryPage.KeyGlyphs, previewKind));
             statusPages.Button("Action slots", () => ShowActions(ActionGalleryPage.Slots, previewKind));
 
-            var tabs = column.Tabs("WIDGETS", "STATES", "LISTS", "GRAPH", "SHOP", "OVERLAYS", "HUD", "MOTION", "ONLINE", "SESSIONS", "DOOR");
+            var tabs = column.Tabs("WIDGETS", "STATES", "LISTS", "GRAPH", "SHOP", "OVERLAYS", "HUD", "MOTION", "ONLINE", "SESSIONS", "DOOR", "MONOGRAMS");
             var pageHost = column.Scroll(TopiaForgeGap.Md, TopiaForgeGap.Sm);
             pageHost.Flex(1f, 1f);
 
@@ -212,6 +212,7 @@ namespace TopiaForge.UiGallery
                 page => Pages.MultiplayerPage.Build(page, player),
                 page => Pages.SessionsPage.Build(page, ui),
                 page => Pages.FrontDoorPage.Build(page, ui),
+                Pages.MonogramsPage.Build,
             };
 
             void ShowPage(int index)

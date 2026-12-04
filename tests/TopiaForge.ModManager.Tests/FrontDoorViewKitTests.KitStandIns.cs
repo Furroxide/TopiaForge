@@ -68,6 +68,10 @@ namespace TopiaForge.ModManager.Tests
                         return child;
                     }
 
+                    public TopiaForgeContainer Stack(string name = "Stack") => CreateChild(name).Stretch();
+
+                    /* SHIPPED_TOPIAFORGE_CONTAINER_MONOGRAM */
+
                     public TopiaForgeWidget Spacer(float flex = 1f) => CreateChild("Spacer").Flex(flex, flex);
                     public TopiaForgePanel Panel(TopiaForgePanelStyle style = TopiaForgePanelStyle.Plain) => new TopiaForgePanel(this, style);
                     public TopiaForgeImage FreeImage(string name = "Image") => new TopiaForgeImage(this, name, free: true);
@@ -98,28 +102,6 @@ namespace TopiaForge.ModManager.Tests
                         go.transform.SetParent(Go.transform, false);
                         return go;
                     }
-                }
-
-                public sealed class TopiaForgeLabel : TopiaForgeWidget
-                {
-                    internal static readonly List<TopiaForgeLabel> Made = new();
-
-                    internal TopiaForgeLabel(TopiaForgeContainer parent, string text, TopiaForgeTextStyle style)
-                        : base(parent.Host, parent.Scheme, parent.CreateChildGameObject("Label"))
-                    {
-                        Layout = Go.AddComponent<TextLayout>();
-                        Layout.Text = text;
-                        Layout.FontSize = TopiaForgeTokens.SizeOf(style);
-                        Made.Add(this);
-                    }
-
-                    internal TextLayout Layout { get; }
-                    internal string Text => Layout.Text;
-                    internal bool Centred { get; private set; }
-                    public TopiaForgeLabel Tone(TopiaForgeTone tone) => this;
-                    public TopiaForgeLabel PlainText() => this;
-                    public TopiaForgeLabel AlignCenter() { Centred = true; return this; }
-                    public void SetText(string text) => Layout.Text = text;
                 }
 
                 public sealed class TopiaForgeButton : TopiaForgeWidget
@@ -190,6 +172,7 @@ namespace TopiaForge.ModManager.Tests
                     }
 
                     public Image Image { get; }
+                    public TopiaForgeImage Sprite(Sprite sprite, bool sliced = false) { Image.sprite = sprite; return this; }
                     public void SetColor(Color color) => Image.color = color;
                 }
 
@@ -272,7 +255,25 @@ namespace TopiaForge.ModManager.Tests
                     internal static void Error(Exception error, string message) => throw new InvalidOperationException(message, error);
                 }
 
-                internal static class TopiaForgeFonts { internal const string ResolvedTier = "headless"; }
+                internal static class TopiaForgeFonts
+                {
+                    internal const string ResolvedTier = "headless";
+                    internal static bool UseFauxBold => false;
+                    internal static bool UseFauxDisplay => false;
+                    internal static readonly TMPro.TMP_FontAsset Font = new();
+                    internal static TMPro.TMP_FontAsset For(TopiaForgeTextStyle style) => Font;
+                    internal static TMPro.TMP_FontAsset ForThemeRole(string role, TopiaForgeTextStyle style) => Font;
+                }
+                internal static class TopiaForgeTmp
+                {
+                    internal static TMPro.TextMeshProUGUI Create(GameObject go)
+                    {
+                        go.AddComponent<TextLayout>();
+                        var text = go.AddComponent<TMPro.TextMeshProUGUI>();
+                        text.raycastTarget = false;
+                        return text;
+                    }
+                }
 
                 internal static class TopiaForgeInput
                 {
@@ -315,8 +316,18 @@ namespace TopiaForge.ModManager.Tests
 
                 internal static class TopiaForgeSprites
                 {
-                    internal static Sprite Fill(TopiaForgeRadius radius) => new();
-                    internal static Sprite Ring(TopiaForgeRadius radius, float width) => new();
+                    private static readonly Dictionary<TopiaForgeRadius, Sprite> Fills = new();
+                    private static readonly Dictionary<(TopiaForgeRadius, float), Sprite> Rings = new();
+                    internal static Sprite Fill(TopiaForgeRadius radius)
+                    {
+                        if (!Fills.TryGetValue(radius, out var sprite)) Fills.Add(radius, sprite = new() { Radius = (int)radius });
+                        return sprite;
+                    }
+                    internal static Sprite Ring(TopiaForgeRadius radius, float width)
+                    {
+                        if (!Rings.TryGetValue((radius, width), out var sprite)) Rings.Add((radius, width), sprite = new() { Radius = (int)radius, Thickness = width });
+                        return sprite;
+                    }
                 }
             }
             """;

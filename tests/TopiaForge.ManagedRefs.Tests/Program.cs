@@ -254,7 +254,7 @@ internal static class Program
 
     private static Task TestManagedDirectoryIdentityAsync()
     {
-        Assert(ManagedDirectoryValidator.RequiredAssemblies.Count == 21, "Production managed-ref inventory is incomplete.");
+        Assert(ManagedDirectoryValidator.RequiredAssemblies.Count == 22, "Production managed-ref inventory is incomplete.");
         using var workspace = new TemporaryWorkspace();
         var destination = Path.Combine(workspace.Root, "managed");
         Directory.CreateDirectory(destination);
@@ -379,7 +379,7 @@ internal static class Program
             new MarkerExtractor(),
             output: output);
         await restore.RunAsync().ConfigureAwait(false);
-        var expected = $"robotopia-managed-refs-Linux-public-2309-mac-{MacSha}";
+        var expected = $"robotopia-managed-refs-v2-Linux-public-2309-mac-{MacSha}";
         Assert(output.ToString().Trim() == expected, "Cache key stdout changed.");
         Assert(File.ReadAllText(githubOutput).Trim() == $"key={expected}", "GITHUB_OUTPUT cache key changed.");
 
@@ -398,7 +398,7 @@ internal static class Program
         }
 
         Assert(
-            bundledOutput.ToString().Trim() == $"robotopia-managed-refs-Linux-bundled-{WindowsSha}",
+            bundledOutput.ToString().Trim() == $"robotopia-managed-refs-v2-Linux-bundled-{WindowsSha}",
             "Bundled cache key changed.");
 
         using var autoOutput = new StringWriter();

@@ -1,0 +1,6 @@
+# Loader-only monogram member: source declaration and explicit reference metadata.
+# --sdk-api-baselines checks source only.
+# After building the loader, use --package-monogram-kit-reference <TargetRefPath>.
+# Review the public contract before changing either line.
+public TopiaForgeWidget Monogram(string letter, float size, TopiaForgeRgba tile, TopiaForgeRgba ink);
+public TopiaForge.Mods.UnityUi.TopiaForgeWidget TopiaForge.Mods.UnityUi.TopiaForgeContainer.Monogram(System.String letter, System.Single size, TopiaForge.Mods.UnityUi.TopiaForgeRgba tile, TopiaForge.Mods.UnityUi.TopiaForgeRgba ink);
