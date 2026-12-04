@@ -803,3 +803,29 @@ the safe `Context.Ui` contract.
 
 See [Core services](CoreServices.md#ui-accessibility) for the surrounding context and
 [Test a mod](TestingMods.md) for `FakeUiService` assertions.
+
+## Loader-side monograms
+
+The loader kit's `TopiaForgeContainer.Monogram` adds a fixed painted square containing one plain ASCII
+letter, digit or `?`. It returns `TopiaForgeWidget` for placement and visibility, with no child-composition
+API. The size must be finite and at least 36 logical UI points. Its centered Heading uses half that
+reference size through the kit's font metrics: 40-point rows use a 20-point heading, and 72-point heroes use 36.
+
+```csharp
+var tile = TopiaForgeRgba.Hex(0xFF7A11);
+var ink = TopiaForgeRgba.Hex(0x2D3748);
+row.Monogram("A", 40f, tile, ink);
+hero.Monogram("A", 72f, tile, ink);
+```
+
+Both colors must have finite RGB channels from zero to one and alpha exactly one. Invalid glyphs,
+sizes or colors are rejected before creating children. Adequate ordinary pairs retain their exact
+colors. High contrast and insufficient contrast use the current scheme's accessible surface/text
+pair with a boundary ring, with a built-in high-contrast fallback if necessary. Theme changes reapply
+paint and typography. All graphics ignore raycasts; the widget is static and allocates nothing at rest.
+The outer layout slot has fixed preferred dimensions; its painted square stays at the requested size
+even when a parent layout forces that slot to expand.
+
+This loader-side member is separate from the mod-facing `Context.Ui` vocabulary. Package authors keep
+the manifest's existing `icon` field: the runtime derives fallback letters and palette pairs from package
+identity, and the game and DOOR Gallery use this same widget. No package supplies monogram colors.

@@ -24,6 +24,7 @@
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\StatusGalleryPages.cs" Link="UiGalleryRecorder\StatusGalleryPages.cs" />
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\ActionGalleryPages.cs" Link="UiGalleryRecorder\ActionGalleryPages.cs" />
     <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\PresentationPages.cs" Link="UiGalleryRecorder\PresentationPages.cs" />
+    <Compile Include="..\..\mods\TopiaForge.UiGallery\Pages\MonogramsPage.cs" Link="UiGalleryRecorder\MonogramsPage.cs" />
     <Compile Include="..\TopiaForge.Mods.Testing\UiCapturedNode.cs" Link="UiGalleryRecorder\UiCapturedNode.cs" />
     <Compile Include="..\TopiaForge.Mods.Testing\UiCaptureViewport.cs" Link="UiGalleryRecorder\UiCaptureViewport.cs" />
     <Compile Include="..\TopiaForge.Mods.Testing\UiTreeCapture.cs" Link="UiGalleryRecorder\UiTreeCapture.cs" />
@@ -82,6 +83,7 @@
     <Reference Include="UniTask" HintPath="$(RobotopiaManagedDir)\UniTask.dll" Private="false" />
     <Reference Include="UnityEngine" HintPath="$(RobotopiaManagedDir)\UnityEngine.dll" Private="false" />
     <Reference Include="UnityEngine.AudioModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.ImageConversionModule.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
     <!-- GUIUtility.systemCopyBuffer: the multiplayer failure view's "Copy details". -->
     <Reference Include="UnityEngine.IMGUIModule" HintPath="$(RobotopiaManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />

@@ -28,6 +28,7 @@ namespace TopiaForge.ModManager
         private readonly ManagerFileLogger logger;
         private readonly UiHost host;
         private readonly FrontDoorView frontDoor;
+        private readonly PackageIconTextures packageIcons;
         private readonly CornerCardView cornerCard;
         private readonly LaunchCurtainView curtain;
         private readonly NativeModesNotice notice;
@@ -72,7 +73,9 @@ namespace TopiaForge.ModManager
                 LogWarn = logger.Warn,
                 LogError = message => logger.Error(message),
             });
-            frontDoor = new FrontDoorView(host, Actions());
+            packageIcons = new PackageIconTextures(id => plugin.TryGetPackageRoot(id, out var root)
+                ? (root, plugin.IconPathOf(id)) : ((string, string?)?)null, logger.Warn);
+            frontDoor = new FrontDoorView(host, Actions(), lost => new MenuLayers(host, lost, packageIcons.Get));
             cornerCard = new CornerCardView(host, overlay.Show, overlay.ShowMultiplayer);
             curtain = new LaunchCurtainView(host, CancelStart);
             notice = new NativeModesNotice(host);
@@ -151,6 +154,7 @@ namespace TopiaForge.ModManager
             finally
             {
                 // The guard's patches come off whatever the views did.
+                packageIcons.Dispose();
                 nativeMenu?.Dispose();
                 host.Dispose();
             }

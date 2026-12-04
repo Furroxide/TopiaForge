@@ -13,14 +13,18 @@ namespace TopiaForge.ModManager
     {
         private sealed class LoadedMod
         {
-            public LoadedMod(ModManifest manifest, IModEntrypoint instance, ModContext context)
+            public LoadedMod(string packagePath, ModManifest manifest, IModEntrypoint instance, ModContext context)
             {
+                PackagePath = packagePath;
+                IconPath = manifest.Icon;
                 Manifest = manifest;
                 Instance = instance;
                 Context = context;
             }
 
             public ModManifest Manifest { get; }
+            public string PackagePath { get; }
+            public string? IconPath { get; }
             public IModEntrypoint Instance { get; }
             public ModContext Context { get; }
         }

@@ -308,7 +308,7 @@ namespace TopiaForge.ModManager.Tests
                         foreach (var highContrast in new[] { false, true })
                         {
                             UiHost.ViewerAccessibility = new TopiaForgeAccessibilityProfile(highContrast, 2, true, 0);
-                            for (var index = 0; index <= stageCount; index++)
+                            for (var index = 0; index < stageCount; index++)
                             {
                                 var mode = modes[index % modes.Length];
                                 var fixture = ControlGalleryPages.Create(controls[index % stageCount / modes.Length]);
@@ -337,6 +337,36 @@ namespace TopiaForge.ModManager.Tests
                                     capture.Accessibility.UiScale == 2 && capture.Accessibility.ReducedMotion,
                                     "F2 records the active controls stage using viewer accessibility.");
                             }
+                            for (var index = 0; index < modes.Length; index++)
+                            {
+                                var mode = modes[index];
+                                TopiaForgeHotkeys.Press(TopiaForgeKey.F2);
+                                var sample = TopiaForgeWindow.Active.Single();
+                                Require(sample.Id == mode.Item1.Replace("gallery-interaction-", MonogramsPage.Prefix) &&
+                                    sample.Admitted == null && sample.Title == "MONOGRAMS · " + mode.Item2 &&
+                                    sample.Scheme == mode.Item3 && ReferenceEquals(sample.Theme.Descriptor, mode.Item4),
+                                    "The native monogram stages append after existing controls without creating a wire composition.");
+                                var before = UiGalleryCaptureJson.Records.Count;
+                                GameObject.Tick(); GameObject.Tick();
+                                Require(UiGalleryCaptureJson.Records.Count == before + 1 &&
+                                    UiGalleryCaptureJson.Records.Last().Fixture == sample.Id &&
+                                    UiGalleryCaptureJson.Records.Last().Accessibility.HighContrast == highContrast,
+                                    "The native sample uses the same settled capture driver and viewer accessibility.");
+                                TopiaForgeHotkeys.Press(TopiaForgeKey.F11);
+                                GameObject.Tick(); GameObject.Tick();
+                                Require(UiGalleryCaptureJson.Records.Count == before + 2,
+                                    "The native sample remains explicitly recapturable with F11.");
+                                using (Get(service.CreateSurface(new UiSurfaceRequest(sample.Id, sample.Title, "Unlisted content",
+                                    content: new UiText("Unlisted native lookalike")))))
+                                {
+                                    GameObject.Tick(); GameObject.Tick();
+                                    Require(UiGalleryCaptureJson.Records.Count == before + 2,
+                                        "A public wire request copying a native sample ID cannot enter the private recorder.");
+                                }
+                            }
+                            TopiaForgeHotkeys.Press(TopiaForgeKey.F2);
+                            Require(TopiaForgeWindow.Active.Single().Id == "gallery-controls-buttons-kit-paper",
+                                "After the native samples, the original control sequence restarts at its first ID.");
                             TopiaForgeHotkeys.Press(TopiaForgeKey.F4);
                             Require(TopiaForgeWindow.Active.Single().Id == "gallery-graph-kit-paper",
                                 "Leaving F2 removes the controls Window and resets its next sequence.");

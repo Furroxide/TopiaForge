@@ -14,8 +14,10 @@ namespace TopiaForge.ModManager.Core
     }
     public sealed class LaunchTargetPreview
     {
-        internal LaunchTargetPreview(ModLaunchTargetDeclaration target, LaunchResolution declared, IEnumerable<LaunchTargetChoice> choices)
-        { Id = target.Id; Title = target.Title; Description = target.Description; Declared = declared; Choices = Array.AsReadOnly(choices.ToArray()); }
+        internal LaunchTargetPreview(ModLaunchTargetDeclaration target, LaunchResolution declared, IEnumerable<LaunchTargetChoice> choices, string ownerPackageId, string ownerPackageName)
+        { OwnerPackageId = ownerPackageId; OwnerPackageName = ownerPackageName; Id = target.Id; Title = target.Title; Description = target.Description; Declared = declared; Choices = Array.AsReadOnly(choices.ToArray()); }
+        public string OwnerPackageId { get; }
+        public string OwnerPackageName { get; }
         public string Id { get; }
         public string Title { get; }
         public string? Description { get; }
@@ -34,10 +36,13 @@ namespace TopiaForge.ModManager.Core
                 .Concat(observed.DiscoveredWorlds.Select(world => world.Id)).Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(id => id, StringComparer.Ordinal).ToArray();
             var previews = new List<LaunchTargetPreview>();
-            foreach (var target in profile.Packages.SelectMany(package =>
-                (package.Snapshot.Contributions?.LaunchTargets ?? new List<ModLaunchTargetDeclaration>()).Where(target => index.Owns(package, target.Id)))
-                .OrderBy(target => target.Id, StringComparer.Ordinal))
+            foreach (var entry in profile.Packages.SelectMany(package =>
+                (package.Snapshot.Contributions?.LaunchTargets ?? new List<ModLaunchTargetDeclaration>())
+                    .Where(target => index.Owns(package, target.Id)).Select(target => (package, target)))
+                .OrderBy(entry => entry.target.Id, StringComparer.Ordinal))
             {
+                var target = entry.target;
+                var package = entry.package;
                 var declared = LaunchResolver.Resolve(profile, new LaunchRequest(target.Id), observed, bindings);
                 var choices = new List<LaunchTargetChoice>();
                 var worldOverrides = new List<string?> { null };
@@ -53,7 +58,8 @@ namespace TopiaForge.ModManager.Core
                         var resolved = LaunchResolver.Resolve(profile, request, observed, bindings);
                         if (resolved.Plan != null) choices.Add(new LaunchTargetChoice(request, resolved.Plan));
                     }
-                previews.Add(new LaunchTargetPreview(target, declared, choices));
+                previews.Add(new LaunchTargetPreview(target, declared, choices, package.Id,
+                    string.IsNullOrWhiteSpace(package.Snapshot.Name) ? package.Id : package.Snapshot.Name));
             }
             return previews.AsReadOnly();
         }

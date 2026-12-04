@@ -13,6 +13,7 @@ namespace TopiaForge.ModManager.Tests
         private static void GalleryNativeCaptureOnlyAdmitsAuthoredFixtures()
         {
             UiGalleryInteractionPreviewTests.Run();
+            UiGalleryMonogramTests.Run();
             const string owner = UiGalleryCaptureFixture.Owner;
             const string publisher = UiGalleryCaptureFixture.RemoteFixtureOwner;
             const string receiver = UiPresentationTheme.ReceiverOwner;

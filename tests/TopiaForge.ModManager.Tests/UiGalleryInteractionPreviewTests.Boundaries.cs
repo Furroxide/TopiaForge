@@ -93,7 +93,7 @@ namespace TopiaForge.ModManager.Tests
                 public enum TopiaForgeScheme { Paper, Hud }
                 public enum TopiaForgeKey { F2, F3, F4, F6, F11 }
                 public enum TopiaForgeGap { None, Sm, Md }
-                public enum TopiaForgeTextStyle { Body }
+                public enum TopiaForgeTextStyle { Body, Caption }
                 public enum TopiaForgeButtonStyle { Ghost, Danger, Filled }
                 public enum TopiaForgeTone { Neutral, Success, Warning, Danger, Muted, Primary, Accent }
 
@@ -188,6 +188,7 @@ namespace TopiaForge.ModManager.Tests
                     public TopiaForgeContainer Content => this;
                     public TopiaForgeContainer Flex(float width, float height) => this;
                     public TopiaForgeContainer Row(TopiaForgeGap gap) => this;
+                    public TopiaForgeWidget Monogram(string letter, float size, TopiaForgeRgba tile, TopiaForgeRgba ink) => new(Host, Scheme);
                     public void Spacer() { }
                     public void Button(string text, Action call, TopiaForgeButtonStyle style) { }
                 }
@@ -218,6 +219,9 @@ namespace TopiaForge.ModManager.Tests
                     public float Width { get; }
                     public float Height { get; }
                     public bool Persistent { get; }
+                    internal GameObject CanvasRoot => Go;
+                    public bool IsOpen => Active.Contains(this);
+                    public void Show() { if (!IsOpen) Active.Add(this); }
                     public TopiaForgeContainer Content { get; }
                     public TopiaForgeLabel? Body { get; set; }
                     public UiNode? Admitted { get; set; }
@@ -298,7 +302,7 @@ namespace TopiaForge.ModManager.Tests
                     public void Error(string message) { }
                     public void Error(Exception error, string message) { }
                 }
-                internal sealed record UiTreeCapture(UiNode Content);
+                internal sealed record UiTreeCapture(UiNode? Content);
                 internal sealed class UiGalleryNativeTree
                 {
                     internal UiGalleryNativeTree(Canvas canvas, TopiaForgeResolvedTheme theme,
@@ -309,6 +313,14 @@ namespace TopiaForge.ModManager.Tests
                     }
                     internal TopiaForgeResolvedTheme Theme { get; }
                     internal TopiaForgeAccessibilityProfile Accessibility { get; }
+                    // This fixture tests the private stage lifecycle. The production renderer and capture goldens
+                    // run independently against the real widget in UiGalleryMonogramTests.
+                    internal bool TryCaptureMonograms(string fixture, RectTransform surface, RectTransform content,
+                        IReadOnlyList<TopiaForge.UiGallery.Pages.MonogramsPage.Sample> samples, out UiTreeCapture? result)
+                    {
+                        result = new UiTreeCapture(null);
+                        return samples.Count == 12 && TopiaForge.UiGallery.Pages.MonogramsPage.IsFixture(fixture);
+                    }
                     internal bool TryCapture(UiSurfaceRequest fixture, RectTransform surface, RectTransform tree, RectTransform? imageNotice,
                         out UiTreeCapture? result, TopiaForgeGraphConnections? connections = null, string? queuedNotice = null,
                         TMP_Text? presentationHudTitle = null)

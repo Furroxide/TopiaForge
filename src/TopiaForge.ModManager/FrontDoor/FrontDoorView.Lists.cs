@@ -152,6 +152,7 @@ namespace TopiaForge.ModManager
         private TopiaForgeButton BuildGameRow(TopiaForgeContainer content, FrontDoorGame game)
         {
             var row = content.FittedPanel(TopiaForgePanelStyle.Sunken).Row(TopiaForgeGap.Md, TopiaForgeGap.Md);
+            layer!.PackageIcon(row, game.PackageId, game.PackageName, 40f);
             var text = row.Column(TopiaForgeGap.None);
             text.Flex(1f, 1f);
             text.Label(game.Title, TopiaForgeTextStyle.Heading).PlainText();

@@ -25,7 +25,7 @@ namespace TopiaForge.ModManager.Core
                     WorldName(worldId, worldNames),
                     canPlay: plan != null,
                     canHost: plan != null && plan.Transition == ModTransitions.SceneReplacement,
-                    blockText: block);
+                    blockText: block, packageId: preview.OwnerPackageId, packageName: preview.OwnerPackageName);
             }).ToList();
         }
 

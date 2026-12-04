@@ -35,7 +35,8 @@ namespace TopiaForge.ModManager.Tests
                         TheNoticeIsLaidOutAroundItsRows();
                         TheCurtainTipIsOneCentredLine();
                         EveryStateFitsEveryScreenAndScale();
-                        FoldedListsOpenAndGoBack();
+                        FoldedListsOpenAndGoBack(false);
+                        FoldedListsOpenAndGoBack(true);
                         AListOpenOverAShortColumnStaysOpen();
                         ARepeatShowMeasuresOnlyTheNewFrontDoor();
                         AResizedScreenRefitsTheLists();

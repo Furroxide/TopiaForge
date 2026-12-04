@@ -502,7 +502,7 @@ internal sealed partial class ManagedRefsRestore : IDisposable
                 break;
             case ManagedRefsSource.Bundled:
                 var bundled = GetBundledConfiguration();
-                key = $"robotopia-managed-refs-{runnerOs}-bundled-{bundled.Sha256}";
+                key = $"robotopia-managed-refs-v2-{runnerOs}-bundled-{bundled.Sha256}";
                 break;
             case ManagedRefsSource.Auto:
                 key = GetPublicCacheKey(runnerOs);
@@ -527,7 +527,7 @@ internal sealed partial class ManagedRefsRestore : IDisposable
     {
         var configuration = GetPublicConfiguration();
         var archive = GetSelectedArchive(configuration);
-        return $"robotopia-managed-refs-{runnerOs}-public-{configuration.BuildId}-{archive.Platform}-{archive.Sha256}";
+        return $"robotopia-managed-refs-v2-{runnerOs}-public-{configuration.BuildId}-{archive.Platform}-{archive.Sha256}";
     }
 
     private void WriteManagedEnvironment(string managedDirectory)

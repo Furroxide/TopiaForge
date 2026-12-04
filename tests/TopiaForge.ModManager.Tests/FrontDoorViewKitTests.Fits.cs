@@ -4,9 +4,9 @@ namespace TopiaForge.ModManager.Tests
     {
         /// <summary>
         /// The front door on the screens and UI scales the design is checked at: every state the gallery draws, laid out at
-        /// 1920 × 1080, 2560 × 1080, 1920 × 1200, 1280 × 720 and 1600 × 1200, at UI scale 1.0 and 1.5, and at 1.25, where a
+        /// 1920 Ã— 1080, 2560 Ã— 1080, 1920 Ã— 1200, 1280 Ã— 720 and 1600 Ã— 1200, at UI scale 1.0 and 1.5, and at 1.25, where a
         /// short column folds by height alone. Then the folded lists: a row opens its list in the hero's place, Back, B and
-        /// "‹ Back" go back, and the focus follows.
+        /// "â€¹ Back" go back, and the focus follows.
         /// </summary>
         private const string ScenarioFits = """
             using System;
@@ -29,12 +29,13 @@ namespace TopiaForge.ModManager.Tests
 
                     /// <summary>
                     /// Every front door state on every screen and scale: nothing overlaps, no label is cut, the hero is as tall as
-                    /// it asks, and the lists are folded exactly when the rule says, from the solved rects. At 1920 × 1080 and
+                    /// it asks, and the lists are folded exactly when the rule says, from the solved rects. At 1920 Ã— 1080 and
                     /// scale 1.0 they never fold, at 1.5 they always do, and at least one short column under 1.5 folds by height.
                     /// </summary>
                     private static void EveryStateFitsEveryScreenAndScale()
                     {
                         var byHeight = 0;
+                        foreach (var withTexture in new[] { false, true })
                         foreach (var (width, height) in Screens)
                         {
                             foreach (var scale in Scales)
@@ -47,13 +48,16 @@ namespace TopiaForge.ModManager.Tests
                                     Clean(width, height);
                                     using var host = Host();
                                     host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: scale));
-                                    var view = new FrontDoorView(host, new FrontDoorActions());
+                                    var textures = OwnerTextures(model);
+                                    var view = new FrontDoorView(host, new FrontDoorActions(), lost =>
+                                        new MenuLayers(host, lost, id => withTexture && textures.TryGetValue(id, out var texture) ? texture : null));
                                     view.Show(model);
                                     view.Tick();
                                     Frame();
                                     var root = Root(view);
                                     LayoutPass.Solve(root);
                                     LaidOut(root, surface);
+                                    CheckPackageIcons(root, model, withTexture, textures);
                                     var folds = Folded(root);
                                     if (model.Surface == FrontDoorSurface.Waiting)
                                     {
@@ -87,20 +91,22 @@ namespace TopiaForge.ModManager.Tests
                     }
 
                     /// <summary>
-                    /// The folded lists at 1920 × 1080 and UI scale 1.5. A row opens its list in the hero's place with the list's
+                    /// The folded lists at 1920 Ã— 1080 and UI scale 1.5. A row opens its list in the hero's place with the list's
                     /// first action focused. The opened list's buttons call what the unfolded list's call, so Robotopia's own modes
-                    /// still reach the coordinator's gate. Back and B, or "‹ Back", return with the focus on the row, and a further
+                    /// still reach the coordinator's gate. Back and B, or "â€¹ Back", return with the focus on the row, and a further
                     /// Back does nothing, as on the front door. A model change keeps an opened list, and unfolding closes it.
                     /// </summary>
-                    private static void FoldedListsOpenAndGoBack()
+                    private static void FoldedListsOpenAndGoBack(bool withTexture)
                     {
                         Clean(1920, 1080);
                         using var host = Host();
                         host.SetAccessibilityProfile(new TopiaForgeAccessibilityProfile(uiScale: 1.5f));
                         var started = new List<NativeModeEntry>();
                         var played = new List<string>();
-                        var view = new FrontDoorView(host, new FrontDoorActions { StartNative = started.Add, Play = game => played.Add(game.Id) });
                         var model = FrontDoorModel.Build(FrontDoorFakes.For(FrontDoorState.Modded, startedByLauncher: true, liveMultiplayer: true));
+                        var textures = OwnerTextures(model);
+                        var view = new FrontDoorView(host, new FrontDoorActions { StartNative = started.Add, Play = game => played.Add(game.Id) },
+                            lost => new MenuLayers(host, lost, id => withTexture && textures.TryGetValue(id, out var texture) ? texture : null));
                         view.Show(model);
                         var root = Root(view);
                         var more = Live(root, FrontDoorText.MoreFolded(model.MoreGames.Count));
@@ -140,11 +146,13 @@ namespace TopiaForge.ModManager.Tests
                         Require(ReferenceEquals(followed, first.Go) && Same(followedAt, Box(first.Go)),
                             "The kit's scroll-follow reads the first playable game's Play where its row lays it out, " + Show(Box(first.Go))
                             + ", not " + Show(followedAt) + ".");
+                        CheckPackageIcons(root, model, withTexture, textures, opened: true);
+                        LaidOut(root, "Opened games with icons");
                         first.Click();
                         Require(played.SequenceEqual(new[] { model.MoreGames[playable].Id }), "An opened game's Play starts that game.");
                         Live(root, FrontDoorText.Back).Click();
                         Frame();
-                        Require(play.Go.activeInHierarchy && TopiaForgeInputOwnership.Selected == more.Go, "‹ Back returns too, to the More row.");
+                        Require(play.Go.activeInHierarchy && TopiaForgeInputOwnership.Selected == more.Go, "â€¹ Back returns too, to the More row.");
 
                         Live(root, FrontDoorText.NativeFolded(model.NativeGroup.Chip)).Click();
                         view.Show(model);
@@ -160,7 +168,7 @@ namespace TopiaForge.ModManager.Tests
                     }
 
                     /// <summary>
-                    /// Where the lists fold by height alone, for a failed start at 2560 × 1080 and UI scale 1.25, a list opened from
+                    /// Where the lists fold by height alone, for a failed start at 2560 Ã— 1080 and UI scale 1.25, a list opened from
                     /// its row stays open through a refit: the hero it covers keeps the height it had, since Unity measures nothing hidden.
                     /// </summary>
                     private static void AListOpenOverAShortColumnStaysOpen()
@@ -189,8 +197,8 @@ namespace TopiaForge.ModManager.Tests
                     /// <summary>
                     /// A repeat Show measures only the new front door. Clear has Unity destroy the old parts at the frame's end, so
                     /// until then the column still holds them beside the new ones, and a forced layout counts both. At UI scale 1.25
-                    /// on 1920 × 1080, Finding games then Games stays unfolded, shown in one frame or in two; so does a failed start
-                    /// shown again at 2560 × 1080 and 1.0, and at 1920 × 1200 and 1.25. Measuring the column instead folds all three.
+                    /// on 1920 Ã— 1080, Finding games then Games stays unfolded, shown in one frame or in two; so does a failed start
+                    /// shown again at 2560 Ã— 1080 and 1.0, and at 1920 Ã— 1200 and 1.25. Measuring the column instead folds all three.
                     /// </summary>
                     private static void ARepeatShowMeasuresOnlyTheNewFrontDoor()
                     {
@@ -230,8 +238,8 @@ namespace TopiaForge.ModManager.Tests
                     }
 
                     /// <summary>
-                    /// The screen changes under a shown front door at the same UI scale: a failed start folded by height at 2560 ×
-                    /// 1080 and 1.25 unfolds on the next tick once the screen is 1920 × 1200, its column's new height alone telling it.
+                    /// The screen changes under a shown front door at the same UI scale: a failed start folded by height at 2560 Ã—
+                    /// 1080 and 1.25 unfolds on the next tick once the screen is 1920 Ã— 1200, its column's new height alone telling it.
                     /// </summary>
                     private static void AResizedScreenRefitsTheLists()
                     {

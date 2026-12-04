@@ -116,8 +116,16 @@ namespace TopiaForge.ModManager.Tests
                 new EffectiveProfile("front-door", 2, new[] { new ResolvedPackage(manifest.Id, manifest.Version, manifest) }));
             var names = new Dictionary<string, string>(StringComparer.Ordinal) { [world.Id] = "Open Sandbox" };
 
+            manifest.Name = "Package display name";
+            target.Title = "A different target title";
+            var owned = Previews().Single();
+            That(owned.OwnerPackageId == manifest.Id && owned.OwnerPackageName == manifest.Name, "preview keeps the declaring package identity");
+            manifest.Name = " ";
+            That(Previews().Single().OwnerPackageName == manifest.Id, "blank package name falls back to id");
+            manifest.Name = "Package display name";
             target.Transition = ModTransitions.SceneReplacement;
             var replacing = FrontDoorGames.From(Previews(), names).Single();
+            That(replacing.PackageId == manifest.Id && replacing.PackageName == manifest.Name, "front door carries package identity, not target title");
             That(replacing.CanPlay && replacing.CanHost && replacing.WorldName == "Open Sandbox" && replacing.BlockText.Length == 0,
                 "a scene-replacing game can be played and hosted, in its world's name");
 

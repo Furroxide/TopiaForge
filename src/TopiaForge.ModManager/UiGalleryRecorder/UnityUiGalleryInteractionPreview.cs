@@ -29,6 +29,7 @@ namespace TopiaForge.ModManager
                 ui.AttachUiInput(registry);
 
                 var preview = new GalleryInteractionPreview(ui);
+                lifetime.Track(preview);
                 ui.host.Hotkey(TopiaForgeKey.F2, () => preview.Advance(TopiaForgeKey.F2));
                 ui.host.Hotkey(TopiaForgeKey.F3, () => preview.Advance(TopiaForgeKey.F3));
                 ui.host.Hotkey(TopiaForgeKey.F4, () => preview.Advance(TopiaForgeKey.F4));
@@ -42,12 +43,12 @@ namespace TopiaForge.ModManager
         }
 
         // Only this process-owned controller can supply the private Window stage inputs.
-        private sealed class GalleryInteractionPreview
+        private sealed class GalleryInteractionPreview : IDisposable
         {
             private static readonly ControlGalleryPage[] ControlPages =
                 (ControlGalleryPage[])Enum.GetValues(typeof(ControlGalleryPage));
             private readonly OwnerUiService ui;
-            private IUiSurface? active;
+            private IDisposable? active;
             private TopiaForgeKey? activeKey;
             private int next;
 
@@ -57,6 +58,18 @@ namespace TopiaForge.ModManager
             {
                 if (ui.lifetime.IsStopping) return;
                 var index = key == activeKey ? next : 0;
+                var controlStages = ControlPages.Length * GalleryPreviewPalette.Count;
+                if (key == TopiaForgeKey.F2 && index >= controlStages)
+                {
+                    try
+                    {
+                        var nativePalette = GalleryPreviewPalette.At(index - controlStages, MonogramsPage.Prefix);
+                        var openedNative = ui.OpenMonogramPreview(nativePalette);
+                        Replace(openedNative, key, (index + 1) % (controlStages + GalleryPreviewPalette.Count));
+                    }
+                    catch (Exception error) { ui.logger.Warn("The local monogram sample could not open (" + error.GetType().Name + ")."); }
+                    return;
+                }
                 IUiSurface? opened = null;
                 void Report(string message) => opened?.SetBody(message);
                 var (fixture, prefix, stages) = key switch
@@ -78,17 +91,24 @@ namespace TopiaForge.ModManager
                     return;
                 }
 
+                Replace(opened, key, (index + 1) % stages);
+            }
+
+            public void Dispose() { active?.Dispose(); active = null; }
+
+            private void Replace(IDisposable opened, TopiaForgeKey key, int following)
+            {
                 var previous = active;
                 active = opened;
                 activeKey = key;
-                next = (index + 1) % stages;
+                next = following;
                 previous?.Dispose();
             }
 
             private static (UiSurfaceRequest Fixture, string Prefix, int Stages) ControlStage(int index, Action<string> report)
             {
                 var fixture = ControlGalleryPages.Create(ControlPages[index / GalleryPreviewPalette.Count], report: report);
-                return (fixture, fixture.Id + "-", ControlPages.Length * GalleryPreviewPalette.Count);
+                return (fixture, fixture.Id + "-", (ControlPages.Length + 1) * GalleryPreviewPalette.Count);
             }
         }
 

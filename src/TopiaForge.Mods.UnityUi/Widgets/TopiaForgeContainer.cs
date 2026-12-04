@@ -57,6 +57,19 @@ namespace TopiaForge.Mods.UnityUi
 
         // ---- widgets ----
 
+        /// <summary>Adds a fixed square containing one centered, plain-text Heading glyph with no hit target.</summary>
+        /// <param name="letter">One literal ASCII letter, digit or question mark; its case is preserved.</param>
+        /// <param name="size">Finite square size in logical UI points, at least 36. The heading uses half this size.</param>
+        /// <param name="tile">Opaque tile color with finite RGB channels from zero to one.</param>
+        /// <param name="ink">Opaque glyph color with finite RGB channels from zero to one.</param>
+        /// <returns>A fixed-content widget with the usual placement and visibility controls.</returns>
+        /// <remarks>High contrast and inadequate color pairs use accessible scheme paint. Theme changes reapply paint and typography.</remarks>
+        /// <exception cref="System.ArgumentNullException"><paramref name="letter"/> is null.</exception>
+        /// <exception cref="System.ArgumentException"><paramref name="letter"/> is not one supported glyph.</exception>
+        /// <exception cref="System.ArgumentOutOfRangeException">The size or either color is invalid.</exception>
+        public TopiaForgeWidget Monogram(string letter, float size, TopiaForgeRgba tile, TopiaForgeRgba ink) =>
+            TopiaForgeMonogram.Create(this, letter, size, tile, ink);
+
         /// <summary>Creates and adds a label child element.</summary>
         public TopiaForgeLabel Label(string text, TopiaForgeTextStyle style = TopiaForgeTextStyle.Body)
         {

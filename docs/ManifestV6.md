@@ -228,6 +228,10 @@ Dart and in the runtime's C#, and the shared cases in `tests/fixtures/native-mod
 
 ## Package icons
 
+Package icons appear in the launcher’s Mods list, Start in picker and Home hero, and on the game’s front door hero and
+game rows; a coloured monogram stands in when an icon is absent or cannot be shown.
+
+
 `icon` names the package's picture. The convention is `"icon": "assets/icon.png"`: `topiaforge pack` ships a built
 mod's `assets/` folder, and it packs the file `icon` names wherever else it lives: in the project or, for a mod with a
 C# project, in the build output, as it does for `apiAssemblies`. The file's name must match the manifest exactly, letter

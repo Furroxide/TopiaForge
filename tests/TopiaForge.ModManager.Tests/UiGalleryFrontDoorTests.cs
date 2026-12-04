@@ -42,6 +42,7 @@ namespace TopiaForge.ModManager.Tests
             "src/TopiaForge.ModManager.Core/FrontDoor/FrontDoorText.cs",
             "src/TopiaForge.ModManager.Core/FrontDoor/NativeModesGate.cs",
             "src/TopiaForge.ModManager.Core/NativeModesDecision.cs",
+            "src/TopiaForge.ModManager.Core/PackageMonogram.cs",
             "src/TopiaForge.ModManager.Core/FrontDoorChannels.cs",
             "src/TopiaForge.ModManager.Core/LaunchContractValues.Tokens.cs",
         };
@@ -124,6 +125,13 @@ namespace TopiaForge.ModManager.Tests
             foreach (var name in new[] { "MenuLayers", "MenuLayer" })
             {
                 var wanted = Members(manager[name]);
+                // Only production takes a Unity texture resolver. The linked views use the same public-kit calls;
+                // the Gallery draws monograms and deliberately has no Unity reference.
+                var textureConstructor = name == "MenuLayers"
+                    ? ".ctor(UiHost,Action<MenuLayer>,Func<string, Texture2D?>?)"
+                    : ".ctor(TopiaForgeContainer,Func<string, Texture2D?>)";
+                That(wanted.Remove(textureConstructor), "production texture constructor is explicit");
+                wanted.Add(name == "MenuLayers" ? ".ctor(UiHost,Action<MenuLayer>)" : ".ctor(TopiaForgeContainer)");
                 var offered = Members(gallery[name]);
                 var missing = wanted.Except(offered).ToList();
                 var extra = offered.Except(wanted).Where(member => member != "Destroy()").ToList();

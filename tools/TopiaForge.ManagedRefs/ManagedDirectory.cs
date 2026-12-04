@@ -30,6 +30,7 @@ internal sealed class ManagedDirectoryValidator : IManagedDirectoryValidator
             ["UnityEngine.AssetBundleModule.dll"] = "UnityEngine.AssetBundleModule",
             ["UnityEngine.AudioModule.dll"] = "UnityEngine.AudioModule",
             ["UnityEngine.CoreModule.dll"] = "UnityEngine.CoreModule",
+            ["UnityEngine.ImageConversionModule.dll"] = "UnityEngine.ImageConversionModule",
             ["UnityEngine.IMGUIModule.dll"] = "UnityEngine.IMGUIModule",
             ["UnityEngine.InputLegacyModule.dll"] = "UnityEngine.InputLegacyModule",
             ["UnityEngine.PhysicsModule.dll"] = "UnityEngine.PhysicsModule",
