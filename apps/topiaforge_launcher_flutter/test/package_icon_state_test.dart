@@ -70,6 +70,9 @@ void main() {
       repository.calls.last.result.complete(null);
       await loaded;
       old.result.complete(image);
+      // Let the repository future, Future.wait and Bloc delivery drain before
+      // queuing the barrier; otherwise it can overtake the stale icon batch.
+      await Future<void>.delayed(Duration.zero);
       await _barrier(bloc);
       expect(bloc.state.packageIcons['example.icon'], isNull);
       repository.mods = [];
