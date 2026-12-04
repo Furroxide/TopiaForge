@@ -169,7 +169,7 @@ void main() {
     'rejects a Windows namespace spelling of a missing package output',
     () {
       final missing = files.last..deleteSync();
-      final verbatim = File(r'\\?\' + missing.absolute.uri.toFilePath() + '.');
+      final verbatim = File('\\\\?\\${missing.absolute.uri.toFilePath()}.');
       expect(() => checkContactSheetPath(verbatim, files), throwsArgumentError);
       expect(missing.existsSync(), isFalse);
     },
