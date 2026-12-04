@@ -24,6 +24,7 @@ namespace TopiaForge.ModManager.Tests
                 {
                     public static string Run()
                     {
+                        DismissStackRoutesOnlyTheOptedInSurface();
                         ClearTakesAPanelsOwnDecoration();
                         DockAndFixedWidthGiveAFreeElementNoSize();
                         APanelInAColumnTakesNoHeight();
@@ -42,6 +43,38 @@ namespace TopiaForge.ModManager.Tests
                             + "and FixedWidth leaves a column flexible; solved, every front door surface, the corner card, the notice and "
                             + "the curtain are laid out around their content, every state fits five screens at three UI scales with its "
                             + "lists folded where the rule says, and a folded list opens, goes back and keeps the focus.";
+                    }
+
+                    private sealed class WrappingSurface : ITopiaForgeDismissable
+                    {
+                        public TopiaForgeLayerBand Band => TopiaForgeLayerBand.Window;
+                        public void Dismiss() { }
+                    }
+
+                    private static void DismissStackRoutesOnlyTheOptedInSurface()
+                    {
+                        TopiaForgeDismissStack.Reset();
+                        using var host = Host();
+                        var layer = host.KitLayer("navigation", TopiaForgeLayerBand.Window, TopiaForgeScheme.Paper,
+                            interactive: true, persistent: false);
+                        var surface = new WrappingSurface();
+                        Func<GameObject?> target = () => layer.Go;
+                        TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, layer.Go, false, target);
+                        Require(TopiaForgeDismissStack.OwnsNavigation(layer.Go), "The navigation owner is recognized independently of its callback.");
+                        Require(ReferenceEquals(TopiaForgeDismissStack.FocusRoot, layer.Go)
+                            && ReferenceEquals(TopiaForgeDismissStack.FocusWrapDown, target),
+                            "The internal overload carries the callback to the navigation owner.");
+                        TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, layer.Go, false);
+                        Require(TopiaForgeDismissStack.FocusWrapDown == null, "The existing overload does not opt in.");
+                        TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, layer.Go, true, target);
+                        TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, layer.Go);
+                        Require(TopiaForgeDismissStack.FocusWrapDown == null, "The three-argument overload does not opt in.");
+                        TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, layer.Go, true, target);
+                        TopiaForgeDismissStack.Push(surface);
+                        Require(!TopiaForgeDismissStack.OwnsNavigation(layer.Go), "Back alone does not retain navigation ownership.");
+                        Require(TopiaForgeDismissStack.FocusRoot == null && TopiaForgeDismissStack.FocusWrapDown == null,
+                            "The public overload takes only Back.");
+                        TopiaForgeDismissStack.Remove(surface);
                     }
 
                     private static void ClearTakesAPanelsOwnDecoration()

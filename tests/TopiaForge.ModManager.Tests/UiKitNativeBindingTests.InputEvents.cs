@@ -28,6 +28,7 @@ namespace TopiaForge.ModManager.Tests
                     file => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(manager, file)))))
                 .Append(CSharpSyntaxTree.ParseText(InputContract.Replace("/* production routes */", string.Join("\n", routedMethods))))
                 .Append(CSharpSyntaxTree.ParseText(EventCases))
+                .Append(CSharpSyntaxTree.ParseText(LastDeviceCases))
                 .Append(CSharpSyntaxTree.ParseText(ActionViewCases))
                 .Append(CSharpSyntaxTree.ParseText(ActionViewDoubles));
             var trusted = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
@@ -44,6 +45,7 @@ namespace TopiaForge.ModManager.Tests
             var assembly = Assembly.Load(bytes.ToArray());
             try
             {
+                assembly.GetType("LastDeviceCases")!.GetMethod("Run")!.Invoke(null, null);
                 assembly.GetType("EventCases")!.GetMethod("Run")!.Invoke(null, null);
                 assembly.GetType("ActionViewCases")!.GetMethod("Run")!.Invoke(null, null);
             }
@@ -284,7 +286,7 @@ namespace TopiaForge.ModManager.Tests
                 }
                 internal static class TopiaForgeDismissStack
                 {
-                    internal static TopiaForgeInputClaim Claims => TopiaForgeInputClaim.Back | TopiaForgeInputClaim.Keyboard;
+                    internal static TopiaForgeInputClaim Claims = TopiaForgeInputClaim.Back | TopiaForgeInputClaim.Keyboard;
                 }
                 internal static partial class TopiaForgeInputOwnership
                 {

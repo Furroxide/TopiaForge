@@ -16,6 +16,7 @@ namespace TopiaForge.Mods.UnityUi
         private readonly List<ITopiaForgeDismissable> surfaces = new List<ITopiaForgeDismissable>();
         private readonly List<TopiaForgeInputClaim> claims = new List<TopiaForgeInputClaim>();
         private readonly List<object?> roots = new List<object?>();
+        private readonly List<Func<object?>?> wrapDown = new List<Func<object?>?>();
         private readonly List<bool> removeOnBack = new List<bool>();
         private readonly TopiaForgeBackPress back = new TopiaForgeBackPress();
         private readonly Func<object, bool> isLive;
@@ -46,6 +47,10 @@ namespace TopiaForge.Mods.UnityUi
             => Push(surface, claim, root, removesOnBack: true);
 
         internal bool Push(ITopiaForgeDismissable surface, TopiaForgeInputClaim claim, object? root, bool removesOnBack)
+            => Push(surface, claim, root, removesOnBack, null);
+
+        internal bool Push(ITopiaForgeDismissable surface, TopiaForgeInputClaim claim, object? root, bool removesOnBack,
+            Func<object?>? wrapDown)
         {
             if (surface == null)
             {
@@ -58,6 +63,7 @@ namespace TopiaForge.Mods.UnityUi
                 claims[index] = claim;
                 roots[index] = root;
                 removeOnBack[index] = removesOnBack;
+                this.wrapDown[index] = wrapDown;
                 return false;
             }
 
@@ -65,6 +71,7 @@ namespace TopiaForge.Mods.UnityUi
             claims.Add(claim);
             roots.Add(root);
             removeOnBack.Add(removesOnBack);
+            this.wrapDown.Add(wrapDown);
             return true;
         }
 
@@ -159,19 +166,37 @@ namespace TopiaForge.Mods.UnityUi
         /// </summary>
         public object? FocusRoot()
         {
+            var top = FocusIndex();
+            return top >= 0 ? roots[top] : null;
+        }
+
+        internal Func<object?>? FocusWrapDown(object? selectionRoot = null)
+        {
+            var top = FocusIndex(selectionRoot);
+            return top >= 0 && (selectionRoot == null || ReferenceEquals(roots[top], selectionRoot)) ? wrapDown[top] : null;
+        }
+
+        internal bool OwnsNavigation(object selectionRoot)
+        {
+            var top = FocusIndex(selectionRoot);
+            return top >= 0 && ReferenceEquals(roots[top], selectionRoot);
+        }
+
+        private int FocusIndex(object? selectionRoot = null)
+        {
             var top = -1;
             for (var index = 0; index < surfaces.Count; index++)
             {
                 if (IsLive(index)
                     && (TopiaForgeLayerPriority.Rank(surfaces[index].Band) >= TopiaForgeLayerPriority.Rank(TopiaForgeLayerBand.Modal)
-                        || (Resolve(index) & (TopiaForgeInputClaim.Navigation | TopiaForgeInputClaim.Keyboard)) != 0)
+                        || (Resolve(index, selectionRoot) & (TopiaForgeInputClaim.Navigation | TopiaForgeInputClaim.Keyboard)) != 0)
                     && IsAbove(index, top))
                 {
                     top = index;
                 }
             }
 
-            return top >= 0 && (Resolve(top) & TopiaForgeInputClaim.Navigation) != 0 ? roots[top] : null;
+            return top >= 0 && (Resolve(top, selectionRoot) & TopiaForgeInputClaim.Navigation) != 0 ? top : -1;
         }
 
         /// <summary>Empties the stack and forgets a held Back, as the kit's teardown does.</summary>
@@ -181,10 +206,11 @@ namespace TopiaForge.Mods.UnityUi
             claims.Clear();
             roots.Clear();
             removeOnBack.Clear();
+            wrapDown.Clear();
             back.Reset();
         }
 
-        private TopiaForgeInputClaim Resolve(int index)
+        private TopiaForgeInputClaim Resolve(int index, object? selectionRoot = null)
         {
             var claim = claims[index];
             var resolved = TopiaForgeInputClaim.Back | (claim & (TopiaForgeInputClaim.Navigation | TopiaForgeInputClaim.Keyboard));
@@ -194,7 +220,8 @@ namespace TopiaForge.Mods.UnityUi
             }
 
             var root = roots[index];
-            if ((claim & TopiaForgeInputClaim.NavigationWhileSelected) != 0 && root != null && holdsSelection(root))
+            if ((claim & TopiaForgeInputClaim.NavigationWhileSelected) != 0 && root != null
+                && (holdsSelection(root) || ReferenceEquals(root, selectionRoot)))
             {
                 resolved |= TopiaForgeInputClaim.Navigation;
             }
@@ -239,6 +266,7 @@ namespace TopiaForge.Mods.UnityUi
             claims.RemoveAt(index);
             roots.RemoveAt(index);
             removeOnBack.RemoveAt(index);
+            wrapDown.RemoveAt(index);
         }
     }
 }
