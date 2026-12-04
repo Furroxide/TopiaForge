@@ -83,6 +83,14 @@ void main() {
         'https://api.github.com/repos/furroxide/TopiaForge/releases?per_page=100',
       ),
       Uri.parse('https://example.com/update.zip'),
+      Uri.parse(
+        'https://github.com/Furroxide/AnotherRepo/releases/download/'
+        'v1.0.0/file.zip',
+      ),
+      Uri.parse(
+        'https://github.com:444/Furroxide/TopiaForge/releases/download/'
+        'v1.0.0/file.zip',
+      ),
     ]) {
       await expectLater(
         transport.fetch(uri, maxBytes: 1024, label: 'Update'),
