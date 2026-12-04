@@ -29,6 +29,8 @@ export 'src/reachability/reachability_probe_runner.dart';
 export 'src/reachability/stun_message.dart';
 export 'src/reachability/stun_transport.dart';
 export 'src/reachability_probe_service.dart';
+export 'src/package_icon_file.dart';
+export 'src/mod_build_output.dart';
 export 'src/safe_zip_archive.dart';
 export 'src/sdk_package_references.dart';
 export 'src/sdk_reference_pack.dart';

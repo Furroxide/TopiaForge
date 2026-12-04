@@ -139,6 +139,9 @@ inventory covers every non-source file a user receives rather than only the ones
 - `templates/TopiaForge.UnityWorldTemplate/Assets/HDRPDefaultResources/*.asset` are Unity YAML
   configuration assets authored by this project. They hold settings values and reference HDRP script
   GUIDs; the HDRP package itself is resolved by the consumer's Unity and is not redistributed here.
+- `tests/fixtures/package-icons` holds the shared package icon test cases: flat-colour PNGs, one 8 × 8
+  grey JPEG and deliberately broken files. They are test inputs only, written by this project's
+  `tests/fixtures/package-icons/make_package_icons.py` with nothing but the Python standard library.
 
 The TopiaForge pixel-art wordmark, icon, generated platform icon variants, and the drawn pixel-art robot
 in `packages/launcher_ui/lib/src/pixel_robot.dart` are first-party project assets, not Robotopia-derived

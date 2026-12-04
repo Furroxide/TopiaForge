@@ -29,6 +29,7 @@ import 'package:topiaforge/src/live_acceptance_models.dart';
 import 'package:topiaforge/src/live_acceptance_runner.dart';
 import 'package:topiaforge/src/live_acceptance_isolation_verifier.dart';
 import 'package:topiaforge/src/mod_registry_index_builder.dart';
+import 'package:topiaforge/src/package_icon_warning.dart';
 import 'package:topiaforge/src/release_package_builder.dart';
 import 'package:topiaforge/src/release_package_models.dart';
 import 'package:topiaforge/src/release_package_io.dart';

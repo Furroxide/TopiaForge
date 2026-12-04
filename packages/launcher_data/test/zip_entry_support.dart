@@ -1,7 +1,66 @@
 /// Rewrites ZIP bytes the ways a dishonest or damaged package arrives: an
 /// entry that declares fewer bytes than its data expands to, or one whose data
-/// is damaged while every size it declares is true.
+/// is damaged while every size it declares is true. Also writes a ZIP whose
+/// deflate data a test chooses, which no encoder would produce.
 library;
+
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
+
+/// A ZIP of one entry, [name], whose stored data is [deflated], a raw deflate
+/// stream that expands to [content]; the sizes and CRC-32 are [content]'s.
+List<int> zipWithDeflateData(
+  String name,
+  List<int> deflated,
+  List<int> content,
+) {
+  final nameBytes = utf8.encode(name);
+  final crc = getCrc32(content);
+  List<int> fields(List<int> widths, List<int> values) => [
+    for (final (index, width) in widths.indexed)
+      for (var byte = 0; byte < width; byte++)
+        (values[index] >> (8 * byte)) & 0xff,
+  ];
+  // Version 20, no flags, deflate, 1980-01-01 00:00, CRC, sizes, name length.
+  final shared = fields(
+    [2, 2, 2, 2, 2, 4, 4, 4, 2, 2],
+    [
+      20,
+      0,
+      8,
+      0,
+      0x21,
+      crc,
+      deflated.length,
+      content.length,
+      nameBytes.length,
+      0,
+    ],
+  );
+  final local = [
+    ...fields([4], [0x04034b50]),
+    ...shared,
+    ...nameBytes,
+  ];
+  final central = [
+    ...fields([4, 2], [0x02014b50, 20]),
+    ...shared,
+    // No comment, disk 0, no internal attributes, a regular 0644 file at 0.
+    ...fields([2, 2, 2, 4, 4], [0, 0, 0, 0x81a4 << 16, 0]),
+    ...nameBytes,
+  ];
+  final centralOffset = local.length + deflated.length;
+  return [
+    ...local,
+    ...deflated,
+    ...central,
+    ...fields(
+      [4, 2, 2, 2, 2, 4, 4, 2],
+      [0x06054b50, 0, 0, 1, 1, central.length, centralOffset, 0],
+    ),
+  ];
+}
 
 /// Makes [name] declare [size] uncompressed bytes, in its local header and in
 /// its central directory entry alike, whatever its data expands to.
