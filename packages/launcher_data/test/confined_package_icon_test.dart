@@ -73,6 +73,44 @@ void main() {
       );
     });
   }
+  for (final (index, identity) in [
+    0,
+    -1,
+    const WindowsIconIdentity.legacy(1, 0),
+    const WindowsIconIdentity.legacy(1, -1),
+    const WindowsIconIdentity.extended(1, 0, 0),
+    const WindowsIconIdentity.extended(1, -1, -1),
+  ].indexed) {
+    test('unavailable identity $index cannot admit icon bytes', () {
+      final tree = _Tree(bytes);
+      tree.assets.children.clear();
+      tree.file.identity = identity;
+      tree.assets.add(tree.file);
+      expect(tree.read().image, isNull);
+      expect(tree.file.reads, isEmpty);
+      expect(tree.closed, ['icon.png', 'assets', 'root']);
+    });
+  }
+  test('full Windows identifier and volume must agree', () {
+    for (final opened in [
+      const WindowsIconIdentity.extended(1, 3, 10),
+      const WindowsIconIdentity.extended(2, 3, 9),
+      const WindowsIconIdentity.legacy(1, 3),
+    ]) {
+      final tree = _Tree(bytes);
+      tree.assets.children.clear();
+      tree.file.identity = const WindowsIconIdentity.extended(1, 3, 9);
+      tree.assets.add(tree.file);
+      tree.file.identity = opened;
+      expect(tree.read().image, isNull);
+      expect(tree.file.reads, isEmpty);
+    }
+    final tree = _Tree(bytes);
+    tree.assets.children.clear();
+    tree.file.identity = const WindowsIconIdentity.extended(1, 3, 9);
+    tree.assets.add(tree.file);
+    expect(tree.read().image?.side, 128);
+  });
   test('rejects a non-directory root and closes it', () {
     final tree = _Tree(bytes)..root.kind = IconNodeKind.file;
     expect(tree.read().image, isNull);
@@ -207,7 +245,7 @@ final class _Node implements IconReadNode {
   @override
   String name;
   @override
-  int identity;
+  Object identity;
   @override
   IconNodeKind kind;
   final List<String> closed;

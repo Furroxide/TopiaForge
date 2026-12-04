@@ -1,6 +1,74 @@
 part of 'installed_package_repair_test.dart';
 
 void _packageIconReplacementTests() {
+  for (final held in [false, true]) {
+    test(
+      'replacement preserves ${held ? 'pending' : 'cached'} art at a distinct Unicode root',
+      () async {
+        final harness = await _RepairHarness.create(localSourceEnabled: false);
+        addTearDown(harness.dispose);
+        final archive = harness.package(
+          'unicode.icon',
+          '1.0.0',
+          withIcon: true,
+        );
+        final firstGame = Directory(p.join(harness.root.path, 'Kit'))
+          ..createSync();
+        final secondGame = Directory(p.join(harness.root.path, '\u212ait'))
+          ..createSync();
+        _createGame(firstGame);
+        _createGame(secondGame);
+        final firstInstall = await harness.repository.selectGameDirectory(
+          firstGame.path,
+        );
+        final first = (await harness.repository.installPackage(
+          archive.path,
+          firstInstall,
+          expectedSha256: _sha(archive),
+        )).single;
+        final secondInstall = await harness.repository.selectGameDirectory(
+          secondGame.path,
+        );
+        final second = (await harness.repository.installPackage(
+          archive.path,
+          secondInstall,
+          expectedSha256: _sha(archive),
+        )).single;
+        File(
+          p.join(first.packagePath, 'icon.png'),
+        ).writeAsStringSync('needs replacement');
+        final bytes = File(
+          '../../tests/fixtures/package-icons/valid-512.png',
+        ).readAsBytesSync();
+        File(p.join(second.packagePath, 'icon.png')).writeAsBytesSync(bytes);
+        final opened = Completer<void>();
+        final release = Completer<PackageIconRead>();
+        final pending = held
+            ? withInstalledIconReader(
+                () => harness.repository.loadPackageIcon(second),
+                (_, _) {
+                  opened.complete();
+                  return release.future;
+                },
+              )
+            : harness.repository.loadPackageIcon(second);
+        if (held) {
+          await opened.future;
+        } else {
+          expect((await pending)?.side, 512);
+        }
+        await harness.repository.installPackage(
+          archive.path,
+          firstInstall,
+          expectedSha256: _sha(archive),
+        );
+        expect(harness.repository.loadPackageIcon(second), same(pending));
+        if (held) release.complete(_iconResult(bytes));
+        expect((await pending)?.side, 512);
+      },
+      skip: !Platform.isWindows,
+    );
+  }
   test('rollback of an uncommitted stage preserves its pending icon', () async {
     final harness = await _RepairHarness.create();
     addTearDown(harness.dispose);

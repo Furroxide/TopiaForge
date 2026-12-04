@@ -14,6 +14,7 @@ import 'safe_zip_archive.dart';
 
 part 'confined_icon_windows.dart';
 part 'confined_icon_windows_api.dart';
+part 'confined_icon_metadata.dart';
 part 'confined_icon_posix.dart';
 part 'confined_icon_posix_api.dart';
 
@@ -52,22 +53,20 @@ final class IconOpenFailure implements Exception {
 final class IconDirectoryEntry {
   const IconDirectoryEntry(this.name, this.identity, this.parent);
   final String name;
-  final int identity;
+  final Object identity;
   final Object parent;
 }
 
 /// Internal adapter contract. Identity and type come from the opened handle;
 /// names and entry identities come from native directory enumeration.
-abstract interface class IconReadNode {
+abstract interface class IconReadNode implements PackageIconInput {
   Object get capability;
   Object? get parent;
   String get name;
-  int get identity;
+  Object get identity;
   IconNodeKind get kind;
   Iterable<IconDirectoryEntry> entries();
   IconReadNode open(IconDirectoryEntry entry, {required bool directory});
-  int get length;
-  Uint8List read(int count);
   void close();
 }
 
@@ -79,6 +78,7 @@ PackageIconRead readConfinedPackageIcon(
   String root,
   String path, {
   IconRootOpener? openRoot,
+  void Function(IconReadNode)? onOpened,
 }) {
   final opened = <IconReadNode>[];
   var exact = true;
@@ -86,6 +86,7 @@ PackageIconRead readConfinedPackageIcon(
     portableArchiveCollisionKey(path, label: 'Package icon');
     var current = (openRoot ?? _openIconRoot)(root);
     opened.add(current);
+    onOpened?.call(current);
     if (current.kind != IconNodeKind.directory) {
       throw const IconOpenFailure(IconOpenProblem.blocked);
     }
@@ -126,7 +127,10 @@ PackageIconRead readConfinedPackageIcon(
       final directory = index != segments.length - 1;
       final next = current.open(entry, directory: directory);
       opened.add(next);
-      if (!identical(next.parent, current.capability) ||
+      onOpened?.call(next);
+      if (!iconIdentityAvailable(entry.identity) ||
+          !iconIdentityAvailable(next.identity) ||
+          !identical(next.parent, current.capability) ||
           next.identity != entry.identity ||
           next.name != entry.name ||
           next.kind !=
@@ -142,25 +146,7 @@ PackageIconRead readConfinedPackageIcon(
         problem: packageIconNameMessage(path, actual.join('/')),
       );
     }
-    final length = current.length;
-    final head = current.read(PackageIcon.headerLength);
-    if (current.length != length) {
-      return (image: null, problem: packageIconUnreadable);
-    }
-    final header = PackageIcon.checkHeader(length, head);
-    if (!header.isValid) return (image: null, problem: header.message);
-    final tail = current.read(length - head.length);
-    if (head.length + tail.length != length || current.length != length) {
-      return (image: null, problem: packageIconUnreadable);
-    }
-    final bytes = Uint8List(length)
-      ..setRange(0, head.length, head)
-      ..setRange(head.length, length, tail);
-    final image = PackageIconImage.tryFrom(bytes);
-    return (
-      image: image,
-      problem: image == null ? packageIconUnreadable : null,
-    );
+    return readPackageIconInput(current);
   } on IconOpenFailure catch (error) {
     return (
       image: null,

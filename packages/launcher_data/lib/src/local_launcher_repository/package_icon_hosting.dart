@@ -9,7 +9,7 @@ mixin _PackageIconHosting implements PackageIconRepository {
 
   String _packageRootKey(String path) {
     final root = p.normalize(p.absolute(path));
-    return Platform.isWindows ? root.toLowerCase() : root;
+    return root;
   }
 
   int _packageContentRevision(String path) =>
@@ -22,7 +22,7 @@ mixin _PackageIconHosting implements PackageIconRepository {
       if (read.root == root) read.current = false;
     }
     final keys = _packageIconRoots.keys
-        .where((key) => p.equals(_packageIconRoots[key]!, root))
+        .where((key) => _packageIconRoots[key] == root)
         .toList();
     for (final key in keys) {
       _packageIcons.remove(key);

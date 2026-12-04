@@ -50,6 +50,24 @@ void main() {
   }
 
   test(
+    'distinct ordinary Unicode roots never share retained art',
+    () async {
+      final first = installed('Kit', hasIcon: true);
+      final second = installed('\u212ait', hasIcon: true);
+      File(
+        '../../tests/fixtures/package-icons/valid-512.png',
+      ).copySync(p.join(second.packagePath, 'icon.png'));
+      // Both names are ordinary NTFS entries, not aliases or links.
+      expect(
+        File(p.join(first.packagePath, 'icon.png')).readAsBytesSync(),
+        isNot(File(p.join(second.packagePath, 'icon.png')).readAsBytesSync()),
+      );
+      expect((await repository.loadPackageIcon(first))?.side, 128);
+      expect((await repository.loadPackageIcon(second))?.side, 512);
+    },
+    skip: !Platform.isWindows,
+  );
+  test(
     'a different install must read its own valid icon after a miss',
     () async {
       final broken = installed('damaged-copy');

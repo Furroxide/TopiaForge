@@ -45,36 +45,6 @@ final class PackageIconFile {
         : PackageIconFile._(nearPath: onDisk.join('/'));
   }
 
-  /// The same lookup as [PackageIconFile.find], without synchronous filesystem
-  /// work on a caller's event or widget-update stack.
-  static Future<PackageIconFile> findAsync(
-    Directory folder,
-    String path,
-  ) async {
-    final type = await FileSystemEntity.type(folder.path, followLinks: false);
-    if (type != FileSystemEntityType.directory) {
-      return PackageIconFile._(blocked: type != FileSystemEntityType.notFound);
-    }
-    final segments = path.split('/');
-    final onDisk = <String>[];
-    var exact = true;
-    var current = folder.path;
-    for (final (index, segment) in segments.indexed) {
-      final (entity, sameName) = await _entryNamedAsync(current, segment);
-      if (entity == null) return const PackageIconFile._();
-      final last = index == segments.length - 1;
-      if (last ? entity is! File : entity is! Directory) {
-        return PackageIconFile._(blocked: exact && sameName);
-      }
-      exact = exact && sameName;
-      onDisk.add(p.basename(entity.path));
-      current = entity.path;
-    }
-    return exact
-        ? PackageIconFile._(file: File(current))
-        : PackageIconFile._(nearPath: onDisk.join('/'));
-  }
-
   /// Finds an exact source or build-output file before reporting a near name.
   /// Every build-output ancestor inside [root] must be an ordinary directory.
   factory PackageIconFile.inProject(
@@ -151,22 +121,6 @@ String packageIconLinkMessage(String path) =>
     if (name == segment) {
       return (entity, true);
     }
-    if (similar == null && key != null && _nameKey(name) == key) {
-      similar = entity;
-    }
-  }
-  return (similar, false);
-}
-
-Future<(FileSystemEntity?, bool)> _entryNamedAsync(
-  String directory,
-  String segment,
-) async {
-  final key = _nameKey(segment);
-  FileSystemEntity? similar;
-  await for (final entity in Directory(directory).list(followLinks: false)) {
-    final name = p.basename(entity.path);
-    if (name == segment) return (entity, true);
     if (similar == null && key != null && _nameKey(name) == key) {
       similar = entity;
     }

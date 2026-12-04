@@ -113,6 +113,28 @@ final class _WindowsIconApi {
         Int32 Function(Pointer<Void>, Pointer<Void>),
         int Function(Pointer<Void>, Pointer<Void>)
       >('GetFileInformationByHandle');
+  late final infoEx = kernel
+      .lookupFunction<
+        Int32 Function(Pointer<Void>, Int32, Pointer<Void>, Uint32),
+        int Function(Pointer<Void>, int, Pointer<Void>, int)
+      >('GetFileInformationByHandleEx');
+  late final volumeInfo = nt
+      .lookupFunction<
+        Int32 Function(
+          Pointer<Void>,
+          Pointer<_IconIoStatus>,
+          Pointer<Void>,
+          Uint32,
+          Uint32,
+        ),
+        int Function(
+          Pointer<Void>,
+          Pointer<_IconIoStatus>,
+          Pointer<Void>,
+          int,
+          int,
+        )
+      >('NtQueryVolumeInformationFile');
   late final fileType = kernel
       .lookupFunction<
         Uint32 Function(Pointer<Void>),

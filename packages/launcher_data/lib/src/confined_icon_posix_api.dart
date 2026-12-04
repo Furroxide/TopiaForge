@@ -91,14 +91,14 @@ final class _PosixIconApi {
     return pointer;
   }
 
-  Never failure() {
-    final code = errno().value;
+  Never failure(int code) {
     if (code == 2) throw const IconOpenFailure(IconOpenProblem.missing);
     if (code == 20 || code == (mac ? 62 : 40)) throw _blockedIcon;
     throw _unreadableIcon;
   }
 
   ({int identity, int size, IconNodeKind kind}) information(int fd) {
+    final error = errno;
     final buffer = alloc(mac ? 144 : 256);
     try {
       final data = ByteData.sublistView(buffer.asTypedList(mac ? 144 : 256));
@@ -108,7 +108,7 @@ final class _PosixIconApi {
       if (mac) {
         // Darwin's 64-bit-inode stat ABI on x64 and arm64: mode@4,
         // inode@8, four 64-bit timespec pairs, then file size@96.
-        if (fstat(fd, buffer.cast()) != 0) failure();
+        if (fstat(fd, buffer.cast()) != 0) failure(error().value);
         mode = data.getUint16(4, Endian.host);
         identity = data.getUint64(8, Endian.host);
         size = data.getInt64(96, Endian.host);
@@ -117,7 +117,9 @@ final class _PosixIconApi {
         // query to fd, without a second pathname lookup or libc stat ABI.
         final empty = text('');
         try {
-          if (statx(fd, empty, 0x1000, 0x301, buffer.cast()) != 0) failure();
+          if (statx(fd, empty, 0x1000, 0x301, buffer.cast()) != 0) {
+            failure(error().value);
+          }
         } finally {
           free(empty.cast());
         }

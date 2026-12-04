@@ -1,7 +1,8 @@
 part of 'confined_package_icon.dart';
 
 final class _WindowsIconNode implements IconReadNode {
-  _WindowsIconNode(this.handle, this.name, this.parent);
+  _WindowsIconNode(this.handle, this.name, this.parent, [this._extendedIds]);
+  bool? _extendedIds;
   final Pointer<Void> handle;
   final _api = _WindowsIconApi.instance;
   bool _closed = false;
@@ -20,6 +21,7 @@ final class _WindowsIconNode implements IconReadNode {
         : full.startsWith(r'\\')
         ? '\\\\?\\UNC\\${full.substring(2)}'
         : '\\\\?\\$full';
+    final getError = api.error;
     final name = api.wide(extended);
     try {
       // Pin the admitted root without following a root reparse point. Its
@@ -27,14 +29,14 @@ final class _WindowsIconNode implements IconReadNode {
       final handle = api.create(
         name,
         0x00100081,
-        3,
+        7,
         nullptr,
         3,
         0x02200000,
         nullptr,
       );
       if (handle.address == -1 || handle.address == 0xffffffffffffffff) {
-        _windowsIconFailure(api.error());
+        _windowsIconFailure(getError());
       }
       return _WindowsIconNode(handle, '', null);
     } finally {
@@ -42,7 +44,7 @@ final class _WindowsIconNode implements IconReadNode {
     }
   }
 
-  ({int identity, int size, IconNodeKind kind}) _information() {
+  ({int identity, int volume, int size, IconNodeKind kind}) _information() {
     if (_closed) throw _unreadableIcon;
     final memory = _api.alloc(52);
     try {
@@ -54,6 +56,7 @@ final class _WindowsIconNode implements IconReadNode {
       final data = ByteData.sublistView(memory.asTypedList(52));
       final attributes = data.getUint32(0, Endian.little);
       return (
+        volume: data.getUint32(28, Endian.little),
         identity:
             (data.getUint32(44, Endian.little) << 32) |
             data.getUint32(48, Endian.little),
@@ -72,7 +75,71 @@ final class _WindowsIconNode implements IconReadNode {
   }
 
   @override
-  int get identity => _information().identity;
+  WindowsIconIdentity get identity {
+    if (_extendedIds == false) return _legacyIdentity();
+    if (_extendedIds == true) return _extendedIdentity();
+    final value = windowsIconIdentityWithFallback(
+      _extendedIdentity,
+      _legacyIdentity,
+    );
+    _extendedIds = value.high != null;
+    return value;
+  }
+
+  WindowsIconIdentity _legacyIdentity() {
+    final info = _information();
+    final scope = _IconNativeScope(_api.free);
+    try {
+      final memory = scope.keep(_api.alloc(512));
+      final status = scope
+          .keep(_api.alloc(sizeOf<_IconIoStatus>()))
+          .cast<_IconIoStatus>();
+      if (_api.volumeInfo(handle, status, memory.cast(), 512, 5) != 0) {
+        throw _unreadableIcon;
+      }
+      final count = status.ref.information;
+      if (count < 12 || count > 512) throw _unreadableIcon;
+      final data = ByteData.sublistView(memory.asTypedList(count));
+      final length = data.getUint32(8, Endian.little);
+      if (length == 0 || length.isOdd || length > count - 12) {
+        throw _unreadableIcon;
+      }
+      final name = String.fromCharCodes([
+        for (var index = 0; index < length; index += 2)
+          data.getUint16(12 + index, Endian.little),
+      ]);
+      return windowsIconLegacyIdentity(info.volume, info.identity, name);
+    } finally {
+      scope.close();
+    }
+  }
+
+  WindowsIconIdentity _extendedIdentity() {
+    if (_closed) throw _unreadableIcon;
+    final getError = _api.error;
+    final memory = _api.alloc(24);
+    try {
+      // FILE_ID_INFO: volume serial followed by all 128 identifier bits.
+      if (_api.infoEx(handle, 18, memory.cast(), 24) == 0) {
+        final error = getError();
+        if (windowsIconExtendedHandleUnsupported(error)) {
+          throw const WindowsIconIdentityUnsupported();
+        }
+        throw _unreadableIcon;
+      }
+      final data = ByteData.sublistView(memory.asTypedList(24));
+      final value = WindowsIconIdentity.extended(
+        data.getUint64(0, Endian.little),
+        data.getUint64(8, Endian.little),
+        data.getUint64(16, Endian.little),
+      );
+      if (!value.available) throw _unreadableIcon;
+      return value;
+    } finally {
+      _api.free(memory);
+    }
+  }
+
   @override
   IconNodeKind get kind => _information().kind;
   @override
@@ -88,7 +155,10 @@ final class _WindowsIconNode implements IconReadNode {
           .keep(_api.alloc(sizeOf<_IconIoStatus>()))
           .cast<_IconIoStatus>();
       final result = <IconDirectoryEntry>[];
+      var directoryIdentity = identity;
+      var extended = directoryIdentity.high != null;
       var first = true;
+      var observed = 0;
       while (true) {
         final code = _api.queryDirectory(
           handle,
@@ -98,41 +168,58 @@ final class _WindowsIconNode implements IconReadNode {
           status,
           buffer.cast(),
           65536,
-          37,
+          extended ? 60 : 37,
           0,
           nullptr,
           first ? 1 : 0,
         );
+        if (first && extended && windowsIconExtendedQueryUnsupported(code)) {
+          directoryIdentity = _legacyIdentity();
+          _extendedIds = extended = false;
+          continue;
+        }
         first = false;
         if ((code & 0xffffffff) == 0x80000006) return result;
         if (code != 0) _windowsIconFailure(code, nt: true);
         final count = status.ref.information;
-        if (count < 104 || count > 65536) throw _unreadableIcon;
+        final nameOffset = extended ? 88 : 104;
+        if (count < nameOffset || count > 65536) throw _unreadableIcon;
         final data = ByteData.sublistView(buffer.asTypedList(count));
         var offset = 0;
         while (true) {
-          if (offset + 104 > count) throw _unreadableIcon;
+          if (++observed > 65536) throw _unreadableIcon;
+          if (offset + nameOffset > count) throw _unreadableIcon;
           final next = data.getUint32(offset, Endian.little);
           final bytes = data.getUint32(offset + 60, Endian.little);
-          if (bytes.isOdd || bytes == 0 || offset + 104 + bytes > count) {
+          if (bytes.isOdd ||
+              bytes == 0 ||
+              offset + nameOffset + bytes > count) {
             throw _unreadableIcon;
           }
           final name = String.fromCharCodes([
             for (var index = 0; index < bytes; index += 2)
-              data.getUint16(offset + 104 + index, Endian.little),
+              data.getUint16(offset + nameOffset + index, Endian.little),
           ]);
           if (name != '.' && name != '..') {
             result.add(
               IconDirectoryEntry(
                 name,
-                data.getUint64(offset + 96, Endian.little),
+                extended
+                    ? WindowsIconIdentity.extended(
+                        directoryIdentity.volume,
+                        data.getUint64(offset + 72, Endian.little),
+                        data.getUint64(offset + 80, Endian.little),
+                      )
+                    : WindowsIconIdentity.legacy(
+                        directoryIdentity.volume,
+                        data.getUint64(offset + 96, Endian.little),
+                      ),
                 capability,
               ),
             );
-            if (result.length > 65536) throw _unreadableIcon;
           }
           if (next == 0) break;
-          if (next < 104 + bytes || next % 8 != 0) throw _unreadableIcon;
+          if (next < nameOffset + bytes || next % 8 != 0) throw _unreadableIcon;
           offset += next;
         }
       }
@@ -176,7 +263,7 @@ final class _WindowsIconNode implements IconReadNode {
         status,
         nullptr,
         0,
-        3,
+        7,
         1,
         0x20 | (directory ? 1 : 0x40),
         nullptr,
@@ -187,7 +274,12 @@ final class _WindowsIconNode implements IconReadNode {
         _windowsIconFailure(code, nt: true);
       }
       if (output.value == nullptr) throw _unreadableIcon;
-      return _WindowsIconNode(output.value, entry.name, capability);
+      return _WindowsIconNode(
+        output.value,
+        entry.name,
+        capability,
+        (entry.identity as WindowsIconIdentity).high != null,
+      );
     } finally {
       scope.close();
     }
@@ -195,8 +287,9 @@ final class _WindowsIconNode implements IconReadNode {
 
   @override
   Uint8List read(int count) {
-    if (_closed || count < 0 || count > PackageIcon.maxBytes)
+    if (_closed || count < 0 || count > PackageIcon.maxBytes) {
       throw _unreadableIcon;
+    }
     if (count == 0) return Uint8List(0);
     final scope = _IconNativeScope(_api.free);
     try {

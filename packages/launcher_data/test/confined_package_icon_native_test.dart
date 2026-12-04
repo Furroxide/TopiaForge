@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ffi';
 
 import 'package:launcher_data/src/confined_package_icon.dart';
 import 'package:launcher_data/src/package_icon_file.dart';
@@ -17,6 +18,106 @@ void main() {
   });
   tearDown(() => root.deleteSync(recursive: true));
 
+  test(
+    'Windows icon handles permit ordinary rename access',
+    () {
+      final library = DynamicLibrary.open('kernel32.dll');
+      final create = library
+          .lookupFunction<
+            Pointer<Void> Function(
+              Pointer<Uint16>,
+              Uint32,
+              Uint32,
+              Pointer<Void>,
+              Uint32,
+              Uint32,
+              Pointer<Void>,
+            ),
+            Pointer<Void> Function(
+              Pointer<Uint16>,
+              int,
+              int,
+              Pointer<Void>,
+              int,
+              int,
+              Pointer<Void>,
+            )
+          >('CreateFileW');
+      final close = library
+          .lookupFunction<
+            Int32 Function(Pointer<Void>),
+            int Function(Pointer<Void>)
+          >('CloseHandle');
+      final getError = library
+          .lookupFunction<Uint32 Function(), int Function()>('GetLastError');
+      final heap = library
+          .lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>(
+            'GetProcessHeap',
+          )();
+      final alloc = library
+          .lookupFunction<
+            Pointer<Void> Function(Pointer<Void>, Uint32, UintPtr),
+            Pointer<Void> Function(Pointer<Void>, int, int)
+          >('HeapAlloc');
+      final free = library
+          .lookupFunction<
+            Int32 Function(Pointer<Void>, Uint32, Pointer<Void>),
+            int Function(Pointer<Void>, int, Pointer<Void>)
+          >('HeapFree');
+      final paths = [
+        root.path,
+        p.join(root.path, 'assets'),
+        p.join(root.path, 'assets', 'icon.png'),
+      ];
+      void requestRenameAccess(String path) {
+        final text = alloc(heap, 8, (path.length + 1) * 2).cast<Uint16>();
+        expect(text, isNot(nullptr));
+        text.asTypedList(path.length).setAll(0, path.codeUnits);
+        try {
+          // Request DELETE access only; no rename or deletion is performed.
+          final handle = create(
+            text,
+            0x10000,
+            7,
+            nullptr,
+            3,
+            0x02200000,
+            nullptr,
+          );
+          final error = getError();
+          expect(
+            handle.address,
+            isNot(-1),
+            reason: 'rename access error $error',
+          );
+          expect(handle.address, isNot(0xffffffffffffffff));
+          if (handle.address != -1 && handle.address != 0xffffffffffffffff) {
+            close(handle);
+          }
+        } finally {
+          free(heap, 0, text.cast());
+        }
+      }
+
+      for (final path in paths) {
+        requestRenameAccess(path);
+      }
+      var visited = 0;
+      final result = readConfinedPackageIcon(
+        root.path,
+        'assets/icon.png',
+        onOpened: (_) {
+          requestRenameAccess(paths[visited++]);
+        },
+      );
+      expect(result.image?.side, 128);
+      expect(visited, 3);
+      for (final path in paths) {
+        requestRenameAccess(path);
+      }
+    },
+    skip: !Platform.isWindows,
+  );
   test('native capability reads an ordinary nested icon in a worker', () async {
     final future = readInstalledPackageIcon(root.path, 'assets/icon.png');
     var completed = false;
@@ -65,8 +166,8 @@ void main() {
       (await readInstalledPackageIcon(
         p.join(root.path, 'missing'),
         'icon.png',
-      )).image,
-      isNull,
+      )).problem,
+      PackageIcon.missingMessage('icon.png'),
     );
     expect(
       (await readInstalledPackageIcon(
