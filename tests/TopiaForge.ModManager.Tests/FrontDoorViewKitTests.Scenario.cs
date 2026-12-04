@@ -60,6 +60,7 @@ namespace TopiaForge.ModManager.Tests
                         var surface = new WrappingSurface();
                         Func<GameObject?> target = () => layer.Go;
                         TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, layer.Go, false, target);
+                        Require(TopiaForgeDismissStack.OwnsNavigation(layer.Go), "The navigation owner is recognized independently of its callback.");
                         Require(ReferenceEquals(TopiaForgeDismissStack.FocusRoot, layer.Go)
                             && ReferenceEquals(TopiaForgeDismissStack.FocusWrapDown, target),
                             "The internal overload carries the callback to the navigation owner.");
@@ -70,6 +71,7 @@ namespace TopiaForge.ModManager.Tests
                         Require(TopiaForgeDismissStack.FocusWrapDown == null, "The three-argument overload does not opt in.");
                         TopiaForgeDismissStack.Push(surface, TopiaForgeInputClaim.Navigation, layer.Go, true, target);
                         TopiaForgeDismissStack.Push(surface);
+                        Require(!TopiaForgeDismissStack.OwnsNavigation(layer.Go), "Back alone does not retain navigation ownership.");
                         Require(TopiaForgeDismissStack.FocusRoot == null && TopiaForgeDismissStack.FocusWrapDown == null,
                             "The public overload takes only Back.");
                         TopiaForgeDismissStack.Remove(surface);

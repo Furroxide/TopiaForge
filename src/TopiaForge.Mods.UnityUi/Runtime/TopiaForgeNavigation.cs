@@ -31,7 +31,8 @@ namespace TopiaForge.Mods.UnityUi
             var root = TopiaForgeDismissStack.FocusRoot;
             var system = EventSystem.current;
             Navigate(root, system, deltaSeconds);
-            Guard(system != null ? system.currentSelectedGameObject : null, root);
+            system = EventSystem.current;
+            Guard(system != null ? system.currentSelectedGameObject : null, TopiaForgeDismissStack.FocusRoot);
         }
 
         /// <summary>
@@ -47,7 +48,7 @@ namespace TopiaForge.Mods.UnityUi
         {
             var root = ReferenceEquals(moved, guarded) && guardedRoot != null ? guardedRoot : TopiaForgeDismissStack.FocusRoot;
             var system = EventSystem.current;
-            if (root == null || system == null || !IsInside(moved, root))
+            if (root == null || system == null || !IsInside(moved, root) || !OwnsNavigation(root, system))
             {
                 return;
             }
@@ -73,6 +74,8 @@ namespace TopiaForge.Mods.UnityUi
                     return;
                 }
                 var target = eventData.moveDir == MoveDirection.Down ? wrapDown() as GameObject : null;
+                // The callback can synchronously open another surface or replace the EventSystem.
+                if (!OwnsNavigation(root, system)) return;
                 if (!IsSelectableInside(target, root)) target = EdgeControl(root, eventData.moveDir == MoveDirection.Up);
                 if (target != null)
                 {
@@ -130,6 +133,7 @@ namespace TopiaForge.Mods.UnityUi
                 // A click can select a control in this frame, before the usual end-of-frame guard.
                 Guard(selected, root);
                 ExecuteEvents.Execute(selected, move, ExecuteEvents.moveHandler);
+                if (!OwnsNavigation(root, system)) return;
                 // A later move handler can run after the guard. Contain its final selection before
                 // Submit without repeating navigation or invoking the wrap callback a second time.
                 if (!IsInside(system.currentSelectedGameObject, root))
@@ -139,11 +143,18 @@ namespace TopiaForge.Mods.UnityUi
             }
 
             var target = system.currentSelectedGameObject;
-            if (step.Submit && target != null)
+            if (step.Submit && target != null && OwnsNavigation(root, system))
             {
                 submit!.Reset();
                 ExecuteEvents.Execute(target, submit, ExecuteEvents.submitHandler);
             }
+        }
+
+        private static bool OwnsNavigation(GameObject root, EventSystem system)
+        {
+            // Resolve with the prior root: a selected window still owns a move while Unity's
+            // automatic navigation transiently selects outside it. A covering surface takes over.
+            return ReferenceEquals(EventSystem.current, system) && TopiaForgeDismissStack.OwnsNavigation(root);
         }
 
         internal static void Reset()

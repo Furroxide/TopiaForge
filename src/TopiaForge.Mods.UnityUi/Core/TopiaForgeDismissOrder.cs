@@ -176,6 +176,12 @@ namespace TopiaForge.Mods.UnityUi
             return top >= 0 && (selectionRoot == null || ReferenceEquals(roots[top], selectionRoot)) ? wrapDown[top] : null;
         }
 
+        internal bool OwnsNavigation(object selectionRoot)
+        {
+            var top = FocusIndex(selectionRoot);
+            return top >= 0 && ReferenceEquals(roots[top], selectionRoot);
+        }
+
         private int FocusIndex(object? selectionRoot = null)
         {
             var top = -1;

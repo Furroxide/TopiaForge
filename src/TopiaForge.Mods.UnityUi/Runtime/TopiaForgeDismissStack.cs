@@ -71,6 +71,8 @@ namespace TopiaForge.Mods.UnityUi
         // selection, while still honoring removal, replacement, hidden roots and covering surfaces.
         internal static Func<object?>? WrapDownFor(GameObject root) => Order.FocusWrapDown(root);
 
+        internal static bool OwnsNavigation(GameObject root) => Order.OwnsNavigation(root);
+
         /// <summary>Gets whether a surface holds the focus outright: the manager overlay, a modal, a fullscreen tool or a key capture.</summary>
         internal static bool HoldsFocus => Order.HoldsFocus();
 

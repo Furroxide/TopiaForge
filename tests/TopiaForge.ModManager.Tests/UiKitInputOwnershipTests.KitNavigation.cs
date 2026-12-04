@@ -19,6 +19,7 @@ namespace TopiaForge.ModManager.Tests
         /// </summary>
         private static void TheKitsNavigationStaysInsideItsSurface()
         {
+            NavigationOwnershipUsesPriorSelection();
             var kit = Path.Combine(Program.FindRepoRoot(), "src", "TopiaForge.Mods.UnityUi");
             var sources = new[]
             {
@@ -29,6 +30,7 @@ namespace TopiaForge.ModManager.Tests
                 NavigationUnityContract,
                 NavigationScenarios,
                 WrapNavigationScenarios,
+                ReentrantNavigationScenarios,
             };
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
                 .Select(path => MetadataReference.CreateFromFile(path));
@@ -52,6 +54,8 @@ namespace TopiaForge.ModManager.Tests
                 "AChangedOptInTakesEffectBeforeTheNextTick",
                 "LateHandlerCannotSubmitAnotherSurface", "LateHandlerAfterWrappingCannotResubmitOrWrapAgain",
                 "ConsumedMovesDoNotWrap", "ConsumedMoveStillStaysInsideItsSurface",
+                "WrapCallbackCanCoverTheSurface", "LateMoveCanCoverTheSurface", "RestoringSelectionCanCoverBeforeSubmit",
+                "WrapCallbackCanReplaceTheEventSystem", "CoveredGuardLeavesSharedKeysAlone", "SelectedWindowSurvivesALateOutsideMove",
             })
             {
                 try
@@ -173,7 +177,13 @@ namespace TopiaForge.ModManager.Tests
                     public static EventSystem? current { get; set; }
                     public BaseInputModule? currentInputModule { get; set; }
                     public GameObject? currentSelectedGameObject { get; private set; }
-                    public void SetSelectedGameObject(GameObject? selected) => currentSelectedGameObject = selected;
+                    public Action<GameObject?>? SelectionChanged;
+                    public void SetSelectedGameObject(GameObject? selected)
+                    {
+                        if (ReferenceEquals(currentSelectedGameObject, selected)) return;
+                        currentSelectedGameObject = selected;
+                        SelectionChanged?.Invoke(selected);
+                    }
                 }
                 public class BaseEventData
                 {
@@ -270,9 +280,18 @@ namespace TopiaForge.ModManager.Tests
             {
                 internal static class TopiaForgeDismissStack
                 {
-                    internal static UnityEngine.GameObject? FocusRoot;
+                    private static UnityEngine.GameObject? focusRoot;
+                    internal static UnityEngine.GameObject? NavigationOwner;
+                    internal static bool SelectionScoped;
+                    internal static UnityEngine.GameObject? FocusRoot
+                    {
+                        get => SelectionScoped && (UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject is not { } selected
+                            || focusRoot == null || !selected.transform.IsChildOf(focusRoot.transform)) ? null : focusRoot;
+                        set { focusRoot = value; if (value != null) NavigationOwner = value; }
+                    }
                     internal static Func<object?>? FocusWrapDown;
-                    internal static Func<object?>? WrapDownFor(UnityEngine.GameObject root) => FocusWrapDown;
+                    internal static bool OwnsNavigation(UnityEngine.GameObject root) => ReferenceEquals(NavigationOwner, root) && root.activeInHierarchy;
+                    internal static Func<object?>? WrapDownFor(UnityEngine.GameObject root) => OwnsNavigation(root) ? FocusWrapDown : null;
                 }
                 internal static class TopiaForgeInputOwnership
                 {
@@ -309,6 +328,7 @@ namespace TopiaForge.ModManager.Tests
                 {
                     TopiaForgeNavigation.Reset();
                     TopiaForgeDismissStack.FocusWrapDown = null;
+                    TopiaForgeDismissStack.SelectionScoped = false;
                     TopiaForgeInputOwnership.SharedKeysReachTheGame = false;
                     Selectable.All.Clear();
                     system = new GameObject("EventSystem").AddComponent<EventSystem>();
