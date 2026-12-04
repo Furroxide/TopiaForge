@@ -1,6 +1,27 @@
 part of 'launcher_bloc.dart';
 
 extension LauncherPackageIconActions on LauncherBloc {
+  Future<void> _guardPackageMutation(
+    Emitter<LauncherState> emit,
+    String successMessage,
+    Future<void> Function() run,
+  ) => _guard(emit, successMessage, () async {
+    try {
+      await run();
+    } on Object {
+      try {
+        // A failed transaction may have replaced and rolled back contents.
+        // Reproject its revisions, then let the guard keep the original error.
+        emit(
+          _snapshotState(await _repository.loadSnapshot(), state.statusMessage),
+        );
+      } on Object {
+        // Snapshot failure must not replace the operation's original failure.
+      }
+      rethrow;
+    }
+  });
+
   Map<String, PackageIconImage?> _iconsForSnapshot(LauncherSnapshot snapshot) {
     if (snapshot.gameInstall == null ||
         state.gameInstall?.path != snapshot.gameInstall?.path) {
@@ -13,7 +34,9 @@ extension LauncherPackageIconActions on LauncherBloc {
       for (final mod in snapshot.installedMods)
         if (state.packageIcons.containsKey(mod.id.toLowerCase()) &&
             old[mod.id.toLowerCase()]?.sourceSha256 == mod.sourceSha256 &&
-            old[mod.id.toLowerCase()]?.version == mod.version)
+            old[mod.id.toLowerCase()]?.version == mod.version &&
+            old[mod.id.toLowerCase()]?.packagePath == mod.packagePath &&
+            old[mod.id.toLowerCase()]?.contentRevision == mod.contentRevision)
           mod.id.toLowerCase(): state.packageIcons[mod.id.toLowerCase()],
     });
   }
@@ -31,8 +54,14 @@ extension LauncherPackageIconActions on LauncherBloc {
     }
     final icons = repository as PackageIconRepository;
     final install = next.gameInstall!.path;
-    (String, String, String, String) key(InstalledMod mod) =>
-        (install, mod.id.toLowerCase(), mod.version, mod.sourceSha256);
+    (String, String, String, String, String, int) key(InstalledMod mod) => (
+      install,
+      mod.id.toLowerCase(),
+      mod.version,
+      mod.sourceSha256,
+      mod.packagePath,
+      mod.contentRevision,
+    );
     final wanted = {for (final mod in next.installedMods) key(mod)};
     _packageIconLoads.removeWhere((key, _) => !wanted.contains(key));
     final pending = <String, Future<PackageIconImage?>>{

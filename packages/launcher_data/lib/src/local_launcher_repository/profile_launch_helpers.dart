@@ -9,6 +9,7 @@ extension _ProfileLaunchHelpers on LocalLauncherRepository {
     restartRequired: mod.restartRequired,
     uninstallPending: mod.uninstallPending,
     packagePath: mod.packagePath,
+    contentRevision: mod.contentRevision,
     manifest: mod.manifest,
     installedAtUtc: mod.installedAtUtc,
     updatedAtUtc: mod.updatedAtUtc,

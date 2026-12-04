@@ -96,7 +96,10 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   StreamSubscription<LanBrowseSnapshot>? _lanSnapshotSub;
   int _launchPreviewGeneration = 0;
   int _packageIconGeneration = 0;
-  final Map<(String, String, String, String), Future<PackageIconImage?>>
+  final Map<
+    (String, String, String, String, String, int),
+    Future<PackageIconImage?>
+  >
   _packageIconLoads = {};
   String? _activeLaunchRequest;
   LaunchActivity? _launchReceipt;
@@ -336,7 +339,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
         break;
       }
     }
-    await _guard(emit, 'Installed package.', () async {
+    await _guardPackageMutation(emit, 'Installed package.', () async {
       await _repository.installPackage(
         packagePath,
         install,
@@ -362,7 +365,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
     if (install == null) {
       return;
     }
-    await _guard(emit, 'Processed package inbox.', () async {
+    await _guardPackageMutation(emit, 'Processed package inbox.', () async {
       final outcome = await _repository.installInboxPackages(install);
       emit(
         _snapshotState(
@@ -409,16 +412,20 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
     if (install == null || mod == null || repairVersion == null) {
       return;
     }
-    await _guard(emit, 'Repaired ${mod.name} $repairVersion.', () async {
-      await _repository.repairInstalledMod(install, mod);
-      emit(
-        _snapshotState(
-          await _repository.loadSnapshot(),
-          'Repaired and revalidated ${mod.name} $repairVersion.',
-          selectedModId: mod.id,
-        ),
-      );
-    });
+    await _guardPackageMutation(
+      emit,
+      'Repaired ${mod.name} $repairVersion.',
+      () async {
+        await _repository.repairInstalledMod(install, mod);
+        emit(
+          _snapshotState(
+            await _repository.loadSnapshot(),
+            'Repaired and revalidated ${mod.name} $repairVersion.',
+            selectedModId: mod.id,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onAllModsDisabled(

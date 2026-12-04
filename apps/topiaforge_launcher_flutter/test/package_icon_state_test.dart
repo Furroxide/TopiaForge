@@ -10,10 +10,13 @@ import 'package:topiaforge_launcher_flutter/src/launcher_section.dart';
 import 'package:topiaforge_launcher_flutter/src/launcher_state.dart';
 import 'package:topiaforge_launcher_flutter/src/package_icon_for.dart';
 
+part 'package_icon_replacement_state_cases.dart';
+
 void main() {
   final image = PackageIconImage.tryFrom(
     File('../../tests/fixtures/package-icons/valid-128.png').readAsBytesSync(),
   )!;
+  _packageIconReplacementTests(image);
   test('optional capability is not required', () async {
     final repository = _Repository();
     final bloc = LauncherBloc(repository);
@@ -208,17 +211,22 @@ Future<void> _barrier(LauncherBloc bloc) async {
   await done;
 }
 
-InstalledMod _mod({String id = 'Example.Icon', String sha = 'a'}) =>
-    InstalledMod(
-      id: id,
-      name: 'Installed name',
-      version: '1.0.0',
-      enabled: true,
-      restartRequired: false,
-      uninstallPending: false,
-      packagePath: 'package',
-      sourceSha256: sha,
-    );
+InstalledMod _mod({
+  String id = 'Example.Icon',
+  String sha = 'a',
+  String packagePath = 'package',
+  bool repairable = false,
+}) => InstalledMod(
+  id: id,
+  name: 'Installed name',
+  version: '1.0.0',
+  enabled: true,
+  restartRequired: false,
+  uninstallPending: false,
+  packagePath: packagePath,
+  sourceSha256: sha,
+  repairable: repairable,
+);
 
 class _Repository implements LauncherRepository {
   List<InstalledMod> mods = [_mod()];
@@ -237,7 +245,7 @@ class _Repository implements LauncherRepository {
     ),
     profiles: const [],
     selectedProfileId: 'default',
-    installedMods: List.of(mods),
+    installedMods: mods,
     registryMods: const [],
     packageSources: const [],
     recentLog: '',

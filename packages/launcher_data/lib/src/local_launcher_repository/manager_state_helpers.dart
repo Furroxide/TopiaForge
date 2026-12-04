@@ -358,6 +358,7 @@ extension _ManagerStateHelpers on LocalLauncherRepository {
       restartRequired: selected.restartRequired,
       uninstallPending: selected.uninstallPending,
       packagePath: selected.packagePath,
+      contentRevision: _packageContentRevision(selected.packagePath),
       manifest: selected.manifest,
       installedAtUtc: selected.installedAtUtc,
       updatedAtUtc: selected.updatedAtUtc,
