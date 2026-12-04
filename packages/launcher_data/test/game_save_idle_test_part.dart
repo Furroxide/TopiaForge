@@ -83,11 +83,9 @@ void _registerGameSaveIdleTests({
     save().writeAsStringSync('after');
     game.running = false;
     await exited.timeout(const Duration(seconds: 10));
-    // The check after the exit records the change.
+    // Observe the receipt without settling exits or recovering the index.
     final index = File(p.join(dataRoot().path, 'save-copies', 'index.json'));
-    await _eventually(
-      () async => index.readAsStringSync().contains('"lastChange"'),
-    );
+    await _eventually(() async => _saveChangePersisted(index));
     final copy = (await repo.loadGameSaves(install)).copies.single;
     final restored = await repo.restoreGameSave(install, copy.id);
     expect(restored.restored, isTrue, reason: restored.message);
