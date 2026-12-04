@@ -12,6 +12,8 @@ channel users accept stable releases; beta users accept stable or prerelease
 releases. Prerelease builds default to beta checks. Startup checks use a
 persisted cooldown, and Settings provides a manual **Check now** action.
 Releases with neither update metadata file are available for manual download.
+Their tags and unrelated empty assets do not block signed update discovery.
+Either exact metadata filename opts the release into strict update validation.
 
 Every update release contains:
 
@@ -30,6 +32,8 @@ Signature verification happens before JSON payload parsing. The verified
 version, tag, channel, release URL, asset URL, and asset size must then agree
 with GitHub. Only a strictly newer compatible SemVer is offered. A persisted
 highest-seen version rejects a signed replay to an older candidate.
+GitHub listing URLs allow owner and repository casing differences; signed
+release and archive URLs use the canonical `furroxide/TopiaForge` spelling.
 
 `manual-releases.json` remains stable-only, format 2, and `manualOnly: true`.
 Prerelease discovery does not modify the Pages feed.

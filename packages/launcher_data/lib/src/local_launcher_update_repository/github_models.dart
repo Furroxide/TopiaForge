@@ -68,21 +68,32 @@ List<_GitHubRelease> _decodeReleaseList(List<int> bytes) {
   }
   return [
     for (final value in decoded)
-      _decodeGitHubRelease(Map<String, Object?>.from(value as Map)),
+      ?_decodeGitHubRelease(Map<String, Object?>.from(value as Map)),
   ];
 }
 
-_GitHubRelease _decodeGitHubRelease(Map<String, Object?> json) {
+_GitHubRelease? _decodeGitHubRelease(Map<String, Object?> json) {
+  final assetsJson = json['assets'];
+  if (assetsJson is! List || assetsJson.length > 100) {
+    throw const FormatException('GitHub release record is invalid.');
+  }
+  // Manual releases have no signed-update contract. Either exact sidecar name
+  // opts the entire release into the strict tag, URL and asset checks below.
+  if (!assetsJson.any(
+    (asset) =>
+        asset is Map &&
+        (asset['name'] == _updatePayloadName ||
+            asset['name'] == _updateSignatureName),
+  )) {
+    return null;
+  }
   final tag = json['tag_name'] as String? ?? '';
   final htmlUrl = json['html_url'] as String? ?? '';
-  final assetsJson = json['assets'];
   final expectedHtml =
       'https://github.com/furroxide/TopiaForge/releases/tag/$tag';
   if (tag.length > 128 ||
       !tag.startsWith('v') ||
-      canonicalizeTopiaForgeUpdateUrl(htmlUrl) != expectedHtml ||
-      assetsJson is! List ||
-      assetsJson.length > 100) {
+      canonicalizeTopiaForgeUpdateUrl(htmlUrl) != expectedHtml) {
     throw const FormatException('GitHub release record is invalid.');
   }
   final assets = <String, _GitHubAsset>{};
