@@ -68,7 +68,7 @@ namespace TopiaForge.ModManager
             UnityMainThreadGuard.AssertCurrent();
             if (!candidate.IsAlive || !entities.TryGetGameObject(candidate, out var target)) return false;
             var current = PlayerController.FindPlayer();
-            return current != null && ReferenceEquals(current.gameObject, target);
+            return current != null && UnityEntityRegistry.MatchesCanonicalRoot(current.gameObject, target);
         }
 
         public bool TryReadLocalPlayer(out PresenceLocalSample sample)

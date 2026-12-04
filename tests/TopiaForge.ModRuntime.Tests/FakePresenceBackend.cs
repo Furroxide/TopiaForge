@@ -14,6 +14,8 @@ namespace TopiaForge.ModManager.TestDoubles
     {
         private FakeEntity playerEntity = new FakeEntity("player");
         internal int LocalPlayerEntityReads { get; private set; }
+        internal Func<IEntity?>? LocalPlayerEntitySource;
+        internal Func<IEntity, bool>? LocalPlayerIdentity;
         internal IEntity ReplaceLocalPlayer() => playerEntity = new FakeEntity("replacement-player");
 
         /// <summary>Gets or sets whether there is a local player in a world.</summary>
@@ -58,8 +60,9 @@ namespace TopiaForge.ModManager.TestDoubles
 
         internal int GroundProbes { get; private set; }
 
-        public IEntity? LocalPlayerEntity { get { LocalPlayerEntityReads++; return HasPlayer ? playerEntity : null; } }
-        public bool IsLocalPlayerEntity(IEntity candidate) => HasPlayer && ReferenceEquals(playerEntity, candidate);
+        public IEntity? LocalPlayerEntity { get { LocalPlayerEntityReads++; return LocalPlayerEntitySource != null ? LocalPlayerEntitySource() : HasPlayer ? playerEntity : null; } }
+        public bool IsLocalPlayerEntity(IEntity candidate) => LocalPlayerIdentity != null ? LocalPlayerIdentity(candidate)
+            : HasPlayer && ReferenceEquals(playerEntity, candidate);
 
         public bool TryReadLocalPlayer(out PresenceLocalSample sample)
         {

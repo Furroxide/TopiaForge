@@ -17,6 +17,47 @@ namespace TopiaForge.ModManager.Tests
             assertions = 0; PlayerLabelReads();
             Console.WriteLine("Read-only player labels passed: " + assertions + " assertions (directory, fallback, replacement and reconnect authority).");
         }
+        internal static void AnchoredPlayerLabels(Func<IEntity?> readCurrent, Func<IEntity, bool> matchesCurrent,
+            Func<IEntity> replace, Func<int> registrations, bool directory)
+        {
+            var rig = new PresenceRig(); var host = rig.Host;
+            host.Backend.LocalPlayerEntitySource = readCurrent;
+            host.Backend.LocalPlayerIdentity = matchesCurrent;
+            try
+            {
+                if (directory)
+                {
+                    host.Runtime.Disconnect();
+                    host.Replication.Players = MultiplayerPlayers.Install(host.Runtime, host.Presence);
+                    host.Runtime.Connect();
+                }
+                rig.HostWith(0); rig.Frames(4);
+                using var renderer = new LabelReadRenderer();
+                host.Replication.Views.Activate(new AvatarBinding(host.World!, renderer));
+                using var lifetime = new FakeModLifetime();
+                var seam = host.Replication.Bind("example.mode", new ModNetProfile(ModNetworkClass.Shared, ModExecutionContext.GamemodeServer), lifetime);
+                using var ui = new LabelReadReceiver(); _ = new NetUiService(ui, seam);
+                var old = host.Backend.LocalPlayerEntity!;
+                using var hide = Lease(seam.PlayerWorldView(renderer, host.Id.Value).Hide(old));
+                var names = (IDictionary)typeof(RuntimeWorldViews).GetField("names", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(host.Replication.Views)!;
+                var named = names[old]!;
+                var root = named.GetType().GetField("Root", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                var candidate = replace();
+                var unrelated = new FakeEntity("visible", "Visible", Vec3.Zero);
+                var calls = registrations(); var reads = host.Backend.LocalPlayerEntityReads;
+                Check(!ui.Visible(candidate) && ui.Visible(unrelated), "anchored replacement label must be hidden before refresh");
+                for (var warm = 0; warm < 100; warm++) { ui.Visible(candidate); ui.Visible(unrelated); }
+                var before = GC.GetAllocatedBytesForCurrentThread(); var correct = true;
+                for (var read = 0; read < 10000; read++) correct &= !ui.Visible(candidate) && ui.Visible(unrelated);
+                var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                Check(correct && allocated == 0 && registrations() == calls && host.Backend.LocalPlayerEntityReads == reads
+                    && ReferenceEquals(root.GetValue(named), old), "anchored label reads must preserve zero allocation, registry and retained-root state");
+                host.Replication.Views.For(renderer).RefreshLocal();
+                Check(registrations() > calls && ReferenceEquals(root.GetValue(named), candidate) && !ui.Visible(candidate),
+                    "normal refresh must select the same anchored player root as presentation reads");
+            }
+            finally { foreach (var node in rig.All) node.Runtime.Disconnect(); }
+        }
         private static void PlayerLabelReads()
         {
             foreach (var directory in new[] { true, false }) PlayerLabelReads(directory);
