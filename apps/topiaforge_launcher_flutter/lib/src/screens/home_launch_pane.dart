@@ -10,6 +10,7 @@ class _HeroLaunchPane extends StatelessWidget {
     final install = state.gameInstall!;
     final profile = state.selectedProfile;
     final safeMode = profile?.launchSettings.safeMode == true;
+    final iconTarget = _heroIconTarget(state);
     final modCount = safeMode
         ? 0
         : profile != null && !profile.inheritManagerModState
@@ -100,13 +101,31 @@ class _HeroLaunchPane extends StatelessWidget {
                       Padding(
                         // Keep the headline clear of the overhanging mascot.
                         padding: const EdgeInsets.only(right: 130),
-                        child: Text(
-                          headline,
-                          style: Theme.of(context).textTheme.headlineSmall!
-                              .copyWith(
-                                fontSize: 40,
-                                color: TopiaForgePalette.white,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (iconTarget != null) ...[
+                              packageIconFor(
+                                state,
+                                packageId: iconTarget.owner.id,
+                                displayName: iconTarget.title,
+                                size: 56,
                               ),
+                              const SizedBox(width: 16),
+                            ],
+                            Expanded(
+                              child: Text(
+                                headline,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall!
+                                    .copyWith(
+                                      fontSize: 40,
+                                      color: TopiaForgePalette.white,
+                                    ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 8),

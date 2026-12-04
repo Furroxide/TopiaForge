@@ -311,6 +311,7 @@ extension _PackageInstallationHelpers on LocalLauncherRepository {
       backup: Directory(p.join(transactionRoot.path, 'backup')),
       transactionRoot: transactionRoot,
       targetParentExisted: target.parent.existsSync(),
+      invalidateIcons: () => _invalidatePackageIconsAt(target.path),
     );
   }
 }
@@ -336,6 +337,7 @@ class _StagedPackageInstall {
     required this.backup,
     required this.transactionRoot,
     required this.targetParentExisted,
+    required this.invalidateIcons,
   });
 
   final Directory target;
@@ -343,6 +345,7 @@ class _StagedPackageInstall {
   final Directory backup;
   final Directory transactionRoot;
   final bool targetParentExisted;
+  final void Function() invalidateIcons;
   bool committed = false;
 
   void commit() {
@@ -364,6 +367,7 @@ class _StagedPackageInstall {
     try {
       staging.renameSync(target.path);
       committed = true;
+      invalidateIcons();
     } on Object {
       if (!target.existsSync() && backup.existsSync()) {
         backup.renameSync(target.path);
@@ -373,6 +377,7 @@ class _StagedPackageInstall {
   }
 
   void rollback() {
+    final changed = committed;
     if (committed && target.existsSync()) {
       target.deleteSync(recursive: true);
     }
@@ -380,6 +385,7 @@ class _StagedPackageInstall {
       backup.renameSync(target.path);
     }
     committed = false;
+    if (changed) invalidateIcons();
   }
 
   void clean({required bool stateSaved}) {

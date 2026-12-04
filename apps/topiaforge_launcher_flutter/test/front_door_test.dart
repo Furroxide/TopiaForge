@@ -9,6 +9,7 @@ import 'package:launcher_ui/launcher_ui.dart';
 import 'package:topiaforge_launcher_flutter/src/launcher_app.dart';
 
 part 'front_door_fakes.dart';
+part 'front_door_package_icon_test_cases.dart';
 part 'front_door_modes_test_cases.dart';
 part 'front_door_saves_test_cases.dart';
 part 'front_door_relaunch_test_cases.dart';
@@ -24,6 +25,7 @@ void main() {
   tearDown(binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
   _registerNativeModesTests();
+  _registerPackageIconPlacementTests();
   _registerGameSaveTests();
   _registerRelaunchTests();
 }

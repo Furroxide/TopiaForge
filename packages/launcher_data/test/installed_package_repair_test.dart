@@ -1,14 +1,21 @@
+import 'dart:async';
+import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:launcher_data/launcher_data.dart';
+import 'package:launcher_data/src/confined_package_icon.dart';
+import 'package:launcher_data/src/package_icon_reader.dart';
 import 'package:launcher_domain/launcher_domain.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+part 'package_icon_replacement_repository_cases.dart';
+
 void main() {
+  _packageIconReplacementTests();
   test('unpinned selection recovers to the highest valid version', () async {
     final harness = await _RepairHarness.create();
     addTearDown(harness.dispose);
@@ -300,7 +307,13 @@ class _RepairHarness {
     packageInstallCommitHook: packageInstallCommitHook,
   );
 
-  File package(String id, String version, {Directory? directory}) {
+  File package(
+    String id,
+    String version, {
+    Directory? directory,
+    bool withIcon = false,
+    Map<String, String> dependencies = const {},
+  }) {
     final target = directory ?? Directory(p.join(root.path, 'archives'));
     target.createSync(recursive: true);
     final entryAssembly = _assemblyName(id);
@@ -316,6 +329,8 @@ class _RepairHarness {
             'author': {'name': 'TopiaForge'},
             'entryAssembly': '$entryAssembly.dll',
             'entryType': '$entryAssembly.Entry',
+            if (withIcon) 'icon': 'icon.png',
+            if (dependencies.isNotEmpty) 'dependencies': dependencies,
             'supportedGameVersionRange': '*',
             'supportedLoaderVersionRange': '*',
             'supportedSdkVersionRange': '*',
@@ -323,6 +338,12 @@ class _RepairHarness {
         ),
       )
       ..addFile(ArchiveFile.string('$entryAssembly.dll', 'valid-assembly'));
+    if (withIcon) {
+      final bytes = File(
+        '../../tests/fixtures/package-icons/valid-128.png',
+      ).readAsBytesSync();
+      archive.addFile(ArchiveFile('icon.png', bytes.length, bytes));
+    }
     return File(p.join(target.path, '$id-$version.topiaforgemod'))
       ..writeAsBytesSync(ZipEncoder().encode(archive));
   }

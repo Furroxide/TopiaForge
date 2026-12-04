@@ -16,13 +16,13 @@ class _LaunchTargetPicker extends StatelessWidget {
         ? const LaunchSelection.mainMenu()
         : _visibleLaunchSelection(state, profile);
     final safeMode = profile?.launchSettings.safeMode == true;
-    final selected = safeMode || selection.kind == LaunchSelectionKind.mainMenu
+    final requested = safeMode || selection.kind == LaunchSelectionKind.mainMenu
         ? _mainMenuChoice
         : selection.request?.targetId ?? _unresolvedChoice;
     final targets = preview?.targets ?? const <LaunchTargetChoice>[];
-    final unknown =
-        selected != _mainMenuChoice &&
-        !targets.any((target) => target.id == selected);
+    final target = _findLaunchTarget(targets, requested);
+    final selected = target?.id ?? requested;
+    final unknown = selected != _mainMenuChoice && target == null;
     // Main menu holds more than its name says: say what the player finds.
     final holds = selected == _mainMenuChoice && preview != null
         ? _mainMenuHolds(preview)
@@ -58,7 +58,20 @@ class _LaunchTargetPicker extends StatelessWidget {
           DropdownMenuItem(
             value: target.id,
             enabled: target.selectable,
-            child: Text(target.title, overflow: TextOverflow.ellipsis),
+            child: Row(
+              children: [
+                packageIconFor(
+                  state,
+                  packageId: target.owner.id,
+                  displayName: target.title,
+                  size: 24,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(target.title, overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
           ),
       ],
       onChanged: state.isBusy || safeMode || preview == null

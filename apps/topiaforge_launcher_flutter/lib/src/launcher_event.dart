@@ -11,6 +11,7 @@ part 'launcher_multiplayer_join_event.dart';
 part 'launcher_multiplayer_settings_event.dart';
 part 'launcher_hosting_event.dart';
 part 'launcher_game_save_event.dart';
+part 'launcher_package_icon_event.dart';
 
 sealed class LauncherEvent {
   const LauncherEvent();

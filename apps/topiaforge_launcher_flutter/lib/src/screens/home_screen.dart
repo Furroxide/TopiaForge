@@ -40,6 +40,17 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+LaunchTargetChoice? _heroIconTarget(LauncherState state) {
+  final profile = state.selectedProfile;
+  if (profile == null || profile.launchSettings.safeMode) return null;
+  final selection = _visibleLaunchSelection(state, profile);
+  if (selection.kind != LaunchSelectionKind.target) return null;
+  return _findLaunchTarget(
+    state.launchPreview?.targets ?? const [],
+    selection.request?.targetId,
+  );
+}
+
 /// Where [profile] opens Robotopia, in the player's words.
 String _opensLabel(LauncherState state, LauncherProfile profile) {
   if (profile.launchSettings.safeMode) return 'Opens Robotopia in Safe mode';
@@ -55,9 +66,22 @@ String _opensLabel(LauncherState state, LauncherProfile profile) {
 }
 
 String? _targetTitle(LauncherState state, LauncherProfile profile, String id) {
-  for (final target
-      in state.previewFor(profile)?.targets ?? const <LaunchTargetChoice>[]) {
-    if (target.id == id) return target.title;
+  return _findLaunchTarget(
+    state.previewFor(profile)?.targets ?? const [],
+    id,
+  )?.title;
+}
+
+/// Resolve persisted IDs like the launch resolver, keeping the declaration's
+/// spelling for dropdown values and player-facing choices.
+LaunchTargetChoice? _findLaunchTarget(
+  Iterable<LaunchTargetChoice> targets,
+  String? id,
+) {
+  if (id == null) return null;
+  final key = id.toLowerCase();
+  for (final target in targets) {
+    if (target.id.toLowerCase() == key) return target;
   }
   return null;
 }
