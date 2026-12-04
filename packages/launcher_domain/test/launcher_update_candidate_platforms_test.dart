@@ -2,6 +2,12 @@ import 'package:launcher_domain/launcher_domain.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('accepts a Windows-only update', () {
+    final candidate = _candidate({'windows-x64': _artifact('windows-x64')});
+
+    expect(candidate.platforms.keys.toSet(), {'windows-x64'});
+  });
+
   test('accepts the current Windows and Linux update matrix', () {
     final candidate = _candidate({
       'windows-x64': _artifact('windows-x64'),
@@ -23,7 +29,7 @@ void main() {
 
   test('rejects missing or unsupported platform entries', () {
     expect(
-      () => _candidate({'windows-x64': _artifact('windows-x64')}),
+      () => _candidate({'linux-x64': _artifact('linux-x64')}),
       throwsFormatException,
     );
     expect(

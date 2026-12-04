@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
+import 'launcher_update_github_urls.dart';
+
 final class LauncherUpdateDownloadResult {
   const LauncherUpdateDownloadResult({
     required this.path,
@@ -237,7 +239,9 @@ final class SecureLauncherUpdateTransport implements LauncherUpdateTransport {
         uri.queryParameters['per_page'] == '20';
     final isReleaseAsset =
         uri.host == 'github.com' &&
-        uri.path.startsWith('/furroxide/TopiaForge/releases/download/') &&
+        canonicalizeTopiaForgeUpdateUrl(uri.toString()).startsWith(
+          'https://github.com/furroxide/TopiaForge/releases/download/',
+        ) &&
         !uri.hasQuery;
     if (!isApi && !isReleaseAsset) {
       throw StateError('Launcher updates use only fixed GitHub endpoints.');
