@@ -122,6 +122,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       if (p.posix.basename(name) == '.gitkeep') {
         return;
       }
+      if (_isManifestIconVariant(manifest, name)) return;
       if (!added.add(name.toLowerCase())) {
         throw StateError('TopiaForge package contains duplicate path: $name');
       }
@@ -151,6 +152,8 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
         label: 'TopiaForge package',
       );
       if (p.posix.basename(name) == '.gitkeep') return;
+      if (_isManifestIconVariant(manifest, name)) return;
+      if (name == manifest['icon'] && exactAdded.contains(name)) return;
       if (uiThemes?.files.containsKey(name) == true &&
           p.equals(source.absolute.path, p.absolute(root.path, name))) {
         return;
@@ -220,8 +223,8 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
           )
         : const <_GeneratedMultiplayerContract>[];
     if (csproj == null) {
-      _stageProjectTree(root, addFile);
       _stageManifestIcon(manifest, root, addFile, exactAdded);
+      _stageProjectTree(root, addFile);
     }
 
     _validateMultiplayerContractLock(
@@ -327,6 +330,9 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       emitContractMetadata: emitContractMetadata,
     );
     final tfmDir = build.outputDirectory;
+    // Resolve the icon before generic content reads, including third_party.
+    // Later passes keep this one exact entry without opening another source.
+    _stageManifestIcon(manifest, root, addFile, staged, buildOutput: tfmDir);
 
     final entryAssembly = manifest['entryAssembly'] as String;
     if (!File(p.join(tfmDir.path, entryAssembly)).existsSync()) {
@@ -410,7 +416,6 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       }
       addFile(archivePath, source);
     }
-    _stageManifestIcon(manifest, root, addFile, staged, buildOutput: tfmDir);
     return build.contracts;
   }
 

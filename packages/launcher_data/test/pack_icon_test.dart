@@ -211,5 +211,23 @@ void main() {
       expect(icons, hasLength(1));
       expect(icons.single.content, iconBytes);
     });
+
+    test('ships an exact match from the build output over a near one in the '
+        'project', () async {
+      // The project keeps the art as Icon.png and its build copies it out as
+      // icon.png, the name the manifest gives.
+      writeManifest('icon.png');
+      writeProject(
+        '''
+    <None Include="Icon.png" Link="icon.png" CopyToOutputDirectory="PreserveNewest" />''',
+      );
+      writeIcon('Icon.png');
+
+      final package = await repository.packModDirectory(projectDir.path);
+
+      final icons = packedIcons(package, 'icon.png');
+      expect(icons.map((file) => file.name), ['icon.png']);
+      expect(icons.single.content, iconBytes);
+    });
   });
 }

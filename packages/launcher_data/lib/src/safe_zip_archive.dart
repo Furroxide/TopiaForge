@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' hide ZLibDecoder;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:unorm_dart/unorm_dart.dart' as unicode;
 
 part 'safe_zip_validation.dart';
+part 'safe_zip_head.dart';
 
 /// Resource and portability limits applied before ZIP content is consumed.
 class SafeArchivePolicy {
@@ -225,38 +226,92 @@ class SafeZipEntry {
 
   /// The first [count] bytes of the entry, decoding no more of it than that.
   ///
-  /// The decoder stops once [count] bytes are out, so a large entry is never
-  /// expanded or held: a stored entry is sliced, a deflated one inflated only
-  /// up to its first output chunk. An entry no larger than [count] is read
-  /// whole and held to its declared size, as [readBytes] does. The entry can
-  /// be read again afterwards.
+  /// Neither the memory nor the work grows with the entry: [count] bytes are
+  /// kept, and no more than [maxHeadInputBytes] of its stored data is read. A
+  /// stored entry is sliced; a deflated one is inflated from the start until
+  /// [count] bytes are out. Data that has not given [count] bytes by then
+  /// cannot be read this way, which a real file header never meets: it comes
+  /// from the first few hundred bytes. An entry no larger than [count] is read
+  /// whole and held to its declared size, as [readBytes] does. Either way the
+  /// entry can be read again afterwards.
   List<int> readHead(int count, {String label = 'Archive entry'}) {
     RangeError.checkValueInInterval(count, 1, maxHeadBytes, 'count');
     if (!isFile || size < 0) {
       throw StateError('$label is not a readable file: $name');
     }
-    if (size <= count) {
-      return readBytes(maxBytes: count, label: label);
-    }
-    // The decoder leaves the raw data part read when it is stopped, so its
-    // position is put back for the next reader.
-    final raw = _entry.rawContent?.getStream(decompress: false);
+    // A decode that fails or is stopped leaves the stored data part read, so
+    // its position is put back for the next reader on every path.
+    final content = _entry.rawContent;
+    final raw = content?.getStream(decompress: false);
     final start = raw?.position;
-    final head = _HeadOutput(count);
     try {
-      _decodeInto(head, label);
-    } on _HeadComplete {
-      return head.bytes;
+      if (size <= count && (raw == null || raw.length <= maxHeadInputBytes)) {
+        return readBytes(maxBytes: count, label: label);
+      }
+      if (content is ZipFile && raw != null && start != null) {
+        return _zipHead(content, raw, start, count, label);
+      }
+      final head = _HeadOutput(count);
+      try {
+        _decodeInto(head, label);
+      } on _HeadComplete {
+        return head.bytes;
+      }
+      throw StateError(
+        '$label expanded to ${head.length} bytes but declared $size: $name.',
+      );
     } finally {
       if (start != null) raw!.setPosition(start);
     }
+  }
+
+  /// The head of a ZIP entry, from no more than [maxHeadInputBytes] of the
+  /// stored data that starts at [start] in [raw].
+  List<int> _zipHead(
+    ZipFile content,
+    InputStream raw,
+    int start,
+    int count,
+    String label,
+  ) {
+    final bounded = raw.length > maxHeadInputBytes;
+    final input = raw.subset(
+      position: start,
+      length: bounded ? maxHeadInputBytes : raw.length,
+    );
+    if (content.compressionMethod == CompressionType.none) {
+      if (input.length >= count) return input.readBytes(count).toUint8List();
+      throw StateError(
+        '$label expanded to ${input.length} bytes but declared $size: $name.',
+      );
+    }
+    final head = _HeadOutput(count);
+    try {
+      ZLibDecoder().decodeStream(input, head, raw: true, throwOnError: true);
+    } on _HeadComplete {
+      return head.bytes;
+    } on FormatException catch (error) {
+      if (!bounded) {
+        throw StateError(
+          '$label is damaged and could not be decoded: $name '
+          '(${error.message}).',
+        );
+      }
+    }
     throw StateError(
-      '$label expanded to ${head.length} bytes but declared $size: $name.',
+      bounded
+          ? '$label does not give its first $count bytes within the first '
+                '${maxHeadInputBytes ~/ 1024} KiB of its data: $name.'
+          : '$label expanded to ${head.length} bytes but declared $size: '
+                '$name.',
     );
   }
 
   /// The most [readHead] keeps: it is for headers, not content.
   static const maxHeadBytes = 64 * 1024;
+
+  /// The most of an entry's stored data [readHead] reads.
+  static const maxHeadInputBytes = 64 * 1024;
 
   void _writeTo(
     File output, {
@@ -405,74 +460,5 @@ class _BoundedSafeArchiveOutput extends OutputStream {
   void writeStream(InputStream stream) {
     _reserve(stream.length);
     _output.writeStream(stream);
-  }
-}
-
-/// Tells [SafeZipEntry.readHead] that the head is complete. The decoders pass
-/// on unchanged any error that is not about the data, as they do for the
-/// bounded output's [StateError], so this stops them where they are.
-final class _HeadComplete implements Exception {
-  const _HeadComplete();
-}
-
-/// Keeps the first [limit] bytes written to it, then stops the decoder.
-class _HeadOutput extends OutputStream {
-  _HeadOutput(this.limit)
-    : _head = OutputMemoryStream(size: limit),
-      super(byteOrder: ByteOrder.littleEndian);
-
-  final int limit;
-  final OutputMemoryStream _head;
-
-  Uint8List get bytes => _head.getBytes();
-
-  int get _room => limit - _head.length;
-
-  @override
-  int get length => _head.length;
-  @override
-  void clear() => _head.clear();
-  @override
-  void flush() {}
-  @override
-  Uint8List subset(int start, [int? end]) => _head.subset(start, end);
-
-  @override
-  void writeByte(int value) {
-    if (_room == 0) throw const _HeadComplete();
-    _head.writeByte(value);
-  }
-
-  @override
-  void writeBytes(List<int> bytes, {int? length}) {
-    final count = length ?? bytes.length;
-    if (count > _room) {
-      _head.writeBytes(bytes, length: _room);
-      throw const _HeadComplete();
-    }
-    _head.writeBytes(bytes, length: count);
-  }
-
-  /// A stored entry arrives as one stream: only its head is copied, and the
-  /// stream is left where it was.
-  @override
-  void writeStream(InputStream stream) {
-    final start = stream.position;
-    final count = stream.length;
-    final room = _room;
-    _head.writeBytes(
-      stream.readBytes(count < room ? count : room).toUint8List(),
-    );
-    stream.setPosition(start);
-    if (count > room) throw const _HeadComplete();
-  }
-
-  @override
-  void writeBackReference(int distance, int count) {
-    if (count > _room) {
-      _head.writeBackReference(distance, _room);
-      throw const _HeadComplete();
-    }
-    _head.writeBackReference(distance, count);
   }
 }

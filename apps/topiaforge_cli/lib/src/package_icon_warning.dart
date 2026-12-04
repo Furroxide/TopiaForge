@@ -16,6 +16,9 @@ String packageIconWarning(String reason) =>
 /// What `check package` says about the icon [manifest] declares, read from
 /// the project folder [root], or null when there is nothing to say.
 ///
+/// The file is found by the rules `pack` applies, through the same lookup, so
+/// a name that differs from the manifest's only in letter case or Unicode
+/// form, or a link on the way, gets the warning that `pack` would stop with.
 /// Only the file's length and its header are read. A project with a root C#
 /// project that lacks the file gets a note rather than a warning, because
 /// `pack` also looks for the icon in the build output. A manifest without an
@@ -27,9 +30,21 @@ LauncherIssue? packageIconIssueInDirectory(
 ) {
   final path = _iconPath(manifest);
   if (path == null) return null;
-  final file = File(p.joinAll([root.path, ...path.split('/')]));
-  final type = FileSystemEntity.typeSync(file.path, followLinks: false);
-  if (type == FileSystemEntityType.notFound) {
+  final PackageIconFile found;
+  try {
+    found = PackageIconFile.find(root, path);
+  } on FileSystemException catch (error) {
+    return _warning(manifest, _unreadable(path, error.message));
+  }
+  if (found.blocked) {
+    return _warning(manifest, packageIconLinkMessage(path));
+  }
+  final near = found.nearPath;
+  if (near != null) {
+    return _warning(manifest, packageIconNameMessage(path, near));
+  }
+  final file = found.file;
+  if (file == null) {
     return _hasRootProject(root)
         ? LauncherIssue(
             severity: IssueSeverity.info,
@@ -40,9 +55,6 @@ LauncherIssue? packageIconIssueInDirectory(
                 'packed .topiaforgemod to check it.',
           )
         : _warning(manifest, PackageIcon.missingMessage(path));
-  }
-  if (type != FileSystemEntityType.file) {
-    return _warning(manifest, _unreadable(path, 'it is not a regular file.'));
   }
   try {
     final handle = file.openSync();

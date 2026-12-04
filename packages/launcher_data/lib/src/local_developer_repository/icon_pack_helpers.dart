@@ -5,12 +5,14 @@ extension _ManifestIconPackaging on LocalDeveloperRepository {
   /// `apiAssemblies` entries are staged: at its portable package path, once.
   /// Content directories such as `assets/` usually staged it already.
   ///
-  /// The project comes first, then the build output when there is one. A
-  /// missing file fails the pack, because the manifest asks for it. So does a
-  /// file whose name differs from the manifest's only in letter case or
-  /// Unicode form: a host looks the icon up by the manifest's exact name, and
-  /// a package must not carry two names a reader takes for one. Whether the
-  /// file meets the icon contract is a warning for `check package`.
+  /// The project comes first, then the build output when there is one, and a
+  /// file named exactly as the manifest says wins wherever it is. A missing
+  /// file fails the pack, because the manifest asks for it. So does a file
+  /// whose name differs from the manifest's only in letter case or Unicode
+  /// form, when no exact one is found: a host looks the icon up by the
+  /// manifest's exact name, and a package must not carry two names a reader
+  /// takes for one. Whether the file meets the icon contract is a warning for
+  /// `check package`, which finds the file by the same rules.
   void _stageManifestIcon(
     Map<String, Object?> manifest,
     Directory root,
@@ -26,71 +28,47 @@ extension _ManifestIconPackaging on LocalDeveloperRepository {
       p.posix.joinAll(p.split(icon)),
       label: 'TopiaForge icon',
     );
-    if (staged.contains(archivePath)) {
+    final found = PackageIconFile.inProject(
+      root,
+      archivePath,
+      buildOutput: buildOutput,
+    );
+    if (found.blocked) {
+      throw StateError(packageIconLinkMessage(archivePath));
+    }
+    final file = found.file;
+    if (file != null) {
+      if (!staged.contains(archivePath)) addFile(archivePath, file);
       return;
     }
-    final key = _iconNameKey(archivePath);
-    for (final name in staged) {
-      if (key != null && _iconNameKey(name) == key) {
-        _refuseIconName(archivePath, name);
-      }
-    }
-    for (final base in [root, ?buildOutput]) {
-      final source = _ordinaryIconFile(base, archivePath);
-      if (source != null) {
-        addFile(archivePath, source);
-        return;
-      }
+    final near = found.nearPath;
+    if (near != null) {
+      throw StateError(packageIconNameMessage(archivePath, near));
     }
     throw StateError(
       'icon was not found: $icon. Add the file or remove the icon field.',
     );
   }
 
-  /// The icon at [archivePath] below [base], or null when it is not there.
-  /// Like an explicit map file, it is never reached through a link, and every
-  /// name on the way must be the manifest's, exactly.
-  File? _ordinaryIconFile(Directory base, String archivePath) {
-    final segments = archivePath.split('/');
-    final onDisk = <String>[];
-    var path = base.path;
-    for (final (index, segment) in segments.indexed) {
-      final entity = _iconPathEntry(path, segment);
-      if (entity == null) {
-        return null;
-      }
-      onDisk.add(p.basename(entity.path));
-      path = entity.path;
-      final last = index == segments.length - 1;
-      if (last ? entity is! File : entity is! Directory) {
+  /// Defer colliding variants to the exact-name lookup. If there is no exact
+  /// file, that lookup fails; otherwise only the declared spelling ships.
+  bool _isManifestIconVariant(Map<String, Object?> manifest, String path) {
+    final icon = manifest['icon'];
+    if (icon is! String ||
+        icon.isEmpty ||
+        path == icon ||
+        _iconNameKey(path) != _iconNameKey(icon)) {
+      return false;
+    }
+    for (final field in ['entryAssembly', 'apiAssemblies', 'licenseFiles']) {
+      final required = manifest[field];
+      if (required == path || (required is List && required.contains(path))) {
         throw StateError(
-          'icon must be an ordinary file, not a directory or a link, and '
-          'not reached through one: $archivePath',
+          'icon $icon conflicts with required $field entry $path.',
         );
       }
     }
-    if (onDisk.join('/') != archivePath) {
-      _refuseIconName(archivePath, onDisk.join('/'));
-    }
-    return File(path);
-  }
-
-  /// The entry of [directory] named [segment], or else one whose name a
-  /// reader would take for it, or null. Listing the directory sees each name
-  /// as it is stored, which a lookup by name on Windows or macOS would not.
-  FileSystemEntity? _iconPathEntry(String directory, String segment) {
-    final key = _iconNameKey(segment);
-    FileSystemEntity? similar;
-    for (final entity in Directory(directory).listSync(followLinks: false)) {
-      final name = p.basename(entity.path);
-      if (name == segment) {
-        return entity;
-      }
-      if (similar == null && key != null && _iconNameKey(name) == key) {
-        similar = entity;
-      }
-    }
-    return similar;
+    return true;
   }
 
   /// The name a package reader compares, or null for one it would refuse.
@@ -101,9 +79,4 @@ extension _ManifestIconPackaging on LocalDeveloperRepository {
       return null;
     }
   }
-
-  Never _refuseIconName(String declared, String found) => throw StateError(
-    'icon names $declared; the file is $found. The names must match '
-    'exactly, letter case and Unicode form included.',
-  );
 }

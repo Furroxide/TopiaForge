@@ -139,17 +139,76 @@ void main() {
       );
     });
 
-    test('warns about an icon that cannot be read', () {
-      Directory(
-        p.join(temp.path, 'assets', 'icon.png'),
-      ).createSync(recursive: true);
-      expect(
-        inDirectory(),
-        warning(
-          'The icon file assets/icon.png could not be read: it is not a '
-          'regular file.',
-        ),
-      );
+    group('applies the name and link rules pack applies, in its words:', () {
+      test('an exact name wins over a Unicode-form variant beside it', () {
+        const composed = 'assets/icône.png';
+        const decomposed = 'assets/icône.png';
+        writeIcon(fixture('not-square-300x200.png'), decomposed);
+        writeIcon(fixture('valid-128.png'), composed);
+        // Some file systems normalize stored names. Only exercise coexistence
+        // where the two distinct spellings can actually be stored.
+        final names = Directory(
+          p.join(temp.path, 'assets'),
+        ).listSync().map((entry) => p.basename(entry.path)).toSet();
+        if (names.length != 2) {
+          markTestSkipped('This file system normalizes Unicode names.');
+          return;
+        }
+        expect(inDirectory(composed), isNull);
+      });
+
+      test('a folder where the icon should be', () {
+        Directory(
+          p.join(temp.path, 'assets', 'icon.png'),
+        ).createSync(recursive: true);
+        expect(
+          inDirectory(),
+          warning(packageIconLinkMessage('assets/icon.png')),
+        );
+        expect(
+          packageIconLinkMessage('assets/icon.png'),
+          'icon must be an ordinary file, not a directory or a link, and not '
+          'reached through one: assets/icon.png',
+        );
+      });
+
+      test('a file named in another letter case', () {
+        writeIcon(fixture('valid-128.png'), 'assets/Icon.png');
+        expect(
+          inDirectory(),
+          warning(
+            'icon names assets/icon.png; the file is assets/Icon.png. The '
+            'names must match exactly, letter case and Unicode form included.',
+          ),
+        );
+      });
+
+      test('a file named in another Unicode form', () {
+        const composed = 'assets/icône.png';
+        const decomposed = 'assets/icône.png';
+        writeIcon(fixture('valid-128.png'), decomposed);
+        expect(
+          inDirectory(composed),
+          warning(packageIconNameMessage(composed, decomposed)),
+        );
+      });
+
+      test('a folder on the way reached through a link', () {
+        final outside = Directory(p.join(temp.path, 'outside'))..createSync();
+        File(
+          p.join(outside.path, 'icon.png'),
+        ).writeAsBytesSync(fixture('valid-128.png'));
+        try {
+          Link(p.join(temp.path, 'assets')).createSync(outside.path);
+        } on FileSystemException {
+          markTestSkipped('This host cannot create links.');
+          return;
+        }
+        expect(
+          inDirectory(),
+          warning(packageIconLinkMessage('assets/icon.png')),
+        );
+      });
     });
 
     test('leaves an unsafe path to manifest validation', () {

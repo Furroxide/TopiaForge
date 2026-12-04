@@ -88,6 +88,89 @@ void main() {
     expect(() => entry(zip).readHead(head.length), throwsA(isA<StateError>()));
   });
 
+  test('a small entry that fails to read can still be read from its start', () {
+    final zip = ZipEncoder().encode(
+      Archive()..addFile(ArchiveFile.bytes('icon.png', head.sublist(0, 20))),
+    );
+    declareEntrySize(zip, 'icon.png', 15);
+    final archive = SafeZipArchive.decode(zip, label: 'Package');
+    final declared = isA<StateError>().having(
+      (error) => error.message,
+      'message',
+      allOf(contains('15 bytes it declared'), isNot(contains('damaged'))),
+    );
+
+    expect(
+      () => archive.entryNamed('icon.png')!.readHead(head.length),
+      throwsA(declared),
+    );
+    // Read again from where it was left, the data would look damaged.
+    expect(
+      () => archive.extractTo(Directory(p.join(root.path, 'extracted'))),
+      throwsA(declared),
+    );
+  });
+
+  test('a small entry stays readable after two successful header reads', () {
+    final short = head.sublist(0, 20);
+    final icon = entry(
+      ZipEncoder().encode(
+        Archive()..addFile(ArchiveFile.bytes('icon.png', short)),
+      ),
+    );
+    expect(icon.readHead(head.length), short);
+    expect(icon.readHead(head.length), short);
+    expect(icon.readBytes(maxBytes: 20), short);
+  });
+
+  group('reads no more than 64 KiB of an entry\'s data', () {
+    // Deflate data that spends its start on empty stored blocks, five bytes
+    // each and expanding to nothing, before the block that holds the content.
+    List<int> zipAfterEmptyBlocks(int blocks, [int bytes = 200]) {
+      final content = padded(200).sublist(0, bytes);
+      return zipWithDeflateData('icon.png', [
+        for (var block = 0; block < blocks; block++) ...[0, 0, 0, 0xff, 0xff],
+        ...[1, content.length, 0, ~content.length & 0xff, 0xff],
+        ...content,
+      ], content);
+    }
+
+    test('and stops there when the head has not come out', () {
+      final archive = SafeZipArchive.decode(
+        zipAfterEmptyBlocks(20000),
+        label: 'Package',
+      );
+      expect(
+        () => archive.entryNamed('icon.png')!.readHead(head.length),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('first 33 bytes within the first 64 KiB of its data'),
+          ),
+        ),
+      );
+      // The entry itself is sound: a whole read gets through the blocks.
+      expect(
+        archive.entryNamed('icon.png')!.readBytes(maxBytes: 200),
+        padded(200),
+      );
+    });
+
+    test('and finds a head that comes out within them', () {
+      final icon = entry(zipAfterEmptyBlocks(1000));
+      expect(icon.readHead(head.length), head);
+    });
+
+    test('also bounds a small entry and restores it after refusal', () {
+      final icon = entry(zipAfterEmptyBlocks(14000, 20));
+      for (var read = 0; read < 2; read++) {
+        expect(() => icon.readHead(head.length), throwsA(isA<StateError>()));
+      }
+      expect(icon.readBytes(maxBytes: 20), head.sublist(0, 20));
+    });
+  });
+
   test('keeps no more than a header', () {
     final zip = ZipEncoder().encode(
       Archive()..addFile(ArchiveFile.bytes('icon.png', padded(1 << 20))),
