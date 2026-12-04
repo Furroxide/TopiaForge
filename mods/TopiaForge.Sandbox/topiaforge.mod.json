@@ -38,6 +38,7 @@
     "objectives",
     "safe-sdk"
   ],
+  "icon": "assets/icon.png",
   "license": "AGPL-3.0-or-later",
   "licenseFiles": [
     "LICENSE"

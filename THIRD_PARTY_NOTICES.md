@@ -142,6 +142,13 @@ inventory covers every non-source file a user receives rather than only the ones
 - `tests/fixtures/package-icons` holds the shared package icon test cases: flat-colour PNGs, one 8 × 8
   grey JPEG and deliberately broken files. They are test inputs only, written by this project's
   `tests/fixtures/package-icons/make_package_icons.py` with nothing but the Python standard library.
+- The first-party package icons `mods/TopiaForge.Zombies/assets/icon.png`,
+  `mods/TopiaForge.Sandbox/assets/icon.png`, `mods/TopiaForge.Worlds/assets/icon.png`,
+  `mods/TopiaForge.GravityGun/assets/icon.png` and `mods/TopiaForge.OppositeDay/assets/icon.png` are
+  drawn by this repository's painters in `tools/package-icons` and rendered to PNG by
+  `tools/package-icons/tool/render_icons_test.dart`. They use only the UI kit's palette and copy no
+  Robotopia artwork; the Zombies figure is the project's own robot from
+  `packages/launcher_ui/lib/src/pixel_robot.dart`, redrawn.
 
 The TopiaForge pixel-art wordmark, icon, generated platform icon variants, and the drawn pixel-art robot
 in `packages/launcher_ui/lib/src/pixel_robot.dart` are first-party project assets, not Robotopia-derived
