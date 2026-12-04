@@ -58,8 +58,9 @@ namespace TopiaForge.ModManager.Tests
         private static string LabelTypeface(string root, string kit)
         {
             var label = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, kit, "Widgets/TopiaForgeLabel.cs"))).GetRoot();
-            var field = label.DescendantNodes().OfType<FieldDeclarationSyntax>()
-                .Single(item => item.Declaration.Variables.Any(value => value.Identifier.Text == "frozenTypeface"));
+            var fields = new[] { "frozenTypeface", "monogramSize" }.Select(name =>
+                label.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                    .Single(item => item.Declaration.Variables.Any(value => value.Identifier.Text == name)));
             var methods = label.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Where(item => item.Identifier.Text is "FreezeTypeface" or "ApplyTypeface" or "WriteText");
             return $$"""
@@ -81,7 +82,7 @@ namespace TopiaForge.ModManager.Tests
                             ApplyTypeface(Theme);
                         }
 
-                        {{field}}
+                        {{string.Join("\n", fields)}}
                         {{string.Join("\n", methods)}}
                     }
                 }
