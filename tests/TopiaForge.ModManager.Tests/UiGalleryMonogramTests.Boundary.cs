@@ -76,7 +76,10 @@ namespace TopiaForge.ModManager.Tests
                 public sealed class CanvasRenderer
                 {
                     public bool cull;
-                    public Color GetColor() => Color.white;
+                    public Color Tint = Color.white;
+                    public float InheritedAlpha = 1f;
+                    public Color GetColor() => Tint;
+                    public float GetInheritedAlpha() => InheritedAlpha;
                 }
             }
             namespace UnityEngine.UI
@@ -106,6 +109,7 @@ namespace TopiaForge.ModManager.Tests
                 public partial class TMP_Text
                 {
                     public TMP_TextInfo textInfo = new();
+                    public bool HideGlyphQuads;
                     partial void UpdateMesh()
                     {
                         var face = font!.faceInfo;
@@ -114,7 +118,7 @@ namespace TopiaForge.ModManager.Tests
                         textInfo.lineCount = 1;
                         textInfo.characterCount = text.Length;
                         textInfo.lineInfo = new[] { new TMP_LineInfo { ascender = height / 2f, descender = -height / 2f } };
-                        textInfo.characterInfo = text.Select(_ => new TMP_CharacterInfo { isVisible = true,
+                        textInfo.characterInfo = text.Select(_ => new TMP_CharacterInfo { isVisible = !HideGlyphQuads,
                             bottomLeft = new Vector3(-width/2f, -height/2f), topRight = new Vector3(width/2f, height/2f) }).ToArray();
                     }
                 }

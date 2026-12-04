@@ -79,7 +79,8 @@ namespace TopiaForge.ModManager.Tests
                             string Record(string phase)
                             {
                                 var recorder = Recorder();
-                                Check(recorder.TryCaptureMonograms(id, panel.Rect, content.Rect, samples, out var capture), "The real monogram sample reaches the native recorder.");
+                                Check(recorder.TryCaptureMonograms(id, panel.Rect, content.Rect, samples, out var capture),
+                                    "The native monogram sample requires recognized sliced shapes and valid registered specimens.");
                                 var issues = capture!.CheckAccessibility();
                                 Check(issues.Count == 0, key + "/" + phase + ": " + string.Join("; ", issues.Select(issue => issue.Path + " " + issue.Kind)));
                                 Verify(capture, content.ResolvedTheme, recorder.PixelsPerUnit, samples);
@@ -97,6 +98,29 @@ namespace TopiaForge.ModManager.Tests
                                 var square = samples[0].Widget.Rect.Find("Square")!;
                                 var fill = square.Find("Fill")!.GetComponent<Image>()!;
                                 var label = square.Find("Label")!.GetComponent<TMP_Text>()!;
+                                var ordinaryRing = square.Find("Ring")!.GetComponent<Image>()!;
+                                var fallbackRing = samples[11].Widget.Rect.Find("Square")!.Find("Ring")!.GetComponent<Image>()!;
+                                RequiredPaint(fill, "/0:palette-0-row/fill");
+                                RequiredPaint(label, "/0:palette-0-row/glyph");
+                                RequiredPaint(fallbackRing, "/11:inadequate/ring");
+                                foreach (var image in new[] { fill, fallbackRing })
+                                {
+                                    image.type = Image.Type.Simple;
+                                    Check(!Recorder().TryCaptureMonograms(id, panel.Rect, content.Rect, samples, out _),
+                                        image == fill ? "Unsliced fill cannot imply a captured corner radius." : "Unsliced enabled ring cannot imply a captured stroke.");
+                                    image.type = Image.Type.Sliced;
+                                }
+                                var ordinaryInk = ordinaryRing.color;
+                                ordinaryRing.color = new Color(ordinaryInk.r, ordinaryInk.g, ordinaryInk.b, 0f);
+                                ordinaryRing.type = Image.Type.Simple;
+                                Check(!ordinaryRing.enabled && Capture().CheckAccessibility().Count == 0,
+                                    "The deliberately disabled ordinary ring does not require opaque sliced paint.");
+                                ordinaryRing.color = ordinaryInk;
+                                ordinaryRing.type = Image.Type.Sliced;
+                                label.HideGlyphQuads = true;
+                                InvalidPaint("/0:palette-0-row/glyph", "A measured glyph requires at least one visible TMP quad.");
+                                label.HideGlyphQuads = false;
+                                Check(Capture().CheckAccessibility().Count == 0, "Restored visible opaque paint passes accessibility.");
                                 var original = fill.color;
                                 fill.color = new Color(.1f, .2f, .3f, 1f);
                                 Check(Capture().Nodes.Single(node => node.Path == "/0:palette-0-row/fill").FillColor == Hex(fill.color), "Capture reads observed Color32 fill instead of recomputing requested paint.");
@@ -118,6 +142,32 @@ namespace TopiaForge.ModManager.Tests
                                 Check(Math.Abs(Capture().Nodes.Single(node => node.Path == "/0:palette-0-row/fill").Width - 36f) < .01f,
                                     "Capture records actual painted geometry, including a malformed inset.");
                                 fill.rectTransform.offsetMax = offset;
+
+                                void InvalidPaint(string path, string message) => Check(Capture().CheckAccessibility().Any(issue =>
+                                    issue.Path == path && issue.Kind == UiAccessibilityIssueKind.InvalidLayout), message);
+
+                                void RequiredPaint(Graphic graphic, string path)
+                                {
+                                    var color = graphic.color;
+                                    foreach (var alpha in new[] { 0f, .5f })
+                                    {
+                                        graphic.color = new Color(color.r, color.g, color.b, alpha);
+                                        InvalidPaint(path, path + " requires opaque graphic paint.");
+                                    }
+                                    graphic.color = color;
+                                    graphic.canvasRenderer.Tint = new Color(1f, 1f, 1f, .5f);
+                                    InvalidPaint(path, path + " requires opaque CanvasRenderer tint.");
+                                    graphic.canvasRenderer.Tint = Color.white;
+                                    graphic.canvasRenderer.InheritedAlpha = .5f;
+                                    InvalidPaint(path, path + " requires opaque inherited canvas alpha.");
+                                    graphic.canvasRenderer.InheritedAlpha = 1f;
+                                    graphic.canvasRenderer.cull = true;
+                                    InvalidPaint(path, path + " requires unculled paint.");
+                                    graphic.canvasRenderer.cull = false;
+                                    graphic.gameObject.SetActive(false);
+                                    InvalidPaint(path, path + " requires active paint.");
+                                    graphic.gameObject.SetActive(true);
+                                }
                             }
                         }
                         return captures;
