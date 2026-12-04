@@ -31,6 +31,7 @@ namespace TopiaForge.ModManager.Tests
                 NavigationScenarios,
                 WrapNavigationScenarios,
                 ReentrantNavigationScenarios,
+                EventOriginNavigationScenarios,
             };
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
                 .Select(path => MetadataReference.CreateFromFile(path));
@@ -56,6 +57,7 @@ namespace TopiaForge.ModManager.Tests
                 "ConsumedMovesDoNotWrap", "ConsumedMoveStillStaysInsideItsSurface",
                 "WrapCallbackCanCoverTheSurface", "LateMoveCanCoverTheSurface", "RestoringSelectionCanCoverBeforeSubmit",
                 "WrapCallbackCanReplaceTheEventSystem", "CoveredGuardLeavesSharedKeysAlone", "SelectedWindowSurvivesALateOutsideMove",
+                "KitMoveKeepsReplacementFocus", "ModuleMoveKeepsReplacementFocus", "SharedKeyMoveKeepsReplacementFocus",
             })
             {
                 try
@@ -190,6 +192,7 @@ namespace TopiaForge.ModManager.Tests
                     private readonly EventSystem system;
                     public BaseEventData(EventSystem system) { this.system = system; }
                     public bool used { get; private set; }
+                    public BaseInputModule? currentInputModule => system.currentInputModule;
                     public void Reset() => used = false;
                     public void Use() => used = true;
                     public GameObject? selectedObject

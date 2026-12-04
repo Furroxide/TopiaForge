@@ -53,6 +53,9 @@ namespace TopiaForge.Mods.UnityUi
                 return;
             }
 
+            // An earlier move handler can replace the active EventSystem before this guard runs.
+            if (eventData != null && !ReferenceEquals(eventData.currentInputModule, system.currentInputModule)) return;
+
             var now = system.currentSelectedGameObject;
             if (!ReferenceEquals(eventData, move) && TopiaForgeInputOwnership.SharedKeysReachTheGame)
             {
