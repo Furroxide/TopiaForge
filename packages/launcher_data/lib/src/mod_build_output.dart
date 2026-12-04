@@ -17,20 +17,20 @@ Directory? findExistingModBuildOutput(
   final bin = Directory(p.join(root.path, 'bin', configuration));
   if (requireOrdinaryDirectories && !_ordinaryAncestors(root, bin)) return null;
   if (!bin.existsSync()) return null;
-  final candidates = <Directory>[];
-  for (final entity in bin.listSync(followLinks: !requireOrdinaryDirectories)) {
+  final entries = bin.listSync(followLinks: !requireOrdinaryDirectories)
+    ..sort((left, right) => left.path.compareTo(right.path));
+  for (final entity in entries) {
     if (requireOrdinaryDirectories) {
       final type = FileSystemEntity.typeSync(entity.path, followLinks: false);
       if (type == FileSystemEntityType.link) throw const UnsafeModBuildOutput();
       if (type != FileSystemEntityType.directory) continue;
       final candidate = Directory(entity.path);
-      if (_ordinaryAncestors(root, candidate)) candidates.add(candidate);
+      if (_ordinaryAncestors(root, candidate)) return candidate;
     } else if (entity is Directory) {
-      candidates.add(entity);
+      return entity;
     }
   }
-  candidates.sort((left, right) => left.path.compareTo(right.path));
-  return candidates.firstOrNull;
+  return null;
 }
 
 bool _ordinaryAncestors(Directory root, Directory directory) {

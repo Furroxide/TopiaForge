@@ -357,7 +357,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     // Later passes keep this one exact entry without opening another source.
     _stageManifestIcon(manifest, root, addFile, buildOutput: tfmDir);
 
-    _stageBuiltAssemblies(
+    final builtEntry = _stageBuiltAssemblies(
       tfmDir,
       manifest['entryAssembly'] as String,
       addBuiltFile,
@@ -387,8 +387,14 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       }
       final contentFiles = _collectRegularPackFiles(contentDir);
       for (final file in contentFiles) {
+        final path = portableArchivePath(
+          p.relative(file.path, from: tfmDir.path),
+        );
+        if (_isStagedBuiltEntry(staged, builtEntry, path, file)) {
+          continue;
+        }
         final stage = _isBuiltAssemblyFile(file) ? addBuiltFile : addFile;
-        stage(p.relative(file.path, from: tfmDir.path), file);
+        stage(path, file);
       }
     }
 

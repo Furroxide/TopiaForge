@@ -3,7 +3,7 @@ part of '../local_developer_repository.dart';
 extension _BuiltAssemblyPackaging on LocalDeveloperRepository {
   /// The declared entry is bound directly, including nested portable paths.
   /// Other normally shipped build binaries retain their actual source too.
-  void _stageBuiltAssemblies(
+  ({String path, File source}) _stageBuiltAssemblies(
     Directory output,
     String declaredEntry,
     void Function(String archivePath, File source) addBuiltFile,
@@ -38,7 +38,18 @@ extension _BuiltAssemblyPackaging on LocalDeveloperRepository {
         addBuiltFile(name, file);
       }
     }
+    return (path: entryPath, source: entrySource);
   }
+
+  bool _isStagedBuiltEntry(
+    Set<String> staged,
+    ({String path, File source}) entry,
+    String path,
+    File source,
+  ) =>
+      staged.contains(path) &&
+      path == entry.path &&
+      _samePackageFile(source, entry.source);
 
   bool _isBuiltAssemblyFile(File file) =>
       const {'.dll', '.pdb'}.contains(p.extension(file.path).toLowerCase());

@@ -49,7 +49,7 @@ void main() {
       ..writeAsBytesSync(bytes);
   }
 
-  void manifest(String entry, String icon) {
+  void manifest(String entry, String? icon) {
     File(p.join(root.path, 'topiaforge.mod.json')).writeAsStringSync(
       jsonEncode({
         'schemaVersion': 6,
@@ -62,7 +62,7 @@ void main() {
         'supportedGameVersionRange': '*',
         'supportedLoaderVersionRange': '*',
         'supportedSdkVersionRange': '*',
-        'icon': icon,
+        'icon': ?icon,
       }),
     );
   }
@@ -98,6 +98,101 @@ void main() {
         archive.entryNamed('runtime/Sample.dll')!.readBytes(maxBytes: 1024),
         built,
       );
+    },
+  );
+
+  for (final icon in <String?>[null, 'assets/icon.png']) {
+    test('a third_party entry is collected once with icon=$icon', () async {
+      manifest('third_party/Sample.dll', icon);
+      write(output, 'third_party/Sample.dll', built);
+      if (icon != null) write(root, icon, art);
+      final archive = await pack();
+      expect(
+        archive.entries.where(
+          (entry) => entry.name == 'third_party/Sample.dll',
+        ),
+        hasLength(1),
+      );
+      expect(
+        archive.entryNamed('third_party/Sample.dll')!.readBytes(maxBytes: 1024),
+        built,
+      );
+      if (icon != null) {
+        expect(archive.entryNamed(icon)!.readBytes(maxBytes: 262144), art);
+      }
+    });
+  }
+
+  test('a third_party entry still rejects different source artwork', () async {
+    manifest('third_party/Sample.dll', 'third_party/Sample.dll');
+    write(output, 'third_party/Sample.dll', built);
+    write(root, 'third_party/Sample.dll', art);
+    await expectLater(pack(), conflict());
+  });
+
+  test(
+    'third_party entry deduplication never collapses portable name collisions',
+    () async {
+      manifest('third_party/café.dll', null);
+      write(output, 'third_party/café.dll', built);
+      write(output, 'third_party/café.dll', [4, 5, 6]);
+      if (Directory(p.join(output.path, 'third_party')).listSync().length !=
+          2) {
+        markTestSkipped('This file system normalizes Unicode names.');
+        return;
+      }
+      await expectLater(
+        pack(),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            startsWith('TopiaForge package contains duplicate path:'),
+          ),
+        ),
+      );
+    },
+  );
+
+  test(
+    'packing keeps the ordinary output before an unselected TFM junction',
+    () async {
+      manifest('Sample.dll', 'assets/icon.png');
+      write(output, 'Sample.dll', built);
+      write(output, 'assets/icon.png', art);
+      final target = Directory(p.join(temp.path, 'unused-output'))
+        ..createSync();
+      final link = Link(p.join(root.path, 'bin', 'Release', 'zzz-net99.0'));
+      if (Platform.isWindows) {
+        final result = await Process.run('cmd.exe', [
+          '/d',
+          '/c',
+          'mklink',
+          '/J',
+          link.path,
+          target.path,
+        ]);
+        expect(
+          result.exitCode,
+          0,
+          reason: 'Temporary junction creation failed.',
+        );
+      } else {
+        link.createSync(target.path);
+      }
+      try {
+        final archive = await pack();
+        expect(
+          archive.entryNamed('Sample.dll')!.readBytes(maxBytes: 1024),
+          built,
+        );
+        expect(
+          archive.entryNamed('assets/icon.png')!.readBytes(maxBytes: 262144),
+          art,
+        );
+      } finally {
+        link.deleteSync();
+      }
     },
   );
 

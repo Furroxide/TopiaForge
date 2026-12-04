@@ -217,4 +217,56 @@ void main() {
     expect(flags, [false]);
     expect(issue, isNull);
   });
+
+  for (final nearSource in [false, true]) {
+    test(
+      'a later unselected TFM junction does not veto the icon: near=$nearSource',
+      () {
+        project();
+        if (nearSource) write(root, 'assets/Icon.png', notSquare);
+        write(root, 'bin/Release/net10.0/assets/icon.png', art);
+        final target = Directory(p.join(temp.path, 'unused-output'))
+          ..createSync();
+        junction(p.join(root.path, 'bin', 'Release', 'zzz-net99.0'), target);
+        final flags = <bool>[];
+        final issue = observed(p.join(root.path, 'bin', 'Release'), flags);
+        expect(flags, [false]);
+        expect(issue, isNull);
+      },
+    );
+  }
+
+  test(
+    'a selected TFM junction is still refused before an ordinary sibling',
+    () {
+      project();
+      write(root, 'bin/Release/net10.0/assets/icon.png', art);
+      final target = Directory(p.join(temp.path, 'linked-output'))
+        ..createSync();
+      write(target, 'assets/icon.png', art);
+      junction(p.join(root.path, 'bin', 'Release', 'aaa-net9.0'), target);
+      final flags = <bool>[];
+      final issue = observed(p.join(root.path, 'bin', 'Release'), flags);
+      expect(flags, [false]);
+      expect(
+        issue?.message,
+        packageIconWarning(packageIconLinkMessage('assets/icon.png')),
+      );
+    },
+  );
+
+  test('the selected ordinary output keeps its header diagnostic', () {
+    project();
+    write(root, 'bin/Release/net10.0/assets/icon.png', notSquare);
+    final target = Directory(p.join(temp.path, 'unused-output'))..createSync();
+    write(target, 'assets/icon.png', art);
+    junction(p.join(root.path, 'bin', 'Release', 'zzz-net99.0'), target);
+    final flags = <bool>[];
+    final issue = observed(p.join(root.path, 'bin', 'Release'), flags);
+    expect(flags, [false]);
+    expect(
+      issue?.message,
+      packageIconWarning('The icon must be square; it is 300 × 200.'),
+    );
+  });
 }
