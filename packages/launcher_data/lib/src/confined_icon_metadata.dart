@@ -52,10 +52,38 @@ bool windowsIconExtendedQueryUnsupported(int status) =>
       _ => false,
     };
 
-bool windowsIconExtendedHandleUnsupported(int error) => switch (error) {
-  1 || 50 || 87 || 120 => true,
+// These are the NT equivalents of unsupported FileIdInfo requests with the
+// fixed, known information class and correctly sized output buffer.
+bool windowsIconExtendedIdentityUnsupported(int status) => switch (status &
+    0xffffffff) {
+  0xc0000002 || 0xc0000003 || 0xc000000d || 0xc0000010 || 0xc00000bb => true,
   _ => false,
 };
+
+/// Admit only absolute DOS drive/UNC roots, including their extended forms.
+/// This prevents a caller-supplied device namespace from becoming an NT path.
+String windowsIconNtRoot(String root) {
+  if (root.contains('\x00')) throw _unreadableIcon;
+  var path = root.replaceAll('/', r'\');
+  if (path.startsWith(r'\\?\')) {
+    path = path.substring(4);
+    if (path.length >= 4 && path.substring(0, 4).toUpperCase() == r'UNC\') {
+      path = r'\\' + path.substring(4);
+    }
+  }
+  if (RegExp(r'^[A-Za-z]:\\').hasMatch(path)) return r'\??\' + path;
+  if (path.startsWith(r'\\')) {
+    final parts = path.substring(2).split(r'\');
+    if (parts.length >= 2 &&
+        parts[0].isNotEmpty &&
+        parts[1].isNotEmpty &&
+        !['.', '..', '?'].contains(parts[0]) &&
+        !['.', '..'].contains(parts[1])) {
+      return r'\??\UNC\' + path.substring(2);
+    }
+  }
+  throw _unreadableIcon;
+}
 
 WindowsIconIdentity windowsIconIdentityWithFallback(
   WindowsIconIdentity Function() extended,

@@ -29,27 +29,6 @@ final class _WindowsIconApi {
   static final instance = _WindowsIconApi();
   final kernel = DynamicLibrary.open('kernel32.dll');
   final nt = DynamicLibrary.open('ntdll.dll');
-  late final create = kernel
-      .lookupFunction<
-        Pointer<Void> Function(
-          Pointer<Uint16>,
-          Uint32,
-          Uint32,
-          Pointer<Void>,
-          Uint32,
-          Uint32,
-          Pointer<Void>,
-        ),
-        Pointer<Void> Function(
-          Pointer<Uint16>,
-          int,
-          int,
-          Pointer<Void>,
-          int,
-          int,
-          Pointer<Void>,
-        )
-      >('CreateFileW');
   late final open = nt
       .lookupFunction<
         Int32 Function(
@@ -113,11 +92,23 @@ final class _WindowsIconApi {
         Int32 Function(Pointer<Void>, Pointer<Void>),
         int Function(Pointer<Void>, Pointer<Void>)
       >('GetFileInformationByHandle');
-  late final infoEx = kernel
+  late final queryInfo = nt
       .lookupFunction<
-        Int32 Function(Pointer<Void>, Int32, Pointer<Void>, Uint32),
-        int Function(Pointer<Void>, int, Pointer<Void>, int)
-      >('GetFileInformationByHandleEx');
+        Int32 Function(
+          Pointer<Void>,
+          Pointer<_IconIoStatus>,
+          Pointer<Void>,
+          Uint32,
+          Uint32,
+        ),
+        int Function(
+          Pointer<Void>,
+          Pointer<_IconIoStatus>,
+          Pointer<Void>,
+          int,
+          int,
+        )
+      >('NtQueryInformationFile');
   late final volumeInfo = nt
       .lookupFunction<
         Int32 Function(
@@ -162,9 +153,6 @@ final class _WindowsIconApi {
         Int32 Function(Pointer<Void>),
         int Function(Pointer<Void>)
       >('CloseHandle');
-  late final error = kernel.lookupFunction<Uint32 Function(), int Function()>(
-    'GetLastError',
-  );
   late final heap = kernel
       .lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>(
         'GetProcessHeap',

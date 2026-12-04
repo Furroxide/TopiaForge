@@ -177,6 +177,61 @@ void main() {
       isNull,
     );
   });
+  test(
+    'fresh workers consistently classify a missing package root',
+    () async {
+      for (var round = 0; round < 8; round++) {
+        final results = await Future.wait([
+          for (var index = 0; index < 8; index++)
+            readInstalledPackageIcon(
+              p.join(root.path, 'missing-$round-$index'),
+              'icon.png',
+            ),
+        ]);
+        for (final result in results) {
+          expect(result.image, isNull);
+          expect(result.problem, PackageIcon.missingMessage('icon.png'));
+        }
+      }
+    },
+    skip: !Platform.isWindows,
+  );
+  test('Windows root admission is case insensitive', () async {
+    expect(
+      (await readInstalledPackageIcon(
+        root.path.toUpperCase(),
+        'assets/icon.png',
+      )).image?.side,
+      128,
+    );
+  }, skip: !Platform.isWindows);
+  test(
+    'trusted ancestors above the admitted root may be ordinary links',
+    () async {
+      final package = Directory(p.join(root.path, 'assets', 'package'))
+        ..createSync();
+      File(
+        p.join(root.path, 'assets', 'icon.png'),
+      ).copySync(p.join(package.path, 'icon.png'));
+      final alias = Link(p.join(root.path, 'ancestor'));
+      try {
+        alias.createSync(p.join(root.path, 'assets'));
+      } on FileSystemException catch (error) {
+        markTestSkipped(
+          'Symbolic link creation is unavailable (${error.osError?.errorCode}).',
+        );
+        return;
+      }
+      expect(
+        (await readInstalledPackageIcon(
+          p.join(alias.path, 'package'),
+          'icon.png',
+        )).image?.side,
+        128,
+      );
+    },
+    skip: !Platform.isWindows,
+  );
   for (final fixture in [
     'too-many-bytes.png',
     'too-large-1024.png',

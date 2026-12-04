@@ -4,6 +4,31 @@ import 'package:launcher_data/src/confined_package_icon.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('DOS roots convert only to their corresponding NT device path', () {
+    final cases = {
+      r'C:\Packages\Kit': r'\??\C:\Packages\Kit',
+      'C:/Packages/Kit': r'\??\C:\Packages\Kit',
+      r'\\?\C:\Packages\Kit': r'\??\C:\Packages\Kit',
+      r'\\server\share\Kit': r'\??\UNC\server\share\Kit',
+      r'\\?\UNC\server\share\Kit': r'\??\UNC\server\share\Kit',
+      r'\\?\unc\server\share\Kit': r'\??\UNC\server\share\Kit',
+    };
+    for (final entry in cases.entries) {
+      expect(windowsIconNtRoot(entry.key), entry.value);
+    }
+    for (final path in [
+      r'C:Kit',
+      r'\Kit',
+      r'\\server',
+      r'\\server\',
+      r'\\.\C:\Kit',
+      r'\??\C:\Kit',
+      r'\\?\GLOBALROOT\Device\Kit',
+      'C:\\bad\x00',
+    ]) {
+      expect(() => windowsIconNtRoot(path), throwsA(isA<IconOpenFailure>()));
+    }
+  });
   test('ReFS and unidentified volumes cannot supply a legacy identity', () {
     for (final name in ['', 'ReFS']) {
       expect(
@@ -78,14 +103,20 @@ void main() {
       throwsA(isA<IconOpenFailure>()),
     );
     expect(fallbacks, 0);
-    for (final code in [0, 5, 6, 32, 33]) {
-      expect(windowsIconExtendedHandleUnsupported(code), isFalse);
+    for (final code in [0, 0xc0000022, 0xc0000008, 0xc0000043, 0xc0000054]) {
+      expect(windowsIconExtendedIdentityUnsupported(code), isFalse);
     }
     for (final code in [0, 0xc0000022, 0xc000000d, 0xc0000034]) {
       expect(windowsIconExtendedQueryUnsupported(code), isFalse);
     }
-    for (final code in [1, 50, 87, 120]) {
-      expect(windowsIconExtendedHandleUnsupported(code), isTrue);
+    for (final code in [
+      0xc0000002,
+      0xc0000003,
+      0xc000000d,
+      0xc0000010,
+      0xc00000bb,
+    ]) {
+      expect(windowsIconExtendedIdentityUnsupported(code), isTrue);
     }
     for (final code in [0xc0000002, 0xc0000003, 0xc00000bb]) {
       expect(windowsIconExtendedQueryUnsupported(code), isTrue);

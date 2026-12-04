@@ -15,32 +15,57 @@ final class _WindowsIconNode implements IconReadNode {
 
   static _WindowsIconNode root(String root) {
     final api = _WindowsIconApi.instance;
-    final full = p.normalize(p.absolute(root));
-    final extended = root.startsWith(r'\\?\')
+    final full = root.startsWith(r'\\?\')
         ? root
-        : full.startsWith(r'\\')
-        ? '\\\\?\\UNC\\${full.substring(2)}'
-        : '\\\\?\\$full';
-    final getError = api.error;
-    final name = api.wide(extended);
+        : p.normalize(p.absolute(root));
+    final path = windowsIconNtRoot(full);
+    final scope = _IconNativeScope(api.free);
     try {
-      // Pin the admitted root without following a root reparse point. Its
-      // ancestors are outside the package capability; descendants are not.
-      final handle = api.create(
-        name,
+      final text = scope.keep(api.wide(path));
+      final name = scope
+          .keep(api.alloc(sizeOf<_IconUnicodeString>()))
+          .cast<_IconUnicodeString>();
+      final attrs = scope
+          .keep(api.alloc(sizeOf<_IconObjectAttributes>()))
+          .cast<_IconObjectAttributes>();
+      final status = scope
+          .keep(api.alloc(sizeOf<_IconIoStatus>()))
+          .cast<_IconIoStatus>();
+      final output = scope
+          .keep(api.alloc(sizeOf<Pointer<Void>>()))
+          .cast<Pointer<Void>>();
+      name.ref
+        ..length = path.length * 2
+        ..maximumLength = (path.length + 1) * 2
+        ..buffer = text;
+      attrs.ref
+        ..length = sizeOf<_IconObjectAttributes>()
+        ..root = nullptr
+        ..name = name
+        ..attributes = 0x40;
+      // Root admission follows the DOS device and trusted ancestors, but opens
+      // the final component itself. Descendants still use OBJ_DONT_REPARSE.
+      final code = api.open(
+        output,
         0x00100081,
+        attrs,
+        status,
+        nullptr,
+        0,
         7,
+        1,
+        0x00200000 | 0x20 | 1,
         nullptr,
-        3,
-        0x02200000,
-        nullptr,
+        0,
       );
-      if (handle.address == -1 || handle.address == 0xffffffffffffffff) {
-        _windowsIconFailure(getError());
+      if (code != 0) {
+        if (output.value != nullptr) api.close(output.value);
+        _windowsIconFailure(code, nt: true);
       }
-      return _WindowsIconNode(handle, '', null);
+      if (output.value == nullptr) throw _unreadableIcon;
+      return _WindowsIconNode(output.value, '', null);
     } finally {
-      api.free(name);
+      scope.close();
     }
   }
 
@@ -116,17 +141,21 @@ final class _WindowsIconNode implements IconReadNode {
 
   WindowsIconIdentity _extendedIdentity() {
     if (_closed) throw _unreadableIcon;
-    final getError = _api.error;
-    final memory = _api.alloc(24);
+    final scope = _IconNativeScope(_api.free);
     try {
-      // FILE_ID_INFO: volume serial followed by all 128 identifier bits.
-      if (_api.infoEx(handle, 18, memory.cast(), 24) == 0) {
-        final error = getError();
-        if (windowsIconExtendedHandleUnsupported(error)) {
+      final memory = scope.keep(_api.alloc(24));
+      final status = scope
+          .keep(_api.alloc(sizeOf<_IconIoStatus>()))
+          .cast<_IconIoStatus>();
+      // FileIdInformation returns FILE_ID_INFORMATION and NTSTATUS together.
+      final code = _api.queryInfo(handle, status, memory.cast(), 24, 59);
+      if (code != 0) {
+        if (windowsIconExtendedIdentityUnsupported(code)) {
           throw const WindowsIconIdentityUnsupported();
         }
         throw _unreadableIcon;
       }
+      if (status.ref.information != 24) throw _unreadableIcon;
       final data = ByteData.sublistView(memory.asTypedList(24));
       final value = WindowsIconIdentity.extended(
         data.getUint64(0, Endian.little),
@@ -136,7 +165,7 @@ final class _WindowsIconNode implements IconReadNode {
       if (!value.available) throw _unreadableIcon;
       return value;
     } finally {
-      _api.free(memory);
+      scope.close();
     }
   }
 
