@@ -53,16 +53,20 @@ namespace TopiaForge.ModManager
         }
         private bool Client => services.Runtime.Role == InternalSessionRole.Client;
         // Whether this viewer's screen holds the entity hidden: the host's own leases or the projected view.
-        internal bool HoldsLocally(IEntity entity)
+        internal bool HoldsLocally(IEntity entity, Func<IEntity, IEntity, bool>? matches = null)
         {
-            foreach (var held in projected.Values) if (ReferenceEquals(held.Entity, entity)) return true;
-            foreach (var world in worlds.Values) if (world.HoldsEntity(entity)) return true;
+            foreach (var held in projected.Values)
+                if (ReferenceEquals(held.Entity, entity) || matches?.Invoke(held.Entity, entity) == true) return true;
+            foreach (var world in worlds.Values) if (world.HoldsEntity(entity, matches)) return true;
             return false;
         }
         // A joined player has applied the host's first complete view of this session and world, or has no view stream
         // at all. The view a lost link left behind still counts: it holds until the next link's view replaces it.
         internal bool ReadyToDraw => !Client || channel == null
             || viewApplied && appliedSession.Equals(services.Runtime.Control?.SessionSnapshot.Id ?? default);
+        internal bool CanShowEntityLabel(IEntity entity) => CanShowEntityLabel(entity, null);
+        internal bool CanShowEntityLabel(IEntity entity, Func<IEntity, IEntity, bool>? matches) =>
+            ReadyToDraw && !HoldsLocally(entity, matches) && !ShouldHold(entity, matches);
         // Presence made an avatar root and draws it next. Apply the views now so the hold is there for that draw.
         // False when the root should be held and is not: presence leaves it undrawn and asks again next frame.
         internal bool AvatarMade(IEntity root)
@@ -87,16 +91,18 @@ namespace TopiaForge.ModManager
         }
         // A view counts for a world when it is that world's, or when the host has no world view at all (nothing to hold).
         private static bool ViewsWorld(ViewSnapshot view, string world) => view.World.Length == 0 || view.World == world;
-        // Whether a view this player applies names the root: a listed player on a client, a local lease on the host.
-        private bool ShouldHold(IEntity root)
+        // Whether this viewer's complete view names the current root, including targets that arrived before
+        // the next projection retry. Resolve the received names directly: reverse naming can allocate network IDs.
+        private bool ShouldHold(IEntity root, Func<IEntity, IEntity, bool>? matches = null)
         {
             if (Client)
             {
                 foreach (var target in received.Hidden)
-                    if (target.Kind == 3 && ReferenceEquals(ResolveListed(target), root)) return true;
+                    if (ResolveListed(target) is IEntity current
+                        && (ReferenceEquals(current, root) || matches?.Invoke(current, root) == true)) return true;
                 return false;
             }
-            foreach (var world in worlds.Values) if (world.Wants(root)) return true;
+            foreach (var world in worlds.Values) if (world.Wants(root, matches)) return true;
             return false;
         }
         private string? Local => services.Runtime.Control?.SessionSnapshot.LocalParticipantId?.Value ?? "local";
@@ -116,7 +122,8 @@ namespace TopiaForge.ModManager
                 // A player's name stops resolving for the whole reconnect grace. The root presence retains for them
                 // keeps its hold, and RefreshNames renames the target in place when the new lifetime arrives.
                 (entity, held) => names.TryGetValue(entity, out var known) && known.Name.Kind == 3
-                    && ReferenceEquals(known.Root, held) && Retained(held, known.Player));
+                    && ReferenceEquals(known.Root, held) && Retained(held, known.Player),
+                MatchesLabelTarget);
             worlds.Add(renderer, value);
             void End()
             {
@@ -319,6 +326,7 @@ namespace TopiaForge.ModManager
                 else if (!TryPlayerName(target.Root, out current)) continue;
                 if (target.Name.Equals(current)) continue;
                 target.Name = current;
+                RememberPlayerAdmission(target);
                 changed = true;
             }
             return changed;
@@ -402,9 +410,32 @@ namespace TopiaForge.ModManager
         private NamedTarget Named(ViewTarget name, IEntity entity)
         {
             var named = new NamedTarget(name, entity);
-            if (name.Kind == 3 && services.TryGetPlayerParticipant(entity, out var participant, out var key))
-            { named.Player = participant; named.Key = key; }
+            if (name.Kind == 3 && (services.TryGetPlayerParticipant(entity, out var participant, out var key)
+                || services.Players == null && services.Presence?.TryGetViewPlayerParticipant(entity, out participant, out key) == true))
+            { named.Player = participant; named.Key = key; RememberPlayerAdmission(named); }
             return named;
+        }
+        private void RememberPlayerAdmission(NamedTarget target)
+        {
+            var snapshot = services.Runtime.Control?.SessionSnapshot;
+            if (target.Player is ParticipantId id && snapshot != null
+                && snapshot.TryGetParticipant(id, out var row) && row != null && row.IsConnected && row.PlayerKey.Equals(target.Key))
+            { target.Session = snapshot.Id; target.Lifetime = row.LifetimeId; target.Directory = services.Players; }
+        }
+        // Label reads use the admission captured when the name was made, never the forward resolver's lazy caches.
+        private bool MatchesLabelTarget(IEntity target, IEntity candidate, Func<IEntity, IEntity, bool>? matches)
+        {
+            if (names.TryGetValue(target, out var known) && known.Name.Kind == 3)
+            {
+                var snapshot = services.Runtime.Control?.SessionSnapshot;
+                if (binding == null || !binding.Renderer.IsAlive || snapshot == null || !snapshot.Id.Equals(known.Session)
+                    || !ReferenceEquals(known.Directory, services.Players) || known.Player is not ParticipantId player
+                    || !snapshot.TryGetParticipant(player, out var row) || row == null || !row.IsConnected || !row.PlayerKey.Equals(known.Key)
+                    || services.Players != null && (row.LifetimeId == Guid.Empty || row.LifetimeId != known.Lifetime)) return false;
+                return services.Presence?.MatchesViewPlayer(row, candidate, binding.WorldId, matches) == true;
+            }
+            var current = names.TryGetValue(target, out known) ? Resolve(known.Name) : target.IsAlive ? target : null;
+            return current != null && (ReferenceEquals(current, candidate) || matches?.Invoke(current, candidate) == true);
         }
         private sealed class NamedTarget
         {
@@ -413,6 +444,11 @@ namespace TopiaForge.ModManager
             // The participant and key a player name was taken for, while that admission lasts.
             internal ParticipantId? Player;
             internal MultiplayerPlayerKey Key;
+            // Directory names bind a connection lifetime; presence-only names survive a same-key reconnect.
+            // Naming and normal refresh alone update these admission fields.
+            internal MultiplayerSessionId Session;
+            internal Guid Lifetime;
+            internal MultiplayerPlayers? Directory;
             internal NamedTarget(ViewTarget name, IEntity root) { Name = name; Root = root; }
         }
         private readonly struct SpeechViewer : IEquatable<SpeechViewer>

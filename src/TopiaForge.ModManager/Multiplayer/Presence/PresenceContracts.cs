@@ -47,6 +47,9 @@ namespace TopiaForge.ModManager
         /// <summary>Gets the local player's own entity, which stands for this player where others have an avatar, or null.</summary>
         IEntity? LocalPlayerEntity { get; }
 
+        /// <summary>Compares a candidate with the current local root without resolving or registering an entity.</summary>
+        bool IsLocalPlayerEntity(IEntity candidate) => false;
+
         /// <summary>
         /// Moves the local player's feet to <paramref name="feet"/>, as the host's placement or correction asks, facing
         /// <paramref name="yawDegrees"/> unless <paramref name="keepFacing"/>. False when there is no player to move.

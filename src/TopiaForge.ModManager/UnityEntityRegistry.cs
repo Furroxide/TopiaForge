@@ -268,6 +268,15 @@ namespace TopiaForge.ModManager
             return found.AsReadOnly();
         }
 
+        // Use the same ancestor/anchor rule as GetOrCreate without registering a player during presentation reads.
+        internal static bool MatchesCanonicalRoot(GameObject current, GameObject target)
+        {
+            UnityMainThreadGuard.AssertCurrent();
+            if (current == null || target == null) return false;
+            return ReferenceEquals(TryFindRuntimeIdentityAnchor(current.GetComponent<Collider>(), current.GetComponent<Rigidbody>(),
+                current, out var anchored, out _) ? anchored : current, target);
+        }
+
         internal bool TryGetGameObject(IEntity entity, out GameObject gameObject)
         {
             UnityMainThreadGuard.AssertCurrent();

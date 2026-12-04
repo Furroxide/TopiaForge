@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TopiaForge.ModManager
 {
-    internal sealed class OwnerUnityInteropService : IUnityInteropService
+    internal sealed class OwnerUnityInteropService : IUnityInteropService, IEntityLabelTargetSource
     {
         private readonly string ownerModId;
         private readonly IModLifetime lifetime;
@@ -39,6 +39,12 @@ namespace TopiaForge.ModManager
 
             gameObject = null;
             return false;
+        }
+
+        public object? RegisteredLabelTarget(IEntity entity)
+        {
+            UnityMainThreadGuard.AssertCurrent();
+            return !lifetime.IsStopping && entities.TryGetGameObject(entity, out var target) ? target : null;
         }
 
         public OperationResult<IEntity> Wrap(GameObject gameObject)

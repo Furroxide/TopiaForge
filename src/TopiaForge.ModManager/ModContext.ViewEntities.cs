@@ -5,6 +5,9 @@ namespace TopiaForge.ModManager
 {
     internal sealed partial class ModContext : IInternalViewEntityContext
     {
+        private bool MatchesViewLabel(IEntity current, IEntity label) => !Lifetime.IsStopping
+            && ViewLabelTarget.Matches(this, authoredMapInterop as IEntityLabelTargetSource, current, label);
+
         public bool IsCurrentViewAvatar(IEntity entity, IInternalWorldViewRenderer renderer)
         {
             UnityMainThreadGuard.AssertCurrent();
