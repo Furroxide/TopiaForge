@@ -58,7 +58,20 @@ class _LaunchTargetPicker extends StatelessWidget {
           DropdownMenuItem(
             value: target.id,
             enabled: target.selectable,
-            child: Text(target.title, overflow: TextOverflow.ellipsis),
+            child: Row(
+              children: [
+                packageIconFor(
+                  state,
+                  packageId: target.owner.id,
+                  displayName: target.title,
+                  size: 24,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(target.title, overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
           ),
       ],
       onChanged: state.isBusy || safeMode || preview == null

@@ -33,6 +33,7 @@ part 'launcher_multiplayer_join_steps.dart';
 part 'launcher_hosting_actions.dart';
 part 'launcher_cleanup_actions.dart';
 part 'launcher_game_save_actions.dart';
+part 'launcher_package_icon_actions.dart';
 part 'launcher_relaunch_actions.dart';
 
 class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
@@ -94,6 +95,9 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   StreamSubscription<SessionLinkHandlingStatus>? _linkHandlingSub;
   StreamSubscription<LanBrowseSnapshot>? _lanSnapshotSub;
   int _launchPreviewGeneration = 0;
+  int _packageIconGeneration = 0;
+  final Map<(String, String, String, String), Future<PackageIconImage?>>
+  _packageIconLoads = {};
   String? _activeLaunchRequest;
   LaunchActivity? _launchReceipt;
   // The launch whose game's exit is still awaited, kept apart from the
@@ -119,6 +123,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   void onChange(Change<LauncherState> change) {
     super.onChange(change);
     _multiplayerStateChanged(change.currentState, change.nextState);
+    _packageIconsChanged(change.currentState, change.nextState);
   }
 
   @override

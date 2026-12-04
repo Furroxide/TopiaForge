@@ -19,6 +19,8 @@ import 'game_install_discovery.dart';
 import 'launch_running_probe.dart';
 import 'launch_wine_configuration.dart';
 import 'package_contract.dart';
+import 'package_icon_file.dart';
+import 'package_icon_reader.dart';
 import 'public_url.dart';
 import 'secure_http.dart';
 import 'safe_zip_archive.dart';
@@ -93,6 +95,7 @@ part 'local_launcher_repository/server_content_view.dart';
 part 'local_launcher_repository/server_content_cleanup.dart';
 part 'local_launcher_repository/server_content_judging.dart';
 part 'local_launcher_repository/game_save_hosting.dart';
+part 'local_launcher_repository/package_icon_hosting.dart';
 part 'local_launcher_repository/relaunch_requests.dart';
 
 class LocalLauncherRepository
@@ -100,6 +103,7 @@ class LocalLauncherRepository
         _MultiplayerContentHosting,
         _JoinSessionHosting,
         _GameSaveHosting,
+        _PackageIconHosting,
         _RelaunchRequests
     implements
         GameInstallDiscoveryRepository,

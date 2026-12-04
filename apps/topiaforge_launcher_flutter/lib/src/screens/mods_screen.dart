@@ -138,11 +138,12 @@ class _ModList extends StatelessWidget {
                   child: ListTile(
                     selected: selected?.id == mod.id,
                     onTap: () => _add(context, ModSelected(mod.id)),
-                    leading: Icon(
-                      mod.enabled ? Icons.check_circle : Icons.pause_circle,
-                      color: mod.enabled
-                          ? TopiaForgePalette.launch
-                          : TopiaForgePalette.mutedText,
+                    horizontalTitleGap: 12,
+                    leading: packageIconFor(
+                      state,
+                      packageId: mod.id,
+                      displayName: mod.name,
+                      size: 40,
                     ),
                     title: Text(mod.name, overflow: TextOverflow.ellipsis),
                     subtitle: Column(
@@ -166,6 +167,13 @@ class _ModList extends StatelessWidget {
                     trailing: Wrap(
                       spacing: 6,
                       children: [
+                        Icon(
+                          mod.enabled ? Icons.check_circle : Icons.pause_circle,
+                          semanticLabel: mod.enabled ? 'Enabled' : 'Disabled',
+                          color: mod.enabled
+                              ? TopiaForgePalette.launch
+                              : TopiaForgePalette.mutedText,
+                        ),
                         if (update != null)
                           StatusPill(
                             label: 'Update',

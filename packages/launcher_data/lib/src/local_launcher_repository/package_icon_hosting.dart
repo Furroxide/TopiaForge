@@ -1,0 +1,52 @@
+part of '../local_launcher_repository.dart';
+
+mixin _PackageIconHosting implements PackageIconRepository {
+  final Map<String, Future<PackageIconImage?>> _packageIcons = {};
+  final Set<String> _packageIconLogged = {};
+
+  @override
+  Future<PackageIconImage?> loadPackageIcon(InstalledMod mod) {
+    final key = '${mod.id.toLowerCase()}@${mod.version}#${mod.sourceSha256}';
+    final cached = _packageIcons[key];
+    if (cached != null) return cached;
+    if (_packageIcons.length >= 256) {
+      _packageIcons.remove(_packageIcons.keys.first);
+    }
+    return _packageIcons[key] = _readPackageIcon(mod, key);
+  }
+
+  Future<PackageIconImage?> _readPackageIcon(
+    InstalledMod mod,
+    String key,
+  ) async {
+    final declared = mod.manifest?.icon ?? '';
+    if (declared.isEmpty) return null;
+    var problem = packageIconUnreadable;
+    try {
+      // Validate before lookup or diagnostic interpolation, including for
+      // programmatically constructed manifests that bypass JSON validation.
+      portableArchiveCollisionKey(declared, label: 'Package icon');
+      final found = PackageIconFile.find(Directory(mod.packagePath), declared);
+      if (found.blocked) {
+        problem = packageIconLinkMessage(declared);
+      } else if (found.nearPath case final near?) {
+        problem = packageIconNameMessage(declared, near);
+      } else if (found.file case final file?) {
+        final result = await readPackageIcon(file);
+        if (result.image != null) return result.image;
+        problem = result.problem ?? packageIconUnreadable;
+      } else {
+        problem = PackageIcon.missingMessage(declared);
+      }
+    } on Object {
+      // Never include an I/O exception: it may contain a private path.
+    }
+    if (_packageIconLogged.add(key)) {
+      final id = ModManifest.isValidId(mod.id) ? mod.id : '?';
+      await (this as LocalLauncherRepository)._appendLauncherLogBestEffort(
+        'Package icon for $id not shown: $problem',
+      );
+    }
+    return null;
+  }
+}

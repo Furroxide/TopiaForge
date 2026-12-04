@@ -40,6 +40,17 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+LaunchTargetChoice? _heroIconTarget(LauncherState state) {
+  final profile = state.selectedProfile;
+  if (profile == null || profile.launchSettings.safeMode) return null;
+  final selection = _visibleLaunchSelection(state, profile);
+  if (selection.kind != LaunchSelectionKind.target) return null;
+  for (final target in state.launchPreview?.targets ?? <LaunchTargetChoice>[]) {
+    if (target.id == selection.request?.targetId) return target;
+  }
+  return null;
+}
+
 /// Where [profile] opens Robotopia, in the player's words.
 String _opensLabel(LauncherState state, LauncherProfile profile) {
   if (profile.launchSettings.safeMode) return 'Opens Robotopia in Safe mode';
