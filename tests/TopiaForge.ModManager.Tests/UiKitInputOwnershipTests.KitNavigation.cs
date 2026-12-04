@@ -28,6 +28,7 @@ namespace TopiaForge.ModManager.Tests
                 File.ReadAllText(Path.Combine(kit, "Runtime", "TopiaForgeNavigation.cs")),
                 NavigationUnityContract,
                 NavigationScenarios,
+                WrapNavigationScenarios,
             };
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
                 .Select(path => MetadataReference.CreateFromFile(path));
@@ -45,6 +46,12 @@ namespace TopiaForge.ModManager.Tests
                 "AMoveStopsAtTheSurfacesEdge", "ASubmitWithAMovePressesOnlyTheSurfacesControl", "AHeldDirectionStaysWithItsSurface",
                 "AModuleMoveStaysInsideTheSurface", "AModuleMoveStaysInsideAWindowToo", "AModuleMoveNeverMovesAWindowOverGameplay",
                 "AModuleMoveIsFreeWithNoSurfaceTakingNavigation", "AClickAndAMoveInOneFrameStayInside",
+                "VerticalEdgesWrap", "InvalidWrapTargetsFallBack", "HorizontalMovesNeverWrap", "InternalMovesDoNotWrap",
+                "ModuleMovesWrapOnce", "WrapDoesNotStealGameplay", "NoEligibleControlKeepsSelection",
+                "AnOutsideNeighborDoesNotSkipAnInsideControl",
+                "AChangedOptInTakesEffectBeforeTheNextTick",
+                "LateHandlerCannotSubmitAnotherSurface", "LateHandlerAfterWrappingCannotResubmitOrWrapAgain",
+                "ConsumedMovesDoNotWrap", "ConsumedMoveStillStaysInsideItsSurface",
             })
             {
                 try
@@ -75,15 +82,31 @@ namespace TopiaForge.ModManager.Tests
                     public float y;
                     public Vector2(float x, float y) { this.x = x; this.y = y; }
                 }
+                public struct Vector3
+                {
+                    public float x, y, z;
+                    public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
+                    public static Vector3 up => new Vector3(0, 1, 0);
+                    public static Vector3 down => new Vector3(0, -1, 0);
+                    public float sqrMagnitude => x * x + y * y + z * z;
+                    public static float Dot(Vector3 a, Vector3 b) => a.x * b.x + a.y * b.y + a.z * b.z;
+                    public static Vector3 operator -(Vector3 a, Vector3 b) => new Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
+                }
+                public struct Rect { public Vector2 center; }
+                public class RectTransform : Transform { public Rect rect; }
                 public class Component
                 {
                     public GameObject gameObject = null!;
                     public Transform transform => gameObject.transform;
                 }
-                public class Behaviour : Component { }
+                public class Behaviour : Component { public bool enabled = true; }
                 public class MonoBehaviour : Behaviour { }
                 public class Transform : Component
                 {
+                    public Vector3 position => gameObject.TryGetComponent(out UnityEngine.UI.Selectable control)
+                        ? new Vector3(control.X, control.Y, 0) : default;
+                    public Vector3 TransformDirection(Vector3 value) => value;
+                    public Vector3 TransformPoint(Vector2 value) => new Vector3(position.x + value.x, position.y + value.y, 0);
                     public Transform? parent;
                     public bool IsChildOf(Transform other)
                     {
@@ -158,6 +181,7 @@ namespace TopiaForge.ModManager.Tests
                     public BaseEventData(EventSystem system) { this.system = system; }
                     public bool used { get; private set; }
                     public void Reset() => used = false;
+                    public void Use() => used = true;
                     public GameObject? selectedObject
                     {
                         get => system.currentSelectedGameObject;
@@ -209,8 +233,10 @@ namespace TopiaForge.ModManager.Tests
                     public float X;
                     public float Y;
                     public Navigation navigation { get; set; } = new Navigation { mode = Navigation.Mode.Automatic };
-                    public bool IsInteractable() => true;
-                    public void OnMove(AxisEventData eventData)
+                    public bool interactable = true;
+                    public bool IsInteractable() => interactable;
+                    public bool IsActive() => enabled && gameObject.activeInHierarchy;
+                    public virtual void OnMove(AxisEventData eventData)
                     {
                         var dx = eventData.moveDir == MoveDirection.Left ? -1f : eventData.moveDir == MoveDirection.Right ? 1f : 0f;
                         var dy = eventData.moveDir == MoveDirection.Down ? -1f : eventData.moveDir == MoveDirection.Up ? 1f : 0f;
@@ -218,7 +244,7 @@ namespace TopiaForge.ModManager.Tests
                         var best = float.MaxValue;
                         foreach (var other in All)
                         {
-                            if (ReferenceEquals(other, this) || !other.gameObject.activeInHierarchy || !other.IsInteractable()
+                            if (ReferenceEquals(other, this) || !other.IsActive() || !other.IsInteractable()
                                 || other.navigation.mode == Navigation.Mode.None) continue;
                             var ox = other.X - X;
                             var oy = other.Y - Y;
@@ -242,7 +268,12 @@ namespace TopiaForge.ModManager.Tests
             }
             namespace TopiaForge.Mods.UnityUi
             {
-                internal static class TopiaForgeDismissStack { internal static UnityEngine.GameObject? FocusRoot; }
+                internal static class TopiaForgeDismissStack
+                {
+                    internal static UnityEngine.GameObject? FocusRoot;
+                    internal static Func<object?>? FocusWrapDown;
+                    internal static Func<object?>? WrapDownFor(UnityEngine.GameObject root) => FocusWrapDown;
+                }
                 internal static class TopiaForgeInputOwnership
                 {
                     internal static float X;
@@ -262,7 +293,7 @@ namespace TopiaForge.ModManager.Tests
             using UnityEngine.InputSystem.UI;
             using UnityEngine.UI;
 
-            public static class NavigationScenarios
+            public static partial class NavigationScenarios
             {
                 private static EventSystem system = null!;
                 private static GameObject overlay = null!;
@@ -277,6 +308,7 @@ namespace TopiaForge.ModManager.Tests
                 private static void Start()
                 {
                     TopiaForgeNavigation.Reset();
+                    TopiaForgeDismissStack.FocusWrapDown = null;
                     TopiaForgeInputOwnership.SharedKeysReachTheGame = false;
                     Selectable.All.Clear();
                     system = new GameObject("EventSystem").AddComponent<EventSystem>();

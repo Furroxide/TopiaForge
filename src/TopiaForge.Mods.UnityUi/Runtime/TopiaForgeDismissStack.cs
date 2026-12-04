@@ -46,8 +46,12 @@ namespace TopiaForge.Mods.UnityUi
             => Push(entry, claim, root, removesOnBack: true);
 
         internal static void Push(ITopiaForgeDismissable entry, TopiaForgeInputClaim claim, GameObject? root, bool removesOnBack)
+            => Push(entry, claim, root, removesOnBack, null);
+
+        internal static void Push(ITopiaForgeDismissable entry, TopiaForgeInputClaim claim, GameObject? root, bool removesOnBack,
+            Func<GameObject?>? wrapDown)
         {
-            if (Order.Push(entry, claim, root, removesOnBack))
+            if (Order.Push(entry, claim, root, removesOnBack, wrapDown))
             {
                 TopiaForgeRuntime.Ensure();
             }
@@ -60,6 +64,12 @@ namespace TopiaForge.Mods.UnityUi
 
         /// <summary>Gets the root of the topmost surface if it takes navigation now, or null.</summary>
         internal static GameObject? FocusRoot => Order.FocusRoot() as GameObject;
+
+        internal static Func<object?>? FocusWrapDown => Order.FocusWrapDown();
+
+        // A module may already have moved the selection outside a window. Resolve with its previous
+        // selection, while still honoring removal, replacement, hidden roots and covering surfaces.
+        internal static Func<object?>? WrapDownFor(GameObject root) => Order.FocusWrapDown(root);
 
         /// <summary>Gets whether a surface holds the focus outright: the manager overlay, a modal, a fullscreen tool or a key capture.</summary>
         internal static bool HoldsFocus => Order.HoldsFocus();
