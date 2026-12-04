@@ -29,15 +29,13 @@ void _packageIconReplacementTests() {
       (mod) => mod.id == 'staged.root',
     );
     final opened = Completer<void>();
-    final release = Completer<RandomAccessFile>();
-    final pending = IOOverrides.runZoned(
+    final release = Completer<PackageIconRead>();
+    final pending = withInstalledIconReader(
       () => failing.loadPackageIcon(root),
-      fseGetType: (path, followLinks) => Zone.root.run(
-        () => FileSystemEntity.type(path, followLinks: followLinks),
-      ),
-      createFile: (path) => path == p.join(root.packagePath, 'icon.png')
-          ? _HeldIconFile(path, opened, release)
-          : Zone.root.run(() => File(path)),
+      (root, path) {
+        opened.complete();
+        return release.future;
+      },
     );
     await opened.future;
     await expectLater(
@@ -56,7 +54,7 @@ void _packageIconReplacementTests() {
     expect(unchanged.contentRevision, root.contentRevision);
     expect(failing.loadPackageIcon(unchanged), same(pending));
     release.complete(
-      _IconMemoryInput(
+      _iconResult(
         File(
           '../../tests/fixtures/package-icons/valid-128.png',
         ).readAsBytesSync(),
@@ -72,15 +70,13 @@ void _packageIconReplacementTests() {
     );
     final mod = (await harness.repository.loadSnapshot()).installedMods.single;
     final opened = Completer<void>();
-    final release = Completer<RandomAccessFile>();
-    final pending = IOOverrides.runZoned(
+    final release = Completer<PackageIconRead>();
+    final pending = withInstalledIconReader(
       () => harness.repository.loadPackageIcon(mod),
-      fseGetType: (path, followLinks) => Zone.root.run(
-        () => FileSystemEntity.type(path, followLinks: followLinks),
-      ),
-      createFile: (path) => path == p.join(mod.packagePath, 'icon.png')
-          ? _HeldIconFile(path, opened, release)
-          : Zone.root.run(() => File(path)),
+      (root, path) {
+        opened.complete();
+        return release.future;
+      },
     );
     await opened.future;
     for (var index = 0; index < 256; index++) {
@@ -98,7 +94,7 @@ void _packageIconReplacementTests() {
       );
     }
     release.complete(
-      _IconMemoryInput(
+      _iconResult(
         File(
           '../../tests/fixtures/package-icons/valid-128.png',
         ).readAsBytesSync(),
@@ -124,17 +120,14 @@ void _packageIconReplacementTests() {
         final changed = mods.singleWhere((mod) => mod.id == 'changed.icon');
         final other = mods.singleWhere((mod) => mod.id == 'unrelated.icon');
         final opened = Completer<void>();
-        final release = Completer<RandomAccessFile>();
+        final release = Completer<PackageIconRead>();
         final pending = held
-            ? IOOverrides.runZoned(
+            ? withInstalledIconReader(
                 () => harness.repository.loadPackageIcon(other),
-                fseGetType: (path, followLinks) => Zone.root.run(
-                  () => FileSystemEntity.type(path, followLinks: followLinks),
-                ),
-                createFile: (path) =>
-                    path == p.join(other.packagePath, 'icon.png')
-                    ? _HeldIconFile(path, opened, release)
-                    : Zone.root.run(() => File(path)),
+                (root, path) {
+                  opened.complete();
+                  return release.future;
+                },
               )
             : harness.repository.loadPackageIcon(other);
         if (held) {
@@ -151,7 +144,7 @@ void _packageIconReplacementTests() {
         expect(harness.repository.loadPackageIcon(next), same(pending));
         if (held) {
           release.complete(
-            _IconMemoryInput(
+            _iconResult(
               File(
                 '../../tests/fixtures/package-icons/valid-128.png',
               ).readAsBytesSync(),
@@ -228,17 +221,15 @@ void _packageIconReplacementTests() {
             '../../tests/fixtures/package-icons/valid-512.png',
           ).readAsBytesSync();
           final opened = Completer<void>();
-          final release = Completer<RandomAccessFile>();
+          final release = Completer<PackageIconRead>();
           Future<PackageIconImage?>? pending;
           if (prior == 'pending') {
-            pending = IOOverrides.runZoned(
+            pending = withInstalledIconReader(
               () => harness.repository.loadPackageIcon(before),
-              fseGetType: (path, followLinks) => Zone.root.run(
-                () => FileSystemEntity.type(path, followLinks: followLinks),
-              ),
-              createFile: (path) => path == iconFile.path
-                  ? _HeldIconFile(path, opened, release)
-                  : Zone.root.run(() => File(path)),
+              (root, path) {
+                opened.complete();
+                return release.future;
+              },
             );
             await opened.future;
           } else if (prior == 'miss') {
@@ -268,14 +259,12 @@ void _packageIconReplacementTests() {
           final fresh = harness.repository.loadPackageIcon(after);
           if (pending != null) {
             expect(identical(fresh, pending), isFalse);
-            final input = _IconMemoryInput(stale);
-            release.complete(input);
+            release.complete(_iconResult(stale));
             expect(
               await pending,
               isNull,
               reason: 'replacement invalidates the old read token',
             );
-            expect(input.closed, isTrue);
           }
           expect((await fresh)?.side, 128);
           expect((await harness.repository.loadPackageIcon(after))?.side, 128);
@@ -285,41 +274,5 @@ void _packageIconReplacementTests() {
   }
 }
 
-class _HeldIconFile implements File {
-  _HeldIconFile(this.path, this.opened, this.release);
-  @override
-  final String path;
-  final Completer<void> opened;
-  final Completer<RandomAccessFile> release;
-  @override
-  Future<RandomAccessFile> open({FileMode mode = FileMode.read}) {
-    opened.complete();
-    return release.future;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _IconMemoryInput implements RandomAccessFile {
-  _IconMemoryInput(this.bytes);
-  final Uint8List bytes;
-  var offset = 0;
-  var closed = false;
-  @override
-  Future<int> length() async => bytes.length;
-  @override
-  Future<Uint8List> read(int count) async {
-    final result = Uint8List.sublistView(bytes, offset, offset + count);
-    offset += count;
-    return result;
-  }
-
-  @override
-  Future<void> close() async {
-    closed = true;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+PackageIconRead _iconResult(Uint8List bytes) =>
+    (image: PackageIconImage.tryFrom(bytes), problem: null);

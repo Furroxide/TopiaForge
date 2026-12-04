@@ -75,21 +75,9 @@ mixin _PackageIconHosting implements PackageIconRepository {
       // Validate before lookup or diagnostic interpolation, including for
       // programmatically constructed manifests that bypass JSON validation.
       portableArchiveCollisionKey(declared, label: 'Package icon');
-      final found = await PackageIconFile.findAsync(
-        Directory(mod.packagePath),
-        declared,
-      );
-      if (found.blocked) {
-        problem = packageIconLinkMessage(declared);
-      } else if (found.nearPath case final near?) {
-        problem = packageIconNameMessage(declared, near);
-      } else if (found.file case final file?) {
-        final result = await readPackageIcon(file);
-        image = result.image;
-        problem = result.problem ?? packageIconUnreadable;
-      } else {
-        problem = PackageIcon.missingMessage(declared);
-      }
+      final result = await readInstalledPackageIcon(mod.packagePath, declared);
+      image = result.image;
+      problem = result.problem ?? packageIconUnreadable;
     } on Object {
       // Never include an I/O exception: it may contain a private path.
     }

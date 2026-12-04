@@ -19,7 +19,7 @@ import 'game_install_discovery.dart';
 import 'launch_running_probe.dart';
 import 'launch_wine_configuration.dart';
 import 'package_contract.dart';
-import 'package_icon_file.dart';
+import 'confined_package_icon.dart';
 import 'package_icon_reader.dart';
 import 'public_url.dart';
 import 'secure_http.dart';
