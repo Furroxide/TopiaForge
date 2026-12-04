@@ -89,6 +89,44 @@ void main() {
   });
 
   group('in a project directory', () {
+    test('the folder command accepts an exact existing build icon', () async {
+      File(p.join(temp.path, 'Sample.csproj')).writeAsStringSync('<Project />');
+      File(
+        p.join(temp.path, 'topiaforge.mod.json'),
+      ).writeAsStringSync(jsonEncode(manifest('assets/icon.png').toJson()));
+      writeIcon(fixture('not-square-300x200.png'), 'assets/Icon.png');
+      writeIcon(
+        fixture('valid-128.png'),
+        'bin/Release/net10.0/assets/icon.png',
+      );
+      final result = await Process.run(Platform.resolvedExecutable, [
+        'bin/topiaforge.dart',
+        'check',
+        'package',
+        temp.path,
+      ]);
+      expect(result.exitCode, 0, reason: result.stderr.toString());
+      expect(result.stdout, isNot(contains('The icon will not be shown')));
+    });
+
+    test('an exact existing build icon outranks its near source variant', () {
+      File(p.join(temp.path, 'Sample.csproj')).writeAsStringSync('<Project />');
+      writeIcon(fixture('not-square-300x200.png'), 'assets/Icon.png');
+      writeIcon(
+        fixture('valid-128.png'),
+        'bin/Release/net10.0/assets/icon.png',
+      );
+      expect(inDirectory(), isNull);
+    });
+
+    test('an existing build-output icon uses the same header warning', () {
+      File(p.join(temp.path, 'Sample.csproj')).writeAsStringSync('<Project />');
+      writeIcon(
+        fixture('not-square-300x200.png'),
+        'bin/Release/net10.0/assets/icon.png',
+      );
+      expect(inDirectory(), warning(square));
+    });
     test('says nothing without an icon or with a valid one', () {
       expect(packageIconIssueInDirectory(temp, manifest()), isNull);
       writeIcon(fixture('valid-128.png'));

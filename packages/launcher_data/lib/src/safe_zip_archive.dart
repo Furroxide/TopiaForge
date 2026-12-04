@@ -280,6 +280,11 @@ class SafeZipEntry {
       length: bounded ? maxHeadInputBytes : raw.length,
     );
     if (content.compressionMethod == CompressionType.none) {
+      if (size <= count) {
+        throw StateError(
+          '$label expanded beyond the $size bytes it declared: $name.',
+        );
+      }
       if (input.length >= count) return input.readBytes(count).toUint8List();
       throw StateError(
         '$label expanded to ${input.length} bytes but declared $size: $name.',
@@ -289,6 +294,11 @@ class SafeZipEntry {
     try {
       ZLibDecoder().decodeStream(input, head, raw: true, throwOnError: true);
     } on _HeadComplete {
+      if (size <= count) {
+        throw StateError(
+          '$label expanded beyond the $size bytes it declared: $name.',
+        );
+      }
       return head.bytes;
     } on FormatException catch (error) {
       if (!bounded) {

@@ -113,17 +113,17 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     final added = <String>{};
     final exactAdded = <String>{};
     final packedFileHashes = <String, String>{};
+    File? stagedIconSource;
     var expandedBytes = 0;
     void addBytes(String archivePath, List<int> bytes) {
       final name = _portableDeveloperArchivePath(
         p.posix.joinAll(p.split(archivePath)),
         label: 'TopiaForge package',
       );
-      if (p.posix.basename(name) == '.gitkeep') {
+      if (_skipUndeclaredPlaceholder(manifest, name)) {
         return;
       }
-      if (_isManifestIconVariant(manifest, name)) return;
-      if (!added.add(name.toLowerCase())) {
+      if (!added.add(portableArchiveCollisionKey(name))) {
         throw StateError('TopiaForge package contains duplicate path: $name');
       }
       exactAdded.add(name);
@@ -151,9 +151,12 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
         p.posix.joinAll(p.split(archivePath)),
         label: 'TopiaForge package',
       );
-      if (p.posix.basename(name) == '.gitkeep') return;
+      if (_skipUndeclaredPlaceholder(manifest, name)) return;
       if (_isManifestIconVariant(manifest, name)) return;
-      if (name == manifest['icon'] && exactAdded.contains(name)) return;
+      if (name == _manifestIconPath(manifest) && exactAdded.contains(name)) {
+        _requireSameIconSource(manifest, name, stagedIconSource, source);
+        return;
+      }
       if (uiThemes?.files.containsKey(name) == true &&
           p.equals(source.absolute.path, p.absolute(root.path, name))) {
         return;
@@ -164,6 +167,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
         label: name,
       );
       addBytes(name, bytes);
+      if (name == _manifestIconPath(manifest)) stagedIconSource = source;
     }
 
     if (uiThemes != null) {
@@ -223,7 +227,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
           )
         : const <_GeneratedMultiplayerContract>[];
     if (csproj == null) {
-      _stageManifestIcon(manifest, root, addFile, exactAdded);
+      _stageManifestIcon(manifest, root, addFile);
       _stageProjectTree(root, addFile);
     }
 
@@ -332,7 +336,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     final tfmDir = build.outputDirectory;
     // Resolve the icon before generic content reads, including third_party.
     // Later passes keep this one exact entry without opening another source.
-    _stageManifestIcon(manifest, root, addFile, staged, buildOutput: tfmDir);
+    _stageManifestIcon(manifest, root, addFile, buildOutput: tfmDir);
 
     final entryAssembly = manifest['entryAssembly'] as String;
     if (!File(p.join(tfmDir.path, entryAssembly)).existsSync()) {

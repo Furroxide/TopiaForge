@@ -14,7 +14,8 @@ String packageIconWarning(String reason) =>
     'The icon will not be shown: $reason';
 
 /// What `check package` says about the icon [manifest] declares, read from
-/// the project folder [root], or null when there is nothing to say.
+/// the project [root] or its existing build output, or null when there is
+/// nothing to say. This check never runs a build.
 ///
 /// The file is found by the rules `pack` applies, through the same lookup, so
 /// a name that differs from the manifest's only in letter case or Unicode
@@ -32,7 +33,13 @@ LauncherIssue? packageIconIssueInDirectory(
   if (path == null) return null;
   final PackageIconFile found;
   try {
-    found = PackageIconFile.find(root, path);
+    found = PackageIconFile.inProject(
+      root,
+      path,
+      buildOutput: _hasRootProject(root)
+          ? findExistingModBuildOutput(root)
+          : null,
+    );
   } on FileSystemException catch (error) {
     return _warning(manifest, _unreadable(path, error.message));
   }

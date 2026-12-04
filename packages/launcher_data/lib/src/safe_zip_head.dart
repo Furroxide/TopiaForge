@@ -33,12 +33,13 @@ class _HeadOutput extends OutputStream {
   void writeByte(int value) {
     if (_room == 0) throw const _HeadComplete();
     _head.writeByte(value);
+    if (_room == 0) throw const _HeadComplete();
   }
 
   @override
   void writeBytes(List<int> bytes, {int? length}) {
     final count = length ?? bytes.length;
-    if (count > _room) {
+    if (count >= _room) {
       _head.writeBytes(bytes, length: _room);
       throw const _HeadComplete();
     }
@@ -56,12 +57,12 @@ class _HeadOutput extends OutputStream {
       stream.readBytes(count < room ? count : room).toUint8List(),
     );
     stream.setPosition(start);
-    if (count > room) throw const _HeadComplete();
+    if (count >= room) throw const _HeadComplete();
   }
 
   @override
   void writeBackReference(int distance, int count) {
-    if (count > _room) {
+    if (count >= _room) {
       _head.writeBackReference(distance, _room);
       throw const _HeadComplete();
     }

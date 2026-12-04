@@ -16,6 +16,7 @@ import 'data_root.dart';
 import 'dotnet_sdk.dart';
 import 'linear_text_scan.dart';
 import 'managed_package_validator.dart';
+import 'mod_build_output.dart';
 import 'nuget_lock_check.dart';
 import 'package_icon_file.dart';
 import 'package_contract.dart';
