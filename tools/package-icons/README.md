@@ -88,6 +88,6 @@ Nothing here copies Robotopia's art, logo or characters.
 
 - On the kit's dark panel, `#2D3748`, the Gravity Gun tile's edge is faint; the gun, beam and crate still read. Every
   other kit colour would match a sibling's tile, and the hosts that show icons use the light paper scheme.
-- CI does not build this folder. Its Dart and Flutter jobs name their packages, and none of them is this one. The
-  painters only run when someone redraws an icon, and that person runs `flutter test` here, which fails on stale art.
-  What players receive is the PNG files, so a CI check belongs on those bytes rather than on the painters.
+- CI runs only `test/output_paths_test.dart` from this folder to check filesystem behavior on Linux. The painters
+  run when someone redraws an icon and runs `flutter test` here, which fails on stale art. The C# release check
+  validates the PNG bytes players receive.

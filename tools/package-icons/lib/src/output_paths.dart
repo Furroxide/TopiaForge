@@ -4,19 +4,29 @@ import 'dart:io';
 /// Relative paths remain relative to the renderer's working directory.
 void checkContactSheetPath(File sheet, Iterable<File> packageFiles) {
   final sheetPath = _resolvedPath(sheet);
+  final sheetKey = _comparisonPath(sheetPath);
   for (final file in packageFiles) {
     final sameFile =
         sheet.existsSync() &&
         file.existsSync() &&
         FileSystemEntity.identicalSync(sheet.path, file.path);
-    if (sameFile || sheetPath == _resolvedPath(file)) {
+    if (sameFile || sheetKey == _comparisonPath(_resolvedPath(file))) {
       throw ArgumentError('The contact sheet must not replace a package icon.');
     }
+  }
+  if (FileSystemEntity.typeSync(sheet.path, followLinks: false) ==
+          FileSystemEntityType.link &&
+      !sheet.existsSync() &&
+      !File(sheetPath).parent.existsSync()) {
+    throw ArgumentError(
+      'The contact sheet link target parent must already exist.',
+    );
   }
 }
 
 /// Resolves links in existing ancestry even when the final file is new.
 String _resolvedPath(File file) {
+  if (!Platform.isWindows) return _resolvedPosixPath(file);
   var pending = file;
   var remainingLinks = 40;
   while (true) {
@@ -45,8 +55,36 @@ String _resolvedPath(File file) {
       continue;
     }
     final path = _append(ancestor.resolveSymbolicLinksSync(), missing.reversed);
-    return _comparisonPath(path);
+    return path;
   }
+}
+
+/// POSIX follows directory links before interpreting a later parent component.
+String _resolvedPosixPath(File file) {
+  final pending = file.absolute.path.split('/').reversed.toList();
+  var path = '/';
+  var remainingLinks = 40;
+  while (pending.isNotEmpty) {
+    final segment = pending.removeLast();
+    if (segment.isEmpty || segment == '.') continue;
+    if (segment == '..') {
+      path = Directory(path).parent.path;
+      continue;
+    }
+    final next = File(path == '/' ? '/$segment' : '$path/$segment');
+    if (FileSystemEntity.typeSync(next.path, followLinks: false) ==
+        FileSystemEntityType.link) {
+      if (remainingLinks-- == 0) {
+        throw const FileSystemException('The output path has too many links.');
+      }
+      final target = Link(next.path).targetSync();
+      if (target.startsWith('/')) path = '/';
+      pending.addAll(target.split('/').reversed);
+    } else {
+      path = next.path;
+    }
+  }
+  return path;
 }
 
 String _append(String path, Iterable<String> segments) {
