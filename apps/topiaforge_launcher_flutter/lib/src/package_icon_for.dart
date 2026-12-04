@@ -23,6 +23,9 @@ Widget packageIconFor(
     packageId: packageId,
   );
   return PackageIconTile(
+    // A changed package or validated image must not retain another image's
+    // decoded frame while its own decoder is pending.
+    key: ValueKey((id, state.packageIcons[id])),
     letter: monogram.letter,
     tileArgb: monogram.colors.tileArgb,
     letterArgb: monogram.colors.letterArgb,

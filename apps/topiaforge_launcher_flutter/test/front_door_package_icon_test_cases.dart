@@ -79,7 +79,7 @@ void _registerPackageIconPlacementTests() {
               'Default',
               mods: {_gamesPackage},
               selection: LaunchSelection.target(
-                const LaunchRequest(targetId: _zombiesTarget),
+                LaunchRequest(targetId: _zombiesTarget),
               ),
             ),
           ],
@@ -111,7 +111,7 @@ void _registerPackageIconPlacementTests() {
                 safeMode: safe,
                 selection: safe
                     ? LaunchSelection.target(
-                        const LaunchRequest(targetId: _zombiesTarget),
+                        LaunchRequest(targetId: _zombiesTarget),
                       )
                     : const LaunchSelection.mainMenu(),
               ),
@@ -123,4 +123,43 @@ void _registerPackageIconPlacementTests() {
       },
     );
   }
+  testWidgets(
+    'a saved mixed-case target keeps its hero and canonical picker value',
+    (tester) async {
+      final repository = _FrontDoorRepository(
+        mods: [_games()],
+        profiles: [
+          _profile(
+            'default',
+            'Default',
+            mods: {_gamesPackage},
+            selection: LaunchSelection.target(
+              LaunchRequest(targetId: _zombiesTarget.toUpperCase()),
+            ),
+          ),
+        ],
+      );
+      await _pumpLauncher(tester, repository);
+      expect(_tilesAt(56), findsOneWidget);
+      expect(
+        find.text('Default profile · 1 mod enabled · Opens in Zombies'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Unavailable:'), findsNothing);
+      final picker = tester.widget<DropdownButtonFormField<String>>(
+        find.byType(DropdownButtonFormField<String>).first,
+      );
+      expect(picker.initialValue, _zombiesTarget);
+      expect(
+        repository.snapshot.profiles.single.launchSelection.request!.targetId,
+        _zombiesTarget.toUpperCase(),
+        reason: 'Displaying a saved selection does not rewrite it',
+      );
+      await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Unavailable:'), findsNothing);
+      expect(_tilesAt(24), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

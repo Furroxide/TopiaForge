@@ -29,6 +29,7 @@ extension LauncherPackageIconActions on LauncherBloc {
       _packageIconLoads.clear();
       return;
     }
+    final icons = repository as PackageIconRepository;
     final install = next.gameInstall!.path;
     (String, String, String, String) key(InstalledMod mod) =>
         (install, mod.id.toLowerCase(), mod.version, mod.sourceSha256);
@@ -41,7 +42,7 @@ extension LauncherPackageIconActions on LauncherBloc {
             key(mod),
             () async {
               try {
-                return await repository.loadPackageIcon(mod);
+                return await icons.loadPackageIcon(mod);
               } on Object {
                 // Optional capabilities must never fail unrelated state.
                 return null;
@@ -63,10 +64,10 @@ extension LauncherPackageIconActions on LauncherBloc {
     }());
   }
 
-  void _onPackageIconsLoaded(
+  Future<void> _onPackageIconsLoaded(
     PackageIconsLoaded event,
     Emitter<LauncherState> emit,
-  ) {
+  ) async {
     if (event.generation != _packageIconGeneration ||
         event.installIdentity != state.gameInstall?.path) {
       return;

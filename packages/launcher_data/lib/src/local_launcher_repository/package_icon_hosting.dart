@@ -2,16 +2,24 @@ part of '../local_launcher_repository.dart';
 
 mixin _PackageIconHosting implements PackageIconRepository {
   final Map<String, Future<PackageIconImage?>> _packageIcons = {};
+  final Map<String, String> _packageIconRoots = {};
   final Set<String> _packageIconLogged = {};
 
   @override
   Future<PackageIconImage?> loadPackageIcon(InstalledMod mod) {
     final key = '${mod.id.toLowerCase()}@${mod.version}#${mod.sourceSha256}';
+    final root = p.normalize(p.absolute(mod.packagePath));
     final cached = _packageIcons[key];
-    if (cached != null) return cached;
+    if (cached != null && _packageIconRoots[key] == root) return cached;
+    // Archive identity alone cannot describe a damaged or incomplete copy in
+    // another install. Replace both hits and misses when the root changes.
+    _packageIcons.remove(key);
     if (_packageIcons.length >= 256) {
-      _packageIcons.remove(_packageIcons.keys.first);
+      final oldest = _packageIcons.keys.first;
+      _packageIcons.remove(oldest);
+      _packageIconRoots.remove(oldest);
     }
+    _packageIconRoots[key] = root;
     return _packageIcons[key] = _readPackageIcon(mod, key);
   }
 
@@ -26,7 +34,10 @@ mixin _PackageIconHosting implements PackageIconRepository {
       // Validate before lookup or diagnostic interpolation, including for
       // programmatically constructed manifests that bypass JSON validation.
       portableArchiveCollisionKey(declared, label: 'Package icon');
-      final found = PackageIconFile.find(Directory(mod.packagePath), declared);
+      final found = await PackageIconFile.findAsync(
+        Directory(mod.packagePath),
+        declared,
+      );
       if (found.blocked) {
         problem = packageIconLinkMessage(declared);
       } else if (found.nearPath case final near?) {

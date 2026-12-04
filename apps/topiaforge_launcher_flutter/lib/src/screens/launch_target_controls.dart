@@ -16,13 +16,13 @@ class _LaunchTargetPicker extends StatelessWidget {
         ? const LaunchSelection.mainMenu()
         : _visibleLaunchSelection(state, profile);
     final safeMode = profile?.launchSettings.safeMode == true;
-    final selected = safeMode || selection.kind == LaunchSelectionKind.mainMenu
+    final requested = safeMode || selection.kind == LaunchSelectionKind.mainMenu
         ? _mainMenuChoice
         : selection.request?.targetId ?? _unresolvedChoice;
     final targets = preview?.targets ?? const <LaunchTargetChoice>[];
-    final unknown =
-        selected != _mainMenuChoice &&
-        !targets.any((target) => target.id == selected);
+    final target = _findLaunchTarget(targets, requested);
+    final selected = target?.id ?? requested;
+    final unknown = selected != _mainMenuChoice && target == null;
     // Main menu holds more than its name says: say what the player finds.
     final holds = selected == _mainMenuChoice && preview != null
         ? _mainMenuHolds(preview)
@@ -109,7 +109,7 @@ class _LaunchTargetControls extends StatelessWidget {
         if (showPicker) _LaunchTargetPicker(state: state),
         if (preview == null) ...[
           const SizedBox(height: 10),
-          const Text('Loading launch options…'),
+          const Text('Loading launch optionsâ€¦'),
         ] else if (preview.targets.isEmpty) ...[
           const SizedBox(height: 10),
           const Text('No launch targets available'),

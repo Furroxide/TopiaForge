@@ -13,24 +13,26 @@ void main() {
   Future<void> pump(WidgetTester tester, {double size = 40, Uint8List? icon}) =>
       tester.pumpWidget(
         MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(
-              devicePixelRatio: 2,
-              textScaler: TextScaler.linear(3),
-            ),
-            child: Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PackageIconTile(
-                    letter: 'Z',
-                    tileArgb: 0xFF0F6A70,
-                    letterArgb: 0xFFFFFFFF,
-                    size: size,
-                    iconBytes: icon,
-                  ),
-                  const Text('Zombies'),
-                ],
+          home: Material(
+            child: MediaQuery(
+              data: const MediaQueryData(
+                devicePixelRatio: 2,
+                textScaler: TextScaler.linear(3),
+              ),
+              child: Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PackageIconTile(
+                      letter: 'Z',
+                      tileArgb: 0xFF0F6A70,
+                      letterArgb: 0xFFFFFFFF,
+                      size: size,
+                      iconBytes: icon,
+                    ),
+                    const Text('Zombies'),
+                  ],
+                ),
               ),
             ),
           ),
@@ -42,35 +44,38 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-      await pump(tester, size: size);
-      expect(tester.getSize(find.byType(PackageIconTile)), Size.square(size));
-      final clip = tester.widget<ClipRRect>(
-        find.descendant(
-          of: find.byType(PackageIconTile),
-          matching: find.byType(ClipRRect),
-        ),
-      );
-      expect(clip.borderRadius, BorderRadius.circular(size * 0.25));
-      final letter = tester.widget<Text>(find.text('Z'));
-      expect(letter.textScaler, TextScaler.noScaling);
-      expect(letter.style?.fontSize, size * 0.5);
-      expect(letter.style?.fontWeight, FontWeight.w800);
-      expect(letter.style?.fontFamily, TopiaForgeBrandFonts.display);
-      expect(letter.style?.height, 1);
-      expect(letter.style?.color, const Color(0xFFFFFFFF));
-      final decoration = tester.widget<DecoratedBox>(
-        find.descendant(
-          of: find.byType(PackageIconTile),
-          matching: find.byType(DecoratedBox),
-        ),
-      );
-      expect(
-        (decoration.decoration as BoxDecoration).color,
-        const Color(0xFF0F6A70),
-      );
-      expect(find.bySemanticsLabel('Z'), findsNothing);
-      expect(find.bySemanticsLabel('Zombies'), findsOneWidget);
+      try {
+        await pump(tester, size: size);
+        expect(tester.getSize(find.byType(PackageIconTile)), Size.square(size));
+        final clip = tester.widget<ClipRRect>(
+          find.descendant(
+            of: find.byType(PackageIconTile),
+            matching: find.byType(ClipRRect),
+          ),
+        );
+        expect(clip.borderRadius, BorderRadius.circular(size * 0.25));
+        final letter = tester.widget<Text>(find.text('Z'));
+        expect(letter.textScaler, TextScaler.noScaling);
+        expect(letter.style?.fontSize, size * 0.5);
+        expect(letter.style?.fontWeight, FontWeight.w800);
+        expect(letter.style?.fontFamily, TopiaForgeBrandFonts.display);
+        expect(letter.style?.height, 1);
+        expect(letter.style?.color, const Color(0xFFFFFFFF));
+        final decoration = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(PackageIconTile),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect(
+          (decoration.decoration as BoxDecoration).color,
+          const Color(0xFF0F6A70),
+        );
+        expect(find.bySemanticsLabel('Z'), findsNothing);
+        expect(find.bySemanticsLabel('Zombies'), findsOneWidget);
+      } finally {
+        semantics.dispose();
+      }
     });
   }
   testWidgets('valid bytes decode at device pixels and fill the clipped tile', (
