@@ -7,8 +7,8 @@ environment:
   sdk: ^3.11.1
 
 dependencies:
-  archive: ^4.6.0
-  crypto: ^3.0.6
+  archive: ^4.7.1
+  crypto: ^3.0.8
   json_schema: ^5.2.2
   launcher_data:
     path: ../../packages/launcher_data
