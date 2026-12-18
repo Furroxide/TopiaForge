@@ -27,6 +27,12 @@
     <PathMap Condition="'$(PathMap)' == ''">$(MSBuildThisFileDirectory)=/_/</PathMap>
     <PathMap Condition="'$(PathMap)' != '' and !$(PathMap.Contains('/_/'))">$(MSBuildThisFileDirectory)=/_/,$(PathMap)</PathMap>
 
+    <!-- The multiplayer contract packer emits sources in a fresh temporary
+         directory outside the repository. Map that root before the broader
+         checkout mapping so neither the user name nor the random suffix is
+         embedded in portable PDBs. Roslyn doubles literal separators. -->
+    <PathMap Condition="'$(EmitCompilerGeneratedFiles)' == 'true' and '$(CompilerGeneratedFilesOutputPath)' != '' and $([System.IO.Path]::IsPathRooted('$(CompilerGeneratedFilesOutputPath)'))">$(CompilerGeneratedFilesOutputPath.Replace(',', ',,').Replace('=', '=='))=/_/generated,$(PathMap)</PathMap>
+
     <!-- Explicit override always wins: set ROBOTOPIA_GAME_DIR (or pass -p:RobotopiaGameDir=...) to point at any
          game install. CI sets RobotopiaManagedDir directly from its reference-assembly archive. On Linux the
          game runs under Proton, so there is no default — set ROBOTOPIA_GAME_DIR to the Windows-layout game
