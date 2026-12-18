@@ -3,6 +3,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:launcher_ui/launcher_ui.dart';
 
 void main() {
+  for (final highContrast in [false, true]) {
+    test(
+      'navigation and actions use readable labels (contrast $highContrast)',
+      () {
+        final theme = highContrast
+            ? buildTopiaForgeHighContrastTheme()
+            : buildTopiaForgeTheme();
+        const family =
+            'packages/${TopiaForgeBrandAssets.package}/${TopiaForgeBrandFonts.body}';
+        final rail = theme.navigationRailTheme;
+        expect(rail.selectedLabelTextStyle!.fontFamily, family);
+        expect(rail.unselectedLabelTextStyle!.fontFamily, family);
+        for (final style in [
+          theme.filledButtonTheme.style!,
+          theme.outlinedButtonTheme.style!,
+          theme.textButtonTheme.style!,
+        ]) {
+          expect(style.textStyle!.resolve({})!.fontFamily, family);
+          final foreground = style.foregroundColor!.resolve({})!;
+          final background =
+              style.backgroundColor?.resolve({}) ?? theme.colorScheme.surface;
+          final a = foreground.computeLuminance() + 0.05;
+          final b = background.computeLuminance() + 0.05;
+          expect(
+            a > b ? a / b : b / a,
+            greaterThanOrEqualTo(highContrast ? 7 : 4.5),
+          );
+        }
+      },
+    );
+  }
+
   testWidgets('TopiaForgeLogo renders the pixel wordmark accessibly', (
     tester,
   ) async {

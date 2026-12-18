@@ -28,6 +28,8 @@ class TopiaForgePalette {
   static const faintText = Color(0xFF928A7C);
   static const launch = Color(0xFFFF7A11);
   static const launchDark = Color(0xFFCC620E);
+  // Keep the bright orange for accents. Small labels need deeper ink.
+  static const action = Color(0xFFA44200);
   static const accent = Color(0xFF20F6FE);
   static const accentDark = Color(0xFF168E96);
   static const magenta = Color(0xFFFF6B9D);
@@ -135,11 +137,15 @@ ThemeData buildTopiaForgeTheme() {
       selectedIconTheme: IconThemeData(color: TopiaForgePalette.launch),
       unselectedIconTheme: IconThemeData(color: TopiaForgePalette.mutedText),
       selectedLabelTextStyle: TextStyle(
+        fontFamily: TopiaForgeBrandFonts.body,
+        package: TopiaForgeBrandAssets.package,
         color: TopiaForgePalette.text,
         fontSize: 12,
         fontWeight: FontWeight.w800,
       ),
       unselectedLabelTextStyle: TextStyle(
+        fontFamily: TopiaForgeBrandFonts.body,
+        package: TopiaForgeBrandAssets.package,
         color: TopiaForgePalette.mutedText,
         fontSize: 12,
         fontWeight: FontWeight.w700,
@@ -237,6 +243,12 @@ ThemeData buildTopiaForgeHighContrastTheme() {
     canvasColor: TopiaForgePalette.white,
     focusColor: TopiaForgePalette.accentDark,
     hoverColor: const Color(0x332D3748),
+    filledButtonTheme: FilledButtonThemeData(
+      style: _filledButtonStyle(TopiaForgePalette.darkPanel),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: _textButtonStyle(TopiaForgePalette.darkPanel),
+    ),
     colorScheme: base.colorScheme.copyWith(
       primary: TopiaForgePalette.darkPanel,
       onPrimary: TopiaForgePalette.white,
@@ -314,7 +326,16 @@ InputDecorationTheme _inputDecorationTheme() {
   );
 }
 
-ButtonStyle _filledButtonStyle() {
+const _actionLabel = WidgetStatePropertyAll(
+  TextStyle(
+    fontFamily: TopiaForgeBrandFonts.body,
+    package: TopiaForgeBrandAssets.package,
+    fontSize: 13,
+    fontWeight: FontWeight.w900,
+  ),
+);
+
+ButtonStyle _filledButtonStyle([Color ink = TopiaForgePalette.action]) {
   return ButtonStyle(
     minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
     padding: const WidgetStatePropertyAll(
@@ -324,7 +345,7 @@ ButtonStyle _filledButtonStyle() {
       if (states.contains(WidgetState.disabled)) {
         return TopiaForgePalette.surfaceTint;
       }
-      return TopiaForgePalette.launch;
+      return ink;
     }),
     foregroundColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.disabled)) {
@@ -334,9 +355,7 @@ ButtonStyle _filledButtonStyle() {
     }),
     iconColor: const WidgetStatePropertyAll(TopiaForgePalette.white),
     overlayColor: const WidgetStatePropertyAll(Color(0x22FFFFFF)),
-    textStyle: const WidgetStatePropertyAll(
-      TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-    ),
+    textStyle: _actionLabel,
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
@@ -373,21 +392,17 @@ ButtonStyle _outlinedButtonStyle() {
       }
       return const BorderSide(color: TopiaForgePalette.borderStrong, width: 2);
     }),
-    textStyle: const WidgetStatePropertyAll(
-      TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-    ),
+    textStyle: _actionLabel,
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),
   );
 }
 
-ButtonStyle _textButtonStyle() {
+ButtonStyle _textButtonStyle([Color ink = TopiaForgePalette.action]) {
   return ButtonStyle(
-    foregroundColor: const WidgetStatePropertyAll(TopiaForgePalette.launchDark),
-    textStyle: const WidgetStatePropertyAll(
-      TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-    ),
+    foregroundColor: WidgetStatePropertyAll(ink),
+    textStyle: _actionLabel,
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),

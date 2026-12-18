@@ -10,10 +10,7 @@ Future<void> _loadJoinFonts() async {
   const body = 'packages/launcher_ui/fonts/Quicksand-VariableFont_wght.ttf';
   for (final (family, asset) in [
     ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
-    // Text styled without a family, as the theme's button labels are, is
-    // drawn as boxes by the test renderer whatever is loaded here; on a
-    // player's machine it is the system's font. The widget tests check
-    // those labels' words.
+    // Keep a fallback for widgets that rely on the platform font.
     ('FlutterTest', body),
     ('packages/launcher_ui/TopiaForgeQuicksand', body),
     (
