@@ -93,30 +93,35 @@ final class GameSaveCopies {
       return const GameSaveProtection(SaveCopyStatus.noSave);
     }
     try {
+      // Check the persisted fields before creating a copy that the index
+      // could never accept. Snapshot the input list across the async copy.
+      _text(requestId);
+      _text(profileId);
+      final names = _names(mods);
       return await _whileLocked(folder, () async {
         _sweep(save);
         final index = await _readForChange();
-        final (copy, added) = await _keep(
+        final (copy, incoming) = await _stage(
           index,
           save,
           beforeRestore: false,
           profileId: profileId,
-          mods: mods,
+          mods: names,
         );
         index.pending.add(
           _PendingLaunch(
             requestId: requestId,
             profileId: profileId,
-            mods: mods,
+            mods: names,
             saveSha256: copy.sha256,
             copyFile: copy.file,
           ),
         );
         index.copyFailedAt = null;
-        await _commit(index);
+        await _commit(index, incoming: incoming);
         _unrecordedFailure = null;
         return GameSaveProtection(
-          added ? SaveCopyStatus.copied : SaveCopyStatus.unchanged,
+          incoming == null ? SaveCopyStatus.unchanged : SaveCopyStatus.copied,
           copiedAt: copy.copiedAt,
         );
       });
@@ -234,6 +239,7 @@ final class GameSaveCopies {
         "can't put a copy back.",
       );
     }
+    var replaced = false;
     try {
       return await _whileLocked(folder, () async {
         _sweep(save);
@@ -250,23 +256,35 @@ final class GameSaveCopies {
             saves: await read(),
           );
         }
-        if (_typeOf(save) != FileSystemEntityType.notFound) {
+        final hadSave = _typeOf(save) != FileSystemEntityType.notFound;
+        if (hadSave) {
           // Recorded before the save is touched, so this restore can be
           // undone even if replacing the save fails.
-          await _keep(index, save, beforeRestore: true);
-          await _commit(index, sparing: entry);
+          final (_, incoming) = await _stage(index, save, beforeRestore: true);
+          await _commit(index, incoming: incoming, sparing: entry);
         }
         await _replaceSave(save, _fileOf(entry), entry.sha256);
+        replaced = true;
         index.lastChange = null;
         await _commit(index);
         return GameSaveRestore(
           GameSaveRestoreOutcome.restored,
-          'Your Robotopia save is back as it was in the copy you chose. The '
-          'save it replaced was copied first, so you can put that back too.',
+          hadSave
+              ? 'Your Robotopia save is back as it was in the copy you chose. '
+                    'You can also restore the previous save from your copies.'
+              : 'Your missing Robotopia save was restored from the copy you chose.',
           saves: await read(),
         );
       });
     } on Object {
+      // The rename is the point of no return. A later index or lock failure
+      // cannot undo it, so do not encourage a second restore.
+      if (replaced) {
+        return const GameSaveRestore(
+          GameSaveRestoreOutcome.restored,
+          'Save restored. Reopen TopiaForge to refresh copies.',
+        );
+      }
       return const GameSaveRestore(
         GameSaveRestoreOutcome.failed,
         'Your Robotopia save could not be put back, so it was left as it '
@@ -276,11 +294,11 @@ final class GameSaveCopies {
     }
   }
 
-  /// Keeps a copy of [save] in the index and says whether it added one: the
-  /// newest copy stands when its file holds the same bytes. A copy taken
+  /// Stages a copy of [save] for [_commit], reusing the newest copy without
+  /// a temporary file when it already holds the same bytes. A copy taken
   /// before a restore names the profile and mods of the last change when it
   /// holds the save that change left.
-  Future<(_CopyEntry, bool)> _keep(
+  Future<(_CopyEntry, File?)> _stage(
     _SaveIndex index,
     File save, {
     required bool beforeRestore,
@@ -294,7 +312,8 @@ final class GameSaveCopies {
       // The newest copy stands for these bytes only while its file still
       // holds them, so a launch or a restore always leaves a real copy.
       if (newest != null && newest.sha256 == sha256 && await _holds(newest)) {
-        return (newest, false);
+        _deleteQuietly(incoming);
+        return (newest, null);
       }
       final copiedAt = _now();
       final change = index.lastChange;
@@ -307,11 +326,14 @@ final class GameSaveCopies {
         mods: changed ? change!.mods : List.unmodifiable(mods),
         beforeRestore: beforeRestore,
       );
-      await incoming.rename(_fileOf(entry).path);
+      // If the original disappeared and we copied the same save again in
+      // the same second, its filename can be reused. Keep only the new row.
+      index.copies.removeWhere((old) => old.file == entry.file);
       index.copies.insert(0, entry);
-      return (entry, true);
-    } finally {
+      return (entry, incoming);
+    } on Object {
       _deleteQuietly(incoming);
+      rethrow;
     }
   }
 
@@ -367,22 +389,51 @@ final class GameSaveCopies {
   /// deletes the files of the copies it no longer lists. A restore spares the
   /// copy it is about to read until it is done. Only copies the index lists
   /// are ever deleted: a copy file no index lists is the player's data.
-  Future<void> _commit(_SaveIndex index, {_CopyEntry? sparing}) async {
+  Future<void> _commit(
+    _SaveIndex index, {
+    File? incoming,
+    _CopyEntry? sparing,
+  }) async {
     final pruned = [
       for (final entry in index.copies.skip(GameSaves.kept))
         if (!identical(entry, sparing)) entry,
     ];
     index.copies.removeWhere(pruned.contains);
-    await _write(index);
+    await _write(index, incoming: incoming);
     for (final entry in pruned) {
-      _deleteQuietly(_fileOf(entry));
+      // Older indexes may already contain two rows for the same file.
+      if (!index.copies.any((kept) => kept.file == entry.file)) {
+        _deleteQuietly(_fileOf(entry));
+      }
     }
   }
 
-  Future<void> _write(_SaveIndex index) => writeFileBytesAtomic(
-    _indexFile,
-    utf8.encode(const JsonEncoder.withIndent('  ').convert(index.toJson())),
-  );
+  static const _maxIndexBytes = 1024 * 1024;
+
+  Future<void> _write(_SaveIndex index, {File? incoming}) async {
+    try {
+      // Validate the complete, pruned record before promoting a new file.
+      // Even individually valid mod names can overflow the index together.
+      final bytes = _encode(index);
+      if (incoming != null) {
+        await incoming.rename(_fileOf(index.copies.first).path);
+      }
+      await writeFileBytesAtomic(_indexFile, bytes);
+    } finally {
+      if (incoming != null) _deleteQuietly(incoming);
+    }
+  }
+
+  List<int> _encode(_SaveIndex index) {
+    final json = index.toJson();
+    final bytes = utf8.encode(const JsonEncoder.withIndent('  ').convert(json));
+    // Never replace a readable index with one the next launch must discard.
+    if (bytes.length > _maxIndexBytes) {
+      throw const FormatException('The save copy index is too large.');
+    }
+    _SaveIndex.fromJson(json);
+    return bytes;
+  }
 
   /// The index for a change: an unreadable one is moved aside, so copies can
   /// go on; one a newer launcher wrote stops the change. The copies an index
@@ -416,7 +467,7 @@ final class GameSaveCopies {
         AtomicFileState.missing) {
       return _SaveIndex();
     }
-    if (await _indexFile.length() > 1024 * 1024) {
+    if (await _indexFile.length() > _maxIndexBytes) {
       throw const FormatException('The save copy index is too large.');
     }
     return _SaveIndex.fromJson(jsonDecode(await _indexFile.readAsString()));

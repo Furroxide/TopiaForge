@@ -7,6 +7,8 @@ import 'package:test/test.dart';
 
 import 'game_save_fixture.dart';
 
+final class _PlainIO extends IOOverrides {}
+
 /// Copies of Robotopia's save when the launcher's own files are missing,
 /// damaged or left behind.
 void main() {
@@ -20,6 +22,40 @@ void main() {
   tearDown(() => fixture.root.deleteSync(recursive: true));
 
   group('a copy counts only while its file holds it', () {
+    test('pruning a missing copy keeps its same-second replacement', () async {
+      copies = GameSaveCopies(
+        location: GameSaveLocation(fixture.game.path),
+        folder: fixture.folder,
+        clock: () => fixture.start,
+      );
+      fixture.save.writeAsStringSync('original');
+      await protectFor(copies, 'first');
+      fixture.copyFiles().single.deleteSync();
+      await protectFor(copies, 'replacement');
+      for (var i = 1; i < GameSaves.kept; i++) {
+        fixture.save.writeAsStringSync('save $i');
+        await protectFor(copies, 'run-$i');
+      }
+
+      final oldest = (await copies.read()).copies.last;
+      expect(await fixture.copyText(oldest), 'original');
+      expect((await copies.restore(oldest.id)).restored, isTrue);
+      expect(fixture.save.readAsStringSync(), 'original');
+    });
+
+    test('restoring a missing save does not promise an undo copy', () async {
+      fixture.save.writeAsStringSync('only save');
+      await protectFor(copies, 'first');
+      final original = (await copies.read()).copies.single;
+      fixture.save.deleteSync();
+      final restore = await copies.restore(original.id);
+      expect(restore.restored, isTrue);
+      expect(restore.message, contains('missing'));
+      expect(restore.message, isNot(contains('previous save')));
+      expect(restore.saves!.copies.single.id, original.id);
+      expect(fixture.save.readAsStringSync(), 'only save');
+    });
+
     test('an unchanged save whose copy is gone is copied again', () async {
       fixture.save.writeAsStringSync('save A');
       final first = await protectFor(copies, 'run-1');
@@ -54,6 +90,64 @@ void main() {
   });
 
   group('a damaged index', () {
+    test('invalid launch metadata cannot invalidate earlier copies', () async {
+      fixture.save.writeAsStringSync('good save');
+      await protectFor(copies, 'first');
+      final original = (await copies.read()).copies.single;
+      fixture.save.writeAsStringSync('another save');
+      final failed = await protectFor(copies, 'second', mods: ['x' * 257]);
+      expect(failed.status, SaveCopyStatus.failed);
+      expect(fixture.copyFiles(), hasLength(1));
+      expect((await copies.read()).copies.single.id, original.id);
+      expect((await copies.restore(original.id)).restored, isTrue);
+      expect(fixture.save.readAsStringSync(), 'good save');
+    });
+
+    test('repeated oversized indexes leave no orphan copies', () async {
+      fixture.save.writeAsStringSync('good save');
+      await protectFor(copies, 'first');
+      final original = (await copies.read()).copies.single;
+      final names = List.filled(2100, 'x' * 256);
+      for (var i = 0; i < 2; i++) {
+        fixture.save.writeAsStringSync('new save $i');
+        final result = await protectFor(copies, 'retry-$i', mods: names);
+        expect(result.status, SaveCopyStatus.failed);
+        expect(result.error, isA<FormatException>());
+      }
+      expect(fixture.copyFiles(), hasLength(1));
+      expect((await copies.read()).copies.single.id, original.id);
+      expect(await fixture.copyText(original), 'good save');
+    });
+
+    test(
+      'an index failure after replacement still reports a restore',
+      () async {
+        final save = fixture.save..writeAsStringSync('original');
+        await protectFor(copies, 'first');
+        final original = (await copies.read()).copies.single;
+        save.writeAsStringSync('later');
+        final plain = _PlainIO();
+        var failed = false;
+        final result = await IOOverrides.runZoned(
+          () => copies.restore(original.id),
+          createFile: (path) {
+            if (p.basename(path) == 'index.json' &&
+                save.readAsStringSync() == 'original') {
+              failed = true;
+              throw FileSystemException('Index unavailable', path);
+            }
+            return IOOverrides.runWithIOOverrides(() => File(path), plain);
+          },
+        );
+        expect(failed, isTrue);
+        expect(result.restored, isTrue);
+        expect(result.saves, isNull);
+        expect(save.readAsStringSync(), 'original');
+        final undo = (await copies.read()).copies.first;
+        expect(await fixture.copyText(undo), 'later');
+      },
+    );
+
     File index() => File(p.join(fixture.folder, 'index.json'));
     Iterable<String> setAside() => Directory(fixture.folder)
         .listSync()

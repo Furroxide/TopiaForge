@@ -121,8 +121,11 @@ Future<String> _streamSave(File source, File? target) async {
     }
     await output?.flush();
   } finally {
-    await input.close();
-    await output?.close();
+    try {
+      await input.close();
+    } finally {
+      await output?.close();
+    }
   }
   hashing.close();
   return digest.value!.toString();

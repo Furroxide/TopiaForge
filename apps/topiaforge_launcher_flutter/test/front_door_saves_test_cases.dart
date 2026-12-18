@@ -37,8 +37,8 @@ final _saveNotice = find.byKey(const Key('game-save-notice'));
 final _copyToggle = find.byKey(const Key('copy-save-toggle'));
 
 const _confirmation =
-    'Put back your Robotopia save from 30 Nov 18:02? Your current save is '
-    'copied first.';
+    'Put back your Robotopia save from 30 Nov 18:02? '
+    'If you have a current save, TopiaForge copies it first.';
 
 Future<void> _putBackFromList(WidgetTester tester, {String? choose}) async {
   if (choose != null) {
@@ -246,7 +246,7 @@ void _registerGameSaveTests() {
     expect(
       find.text(
         'Put back your Robotopia save from 29 Nov 21:15 (before a restore)? '
-        'Your current save is copied first.',
+        'If you have a current save, TopiaForge copies it first.',
       ),
       findsOneWidget,
     );
@@ -323,6 +323,28 @@ void _registerGameSaveTests() {
     await tester.tap(find.byKey(const Key('confirm-restore')));
     await tester.pumpAndSettle();
     expect(repository.restored, ['copy-1']);
+  });
+
+  testWidgets('a restore without a refreshed list clears the old offer', (
+    tester,
+  ) async {
+    const warning = 'Save restored. Reopen TopiaForge to refresh copies.';
+    final repository = _modded(selected: 'vanilla')
+      ..saves = changedWithMods()
+      ..restoreAnswer = const GameSaveRestore(
+        GameSaveRestoreOutcome.restored,
+        warning,
+      );
+    await _pumpLauncher(tester, repository);
+    expect(_saveNotice, findsOneWidget);
+    await tester.tap(find.text('Restore…'));
+    await tester.pumpAndSettle();
+    await _putBackFromList(tester);
+    await tester.tap(find.byKey(const Key('confirm-restore')));
+    await tester.pumpAndSettle();
+    expect(repository.restored, ['copy-1']);
+    expect(_saveNotice, findsNothing);
+    expect(find.text(warning), findsWidgets);
   });
 
   testWidgets('a failure says what to do, never where the files are', (

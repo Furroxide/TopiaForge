@@ -103,8 +103,17 @@ mixin _GameSaveHosting implements GameSaveRepository {
       }
       return (await action(), null);
     } finally {
-      await lease?.release();
-      host._launchAdmissions.remove(identity);
+      try {
+        await lease?.release();
+      } on FileSystemException catch (error) {
+        // The game may already have been restored. Do not turn a release
+        // error into a claim that the save was left untouched.
+        await host._appendLauncherLogBestEffort(
+          'Save check lease release failed: ${_loggable(error, install)}',
+        );
+      } finally {
+        host._launchAdmissions.remove(identity);
+      }
     }
   }
 

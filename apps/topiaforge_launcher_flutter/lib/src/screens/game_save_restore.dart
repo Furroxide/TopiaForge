@@ -21,8 +21,8 @@ Future<void> _showRestoreDialog(
       icon: const Icon(Icons.warning_amber, color: TopiaForgePalette.danger),
       title: const Text('Put back this copy?'),
       content: Text(
-        'Put back your Robotopia save from ${_copyLabel(chosen)}? Your '
-        'current save is copied first.',
+        'Put back your Robotopia save from ${_copyLabel(chosen)}? '
+        'If you have a current save, TopiaForge copies it first.',
       ),
       actions: [
         TextButton(

@@ -44,18 +44,26 @@ extension LauncherGameSaveActions on LauncherBloc {
         emit(state.copyWith(isBusy: true, clearError: true));
         try {
           final result = await saves.restoreGameSave(install, copyId);
+          final needsRefresh = result.restored && result.saves == null;
           final refused =
               result.outcome == GameSaveRestoreOutcome.gameRunning ||
               result.outcome == GameSaveRestoreOutcome.busy;
           emit(
             state.copyWith(
               isBusy: false,
-              gameSaves: result.saves,
+              // The restore succeeded. Retire the old offer even if the
+              // updated list of copies could not be read.
+              gameSaves: needsRefresh
+                  ? GameSaves(
+                      copies: state.gameSaves?.copies ?? const [],
+                      copyFailedAt: state.gameSaves?.copyFailedAt,
+                    )
+                  : result.saves,
               statusMessage: result.message,
-              statusSeverity: result.restored
-                  ? IssueSeverity.info
-                  : refused
+              statusSeverity: needsRefresh || refused
                   ? IssueSeverity.warning
+                  : result.restored
+                  ? IssueSeverity.info
                   : IssueSeverity.error,
               errorMessage: result.restored ? null : result.message,
               clearError: result.restored,
