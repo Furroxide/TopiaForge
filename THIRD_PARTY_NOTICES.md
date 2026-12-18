@@ -3,7 +3,8 @@
 ## Trademarks and affiliation
 
 This file ships inside the release archive, so it states the notice for readers who never see the
-repository. The canonical wording is [TRADEMARKS.md](TRADEMARKS.md).
+repository. The canonical wording appears in `TRADEMARKS.md` at the root of the source tree
+and alongside the packaged launcher.
 
 TopiaForge is an independent, community-built modding toolkit. It is not developed, published, or
 endorsed by Tomato Cake or the Robotopia development team, and is not otherwise affiliated with

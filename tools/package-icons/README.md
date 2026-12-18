@@ -31,7 +31,7 @@ The rules come from the header alone: the PNG signature, an `IHDR` chunk of leng
 The shared rules live in [`lib/src/kit.dart`](lib/src/kit.dart).
 
 - **Palette.** Only the kit's colours, the values of `TopiaForgePalette` in
-  [`TopiaForgePalette.cs`](../../src/TopiaForge.Mods.UnityUi/Core/TopiaForgePalette.cs), plus the kit's paper-scheme
+  `src/TopiaForge.Mods.UnityUi/Core/TopiaForgePalette.cs` in the source checkout, plus the kit's paper-scheme
   shadow, black at 20 %. Each form shades to a token of its own instead of to grey.
 - **Light from the upper right.** The kit's hard shadows fall down and to the left, (-3, 4) on screen for small
   controls, with no blur. Every subject here casts the same hard shadow, (-12, 16) on the 512 grid, and every
@@ -59,7 +59,7 @@ The shared rules live in [`lib/src/kit.dart`](lib/src/kit.dart).
 ## The icons
 
 **Zombies.** The project's own robot, the one in
-[`pixel_robot.dart`](../../packages/launcher_ui/lib/src/pixel_robot.dart), infected. It keeps that robot's wide head,
+`packages/launcher_ui/lib/src/pixel_robot.dart` in the source checkout, infected. It keeps that robot's wide head,
 square eyes, orange antenna ball, orange chest core and arm seams, so the figure is TopiaForge's. The infection shows
 through causes, with no gore: one eye glows green, a crack runs from the crown to the other eye and leaves it dim and
 drooping, the antenna is bent, and the slack jaw has lost a tooth. Two heads with green eyes wait behind it as the next
