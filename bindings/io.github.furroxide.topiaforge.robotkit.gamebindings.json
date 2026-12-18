@@ -2090,6 +2090,13 @@
       "member": "BuildEntity",
       "isStatic": false,
       "isPublic": true,
+      "genericArity": 0,
+      "alternativeParameters": [
+        "UgcExportProject",
+        "UgcExportEntity",
+        "UnityEngine.Transform",
+        "UgcPrefabPlacement"
+      ],
       "parameters": [
         {
           "type": "UgcExportProject",
@@ -2210,6 +2217,12 @@
       "member": "CollectReferencedAssetUris",
       "isStatic": true,
       "isPublic": false,
+      "genericArity": 0,
+      "alternativeParameters": [
+        "UgcExportProject",
+        "System.Collections.Generic.IEnumerable<UgcExportEntity>",
+        "UgcPrefabSceneMap"
+      ],
       "parameters": [
         {
           "type": "UgcExportProject",

@@ -188,7 +188,7 @@ namespace TopiaForge.CreatorContent
                 var environmentMapType = Type.GetType("UgcEnvironmentPrefabMap, GameCode", throwOnError: false);
                 var runtimeConfigType = Type.GetType("UgcRuntimeAssetConfig, GameCode", throwOnError: false);
                 var prefabMapType = Type.GetType("UgcPrefabAssetMap, GameCode", throwOnError: false);
-                var environmentProperty = hostType?.GetProperty("EnvironmentPrefabMap", PublicInstance);
+                var environmentField = hostType?.GetField("environmentPrefabMap", PrivateInstance);
                 var runtimeProperty = hostType?.GetProperty("RuntimeAssetConfig", PublicInstance);
                 var exportedProperty = runtimeConfigType?.GetProperty("ExportedPrefabMap", PublicInstance);
                 var environmentEntries = environmentMapType?.GetField("entries", PrivateInstance);
@@ -202,7 +202,8 @@ namespace TopiaForge.CreatorContent
                 var localPositionOffset = prefabEntryType?.GetField("localPositionOffset", PublicInstance);
 
                 if (hostType == null || environmentMapType == null || runtimeConfigType == null || prefabMapType == null
-                    || environmentProperty == null || runtimeProperty == null || exportedProperty == null
+                    || environmentField == null || environmentField.FieldType != environmentMapType
+                    || runtimeProperty == null || exportedProperty == null
                     || environmentEntries == null || prefabEntries == null
                     || presetKey == null || environmentPrefab == null
                     || assetUri == null || assetPrefab == null || localPositionOffset == null)
@@ -211,7 +212,7 @@ namespace TopiaForge.CreatorContent
                         PropsSourceId,
                         displayName,
                         CreatorCatalogSourceState.Unavailable,
-                        "The curated build-2640 UGC prefab-map binding is missing or changed.",
+                        "The curated UGC prefab-map binding is missing or changed.",
                         0);
                     return;
                 }
@@ -228,7 +229,7 @@ namespace TopiaForge.CreatorContent
                     return;
                 }
 
-                var environmentMap = environmentProperty.GetValue(host, null);
+                var environmentMap = environmentField.GetValue(host);
                 var runtimeConfig = runtimeProperty.GetValue(host, null);
                 var exportedMap = runtimeConfig == null ? null : exportedProperty.GetValue(runtimeConfig, null);
                 if (environmentMap == null || runtimeConfig == null || exportedMap == null)

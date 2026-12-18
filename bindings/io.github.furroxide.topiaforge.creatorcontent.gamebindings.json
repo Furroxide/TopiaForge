@@ -102,11 +102,13 @@
       "sourceRef": "mods/TopiaForge.CreatorContent/CreatorBuiltInCatalog.cs:190"
     },
     {
-      "id": "creatorcontent.property.ugc-host.environment-prefab-map",
-      "kind": "Property",
+      "id": "creatorcontent.field.ugc-host.environment-prefab-map",
+      "kind": "Field",
+      "isPublic": false,
+      "isStatic": false,
       "assembly": "GameCode",
       "declaringType": "UgcImportHostSceneController",
-      "member": "EnvironmentPrefabMap",
+      "member": "environmentPrefabMap",
       "matchMode": "StaticFullName",
       "criticality": "Degraded",
       "feature": "Read the active host's environment prefab map",

@@ -58,6 +58,13 @@ access dimension unconstrained. Property bindings can require readable/writable 
 `requireReadable` and `requireWritable`; visibility applies to each required accessor. Set `indexParameterCount: 0`
 for a non-indexed property such as `IsCompleted`. Exact callable or access constraints also retain full,
 case-sensitive parameter/return type identities, including generic arguments.
+
+For an exact `StaticFullName` method that the adapter resolves in two game builds, `alternativeParameters`
+can list a second ordered sequence of exact type names. Both signatures share the same method name, access,
+generic arity and return type. Older schema 3 readers only recognize the primary signature and can reject a
+newer game. Use the extractor shipped with these bindings. RobotKit also checks the placement parameter's
+optional null default at runtime. The offline snapshot records parameter types only.
+
 All constraints must hold on the same overload. Strict field/property mismatches follow their declared
 criticality; older unconstrained type hints remain advisory.
 

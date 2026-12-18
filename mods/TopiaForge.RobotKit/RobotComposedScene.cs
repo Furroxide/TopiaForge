@@ -17,6 +17,7 @@ namespace TopiaForge.RobotKit
         private readonly RobotComposedCurrentness currentness;
         private readonly Type builderType, ownerType, reportType;
         private readonly MethodInfo build, addOwner, destroyAssets;
+        private readonly bool hasPlacement;
         private bool bodyOnly;
 
         private RobotComposedScene(Func<WorldSessionSnapshot?> world, WorldSessionSnapshot state,
@@ -26,7 +27,25 @@ namespace TopiaForge.RobotKit
             currentness = new RobotComposedCurrentness(world, state, host, config, sceneRoot, mapRoot);
             builderType = Type.GetType("UgcSceneBuilder, GameCode", true)!; ownerType = Type.GetType("UgcRuntimeAssetOwner, GameCode", true)!;
             reportType = Type.GetType("UgcImportReport, GameCode", true)!;
-            build = RequireMethod(builderType, "BuildEntity", false, typeof(GameObject), project.GetType(), entity.GetType(), typeof(Transform));
+            var legacy = builderType.GetMethod("BuildEntity", PublicInstance | BindingFlags.ExactBinding, null,
+                new[] { project.GetType(), entity.GetType(), typeof(Transform) }, null);
+            hasPlacement = legacy == null;
+            if (legacy != null)
+            {
+                build = legacy;
+            }
+            else
+            {
+                // In 2679 the public builder takes a fourth, optional prefab placement.
+                // A composed robot is a standalone entity with no placement override.
+                var placement = builderType.Assembly.GetType("UgcPrefabPlacement", true)!;
+                build = builderType.GetMethod("BuildEntity", PublicInstance | BindingFlags.ExactBinding, null,
+                    new[] { project.GetType(), entity.GetType(), typeof(Transform), placement }, null)
+                    ?? throw new InvalidOperationException("Native robot builder is unavailable.");
+                var last = build.GetParameters()[3];
+                Require(last.ParameterType == placement && !placement.IsValueType && last.IsOptional && last.DefaultValue == null);
+            }
+            Require(!build.IsGenericMethod && build.ReturnType == typeof(GameObject));
             addOwner = RequireMethod(builderType, "GetOrAddAssetOwner", true, ownerType, typeof(Transform));
             destroyAssets = RequireMethod(ownerType, "DestroyOwnedAssets", false, typeof(void));
             // Build 2640's builder collects import problems in a caller-owned report. Each build gets a fresh one.
@@ -167,7 +186,9 @@ namespace TopiaForge.RobotKit
                 Require(owner != null && owner.transform == parent.transform);
                 var report = Activator.CreateInstance(reportType);
                 var builder = Activator.CreateInstance(builderType, config, report);
-                var actor = build.Invoke(builder, new[] { project, entity, parent.transform }) as GameObject;
+                var arguments = hasPlacement ? new object?[] { project, entity, parent.transform, null }
+                    : new object[] { project, entity, parent.transform };
+                var actor = build.Invoke(builder, arguments) as GameObject;
                 RobotKitDiagnostics.ReportImportProblems("building a composed robot", report);
                 Require(actor != null && actor.transform.IsChildOf(parent.transform) && !actor.activeInHierarchy);
                 lease.Actor = actor;
@@ -236,10 +257,26 @@ namespace TopiaForge.RobotKit
                 var method = RequireMethod(voiceMap.GetType(), "TryResolve", false, typeof(bool), typeof(string), Type.GetType("TTSVoiceAsset, GameCode", true)!.MakeByRefType());
                 if (!(method.Invoke(voiceMap, args) is true) || !(args[1] is UnityEngine.Object asset) || asset == null) return false;
             }
-            var collector = Type.GetType("UgcCatalogLoreLoader, GameCode", true)!.GetMethod("CollectReferencedAssetUris",
-                BindingFlags.NonPublic | BindingFlags.Static, null, new[] { project.GetType(), sceneMap.GetType() }, null);
-            Require(collector != null && collector.ReturnType == typeof(IReadOnlyList<string>));
-            var assets = collector!.Invoke(null, new[] { project, sceneMap }) as IReadOnlyList<string>;
+            var loader = Type.GetType("UgcCatalogLoreLoader, GameCode", true)!;
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.ExactBinding;
+            var collector = loader.GetMethod("CollectReferencedAssetUris", flags, null,
+                new[] { project.GetType(), sceneMap.GetType() }, null);
+            object[] arguments;
+            if (collector == null)
+            {
+                // The new overload scopes asset discovery to an explicit entity sequence.
+                // Only pass the one entity whose private envelope has passed validation.
+                var entityType = entity.GetType();
+                var sequence = typeof(IEnumerable<>).MakeGenericType(entityType);
+                collector = loader.GetMethod("CollectReferencedAssetUris", flags, null,
+                    new[] { project.GetType(), sequence, sceneMap.GetType() }, null);
+                var entities = Array.CreateInstance(entityType, 1);
+                entities.SetValue(entity, 0);
+                arguments = new object[] { project, entities, sceneMap };
+            }
+            else arguments = new[] { project, sceneMap };
+            Require(collector != null && !collector.IsGenericMethod && collector.ReturnType == typeof(IReadOnlyList<string>));
+            var assets = collector!.Invoke(null, arguments) as IReadOnlyList<string>;
             return RobotComposedReferences.AllAssetsResolved(assets, preparedCatalogAssets, out refusal);
         }
 
