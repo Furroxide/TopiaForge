@@ -197,6 +197,7 @@ void registerJoinWidgetTests() {
       expect(checksums, isNotEmpty);
       for (final checksum in checksums) {
         expect(checksum.style?.fontFamily, 'Consolas');
+        expect(checksum.style?.inherit, isFalse);
       }
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();

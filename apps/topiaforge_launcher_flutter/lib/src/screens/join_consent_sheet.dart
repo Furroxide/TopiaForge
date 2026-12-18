@@ -260,6 +260,7 @@ class _PackageRow extends StatelessWidget {
         // copyWith retains the launcher_ui package and would resolve
         // Consolas as a package asset instead of a system font.
         style: TextStyle(
+          inherit: false,
           fontFamily: 'Consolas',
           fontFamilyFallback: const ['monospace'],
           fontSize: theme.textTheme.bodySmall?.fontSize,
