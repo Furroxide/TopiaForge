@@ -6,6 +6,7 @@ import {
   dartdocHasDiagnostics,
   renderDartReferenceLanding,
   resolveDartCommand,
+  resolveDartEnvironment,
 } from '../scripts/build-dart-reference.mjs';
 
 test('dartdoc plan includes only the three shared launcher packages', () => {
@@ -54,6 +55,21 @@ test('Dart command prefers an override and then the project FVM SDK', () => {
     /[\\/]\.fvm[\\/]flutter_sdk[\\/]bin[\\/]cache[\\/]dart-sdk[\\/]bin[\\/]dart\.exe$/u,
   );
   assert.equal(resolveDartCommand('/repo', {}, 'linux', () => false), 'dart');
+});
+
+test('explicit Dart and Flutter paths stay paired even in an FVM checkout', () => {
+  const environment = {
+    TOPIAFORGE_DART_BIN: '/custom/bin/cache/dart-sdk/bin/dart',
+    FLUTTER_ROOT: '/custom',
+  };
+  assert.equal(resolveDartCommand('/repo', environment), environment.TOPIAFORGE_DART_BIN);
+  assert.equal(resolveDartEnvironment('/repo', environment, () => true).FLUTTER_ROOT, '/custom');
+  const shell = { FLUTTER_ROOT: '/other' };
+  assert.match(
+    resolveDartEnvironment('/repo', shell, () => true).FLUTTER_ROOT,
+    /[\\/]\.fvm[\\/]flutter_sdk$/u,
+  );
+  assert.equal(resolveDartEnvironment('/repo', shell, () => false).FLUTTER_ROOT, '/other');
 });
 
 test('dartdoc diagnostics fail warnings but accept a clean summary', () => {
