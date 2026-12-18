@@ -14,8 +14,8 @@ namespace TopiaForge.ModManager.TestDoubles
     {
         private FakeEntity playerEntity = new FakeEntity("player");
         internal int LocalPlayerEntityReads { get; private set; }
-        internal Func<IEntity?>? LocalPlayerEntitySource;
-        internal Func<IEntity, bool>? LocalPlayerIdentity;
+        internal Func<IEntity?>? LocalPlayerEntitySource { get; set; }
+        internal Func<IEntity, bool>? LocalPlayerIdentity { get; set; }
         internal IEntity ReplaceLocalPlayer() => playerEntity = new FakeEntity("replacement-player");
 
         /// <summary>Gets or sets whether there is a local player in a world.</summary>
