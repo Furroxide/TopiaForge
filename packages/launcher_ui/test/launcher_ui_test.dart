@@ -52,6 +52,7 @@ void main() {
         const family =
             'packages/${TopiaForgeBrandAssets.package}/${TopiaForgeBrandFonts.body}';
         final rail = theme.navigationRailTheme;
+        expect(theme.dialogTheme.contentTextStyle!.fontFamily, family);
         expect(rail.selectedLabelTextStyle!.fontFamily, family);
         expect(rail.unselectedLabelTextStyle!.fontFamily, family);
         for (final style in [

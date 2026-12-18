@@ -214,6 +214,8 @@ ThemeData buildTopiaForgeTheme() {
         color: TopiaForgePalette.text,
       ),
       contentTextStyle: const TextStyle(
+        fontFamily: TopiaForgeBrandFonts.body,
+        package: TopiaForgeBrandAssets.package,
         color: TopiaForgePalette.text,
         fontSize: 14,
         fontWeight: FontWeight.w600,
