@@ -4,6 +4,45 @@ import 'package:launcher_ui/launcher_ui.dart';
 
 void main() {
   for (final highContrast in [false, true]) {
+    testWidgets('status labels stay readable (contrast $highContrast)', (
+      tester,
+    ) async {
+      final theme = highContrast
+          ? buildTopiaForgeHighContrastTheme()
+          : buildTopiaForgeTheme();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Column(
+              children: [
+                for (final tone in StatusTone.values)
+                  StatusPill(label: tone.name, tone: tone),
+              ],
+            ),
+          ),
+        ),
+      );
+      for (final tone in StatusTone.values) {
+        final label = find.text(tone.name);
+        final ink = tester.widget<Text>(label).style!.color!;
+        final pill = find.ancestor(of: label, matching: find.byType(Container));
+        final box =
+            tester.widget<Container>(pill.first).decoration! as BoxDecoration;
+        final fill = Color.alphaBlend(
+          box.color!,
+          theme.scaffoldBackgroundColor,
+        );
+        final a = Color.alphaBlend(ink, fill).computeLuminance() + 0.05;
+        final b = fill.computeLuminance() + 0.05;
+        expect(
+          a > b ? a / b : b / a,
+          greaterThanOrEqualTo(highContrast ? 7 : 4.5),
+          reason: tone.name,
+        );
+      }
+    });
+
     test(
       'navigation and actions use readable labels (contrast $highContrast)',
       () {
