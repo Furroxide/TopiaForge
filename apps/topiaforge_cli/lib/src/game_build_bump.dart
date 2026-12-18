@@ -258,6 +258,12 @@ const List<String> gameBuildBumpTargets = <String>[
   'tests/live-game-acceptance.json',
   'tests/gamemode-release-acceptance.json',
   'tests/TopiaForge.SdkAcceptanceMod/topiaforge.mod.json',
+  'tests/TopiaForge.MultiplayerAcceptanceMod/topiaforge.mod.json',
+  'tests/fixtures/manifests/v6-valid-native-modes.json',
+  'tests/fixtures/manifests/v6-native-modes-wrong-case.json',
+  'tests/fixtures/manifests/v6-native-modes-number.json',
+  'tests/TopiaForge.ModManager.Tests/MultiplayerAcceptanceProbeTests.cs',
+  'tests/TopiaForge.ModManager.Tests/RuntimeSessionSelectionTests.cs',
   'tests/fixtures/manifests/v6-valid.json',
   'tests/fixtures/manifests/v6-valid-session.json',
   'tests/fixtures/manifests/v6-valid-extension-payload.json',
@@ -294,7 +300,8 @@ const List<String> gameBuildBumpTargets = <String>[
   'docs/ArchitectureInventory.md',
   'docs/CompatibilityPolicy.md',
   'docs/FirstPartyMods.md',
-  'docs/GameCompat.md',
+  // GameCompat records historical captures, dates and surface hashes. Leave
+  // it in the manual review list alongside the baseline it documents.
   'docs/LiveGameAcceptance.md',
   'docs/ManifestV6.md',
   'docs/ReleaseChecklist.md',
