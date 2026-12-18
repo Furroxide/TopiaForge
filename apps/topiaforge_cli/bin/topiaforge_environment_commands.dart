@@ -77,8 +77,8 @@ extension _TopiaForgeEnvironmentCommands on _TopiaForgeCli {
       (issue) => issue.severity == IssueSeverity.warning,
     )) {
       recommendations.add(
-        'Review the project warnings above — publishing to the official '
-        'registry requires zero findings (docs/PublishingYourMod.md).',
+        'Review the warnings above and rerun `topiaforge doctor` after '
+        'resolving them.',
       );
     }
     try {
