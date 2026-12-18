@@ -185,10 +185,10 @@ hostnames, and local paths stay off GitHub.
 Two mechanisms keep it out, and `release test-package` fails the package if
 either is missed:
 
-- **.NET** needs nothing extra. `Directory.Build.props` sets `PathMap` for every
-  project, so assemblies record `/_/...` from any checkout. It is deliberately
-  unconditional rather than tied to `$(CI)`, because release packages are built
-  on this workstation and never by CI.
+- **.NET** uses `PathMap` for assembly paths and deterministic source paths for
+  the Source Link document map in Release builds from Git. The package check
+  reads assemblies and portable symbols inside each `.topiaforgemod` as well.
+  Rebuild all mods after changing the build root.
 - **Dart and Flutter** have no equivalent switch. `dart compile exe -S` strips
   debugging information but leaves the library URIs, and Flutter's
   `--split-debug-info` does not remove them at all. The only fix is to compile

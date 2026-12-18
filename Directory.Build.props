@@ -10,6 +10,10 @@
     <TopiaForgeDotNetSdkVersion>10.0.301</TopiaForgeDotNetSdkVersion>
     <TopiaForgeDotNetRuntimeVersion>10.0.9</TopiaForgeDotNetRuntimeVersion>
     <Deterministic>true</Deterministic>
+    <!-- PathMap covers CodeView. Source Link builds its own document map inside
+         portable PDBs, including those packed in first-party mods. Normalize
+         those roots on developer machines as well as on CI. -->
+    <DeterministicSourcePaths Condition="'$(DeterministicSourcePaths)' == '' and '$(Configuration)' == 'Release' and Exists('$(MSBuildThisFileDirectory).git')">true</DeterministicSourcePaths>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
 
     <!-- Release packages are built on an administrator workstation, never by CI
