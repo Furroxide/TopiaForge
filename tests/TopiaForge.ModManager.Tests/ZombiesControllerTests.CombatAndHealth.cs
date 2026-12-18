@@ -53,6 +53,38 @@ namespace TopiaForge.ModManager.Tests
                 "wave size is a total spawn budget, not a value clamped down to the alive cap");
         }
 
+        private static void OverrideReplacesEnrageAndConsumesGraceExactly()
+        {
+            var config = FastConfig();
+            config.EnrageSpeedMult = 2f;
+            config.ConvertDurationSeconds = 1f;
+            config.LoyaltyDecayPerSecond = 0.1f;
+            config.LoyaltyCorruptionWeight = 0f;
+            using var harness = new Harness(config);
+            harness.Advance(0.01f);
+            harness.Controller.TestingSetWavePhase();
+            Assert(harness.Controller.TestingSpawn(ZombieKind.Grunt, new Vec3(0f, 0f, 4f)),
+                "spawn a target for consecutive overrides");
+            var enemy = harness.Controller.TestingEnemies[0];
+            var agent = (FakeRobotAgent)enemy.Agent;
+            var normal = agent.MoveSpeed;
+            enemy.Enrage(10f, config);
+            Assert(agent.MoveSpeed > normal, "enrage increases pursuit speed");
+            enemy.Convert(config, 1f);
+            Assert(agent.MoveSpeed == normal, "a converted ally loses its enrage speed immediately");
+            var initial = enemy.Loyalty;
+            enemy.Tick(1.5f, config);
+            Assert(Math.Abs(enemy.Loyalty - (initial - 0.05f)) < 0.0001f,
+                "a frame spanning the grace deadline decays loyalty only for the remaining half second");
+            enemy.RestoreHostile(config);
+            enemy.Enrage(10f, config);
+            enemy.Flee(2f);
+            Assert(agent.MoveSpeed == normal, "a fleeing robot loses its enrage speed");
+            enemy.Enrage(10f, config);
+            enemy.Freeze(2f, standDown: true);
+            Assert(agent.MoveSpeed == normal, "a stand-down cancels the previous enrage");
+        }
+
         private static void BruteHealthIsControllerOwned()
         {
             var config = FastConfig();
