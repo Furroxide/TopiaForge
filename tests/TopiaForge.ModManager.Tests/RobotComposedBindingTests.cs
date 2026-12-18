@@ -106,12 +106,15 @@ namespace TopiaForge.ModManager.Tests
                 var binding = manifest.Bindings.Single(b => b.Member == member);
                 var surface = SurfaceSnapshot.Parse(baseline.ToCanonicalJson());
                 var type = surface.FindType(binding.TypeKey)!;
-                var method = type.Methods.Single(m => m.Name == member && m.Parameters.Count == binding.Parameters.Count);
-                if (member == "BuildEntity") method.Parameters.Add("UgcPrefabPlacement");
-                else method.Parameters.Insert(1, "System.Collections.Generic.IEnumerable<UgcExportEntity>");
+                var method = type.Methods.Single(m => m.Name == member && m.Parameters.SequenceEqual(binding.AlternativeParameters));
                 bool Fails() => SurfaceDiffer.ResolveManifests(new[] { manifest }, surface).Findings
                     .Any(f => f.BindingId == binding.Id && f.Severity == Severity.Error);
                 Check(!Fails(), "New overload rejected: " + member);
+                var addedIndex = member == "BuildEntity" ? 3 : 1;
+                var addedType = method.Parameters[addedIndex];
+                method.Parameters.RemoveAt(addedIndex);
+                Check(!Fails(), "Previous overload rejected: " + member);
+                method.Parameters.Insert(addedIndex, addedType);
                 method.IsPublic = !method.IsPublic;
                 Check(Fails(), "Changed visibility accepted: " + member);
                 method.IsPublic = !method.IsPublic;

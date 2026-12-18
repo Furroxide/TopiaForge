@@ -139,7 +139,7 @@ extension LocalDeveloperModScaffoldPlan on LocalDeveloperRepository {
       'entryType': '${tokens['ASSEMBLY_NAME']}.${tokens['TYPE_NAME']}Mod',
       'dependencies': <String, Object?>{},
       'optionalDependencies': <String, Object?>{},
-      'supportedGameVersionRange': '>=0.0.2640 <0.0.2700',
+      'supportedGameVersionRange': '>=0.0.2679 <0.0.2700',
       'supportedLoaderVersionRange': _compatibleMinorRange(
         TopiaForgeRuntimeVersions.loaderVersion,
       ),

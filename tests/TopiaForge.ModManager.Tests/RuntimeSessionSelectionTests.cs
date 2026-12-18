@@ -59,7 +59,7 @@ namespace TopiaForge.ModManager.Tests
 
                 var order = new LoadOrderResult(new[] { gallery }, new Dictionary<string, IReadOnlyList<string>>());
                 var selection = RuntimeSessionSelection.Create("gallery-profile", 1, new[] { gallery, refused }, order,
-                    new ManifestValidationContext(gameVersion: "0.0.2640", platform: "windows", architecture: "x64"));
+                    new ManifestValidationContext(gameVersion: "0.0.2679", platform: "windows", architecture: "x64"));
                 Assert(selection.Profile.Packages[0].Manifest.AdmittedUi == null,
                     "The portable launch profile must never carry host-local admitted resources.");
                 Assert(ReferenceEquals(selection.Packages[0].Manifest!.AdmittedUi, catalogue),
