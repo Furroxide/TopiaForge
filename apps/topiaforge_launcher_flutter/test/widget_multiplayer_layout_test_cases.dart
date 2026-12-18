@@ -122,8 +122,12 @@ void registerMultiplayerLayoutTests() {
             settle: name != 'reading',
           );
           if (name == 'ports checked') {
-            await tester.tap(find.byKey(const Key('network-check-ports')));
+            final button = find.byKey(const Key('network-check-ports'));
+            await tester.ensureVisible(button);
             await tester.pumpAndSettle();
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+            expect(gateway.calls, contains('check ports'));
           }
           expect(tester.takeException(), isNull);
           await tester.drag(
