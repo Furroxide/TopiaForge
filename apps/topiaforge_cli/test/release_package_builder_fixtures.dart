@@ -76,10 +76,9 @@ Directory _writeFixtureRepo(Directory temp) {
   ], 'generated solution');
   _writeFile(repo, ['dist', 'vpm', 'index.json'], jsonEncode({}));
   final demo = Archive()
-    ..addFile(ArchiveFile.bytes('topiaforge.mod.json', utf8.encode('{}')));
-  File(
-    p.join(repo.path, 'dist', 'demo.topiaforgemod'),
-  ).writeAsBytesSync(ZipEncoder().encode(demo));
+    ..addFile(ArchiveFile.string('topiaforge.mod.json', '{}'));
+  final mod = File(p.join(repo.path, 'dist', 'demo.topiaforgemod'));
+  mod.writeAsBytesSync(ZipEncoder().encode(demo));
   _writeFixtureSdkProjects(repo);
   for (final name in const [
     'TopiaForge.ModPackageValidator.dll',
