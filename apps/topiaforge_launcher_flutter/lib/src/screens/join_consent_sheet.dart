@@ -257,8 +257,14 @@ class _PackageRow extends StatelessWidget {
       child: Text(
         '${package.sha256.substring(0, 12)}…',
         semanticsLabel: 'SHA-256 ${package.sha256}',
-        style: theme.textTheme.bodySmall?.copyWith(
+        // copyWith retains the launcher_ui package and would resolve
+        // Consolas as a package asset instead of a system font.
+        style: TextStyle(
           fontFamily: 'Consolas',
+          fontFamilyFallback: const ['monospace'],
+          fontSize: theme.textTheme.bodySmall?.fontSize,
+          fontWeight: theme.textTheme.bodySmall?.fontWeight,
+          height: theme.textTheme.bodySmall?.height,
           color: TopiaForgePalette.text,
         ),
       ),

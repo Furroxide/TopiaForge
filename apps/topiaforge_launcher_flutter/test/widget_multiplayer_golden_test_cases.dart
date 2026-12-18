@@ -6,25 +6,6 @@ part of 'widget_test.dart';
 /// text rasterises a little differently from one system to the next.
 final _goldenFolder = Platform.environment['TOPIAFORGE_GOLDEN_DIR'];
 
-Future<void> _loadLauncherFonts() async {
-  const body = 'packages/launcher_ui/fonts/Quicksand-VariableFont_wght.ttf';
-  for (final (family, asset) in [
-    ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
-    // Keep a fallback for widgets that rely on the platform font.
-    ('FlutterTest', body),
-    (
-      'packages/launcher_ui/TopiaForgeQuicksand',
-      'packages/launcher_ui/fonts/Quicksand-VariableFont_wght.ttf',
-    ),
-    (
-      'packages/launcher_ui/TopiaForgeAudiowide',
-      'packages/launcher_ui/fonts/Audiowide-Regular.ttf',
-    ),
-  ]) {
-    await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
-  }
-}
-
 /// Writes what is on screen, dialogs included, to `<folder>/<name>.png`.
 Future<void> _render(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
@@ -49,7 +30,7 @@ void registerMultiplayerGoldenRenders() {
     'renders the multiplayer screens for review',
     skip: _goldenFolder == null,
     (tester) async {
-      await tester.runAsync(_loadLauncherFonts);
+      await tester.runAsync(loadGoldenFonts);
 
       await _openMultiplayerSettings(
         tester,
