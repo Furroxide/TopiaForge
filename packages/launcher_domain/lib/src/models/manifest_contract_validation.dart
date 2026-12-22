@@ -89,6 +89,15 @@ void _validateManifestConstraints(
   if (manifest.license.isNotEmpty) {
     stringLength('license', manifest.license, minimum: 1, maximum: 256);
   }
+  if (manifest.nativeModes.isNotEmpty && manifest.declaredNativeModes == null) {
+    issues.add(
+      LauncherIssue(
+        severity: IssueSeverity.error,
+        subjectId: manifest.id,
+        message: _nativeModesValueMessage,
+      ),
+    );
+  }
 
   final tagValues = <String>{};
   for (final tag in manifest.tags) {

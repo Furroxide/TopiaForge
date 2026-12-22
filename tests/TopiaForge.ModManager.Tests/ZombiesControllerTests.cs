@@ -17,6 +17,7 @@ namespace TopiaForge.ModManager.Tests
             SceneReadinessRequiresTheSessionScene();
             CompleteWaveExceedsTheConcurrentAliveCap();
             BruteHealthIsControllerOwned();
+            OverrideReplacesEnrageAndConsumesGraceExactly();
             ControlAndWorldClocksStaySeparated();
             HardFreezeBlocksCustomSimulation();
             StrandedRangeGapCannotDeadlockWave();

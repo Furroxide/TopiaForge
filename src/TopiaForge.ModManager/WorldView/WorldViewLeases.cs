@@ -28,15 +28,17 @@ namespace TopiaForge.ModManager
         private readonly Action<IEntity>? addedTarget;
         private readonly Action<IEntity>? removedTarget;
         private readonly Func<IEntity, IEntity, bool>? retains;
+        private readonly Func<IEntity, IEntity, Func<IEntity, IEntity, bool>?, bool>? matchesTargetForRead;
         internal long Version { get; private set; }
         internal event Action Ended = delegate { };
         internal WorldViewLeases(IInternalWorldViewRenderer renderer, Func<string?>? localPlayer = null, Func<IEntity, string?, bool>? canHide = null,
             Func<IEntity, IEntity?>? resolve = null, Action<IEntity>? addedTarget = null, Action<IEntity>? removedTarget = null,
-            Func<IEntity, IEntity, bool>? retains = null)
+            Func<IEntity, IEntity, bool>? retains = null,
+            Func<IEntity, IEntity, Func<IEntity, IEntity, bool>?, bool>? matchesTargetForRead = null)
         {
             this.renderer = renderer; this.localPlayer = localPlayer ?? (() => null); this.canHide = canHide;
             this.resolve = resolve ?? (entity => entity.IsAlive ? entity : null); this.addedTarget = addedTarget; this.removedTarget = removedTarget;
-            this.retains = retains;
+            this.retains = retains; this.matchesTargetForRead = matchesTargetForRead;
             renderer.Stopped += Dispose;
         }
         // An unresolved target keeps a hold it already has when the owner says the held object is still that target
@@ -53,19 +55,27 @@ namespace TopiaForge.ModManager
             ledger.IsHiddenFor(player, state, matches);
         internal IEntity[] HiddenFor(string? player) => ledger.HiddenFor(player).ToArray();
         // Whether a lease for the local viewer names a target that resolves to the object now.
-        // Reads the targets the last Apply held or left waiting, so it allocates nothing.
-        internal bool Wants(IEntity entity)
+        // Compare both held and waiting targets: their roots can change before the next Apply.
+        // Player comparisons have a separate read path; normal resolution can register an entity or advance a root.
+        internal bool Wants(IEntity entity, Func<IEntity, IEntity, bool>? matches = null)
         {
             if (disposed || !renderer.IsAlive) return false;
-            foreach (var hold in hidden.Values) if (ReferenceEquals(hold.Entity, entity)) return true;
-            foreach (var target in waiting.Keys) if (ReferenceEquals(resolve(target), entity)) return true;
+            foreach (var target in hidden.Keys)
+                if (MatchesTargetForRead(target, entity, matches)) return true;
+            foreach (var target in waiting.Keys)
+                if (MatchesTargetForRead(target, entity, matches)) return true;
             return false;
         }
+        private bool MatchesTargetForRead(IEntity target, IEntity entity, Func<IEntity, IEntity, bool>? matches) =>
+            matchesTargetForRead != null ? matchesTargetForRead(target, entity, matches)
+                : resolve(target) is IEntity current && Matches(current, entity, matches);
+        private static bool Matches(IEntity current, IEntity entity, Func<IEntity, IEntity, bool>? matches) =>
+            ReferenceEquals(current, entity) || matches?.Invoke(current, entity) == true;
         // Whether one of this view's native holds is on the object right now.
-        internal bool HoldsEntity(IEntity entity)
+        internal bool HoldsEntity(IEntity entity, Func<IEntity, IEntity, bool>? matches = null)
         {
             if (disposed) return false;
-            foreach (var hold in hidden.Values) if (ReferenceEquals(hold.Entity, entity)) return true;
+            foreach (var hold in hidden.Values) if (Matches(hold.Entity, entity, matches)) return true;
             return false;
         }
         internal void RemovePlayer(string player)

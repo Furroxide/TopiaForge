@@ -179,6 +179,14 @@ namespace TopiaForge.ModManager.Tests
                     public static void Tick(float seconds) { }
                     public static void Reset() { }
                 }
+
+                internal static class FrontDoorPage
+                {
+                    public static void Build(TopiaForgeContainer page, UiHost host) { }
+                    public static void Detach(TopiaForgeContainer page) { }
+                    public static void Tick(float seconds) { }
+                    public static void Reset() { }
+                }
             }
             """;
     }

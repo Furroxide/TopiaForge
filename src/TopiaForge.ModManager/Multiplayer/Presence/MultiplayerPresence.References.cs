@@ -44,6 +44,34 @@ namespace TopiaForge.ModManager
                     return TryGetAvatar(player.Id, out entity) && entity?.IsAlive == true;
             return false;
         }
+        // Capture the fallback name's admitted participant when a host view is authored, not while labels draw.
+        internal bool TryGetViewPlayerParticipant(IEntity entity, out ParticipantId participant, out MultiplayerPlayerKey key)
+        {
+            participant = default; key = default;
+            if (control == null || !entity.IsAlive) return false;
+            var snapshot = control.SessionSnapshot;
+            for (var index = 0; index < snapshot.Participants.Count; index++)
+            {
+                var player = snapshot.Participants[index];
+                if (!Current(player) || !TryGetAvatar(player.Id, out var current) || !ReferenceEquals(current, entity)) continue;
+                participant = player.Id; key = player.PlayerKey; return true;
+            }
+            return false;
+        }
+
+        // Presentation reads compare a supplied root. They never ask LocalPlayerEntity to fill its registry cache.
+        internal bool MatchesViewPlayer(MultiplayerParticipant player, IEntity candidate, string world,
+            Func<IEntity, IEntity, bool>? matches)
+        {
+            if (!candidate.IsAlive || string.IsNullOrEmpty(world) || RunningWorld?.Invoke() != world || !Current(player)
+                || !peersById.TryGetValue(player.Id, out var peer) || peer.PresentationLifetime != player.LifetimeId) return false;
+            if (peer.IsLocal) return Backend.IsLocalPlayerEntity(candidate);
+            if (peer.Avatar?.IsAlive != true || peer.AvatarWorld != world || peer.AvatarSceneVersion != (SceneVersion?.Invoke() ?? 0)
+                || Realm == NetRealm.ListenHost && !Host.IsCurrentWorld) return false;
+            var current = peer.Avatar.Entity;
+            return ReferenceEquals(current, candidate) || matches?.Invoke(current, candidate) == true;
+        }
+
         internal bool IsCurrentViewAvatar(IEntity entity, string world)
         {
             if (string.IsNullOrEmpty(world) || RunningWorld?.Invoke() != world || !TryCreatePlayerRef(entity, out _)) return false;

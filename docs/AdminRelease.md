@@ -154,7 +154,7 @@ The checkout must be a clean `main` exactly equal to `origin/main`. Configure:
   Unity `6000.0.23f1`, MSVC `14.51.36231`, Windows SDK
   `10.0.26100.0`, Python 3.11 or newer, Git LFS, 7-Zip, tar, `jq`, `bash`
   (Git for Windows), and GitHub CLI;
-- an activated local Unity license and the Robotopia build-2640 installation.
+- an activated local Unity license and the Robotopia build-2679 installation.
 
 On Windows systems where `python` resolves to the nonfunctional Microsoft
 Store alias, set `TOPIAFORGE_PYTHON` (or pass `-PythonPath`) to an absolute,
@@ -185,10 +185,10 @@ hostnames, and local paths stay off GitHub.
 Two mechanisms keep it out, and `release test-package` fails the package if
 either is missed:
 
-- **.NET** needs nothing extra. `Directory.Build.props` sets `PathMap` for every
-  project, so assemblies record `/_/...` from any checkout. It is deliberately
-  unconditional rather than tied to `$(CI)`, because release packages are built
-  on this workstation and never by CI.
+- **.NET** uses `PathMap` for assembly paths and deterministic source paths for
+  the Source Link document map in Release builds from Git. The package check
+  reads assemblies and portable symbols inside each `.topiaforgemod` as well.
+  Rebuild all mods after changing the build root.
 - **Dart and Flutter** have no equivalent switch. `dart compile exe -S` strips
   debugging information but leaves the library URIs, and Flutter's
   `--split-debug-info` does not remove them at all. The only fix is to compile
@@ -342,7 +342,7 @@ The deterministic procedure is:
    without launching the game:
 
 ```bash
-tools/release/test-proton.sh --preflight-only --repo "$repo" --source-sha "$sha" --version "$version" --game-dir "$gameDir" --game-build-id 2640 --proton-executable "$proton" --steam-root "$steamRoot" --compat-data-root "$compatData"
+tools/release/test-proton.sh --preflight-only --repo "$repo" --source-sha "$sha" --version "$version" --game-dir "$gameDir" --game-build-id 2679 --proton-executable "$proton" --steam-root "$steamRoot" --compat-data-root "$compatData"
 ```
 
 If Steam has moved `Proton 10.0` to a newer build, the appmanifest will carry a
@@ -413,7 +413,7 @@ The generated descriptor is deterministic JSON and binds at least:
   "archiveSha256": "64-lowercase-hex",
   "archiveSize": 123456,
   "canonicalEcosystemSha256": "64-lowercase-hex",
-  "gameBuildId": 2640,
+  "gameBuildId": 2679,
   "protonVersion": "10.0-4",
   "protonRuntimeSha256": "64-lowercase-hex",
   "wineDllOverrides": "winhttp=n,b",

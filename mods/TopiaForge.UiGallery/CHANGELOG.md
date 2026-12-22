@@ -6,6 +6,7 @@
 
 - The OVERLAYS tab now previews all nine stinger roles, a coalescing announcement queue, overlays stacked above a live HUD, and the kit's four toast tones.
 - The SESSIONS page now previews the actual VOICE controls with synthetic consent, microphone, transmission and player states.
+- The new DOOR tab holds the FRONT DOOR page: the manager's own front door, corner card and tags, launch curtain and one-time notice over made-up facts, in each state the front door's design lists. Its actions only show toasts: nothing starts, quits or relaunches.
 
 ## 0.2.0
 

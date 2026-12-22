@@ -423,6 +423,13 @@ namespace TopiaForge.GameCompat
                 ? overloads
                 : overloads.Where(overload =>
             {
+                if (binding.AlternativeParameters.Count > 0 &&
+                    overload.Parameters.Count == binding.AlternativeParameters.Count &&
+                    binding.AlternativeParameters.Select((typeName, index) =>
+                        TypeNameMatches(overload.Parameters[index], typeName, binding)).All(matches => matches))
+                {
+                    return true;
+                }
                 if (overload.Parameters.Count != binding.Parameters.Count)
                 {
                     return false;
@@ -443,6 +450,8 @@ namespace TopiaForge.GameCompat
             if (matched.Count == 0)
             {
                 var expected = string.Join(", ", binding.Parameters.Select(p => p.Constrained ? p.Type : "*"));
+                if (binding.AlternativeParameters.Count != 0)
+                    expected += "] or [" + string.Join(", ", binding.AlternativeParameters);
                 var available = string.Join(" | ", overloads.Select(o => "(" + string.Join(", ", o.Parameters) + ")"));
                 return new Resolution(ChangeKind.SignatureMismatch,
                     "no '" + binding.Member + "' overload matches [" + expected + "]; available: " + available);

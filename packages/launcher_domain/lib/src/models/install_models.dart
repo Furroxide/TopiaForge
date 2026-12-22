@@ -20,6 +20,7 @@ class InstalledMod {
     this.sourceSha256 = '',
     this.trust = '',
     this.repairable = false,
+    this.contentRevision = 0,
   });
 
   final String id;
@@ -40,6 +41,10 @@ class InstalledMod {
   final String sourceSha256;
   final String trust;
   final bool repairable;
+
+  /// Repository-local revision of installed contents, independent of archive
+  /// identity. Changes after replacement or rollback and is not persisted.
+  final int contentRevision;
 
   bool get isValid => manifest != null && errors.isEmpty;
 
@@ -62,6 +67,7 @@ class InstalledMod {
     bool? restartRequired,
     bool? uninstallPending,
     String? version,
+    int? contentRevision,
   }) {
     return InstalledMod(
       id: id,
@@ -82,6 +88,7 @@ class InstalledMod {
       sourceSha256: sourceSha256,
       trust: trust,
       repairable: repairable,
+      contentRevision: contentRevision ?? this.contentRevision,
     );
   }
 }

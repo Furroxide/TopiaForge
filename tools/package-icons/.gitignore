@@ -1,0 +1,5 @@
+# The Flutter SDK pins every package this tool resolves, so there is no lock file to keep.
+/pubspec.lock
+.dart_tool/
+.flutter-plugins-dependencies
+/build/

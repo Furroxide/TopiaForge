@@ -56,11 +56,11 @@ extension _GameInstallDiscoveryHelpers on LocalLauncherRepository {
 
   Future<List<GameInstallCandidate>> _discoverGameInstallsFromSettings(
     Map<String, Object?> settings,
-  ) {
+  ) async {
     final configured = settings['gamePath'];
     final selectedPath = configured is String ? configured.trim() : '';
     final explicitPath = _knownGamePath?.trim() ?? '';
-    return _gameInstallDiscovery.discover(
+    final candidates = await _gameInstallDiscovery.discover(
       validate: _validateGameDirectory,
       additionalAdapters: [
         if (explicitPath.isNotEmpty)
@@ -75,6 +75,9 @@ extension _GameInstallDiscoveryHelpers on LocalLauncherRepository {
           ),
       ],
     );
+    // What a check that no game runs knows, so that it never looks again.
+    _foundInstalls = [for (final candidate in candidates) candidate.install];
+    return candidates;
   }
 }
 

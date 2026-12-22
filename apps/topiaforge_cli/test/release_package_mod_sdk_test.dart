@@ -181,19 +181,24 @@ void main() {
       final dataRoot = Directory(p.join(temp.path, 'persistent-user-data'))
         ..createSync();
       final fakeGame = _createSdkSmokeGame(temp);
-      final environment = {
+      final sourceEnvironment = {
         ...Platform.environment,
         'TOPIAFORGE_DATA_ROOT': dataRoot.path,
-        'ROBOTOPIA_GAME_DIR': fakeGame.path,
-        'NUGET_PACKAGES': p.join(temp.path, 'nuget-packages'),
-        'DOTNET_CLI_HOME': p.join(temp.path, 'dotnet-home'),
       }..remove('TOPIAFORGE_PACKAGE_VALIDATOR_PATH');
+      // Build the native providers with the checkout's managed references and
+      // cache. Its obj files outlive the smoke install and temporary NuGet cache.
       final runtimePackages = await _packRuntimeTemplateDependencies(
         cli,
         repositoryRoot,
         temp,
-        environment,
+        sourceEnvironment,
       );
+      final environment = {
+        ...sourceEnvironment,
+        'ROBOTOPIA_GAME_DIR': fakeGame.path,
+        'NUGET_PACKAGES': p.join(temp.path, 'nuget-packages'),
+        'DOTNET_CLI_HOME': p.join(temp.path, 'dotnet-home'),
+      };
       final staged = Directory(p.join(temp.path, 'outside-scaffolds'))
         ..createSync();
       const templates = _releaseModTemplates;

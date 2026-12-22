@@ -14,6 +14,12 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run check
 ```
 
+On Windows, use Flutter sources with LF line endings. With CRLF sources, the pinned dartdoc can
+fail in `_stripDocImports` while reading Flutter comments for `launcher_ui`. The build prefers
+`.fvm/flutter_sdk`. To use another copy of the pinned SDK for documentation, set both
+`FLUTTER_ROOT` to that SDK and `TOPIAFORGE_DART_BIN` to its `bin/cache/dart-sdk/bin/dart.exe`
+before running `npm run check`.
+
 The merged static output is `website/dist/`. The generated routes are:
 
 - `/` — Starlight guides and redirects.

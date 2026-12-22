@@ -55,6 +55,8 @@ namespace TopiaForge.ModManager
                 || launchProfile?.Command == "main-menu" || pendingRememberedSelection?.Kind == "main-menu";
             pendingWorldLaunchWait -= deltaTime;
             if (!menuCommand && !atMenu && pendingWorldLaunchWait > 0f) return;
+            // The startup game stays pending, for the curtain and the gate, until its dispatch ends.
+            startupGameDispatching = true;
             pendingStartupLaunch = false;
             _ = DispatchStartupAsync(!menuCommand && !atMenu && GameScenes.IsNonGameplayScene(scene), !menuCommand);
         }
@@ -88,7 +90,11 @@ namespace TopiaForge.ModManager
                             ? await runtime.Sessions.RejectCommandAsync(launchProfile.RequestId, launchProfile.Command, ModErrorCode.TimedOut,
                                 "The game menu was not ready before the launch deadline.")
                             : await runtime.Sessions.ExecuteCommandAsync(launchProfile);
-                        if (!result.Succeeded) managerLogger.Warn("Launcher session did not start: " + result.ErrorMessage);
+                        if (!result.Succeeded)
+                        {
+                            managerLogger.Warn("Launcher session did not start: " + result.ErrorMessage);
+                            RecordStartupFailure(launchProfile.Plan?.TargetId, result.ErrorMessage);
+                        }
                         var recoveryChanged = (startupSelection.SafeMode && !launchProfile.SafeMode)
                             || startupSelection.QuarantinedPackageId.Length != 0;
                         if (!result.Succeeded && recoveryChanged && ready && stillCurrent())
@@ -103,14 +109,25 @@ namespace TopiaForge.ModManager
                     if (!resolved.Available || resolved.Request == null)
                     { managerLogger.Warn("Remembered selection needs repair: " + resolved.RepairMessage); return; }
                     var launched = await runtime.LaunchTargetAsync(resolved.Request);
-                    if (!launched.Succeeded) managerLogger.Warn("Remembered target did not start: " + launched.ErrorMessage);
+                    if (!launched.Succeeded)
+                    {
+                        managerLogger.Warn("Remembered target did not start: " + launched.ErrorMessage);
+                        RecordStartupFailure(resolved.Request.TargetId, launched.ErrorMessage);
+                    }
                 }, requireDiscovery && !menuUnavailable);
             }
-            catch (Exception error) { managerLogger.Error(error, "Startup launch command failed."); }
+            catch (Exception error)
+            {
+                managerLogger.Error(error, "Startup launch command failed.");
+                if (StartupCommandStartsAGame) RecordStartupFailure(PreferredTargetId, FrontDoorText.StartupFailedFallback);
+            }
+            finally { startupGameDispatching = false; }
         }
         private void CancelPendingStartup()
         {
             pendingStartupLaunch = false;
+            // An explicit command supersedes the startup dispatch, which then skips its launch.
+            startupGameDispatching = false;
             if (!startupCommandIssued && launchProfile != null)
             {
                 startupCommandIssued = true;

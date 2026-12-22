@@ -81,6 +81,13 @@ abstract final class LaunchPreviewBuilder {
       publishedMapDisclosure: publishedMap
           ? 'Plays the published map ${selectedWorld!.name} from robotopia.gg, downloaded when you play.'
           : null,
+      // The same packages the launch request carries, so the launcher says
+      // what the very launch it starts does to Robotopia's own modes.
+      nativeModes: safeMode
+          ? NativeModesDecision.none
+          : NativeModesDecision.resolve([
+              for (final package in profile.packages) package.manifest,
+            ]),
     );
   }
 }

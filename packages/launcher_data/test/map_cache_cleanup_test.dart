@@ -48,6 +48,21 @@ void main() {
       },
     );
   }
+  test('a game whose files are gone is not running', () async {
+    final rig = await JoinRig.create();
+    // The launcher's own process check, which the rig replaces.
+    final repository = LocalLauncherRepository(
+      dataRoot: rig.dataRoot,
+      repositoryRoot: rig.repositoryRoot.path,
+      gameSave: GameSaveLocation.unsupported,
+      packageMetadataValidator: (_) async => const [],
+    );
+    addTearDown(repository.dispose);
+    final map = blob(cache(rig));
+    File(p.join(rig.game.path, 'Robotopia.exe')).deleteSync();
+    expect(await repository.clearDownloadedMaps(rig.install), 1);
+    expect(map.existsSync(), isFalse);
+  });
   test('a cross-repository launch lease refuses cleanup', () async {
     final rig = await JoinRig.create();
     final map = blob(cache(rig));

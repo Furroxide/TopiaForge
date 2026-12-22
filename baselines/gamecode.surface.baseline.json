@@ -1,9 +1,9 @@
 {
-  "capturedUtc": "2026-11-15T18:09:38.4755714Z",
+  "capturedUtc": "2026-12-18T17:55:59.7310952Z",
   "extractorVersion": "1.1.0-rc.1",
-  "gameCodeMvid": "161054ac-25a4-4892-ba9b-0174d7ba4b30",
-  "gameVersion": "0.0.2640",
-  "gameVersionLabel": "build 2640",
+  "gameCodeMvid": "f8519e4b-52ef-40c6-ac04-cd6b9f2f7428",
+  "gameVersion": "0.0.2679",
+  "gameVersionLabel": "build 2679",
   "referenceSet": [
     "02 City Streets 0.0.0.0",
     "AcidChamber 0.0.0.0",
@@ -252,7 +252,7 @@
     "GameCode|SentryRuntimeConfiguration": 1,
     "GameCode|SettingsScreen": 1
   },
-  "surfaceContentHash": "118173ef8ce781cfe6cfd728c23b913fccb8aae5e2e702069de432852983f248",
+  "surfaceContentHash": "130c51d08d74fcd760c8fa9c5793ec5d596bd3e495ba8696188daa8a79f1dbe2",
   "types": {
     "FMODUnity|FMOD.GUID": {
       "assembly": "FMODUnity",
@@ -700,14 +700,20 @@
         {
           "isPublic": false,
           "isStatic": false,
-          "name": "<CurrentActionName>k__BackingField",
-          "type": "System.String"
+          "name": "<CurrentAction>k__BackingField",
+          "type": "ActionAsset"
         },
         {
           "isPublic": false,
           "isStatic": false,
           "name": "<IsExecutingPlan>k__BackingField",
           "type": "System.Boolean"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "<SpokenSoFar>k__BackingField",
+          "type": "System.String"
         },
         {
           "isPublic": true,
@@ -778,12 +784,6 @@
         {
           "isPublic": false,
           "isStatic": false,
-          "name": "fastForwardPitch",
-          "type": "System.Single"
-        },
-        {
-          "isPublic": false,
-          "isStatic": false,
           "name": "highPrioritySpeaker",
           "type": "YesNo"
         },
@@ -791,19 +791,13 @@
           "isPublic": false,
           "isStatic": false,
           "name": "knownAreasOfInterest",
-          "type": "AreaOfInterest[]"
+          "type": "GridArea[]"
         },
         {
           "isPublic": false,
           "isStatic": false,
           "name": "knownPointsOfInterest",
           "type": "PointOfInterest[]"
-        },
-        {
-          "isPublic": false,
-          "isStatic": false,
-          "name": "lastSpeech",
-          "type": "Cysharp.Threading.Tasks.UniTask"
         },
         {
           "isPublic": false,
@@ -905,7 +899,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<PlayThinkingAudio>b__80_0",
+          "name": "<PlayThinkingAudio>b__82_0",
           "parameters": [],
           "returnType": "System.Void"
         },
@@ -913,7 +907,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<Say>b__101_0",
+          "name": "<Say>b__103_0",
           "parameters": [],
           "returnType": "System.Void"
         },
@@ -921,7 +915,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<UpdateThinkingAudio>b__81_0",
+          "name": "<UpdateThinkingAudio>b__83_0",
           "parameters": [
             "System.Threading.CancellationToken"
           ],
@@ -1097,7 +1091,7 @@
           "isStatic": false,
           "name": "IterAlwaysAwareAOIs",
           "parameters": [],
-          "returnType": "System.Collections.Generic.IEnumerable<AreaOfInterest>"
+          "returnType": "System.Collections.Generic.IEnumerable<GridArea>"
         },
         {
           "genericArity": 0,
@@ -1355,9 +1349,9 @@
           "getterIsPublic": true,
           "indexParameterCount": 0,
           "isStatic": false,
-          "name": "CurrentActionName",
+          "name": "CurrentAction",
           "setterIsPublic": true,
-          "type": "System.String"
+          "type": "ActionAsset"
         },
         {
           "canRead": true,
@@ -1458,6 +1452,16 @@
           "name": "POIAwarenessRadius",
           "setterIsPublic": false,
           "type": "System.Single"
+        },
+        {
+          "canRead": true,
+          "canWrite": true,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "SpokenSoFar",
+          "setterIsPublic": false,
+          "type": "System.String"
         },
         {
           "canRead": true,
@@ -3155,6 +3159,12 @@
         {
           "isPublic": false,
           "isStatic": false,
+          "name": "useAction",
+          "type": "ActionAsset"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
           "name": "walkAction",
           "type": "ActionAsset"
         }
@@ -3502,6 +3512,16 @@
           "getterIsPublic": true,
           "indexParameterCount": 0,
           "isStatic": true,
+          "name": "UseAction",
+          "setterIsPublic": false,
+          "type": "ActionAsset"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": true,
           "name": "WalkAction",
           "setterIsPublic": false,
           "type": "ActionAsset"
@@ -3782,7 +3802,8 @@
           "parameters": [
             "System.Single",
             "System.Single",
-            "System.Single"
+            "System.Single",
+            "System.Nullable<Cysharp.Threading.Tasks.UniTask>"
           ],
           "returnType": "System.Void"
         },
@@ -3830,12 +3851,6 @@
           "isStatic": false,
           "name": "<CurrentRequestId>k__BackingField",
           "type": "System.Nullable<Id64>"
-        },
-        {
-          "isPublic": false,
-          "isStatic": false,
-          "name": "<FastForwardOnInterrupt>k__BackingField",
-          "type": "System.Boolean"
         },
         {
           "isPublic": false,
@@ -4087,7 +4102,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<Awake>b__165_0",
+          "name": "<Awake>b__161_0",
           "parameters": [
             "AgentHead"
           ],
@@ -4097,7 +4112,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<EnterStandbyImpl>b__124_0",
+          "name": "<EnterStandbyImpl>b__120_0",
           "parameters": [
             "IStandbyReceiver"
           ],
@@ -4107,7 +4122,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<OnDisable>b__177_0",
+          "name": "<OnDisable>b__173_0",
           "parameters": [
             "IAgentStatusListener"
           ],
@@ -4117,7 +4132,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<OnEnable>b__168_0",
+          "name": "<OnEnable>b__164_0",
           "parameters": [
             "IAgentStatusListener"
           ],
@@ -4127,7 +4142,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<UpdateThinking>b__109_0",
+          "name": "<UpdateThinking>b__105_0",
           "parameters": [
             "IAgentStatusListener"
           ],
@@ -4137,7 +4152,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<WaitUntilIdle>b__135_0",
+          "name": "<WaitUntilIdle>b__131_0",
           "parameters": [],
           "returnType": "System.Boolean"
         },
@@ -4317,8 +4332,7 @@
           "name": "ForceInterrupt",
           "parameters": [
             "AgentHead",
-            "UnityEngine.GameObject",
-            "System.Boolean"
+            "UnityEngine.GameObject"
           ],
           "returnType": "System.Void"
         },
@@ -5002,16 +5016,6 @@
         },
         {
           "canRead": true,
-          "canWrite": true,
-          "getterIsPublic": true,
-          "indexParameterCount": 0,
-          "isStatic": false,
-          "name": "FastForwardOnInterrupt",
-          "setterIsPublic": false,
-          "type": "System.Boolean"
-        },
-        {
-          "canRead": true,
           "canWrite": false,
           "getterIsPublic": false,
           "indexParameterCount": 0,
@@ -5684,6 +5688,36 @@
         {
           "isPublic": false,
           "isStatic": false,
+          "name": "culledRunSpeedRatio",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "culledRunStep",
+          "type": "FMODAudioSource"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "culledRunStepInterval",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "culledWalkStep",
+          "type": "FMODAudioSource"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "culledWalkStepInterval",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
           "name": "deathReason",
           "type": "System.String"
         },
@@ -5954,6 +5988,12 @@
         {
           "isPublic": false,
           "isStatic": false,
+          "name": "timeSinceCulledStep",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
           "name": "timeToResetBones",
           "type": "System.TimeSpan"
         },
@@ -5990,6 +6030,12 @@
         {
           "isPublic": false,
           "isStatic": false,
+          "name": "walkSpeedRatio",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
           "name": "walking",
           "type": "System.Boolean"
         }
@@ -6003,7 +6049,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<DelayKill>b__124_0",
+          "name": "<DelayKill>b__132_0",
           "parameters": [
             "System.Threading.CancellationToken"
           ],
@@ -6013,7 +6059,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<TeleportTo>g__SetAllKinematic|107_0",
+          "name": "<TeleportTo>g__SetAllKinematic|115_0",
           "parameters": [
             "System.Boolean"
           ],
@@ -6023,7 +6069,7 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<WaitTransformSync>g__CloseEnough|150_0",
+          "name": "<WaitTransformSync>g__CloseEnough|158_0",
           "parameters": [],
           "returnType": "System.Boolean"
         },
@@ -6264,6 +6310,14 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
+          "name": "PlayCulledFootsteps",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
           "name": "PopulateAnimationStartBoneTransforms",
           "parameters": [
             "System.String",
@@ -6338,6 +6392,16 @@
             "LocomotionController+State"
           ],
           "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetWalkSpeedRatio",
+          "parameters": [
+            "System.Single"
+          ],
+          "returnType": "System.Void"
         },
         {
           "genericArity": 0,
@@ -7515,8 +7579,8 @@
         {
           "isPublic": false,
           "isStatic": false,
-          "name": "useTarget",
-          "type": "UnityEngine.GameObject"
+          "name": "useHeld",
+          "type": "System.Boolean"
         },
         {
           "isPublic": false,
@@ -7641,16 +7705,6 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "FindUseTarget",
-          "parameters": [
-            "IUsable"
-          ],
-          "returnType": "UnityEngine.GameObject"
-        },
-        {
-          "genericArity": 0,
-          "isPublic": false,
-          "isStatic": false,
           "name": "FixedUpdate",
           "parameters": [],
           "returnType": "System.Void"
@@ -7696,6 +7750,16 @@
           "isPublic": true,
           "isStatic": false,
           "name": "HandleInteract",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "HandleUse",
           "parameters": [
             "System.Boolean"
           ],
@@ -8000,6 +8064,16 @@
         },
         {
           "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RepeatUseWhileHeld",
+          "parameters": [
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
           "isPublic": true,
           "isStatic": false,
           "name": "SendGiveItemEvent",
@@ -8057,16 +8131,6 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "SetUseTarget",
-          "parameters": [
-            "UnityEngine.GameObject"
-          ],
-          "returnType": "System.Void"
-        },
-        {
-          "genericArity": 0,
-          "isPublic": false,
-          "isStatic": false,
           "name": "ShowSubtitle",
           "parameters": [
             "System.String",
@@ -8110,6 +8174,16 @@
           "name": "TryEnterInspect",
           "parameters": [
             "Inspectable"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "TryEnterWriting",
+          "parameters": [
+            "WritablePaper"
           ],
           "returnType": "System.Void"
         },
@@ -9929,6 +10003,12 @@
           "type": "System.Int32"
         },
         {
+          "isPublic": true,
+          "isStatic": true,
+          "name": "SHEET_TEXTURES",
+          "type": "System.String[]"
+        },
+        {
           "isPublic": false,
           "isStatic": false,
           "name": "_accessoryAnchors",
@@ -9973,8 +10053,20 @@
         {
           "isPublic": false,
           "isStatic": false,
+          "name": "hipsLift",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
           "name": "lastSignature",
           "type": "System.UInt64"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "paintedMaterials",
+          "type": "System.Collections.Generic.List<UnityEngine.Material>"
         },
         {
           "isPublic": false,
@@ -10010,12 +10102,12 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
-          "name": "<GetAttachPointToAccessoryMap>g__AddIfSome|46_0",
+          "name": "<GetAttachPointToAccessoryMap>g__AddIfSome|48_0",
           "parameters": [
             "ComposerPartType",
             "System.Boolean",
             "System.Boolean",
-            "RobotBodyComposer+<>c__DisplayClass46_0&"
+            "RobotBodyComposer+<>c__DisplayClass48_0&"
           ],
           "returnType": "System.Void"
         },
@@ -10023,7 +10115,17 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": true,
-          "name": "<RandomizeParts>g__SetRandomMaterial|43_0",
+          "name": "<InverseScale>g__Invert|58_0",
+          "parameters": [
+            "System.Single"
+          ],
+          "returnType": "System.Single"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "<RandomizeParts>g__SetRandomMaterial|45_0",
           "parameters": [
             "System.Collections.Generic.IEnumerable<UnityEngine.Material>",
             "UnityEngine.Material&"
@@ -10053,6 +10155,27 @@
           "name": "ComputeSelectedPartsSignature",
           "parameters": [],
           "returnType": "System.UInt64"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "CreatePaintedMaterial",
+          "parameters": [
+            "UnityEngine.Material",
+            "UnityEngine.Material"
+          ],
+          "returnType": "UnityEngine.Material"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "DestroyMaterials",
+          "parameters": [
+            "System.Collections.Generic.IEnumerable<UnityEngine.Material>"
+          ],
+          "returnType": "System.Void"
         },
         {
           "genericArity": 0,
@@ -10145,6 +10268,16 @@
         },
         {
           "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "InverseScale",
+          "parameters": [
+            "UnityEngine.Transform"
+          ],
+          "returnType": "UnityEngine.Vector3"
+        },
+        {
+          "genericArity": 0,
           "isPublic": true,
           "isStatic": true,
           "name": "IsExteriorMetal",
@@ -10194,6 +10327,17 @@
         {
           "genericArity": 0,
           "isPublic": false,
+          "isStatic": false,
+          "name": "LiftHipsToGround",
+          "parameters": [
+            "UnityEngine.Transform",
+            "UnityEngine.Transform"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
           "isStatic": true,
           "name": "MakeAccessoryRigidbodiesKinematic",
           "parameters": [
@@ -10210,6 +10354,14 @@
             "ComposerPartType"
           ],
           "returnType": "System.Nullable<UnityEngine.HumanBodyBones>"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "OnDestroy",
+          "parameters": [],
+          "returnType": "System.Void"
         },
         {
           "genericArity": 0,
@@ -11034,14 +11186,14 @@
         {
           "isPublic": true,
           "isStatic": false,
-          "name": "about",
-          "type": "System.String[]"
+          "name": "personality",
+          "type": "System.String"
         },
         {
           "isPublic": true,
           "isStatic": false,
-          "name": "personality",
-          "type": "System.String"
+          "name": "storedAbout",
+          "type": "System.String[]"
         },
         {
           "isPublic": true,
@@ -11061,7 +11213,18 @@
       "isEnum": false,
       "isInterface": false,
       "methods": [],
-      "properties": [],
+      "properties": [
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "about",
+          "setterIsPublic": false,
+          "type": "System.String"
+        }
+      ],
       "simpleName": "UgcAgentComponent",
       "status": "Resolved",
       "typeKey": "GameCode|UgcAgentComponent"
@@ -11137,6 +11300,20 @@
           "name": "AddMissingLoreAsync",
           "parameters": [
             "UgcExportProject",
+            "System.Collections.Generic.IEnumerable<UgcExportEntity>",
+            "System.Collections.Generic.IEnumerable<System.String>",
+            "UgcImportReport",
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "AddMissingLoreAsync",
+          "parameters": [
+            "UgcExportProject",
             "UgcImportReport",
             "System.Threading.CancellationToken"
           ],
@@ -11149,6 +11326,7 @@
           "name": "AddMissingLoreOrThrowAsync",
           "parameters": [
             "UgcExportProject",
+            "System.Collections.Generic.IEnumerable<System.String>",
             "UgcImportReport",
             "System.Threading.CancellationToken"
           ],
@@ -11175,6 +11353,7 @@
           "name": "CollectReferencedAssetUris",
           "parameters": [
             "UgcExportProject",
+            "System.Collections.Generic.IEnumerable<UgcExportEntity>",
             "UgcPrefabSceneMap"
           ],
           "returnType": "System.Collections.Generic.IReadOnlyList<System.String>"
@@ -11468,6 +11647,12 @@
         {
           "isPublic": true,
           "isStatic": false,
+          "name": "bindings",
+          "type": "System.Collections.Generic.Dictionary<System.String, UgcBinding>"
+        },
+        {
+          "isPublic": true,
+          "isStatic": false,
           "name": "extraComponents",
           "type": "System.Collections.Generic.IDictionary<System.String, Newtonsoft.Json.Linq.JToken>"
         },
@@ -11506,6 +11691,12 @@
           "isStatic": false,
           "name": "transform",
           "type": "UgcTransformComponent"
+        },
+        {
+          "isPublic": true,
+          "isStatic": false,
+          "name": "variables",
+          "type": "System.Collections.Generic.Dictionary<System.String, UgcVariableDeclaration>"
         }
       ],
       "fullName": "UgcExportEntityComponents",
@@ -11581,6 +11772,17 @@
         },
         {
           "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
+          "name": "NormalizeEntity",
+          "parameters": [
+            "System.String",
+            "UgcExportEntity"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
           "isPublic": false,
           "isStatic": true,
           "name": "NormalizeProject",
@@ -11641,6 +11843,18 @@
             "System.String"
           ],
           "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
+          "name": "WarnIfUnsupportedLocalAsset",
+          "parameters": [
+            "System.String",
+            "Newtonsoft.Json.Linq.JToken",
+            "System.String"
+          ],
+          "returnType": "System.Void"
         }
       ],
       "properties": [],
@@ -11672,6 +11886,12 @@
           "isStatic": false,
           "name": "created",
           "type": "System.String"
+        },
+        {
+          "isPublic": true,
+          "isStatic": false,
+          "name": "importedGlobals",
+          "type": "System.Collections.Generic.Dictionary<System.String, UgcVariableDeclaration>"
         },
         {
           "isPublic": true,
@@ -11737,6 +11957,16 @@
           "genericArity": 0,
           "isPublic": true,
           "isStatic": false,
+          "name": "ComputePlayGlobals",
+          "parameters": [
+            "UgcExportScene"
+          ],
+          "returnType": "System.Collections.Generic.Dictionary<System.String, UgcVariableDeclaration>"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
           "name": "ResolveScene",
           "parameters": [
             "System.String"
@@ -11797,6 +12027,12 @@
           "isStatic": false,
           "name": "name",
           "type": "System.String"
+        },
+        {
+          "isPublic": true,
+          "isStatic": false,
+          "name": "variables",
+          "type": "System.Collections.Generic.Dictionary<System.String, UgcVariableDeclaration>"
         }
       ],
       "fullName": "UgcExportScene",
@@ -12062,6 +12298,12 @@
         {
           "isPublic": false,
           "isStatic": false,
+          "name": "bindings",
+          "type": "UgcBindingsManager"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
           "name": "config",
           "type": "UgcImportHostConfig"
         },
@@ -12088,6 +12330,12 @@
           "isStatic": false,
           "name": "importFolderOverride",
           "type": "System.String"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "imported",
+          "type": "System.Nullable<System.ValueTuple<UgcLiveProject, UgcScenePatcher, System.String>>"
         },
         {
           "isPublic": false,
@@ -12137,6 +12385,27 @@
       "isEnum": false,
       "isInterface": false,
       "methods": [
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "<ImportProject>b__30_0",
+          "parameters": [
+            "System.Collections.Generic.IReadOnlyList<UgcScenePatch>"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ApplyPatches",
+          "parameters": [
+            "System.Collections.Generic.IReadOnlyList<UgcScenePatch>",
+            "UgcImportReport"
+          ],
+          "returnType": "System.Boolean"
+        },
         {
           "genericArity": 0,
           "isPublic": true,
@@ -12279,16 +12548,6 @@
           "name": "DiscoveredFiles",
           "setterIsPublic": false,
           "type": "System.Collections.Generic.IReadOnlyList<UgcImportFileRecord>"
-        },
-        {
-          "canRead": true,
-          "canWrite": false,
-          "getterIsPublic": true,
-          "indexParameterCount": 0,
-          "isStatic": false,
-          "name": "EnvironmentPrefabMap",
-          "setterIsPublic": false,
-          "type": "UgcEnvironmentPrefabMap"
         },
         {
           "canRead": true,
@@ -12860,8 +13119,26 @@
         {
           "isPublic": false,
           "isStatic": false,
+          "name": "copyEntity",
+          "type": "UgcExportEntity"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "declaredVariables",
+          "type": "System.String[]"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
           "name": "entityId",
           "type": "System.String"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "placement",
+          "type": "UgcPrefabPlacement"
         },
         {
           "isPublic": false,
@@ -12885,11 +13162,42 @@
           "genericArity": 0,
           "isPublic": true,
           "isStatic": false,
+          "name": "DeclaresVariable",
+          "parameters": [
+            "System.String"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
           "name": "Initialize",
           "parameters": [
+            "UgcExportEntity",
             "System.String",
-            "System.String",
-            "System.Boolean"
+            "System.Boolean",
+            "UgcPrefabPlacement"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "IsCopyPlacedBy",
+          "parameters": [
+            "System.String"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "SetDeclaredVariables",
+          "parameters": [
+            "System.Collections.Generic.IReadOnlyList<System.String>"
           ],
           "returnType": "System.Void"
         }
@@ -12901,9 +13209,39 @@
           "getterIsPublic": true,
           "indexParameterCount": 0,
           "isStatic": false,
+          "name": "CopyEntity",
+          "setterIsPublic": false,
+          "type": "UgcExportEntity"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
           "name": "EntityId",
           "setterIsPublic": false,
           "type": "System.String"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "IsPrefabCopy",
+          "setterIsPublic": false,
+          "type": "System.Boolean"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "Placement",
+          "setterIsPublic": false,
+          "type": "UgcPrefabPlacement"
         },
         {
           "canRead": true,
@@ -14475,6 +14813,12 @@
       "enumMembers": {},
       "fields": [
         {
+          "isPublic": false,
+          "isStatic": true,
+          "name": "EMPTY_SCENE_AREA_SIZE",
+          "type": "UnityEngine.Vector3"
+        },
+        {
           "isPublic": true,
           "isStatic": true,
           "name": "EmptyModelAssetId",
@@ -14497,6 +14841,24 @@
           "isStatic": true,
           "name": "RobotModelAssetId",
           "type": "System.String"
+        },
+        {
+          "isPublic": false,
+          "isStatic": true,
+          "name": "SCENE_AREA_HEADROOM_Y",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": true,
+          "name": "SCENE_AREA_MARGIN_XZ",
+          "type": "System.Single"
+        },
+        {
+          "isPublic": false,
+          "isStatic": true,
+          "name": "SCENE_AREA_MAX_XZ",
+          "type": "System.Single"
         },
         {
           "isPublic": false,
@@ -14550,13 +14912,12 @@
         },
         {
           "genericArity": 0,
-          "isPublic": false,
+          "isPublic": true,
           "isStatic": false,
-          "name": "ApplyBodyPartMaterial",
+          "name": "ApplyBodyParts",
           "parameters": [
-            "RobotBodyComposer",
-            "ComposerPartMaterial",
-            "System.String",
+            "UgcComposedBody",
+            "System.Collections.Generic.Dictionary<System.String, System.String>",
             "System.String"
           ],
           "returnType": "System.Void"
@@ -14569,6 +14930,18 @@
           "parameters": [
             "UnityEngine.GameObject",
             "UgcExportEntity"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ApplyGlobalVariables",
+          "parameters": [
+            "UgcExportProject",
+            "UgcExportScene",
+            "UnityEngine.Transform"
           ],
           "returnType": "System.Void"
         },
@@ -14605,6 +14978,7 @@
           "parameters": [
             "UgcExportProject",
             "UnityEngine.GameObject",
+            "UgcPrefabPlacement",
             "UgcPrefabInstanceComponent"
           ],
           "returnType": "System.Boolean"
@@ -14624,11 +14998,25 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
+          "name": "ApplyVariables",
+          "parameters": [
+            "UgcExportProject",
+            "UnityEngine.GameObject",
+            "System.String",
+            "System.Collections.Generic.Dictionary<System.String, UgcVariableDeclaration>"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
           "name": "ApplyVisuals",
           "parameters": [
             "UgcExportProject",
             "UnityEngine.GameObject",
-            "UgcExportEntityComponents"
+            "UgcExportEntity",
+            "System.String"
           ],
           "returnType": "System.Boolean"
         },
@@ -14664,7 +15052,8 @@
           "parameters": [
             "UgcExportProject",
             "UgcExportEntity",
-            "UnityEngine.Transform"
+            "UnityEngine.Transform",
+            "UgcPrefabPlacement"
           ],
           "returnType": "UnityEngine.GameObject"
         },
@@ -14677,7 +15066,7 @@
             "UgcExportProject",
             "UgcExportEntity",
             "UnityEngine.Transform",
-            "System.Boolean",
+            "UgcPrefabPlacement",
             "System.Boolean&"
           ],
           "returnType": "UnityEngine.GameObject"
@@ -14740,6 +15129,16 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
+          "name": "CreatePinkBox",
+          "parameters": [
+            "System.String"
+          ],
+          "returnType": "UnityEngine.GameObject"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
           "name": "CreatePlaceholderVisual",
           "parameters": [
             "UgcExportProject",
@@ -14747,6 +15146,27 @@
             "System.String"
           ],
           "returnType": "UnityEngine.GameObject"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "CreateSceneArea",
+          "parameters": [
+            "UnityEngine.Transform"
+          ],
+          "returnType": "GridArea"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
+          "name": "DescribeEntity",
+          "parameters": [
+            "UgcExportEntity",
+            "UgcPrefabPlacement"
+          ],
+          "returnType": "System.String"
         },
         {
           "genericArity": 0,
@@ -14763,6 +15183,19 @@
           "genericArity": 0,
           "isPublic": true,
           "isStatic": true,
+          "name": "FitSceneArea",
+          "parameters": [
+            "GridArea",
+            "UnityEngine.Transform",
+            "UgcExportProject",
+            "UgcExportScene"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
           "name": "GetOrAddAssetOwner",
           "parameters": [
             "UnityEngine.Transform"
@@ -14771,11 +15204,21 @@
         },
         {
           "genericArity": 0,
-          "isPublic": false,
+          "isPublic": true,
           "isStatic": true,
           "name": "HasConfiguredHumanoidBodyPart",
           "parameters": [
             "System.Collections.Generic.Dictionary<System.String, System.String>"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "IsEditorSceneArea",
+          "parameters": [
+            "UgcExportEntity"
           ],
           "returnType": "System.Boolean"
         },
@@ -14792,6 +15235,16 @@
         },
         {
           "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "KeepAvatarSkeletonWhole",
+          "parameters": [
+            "RobotBody"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
           "isPublic": true,
           "isStatic": true,
           "name": "MarkStaticShadowCasters",
@@ -14804,8 +15257,20 @@
           "genericArity": 0,
           "isPublic": false,
           "isStatic": false,
+          "name": "ReportIgnoredLore",
+          "parameters": [
+            "System.String",
+            "System.String[]"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
           "name": "ReportUnsupportedComponents",
           "parameters": [
+            "System.String",
             "UgcExportEntity"
           ],
           "returnType": "System.Void"
@@ -14819,6 +15284,17 @@
             "UnityEngine.GameObject"
           ],
           "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ResolveBodyPartMaterial",
+          "parameters": [
+            "System.String",
+            "System.String"
+          ],
+          "returnType": "UnityEngine.Material"
         },
         {
           "genericArity": 0,
@@ -14839,6 +15315,17 @@
             "UgcExportEntityComponents"
           ],
           "returnType": "System.String"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "TryComputeEntityBounds",
+          "parameters": [
+            "UnityEngine.Transform",
+            "UnityEngine.Bounds&"
+          ],
+          "returnType": "System.Boolean"
         },
         {
           "genericArity": 0,
@@ -14975,6 +15462,12 @@
           "isStatic": false,
           "name": "activeImportRoot",
           "type": "UnityEngine.Transform"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "activeSceneArea",
+          "type": "GridArea"
         }
       ],
       "fullName": "UgcSceneRoot",
@@ -14998,7 +15491,8 @@
           "isStatic": false,
           "name": "CommitSceneRebuild",
           "parameters": [
-            "UnityEngine.Transform"
+            "UnityEngine.Transform",
+            "GridArea"
           ],
           "returnType": "System.Void"
         },
@@ -15033,6 +15527,16 @@
           "name": "ActiveImportRoot",
           "setterIsPublic": false,
           "type": "UnityEngine.Transform"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ActiveSceneArea",
+          "setterIsPublic": false,
+          "type": "GridArea"
         }
       ],
       "simpleName": "UgcSceneRoot",
@@ -17323,6 +17827,884 @@
       "simpleName": "SentryLevel",
       "status": "Resolved",
       "typeKey": "Sentry|Sentry.SentryLevel"
+    },
+    "StartMenu|StartMenuApp": {
+      "assembly": "StartMenu",
+      "baseChainSimpleNames": [
+        "RishElement`2",
+        "RishElement`1",
+        "Object"
+      ],
+      "constructors": [
+        {
+          "isPublic": true,
+          "parameters": []
+        }
+      ],
+      "enumMembers": {},
+      "fields": [
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "_SappyState",
+          "type": "StartMenuApp+SappyStateHolder"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "_cts",
+          "type": "System.Threading.CancellationTokenSource"
+        },
+        {
+          "isPublic": false,
+          "isStatic": false,
+          "name": "_entering",
+          "type": "System.Boolean"
+        }
+      ],
+      "fullName": "StartMenuApp",
+      "isAbstract": false,
+      "isEnum": false,
+      "isInterface": false,
+      "methods": [
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "<RishUI.IMountingListener.ElementDidMount>b__3_0",
+          "parameters": [],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "AddManipulator",
+          "parameters": [
+            "RishUI.Events.ToolkitManipulator"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "BeginLoading",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Blur",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "CanUnmount",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "CaptureMouse",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "CapturePointer",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "RishUI.IElement",
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "RishUI.IElement",
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "UnityEngine.UIElements.VisualElement",
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ChangeCoordinatesTo",
+          "parameters": [
+            "UnityEngine.UIElements.VisualElement",
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimContext",
+          "parameters": [
+            "RishUI.MemoryManagement.ManagedContext"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimContext",
+          "parameters": [
+            "System.Int32",
+            "RishUI.MemoryManagement.ManagedContext"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimCurrentContext",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ClaimCurrentContext",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "CloseAudioSetup",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "CloseSettings",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ContainsInTree",
+          "parameters": [
+            "RishUI.IElement"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ContainsInTree",
+          "parameters": [
+            "UnityEngine.UIElements.VisualElement"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ContainsPoint",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
+          "name": "Create",
+          "parameters": [],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": true,
+          "name": "Create",
+          "parameters": [
+            "System.UInt64"
+          ],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "Dirty",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "Dirty",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "EnsureAuthenticatedAsync",
+          "parameters": [
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "EnterScene",
+          "parameters": [
+            "CheckpointAsset"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "EnterSceneAsync",
+          "parameters": [
+            "CheckpointAsset",
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "FinishFtue",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Focus",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Focusable",
+          "parameters": [
+            "System.UInt32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 1,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "GetFirstAncestorOfType",
+          "parameters": [],
+          "returnType": "T"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "GetNodeHashCode",
+          "parameters": [],
+          "returnType": "System.UInt64"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "GetVisualChild",
+          "parameters": [],
+          "returnType": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "GoToLevelSelect",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "GoToMainMenu",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "IsDirty",
+          "parameters": [],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "LoadLastSave",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "LocalToWorld",
+          "parameters": [
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "LocalToWorld",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "NotFocusable",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "OpenAudioSetup",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "OpenSettings",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "Pick",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "PickAll",
+          "parameters": [
+            "UnityEngine.Vector2",
+            "System.Collections.Generic.List<UnityEngine.UIElements.VisualElement>"
+          ],
+          "returnType": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": true,
+          "name": "Quit",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 1,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "RegisterCallback",
+          "parameters": [
+            "UnityEngine.UIElements.EventCallback<TEventType>",
+            "RishUI.Events.EventPhase"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ReleaseContext",
+          "parameters": [
+            "RishUI.MemoryManagement.ManagedContext"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ReleaseContext",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ReleaseMouse",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "ReleasePointer",
+          "parameters": [
+            "System.Int32"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "RemoveManipulator",
+          "parameters": [
+            "RishUI.Events.ToolkitManipulator"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "Render",
+          "parameters": [],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "ResetState",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RishUI.IApp.GetRoot",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "RishUI.Element"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RishUI.IMountingListener.ElementDidMount",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RishUI.IMountingListener.ElementWillUnmount",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "RunSignInGateAsync",
+          "parameters": [
+            "System.Threading.CancellationToken"
+          ],
+          "returnType": "Cysharp.Threading.Tasks.UniTask"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetMenuEnabled",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetProps",
+          "parameters": [
+            "RishUI.NoProps"
+          ],
+          "returnType": "System.Boolean"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetSettingsOpen",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetShowAudioSetup",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetShowFtue",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetShowLevelSelect",
+          "parameters": [
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetState",
+          "parameters": [
+            "StartMenuAppState"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "SetState",
+          "parameters": [
+            "StartMenuAppState",
+            "System.Boolean"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": false,
+          "isStatic": false,
+          "name": "StartDemo",
+          "parameters": [],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 1,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "UnregisterCallback",
+          "parameters": [
+            "UnityEngine.UIElements.EventCallback<TEventType>",
+            "RishUI.Events.EventPhase"
+          ],
+          "returnType": "System.Void"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "WorldToLocal",
+          "parameters": [
+            "UnityEngine.Rect"
+          ],
+          "returnType": "UnityEngine.Rect"
+        },
+        {
+          "genericArity": 0,
+          "isPublic": true,
+          "isStatic": false,
+          "name": "WorldToLocal",
+          "parameters": [
+            "UnityEngine.Vector2"
+          ],
+          "returnType": "UnityEngine.Vector2"
+        }
+      ],
+      "properties": [
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "BoundingBox",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ContentRect",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "HasFocus",
+          "setterIsPublic": false,
+          "type": "System.Boolean"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "IsMounted",
+          "setterIsPublic": false,
+          "type": "System.Boolean"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "Layout",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "NodeID",
+          "setterIsPublic": false,
+          "type": "System.Int32"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "OnMounted",
+          "setterIsPublic": false,
+          "type": "Sappy.SapTargets"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "OnUnmounted",
+          "setterIsPublic": false,
+          "type": "Sappy.SapTargets"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "OnUnmounting",
+          "setterIsPublic": false,
+          "type": "Sappy.SapTargets"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ParentWorldBoundingBox",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ParentWorldContentRect",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "ParentWorldLayout",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "Props",
+          "setterIsPublic": false,
+          "type": "RishUI.NoProps"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "SappyState",
+          "setterIsPublic": false,
+          "type": "StartMenuApp+SappyStateHolder"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": false,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "State",
+          "setterIsPublic": false,
+          "type": "StartMenuAppState"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "VisualParent",
+          "setterIsPublic": false,
+          "type": "UnityEngine.UIElements.VisualElement"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "WorldBoundingBox",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "WorldContentRect",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        },
+        {
+          "canRead": true,
+          "canWrite": false,
+          "getterIsPublic": true,
+          "indexParameterCount": 0,
+          "isStatic": false,
+          "name": "WorldLayout",
+          "setterIsPublic": false,
+          "type": "UnityEngine.Rect"
+        }
+      ],
+      "simpleName": "StartMenuApp",
+      "status": "Resolved",
+      "typeKey": "StartMenu|StartMenuApp"
     },
     "UniTask|Cysharp.Threading.Tasks.UniTask": {
       "assembly": "UniTask",

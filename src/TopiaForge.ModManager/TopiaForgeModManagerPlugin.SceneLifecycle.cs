@@ -61,7 +61,7 @@ namespace TopiaForge.ModManager
 
             if (runtime.DispatchSceneLoaded(scene.handle, scene.name, scene.IsValid(), sdkMode, isActive))
             {
-                menuButtonInjector.ResetForScene(scene.name);
+                menuFrontDoor.ResetForScene(scene.name);
             }
         }
 
@@ -133,7 +133,7 @@ namespace TopiaForge.ModManager
 
             if (runtime.DispatchSceneActivated(current.handle, current.name, true, mode))
             {
-                menuButtonInjector.ResetForScene(current.name);
+                menuFrontDoor.ResetForScene(current.name);
             }
         }
 
@@ -182,7 +182,7 @@ namespace TopiaForge.ModManager
 
             if (runtime.DispatchInitialScenes(initialScenes))
             {
-                menuButtonInjector.ResetForScene(scene.name);
+                menuFrontDoor.ResetForScene(scene.name);
                 managerLogger.Debug("Delivered initial active scene '" + scene.name + "' to loaded mods.");
             }
             else if (!scene.IsValid() || string.IsNullOrWhiteSpace(scene.name))

@@ -13,9 +13,10 @@
   "dependencies": {
     "io.github.furroxide.topiaforge.prompts": ">=0.2.0 <0.3.0"
   },
-  "supportedGameVersionRange": ">=0.0.2640 <0.0.2700",
+  "supportedGameVersionRange": ">=0.0.2679 <0.0.2700",
   "supportedLoaderVersionRange": ">=0.2.0 <0.3.0",
   "supportedSdkVersionRange": ">=0.2.0 <0.3.0",
+  "nativeModes": "modified",
   "category": "Gameplay",
   "tags": [
     "opposite-day",
@@ -23,6 +24,7 @@
     "prompt-overrides",
     "gameplay"
   ],
+  "icon": "assets/icon.png",
   "license": "AGPL-3.0-or-later",
   "licenseFiles": [
     "LICENSE"

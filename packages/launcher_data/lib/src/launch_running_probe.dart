@@ -43,11 +43,104 @@ Future<bool?> probeLaunchProcessRunning(String executablePath) async {
   }
 }
 
+/// [probeLaunchProcessRunning] for each of [executablePaths]. On Windows one
+/// process listing answers for every path with the same file name, so a
+/// check of several installs of the game is one PowerShell call.
+Future<Map<String, bool?>> probeLaunchProcessesRunning(
+  Iterable<String> executablePaths,
+) async {
+  final targets = executablePaths.toSet();
+  if (!Platform.isWindows) {
+    return {
+      for (final target in targets)
+        target: await probeLaunchProcessRunning(target),
+    };
+  }
+  return {
+    for (final target in targets) target: null,
+    ...await probeWindowsLaunchProcessesRunning([
+      for (final target in targets)
+        if (p.isAbsolute(target) && !target.contains('\u0000')) target,
+    ]),
+  };
+}
+
 Future<bool?> probeWindowsLaunchProcessRunning(
   String executablePath, {
   LaunchProbeRunner? runProbe,
   String Function(String path)? resolveImage,
+}) async => (await probeWindowsLaunchProcessesRunning(
+  [executablePath],
+  runProbe: runProbe,
+  resolveImage: resolveImage,
+))[executablePath];
+
+/// [probeWindowsLaunchProcessRunning] for each of [executablePaths], from
+/// one process listing for each file name among them.
+Future<Map<String, bool?>> probeWindowsLaunchProcessesRunning(
+  Iterable<String> executablePaths, {
+  LaunchProbeRunner? runProbe,
+  String Function(String path)? resolveImage,
 }) async {
+  final byName = <String, List<String>>{};
+  for (final target in executablePaths) {
+    byName
+        .putIfAbsent(p.windows.basename(target).toLowerCase(), () => [])
+        .add(target);
+  }
+  final resolve =
+      resolveImage ?? (path) => File(path).resolveSymbolicLinksSync();
+  final answers = <String, bool?>{};
+  for (final targets in byName.values) {
+    final running = await _windowsProcessImages(targets.first, runProbe);
+    for (final target in targets) {
+      answers[target] = running == null
+          ? null
+          : _windowsImageListed(target, running, resolve);
+    }
+  }
+  return answers;
+}
+
+/// Whether a listing of the processes with the game's file name shows a
+/// game that can write Robotopia's save. The save is per user, so every copy
+/// of the game writes it: any listed process counts, whatever its path, and
+/// a listing that could not be taken counts as a running game.
+bool anyListedGameRunning(List<String>? listed) => listed?.isNotEmpty ?? true;
+
+/// [anyListedGameRunning] from one Windows listing of the processes with
+/// [executablePath]'s file name, wherever they run from. Only that file name
+/// is taken from [executablePath]; the file need not exist.
+Future<bool> probeWindowsGameRunningAnywhere(
+  String executablePath, {
+  LaunchProbeRunner? runProbe,
+}) async =>
+    anyListedGameRunning(await _windowsProcessImages(executablePath, runProbe));
+
+/// Whether [running] lists [executablePath], or null when an image cannot
+/// be resolved.
+bool? _windowsImageListed(
+  String executablePath,
+  List<String> running,
+  String Function(String path) resolve,
+) {
+  if (running.isEmpty) return false;
+  try {
+    final target = p.windows.normalize(resolve(executablePath)).toLowerCase();
+    return running.any(
+      (path) => p.windows.normalize(resolve(path)).toLowerCase() == target,
+    );
+  } on Object {
+    return null;
+  }
+}
+
+/// The executables of every process with [executablePath]'s file name, or
+/// null when the listing fails or shows anything unexpected.
+Future<List<String>?> _windowsProcessImages(
+  String executablePath,
+  LaunchProbeRunner? runProbe,
+) async {
   try {
     final bytes = windowsLaunchRunningProbeScript.codeUnits
         .expand((unit) => [unit & 255, unit >> 8])
@@ -91,16 +184,7 @@ Future<bool?> probeWindowsLaunchProcessRunning(
         )) {
       return null;
     }
-    if (paths.isEmpty) return false;
-    final resolve =
-        resolveImage ?? (path) => File(path).resolveSymbolicLinksSync();
-    final target = p.windows.normalize(resolve(executablePath)).toLowerCase();
-    for (final path in paths.cast<String>()) {
-      if (p.windows.normalize(resolve(path)).toLowerCase() == target) {
-        return true;
-      }
-    }
-    return false;
+    return paths.cast<String>();
   } on Object {
     return null;
   }

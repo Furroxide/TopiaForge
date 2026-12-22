@@ -22,6 +22,32 @@ namespace TopiaForge.ModManager.Core
             return new LauncherQuitRequest(value.String("requestId"), value.String("quitId"));
         });
 
+        public static string WriteSaveCopy(SaveCopyRecord record) => Bounded(Sorted(
+            ("copiedAtUtc", record.CopiedAtUtc == null ? null : Text(SaveCopyRecord.FormatUtcSecond(record.CopiedAtUtc.Value))),
+            ("requestId", Text(record.RequestId)), ("schemaVersion", Number(SaveCopyRecord.SchemaVersion)),
+            ("status", Text(SaveCopyRecord.WireName(record.Status)))), MaxChannelBytes);
+
+        public static SaveCopyRecord ReadSaveCopy(string json) => Read(json, MaxChannelBytes, text =>
+        {
+            var value = new Fields(text, "copiedAtUtc", "requestId", "schemaVersion", "status");
+            value.Version(SaveCopyRecord.SchemaVersion);
+            var copiedAt = value.OptionalString("copiedAtUtc");
+            return new SaveCopyRecord(value.String("requestId"), SaveCopyRecord.ParseStatus(value.String("status")),
+                copiedAt == null ? (System.DateTime?)null : SaveCopyRecord.ParseUtcSecond(copiedAt));
+        });
+
+        public static string WriteRelaunchRequest(RelaunchRequest request) => Bounded(Sorted(
+            ("mode", Text(RelaunchRequest.WireName(request.Mode))), ("relaunchId", Text(request.RelaunchId)),
+            ("requestId", Text(request.RequestId)), ("schemaVersion", Number(RelaunchRequest.SchemaVersion))), MaxChannelBytes);
+
+        public static RelaunchRequest ReadRelaunchRequest(string json) => Read(json, MaxChannelBytes, text =>
+        {
+            var value = new Fields(text, "mode", "relaunchId", "requestId", "schemaVersion");
+            value.Version(RelaunchRequest.SchemaVersion);
+            return new RelaunchRequest(value.String("requestId"), value.String("relaunchId"),
+                RelaunchRequest.ParseMode(value.String("mode")));
+        });
+
         public static string WriteSessionHandoff(SessionHandoff handoff) => Bounded(Sorted(
             ("handoffId", Text(handoff.HandoffId)), ("requestId", Text(handoff.RequestId)),
             ("schemaVersion", Number(SessionHandoff.SchemaVersion)), ("target", HandoffTargetJson(handoff.Target))), MaxChannelBytes);

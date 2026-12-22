@@ -172,6 +172,13 @@ namespace TopiaForge.ModManager.Core
         [DataMember(Name = "multiplayer", EmitDefaultValue = false)]
         public ModMultiplayerMetadata? Multiplayer { get; set; }
 
+        /// <summary>
+        /// How this package affects Robotopia's own modes (the demo, the saved game and level select), when the
+        /// manifest declares it. <see cref="NativeModesPolicy.Of"/> infers a value when it does not.
+        /// </summary>
+        [DataMember(Name = "nativeModes", EmitDefaultValue = false)]
+        public string? NativeModes { get; set; }
+
         /// <summary>The package-local UI theme catalogue, when declared.</summary>
         [DataMember(Name = "ui", EmitDefaultValue = false)]
         public ModUiCatalogue? Ui { get; set; }

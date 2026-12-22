@@ -86,6 +86,7 @@ namespace TopiaForge.ModManager.Tests
                 Check(broken.Findings.Any(f => f.BindingId == id && f.Severity == Severity.Error),
                     "native dependency deletion did not fail the Critical binding: " + id);
             }
+            VerifyAlternateOverloads(manifest, baseline);
             var arrival = manifest.Bindings.Single(b => b.Id == "robotkit.property.actionsuccess.shouldignore");
             var missingArrival = SurfaceSnapshot.Parse(baseline.ToCanonicalJson());
             var arrivalType = missingArrival.FindType(arrival.TypeKey)!;
@@ -97,6 +98,42 @@ namespace TopiaForge.ModManager.Tests
             Check(!manifest.Bindings.Any(b => b.Member == "CollectReferencedLoreUris"), "removed lore API must not remain a dependency");
             Console.WriteLine("Composed Critical metadata contracts: " + expected.Length + " dependency deletions detected.");
         }
+        private static void VerifyAlternateOverloads(BindingManifest original, SurfaceSnapshot baseline)
+        {
+            var manifest = BindingManifest.Parse(original.ToCanonicalJson());
+            foreach (var member in new[] { "BuildEntity", "CollectReferencedAssetUris" })
+            {
+                var binding = manifest.Bindings.Single(b => b.Member == member);
+                var surface = SurfaceSnapshot.Parse(baseline.ToCanonicalJson());
+                var type = surface.FindType(binding.TypeKey)!;
+                var method = type.Methods.Single(m => m.Name == member && m.Parameters.SequenceEqual(binding.AlternativeParameters));
+                bool Fails() => SurfaceDiffer.ResolveManifests(new[] { manifest }, surface).Findings
+                    .Any(f => f.BindingId == binding.Id && f.Severity == Severity.Error);
+                Check(!Fails(), "New overload rejected: " + member);
+                var addedIndex = member == "BuildEntity" ? 3 : 1;
+                var addedType = method.Parameters[addedIndex];
+                method.Parameters.RemoveAt(addedIndex);
+                Check(!Fails(), "Previous overload rejected: " + member);
+                method.Parameters.Insert(addedIndex, addedType);
+                method.IsPublic = !method.IsPublic;
+                Check(Fails(), "Changed visibility accepted: " + member);
+                method.IsPublic = !method.IsPublic;
+                var returnType = method.ReturnType;
+                method.ReturnType = "System.Object";
+                Check(Fails(), "Changed result accepted: " + member);
+                method.ReturnType = returnType;
+                method.Parameters[1] = "Unrelated.Entity";
+                Check(Fails(), "Wrong entity accepted: " + member);
+                var malformed = binding.ToJson().Set("alternativeParameters", new JsonArray());
+                try
+                {
+                    GameBinding.FromJson(malformed);
+                    throw new InvalidOperationException("Empty alternative accepted: " + member);
+                }
+                catch (FormatException) { }
+            }
+        }
+
         private static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
     }
 }

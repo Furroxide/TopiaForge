@@ -109,20 +109,17 @@ Pass the selected descriptor's `Id` as `robotTypeId`. An omitted type selects th
 an explicit unavailable type returns `Unavailable`, without silently substituting another robot.
 Discovery describes loaded native prefabs, not a promise that every named character exists in every map.
 Robot01 and CopBot have navigated sampled imported-map routes on earlier builds. MuniciPal discovery and
-spawning remain unqualified on build 2640: report it unavailable if absent, rather than relabeling the default
-robot. The synchronous composed factory uses build 2640's private catalog-reference collector, whose signature is
-unchanged from 2597. Its personality and about dependencies are assumed to be distinct from body-part and
-voice-map resolution; one 2640 host start is still needed to confirm it. Build 2640 also changed the native
-builder around it (it lost `ResolvePrefabSceneJson` and gained prefab-expansion state, the project gained
-`prefabScenes`, and import problems now go to a report that RobotKit summarizes as a count), so native
-composition is unverified on 2640. A nonblank personality value does not establish an inline prompt. The game's
-own lore preparation (`AddMissingLoreAsync`) is still asynchronous on 2640 and now also needs a link catalogue
-URL, so this synchronous path does not prepare missing catalog assets.
+spawning still need a native check on build 2679. Report MuniciPal as unavailable if absent.
+The synchronous factory supplies only the validated entity to the catalog-reference collector.
+The public builder now takes a fourth argument. RobotKit checks that placement is optional and defaults
+to null before constructing a standalone robot. Both calls also recognize the earlier 2640 signatures.
+The game's lore preparation (`AddMissingLoreAsync`) needs a link catalogue URL and runs asynchronously.
+This synchronous path cannot prepare missing catalog assets.
 When the only unresolved dependencies are the character's personality and about references, MuniciPal is
 offered body-only: RobotKit builds the same body and voice without those two fields, then repeats every check.
 A body-part, voice or other catalogue gap still refuses discovery. Otherwise character data and symbolic
 material values pass through unchanged. This bounded preflight does not establish that a native character's
-catalog assets have been prepared or that a character is qualified on 2640.
+catalog assets have been prepared or that a character is qualified on 2679.
 
 A body-only MuniciPal appears in `RobotTypes` like any other type and spawns only Dormant. An Autonomous
 request, or an explicit native talk distance, returns `Unavailable` with the reason, without creating a

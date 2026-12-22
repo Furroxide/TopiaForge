@@ -6,6 +6,7 @@ Map<String, Object?> _decodeDeveloperManifest(List<int> bytes) {
   return jsonDecode(text) as Map<String, Object?>;
 }
 
+/// Overrides host discovery (including UNITY_HUB_PATH) for [executable].
 /// Finds [executable] on PATH, as `where` does on Windows and `which` does
 /// elsewhere: its first match, or '' when there is none. The developer tools'
 /// own lookup runs one of those, bounded to five seconds.
@@ -351,7 +352,9 @@ ${references.join('\n')}
   }
 
   Future<String> _findUnityHub() async {
-    final env = Platform.environment['UNITY_HUB_PATH'];
+    final env = _executableLocator == null
+        ? Platform.environment['UNITY_HUB_PATH']
+        : null;
     if (env != null && env.isNotEmpty && File(env).existsSync()) {
       return env;
     }

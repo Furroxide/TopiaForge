@@ -337,6 +337,10 @@ jobs:
           flutter analyze
           flutter test
 
+      - name: Test package icon output paths
+        working-directory: tools/package-icons
+        run: flutter test test/output_paths_test.dart
+
       # The launcher's Linux application-id tests compile linux/runner/data_root_id.cc against GLib, and skip
       # themselves without its headers.
       - name: Install GLib headers for the Linux runner tests

@@ -13,6 +13,12 @@ namespace TopiaForge.ModManager.Tests
     {
         internal static void Run()
         {
+            Run(Contract, 2640);
+            Run("#define BUILD_2679\n" + Contract, 2679);
+        }
+
+        private static void Run(string contract, int gameBuild)
+        {
             var root = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge.RobotKit");
             SyntaxTree Read(string file) => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, file), Encoding.UTF8));
             MethodDeclarationSyntax Method(SyntaxNode root, string name) => root.DescendantNodes()
@@ -29,7 +35,7 @@ namespace TopiaForge.ModManager.Tests
             var sceneResources = Read("RobotAgentService.SceneResources.cs").GetRoot();
             var cache = Method(sceneResources, "ResolveCachedCatalog").ToFullString()
                 + Method(sceneResources, "InvalidateComposedDiscovery").ToFullString();
-            var probeSource = Contract.Replace("/* candidate */", candidate.ToFullString())
+            var probeSource = contract.Replace("/* candidate */", candidate.ToFullString())
                 .Replace("/* cache */", cache);
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
                 .Where(p => !Path.GetFileName(p).StartsWith("UnityEngine", StringComparison.Ordinal)
@@ -49,12 +55,16 @@ namespace TopiaForge.ModManager.Tests
                 && a.GetType("TopiaForge.RobotKit.Probe") == null))
                 throw new InvalidOperationException("Discovery regression requires a GameCode-free process.");
             var assembly = Assembly.Load(bytes.ToArray());
+            if (assembly.GetType("UgcSceneBuilder", true)!.GetMethod("BuildEntity")!.GetParameters().Length != (gameBuild == 2679 ? 4 : 3)
+                || assembly.GetType("UgcCatalogLoreLoader", true)!.GetMethod("CollectReferencedAssetUris", BindingFlags.NonPublic | BindingFlags.Static)!
+                    .GetParameters().Length != (gameBuild == 2679 ? 3 : 2))
+                throw new InvalidOperationException("Incorrect composed robot fixture for " + gameBuild);
             var probe = assembly.GetType("TopiaForge.RobotKit.Probe", true)!;
             ResolveEventHandler resolve = (_, args) => new AssemblyName(args.Name).Name == "GameCode" ? assembly : null;
             AppDomain.CurrentDomain.AssemblyResolve += resolve;
             try { ((Action)probe.GetMethod("Run")!.CreateDelegate(typeof(Action)))(); }
             finally { AppDomain.CurrentDomain.AssemblyResolve -= resolve; }
-            Console.WriteLine("Composed discovery production path: distinct catalog dependencies, body-only fallback, fixed refusals and catalog recovery passed.");
+            Console.WriteLine($"Composed discovery production path {gameBuild}: distinct catalog dependencies, body-only fallback, fixed refusals and catalog recovery passed.");
         }
 
         private const string Contract = """
@@ -119,11 +129,19 @@ public class UgcRuntimeAssetConfig { public UgcPrefabSceneMap PrefabSceneMap {ge
 public class UgcSceneRoot {public Transform ActiveImportRoot {get;set;}=null!;}
 public class UgcImportHostSceneController : Component {public UgcRuntimeAssetConfig RuntimeAssetConfig {get;}=new();public UgcSceneRoot SceneRoot {get;}=new();}
 public class UgcRuntimeAssetOwner : Component {public void DestroyOwnedAssets(){}}
+#if BUILD_2679
+public class UgcPrefabPlacement {}
+#endif
 public class UgcSceneBuilder {
  private const string PlasticMaterialField="PlasticMaterial";private const string MetalMaterialField="MetalMaterial";
  private readonly UgcImportReport report;
  public UgcSceneBuilder(UgcRuntimeAssetConfig config,UgcImportReport report){this.report=report;}
+#if BUILD_2679
+ public GameObject BuildEntity(UgcExportProject project,UgcExportEntity entity,Transform parent,UgcPrefabPlacement? placement=null) {
+  if(placement!=null)throw new Exception("Standalone robot unexpectedly received a placement");
+#else
  public GameObject BuildEntity(UgcExportProject project,UgcExportEntity entity,Transform parent) {
+#endif
   TopiaForge.RobotKit.Probe.Built=entity;
   for(var i=0;i<TopiaForge.RobotKit.Probe.BuildProblems;i++)report.Add("Missing prefab C:/Users/someone/private.prefab","detail");
   return new();
@@ -143,7 +161,15 @@ public static class UgcCatalogLoreLoader {
  // Clean-room boundary for the only three-component shape production admits. It has no
  // poi/aoi/prefab-instance components, so only agent catalog dependencies can be returned.
  // Deliberately no removed CollectReferencedLoreUris member.
+#if BUILD_2679
+ private static IReadOnlyList<string> CollectReferencedAssetUris(UgcExportProject project,IEnumerable<UgcExportEntity> entities,UgcPrefabSceneMap map) {
+  var scene=(UgcExportScene)project.scenes["test"]!;
+  if(!ReferenceEquals(entities.Single(),scene.entities["actor"]))throw new Exception("Wrong entity scope");
+  return TopiaForge.RobotKit.Probe.Collect(project);
+ }
+#else
  private static IReadOnlyList<string> CollectReferencedAssetUris(UgcExportProject project,UgcPrefabSceneMap map)=>TopiaForge.RobotKit.Probe.Collect(project);
+#endif
 }
 namespace TopiaForge.RobotKit {
  internal static class GameReflection {

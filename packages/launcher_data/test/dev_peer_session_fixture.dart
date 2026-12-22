@@ -18,6 +18,7 @@ final class PeerSessionFixture extends LocalLauncherRepository {
   }) : super(
          dataRoot: p.join(root.path, 'launcher-$index'),
          repositoryRoot: root.path,
+         gameSave: GameSaveLocation.unsupported,
        );
 
   final Directory root;

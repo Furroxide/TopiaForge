@@ -30,7 +30,7 @@
     "io.github.furroxide.topiaforge.robotkit",
     "io.github.furroxide.topiaforge.chronos"
   ],
-  "supportedGameVersionRange": ">=0.0.2640 <0.0.2700",
+  "supportedGameVersionRange": ">=0.0.2679 <0.0.2700",
   "supportedLoaderVersionRange": ">=0.2.0 <0.3.0",
   "supportedSdkVersionRange": ">=0.2.0 <0.3.0",
   "category": "Gameplay",
@@ -49,6 +49,7 @@
     "requisitions",
     "chronos"
   ],
+  "icon": "assets/icon.png",
   "license": "AGPL-3.0-or-later",
   "licenseFiles": [
     "LICENSE"

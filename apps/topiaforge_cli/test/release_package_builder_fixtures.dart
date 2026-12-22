@@ -75,7 +75,10 @@ Directory _writeFixtureRepo(Directory temp) {
     'TopiaForge.UnityWorldTemplate.sln',
   ], 'generated solution');
   _writeFile(repo, ['dist', 'vpm', 'index.json'], jsonEncode({}));
-  _writeFile(repo, ['dist', 'demo.topiaforgemod'], 'package');
+  final demo = Archive()
+    ..addFile(ArchiveFile.string('topiaforge.mod.json', '{}'));
+  final mod = File(p.join(repo.path, 'dist', 'demo.topiaforgemod'));
+  mod.writeAsBytesSync(ZipEncoder().encode(demo));
   _writeFixtureSdkProjects(repo);
   for (final name in const [
     'TopiaForge.ModPackageValidator.dll',

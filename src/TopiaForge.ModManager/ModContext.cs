@@ -110,7 +110,7 @@ namespace TopiaForge.ModManager
                 Items = new NetItemService(gameplay.Items, replication);
                 Assets = new NetAssetService(gameplay.Assets, replication);
                 Audio = new NetAudioService(gameplay.Audio, replication);
-                Ui = new NetUiService(gameplay.Ui, replication);
+                Ui = new NetUiService(gameplay.Ui, replication, MatchesViewLabel);
                 replication.Ui = gameplay.Ui;
                 playerContext = this.replicationServices.Players?.Bind(
                     Identity.Id, NetProfile.NetworkClass == ModNetworkClass.Shared, Logger, Lifetime, LocalPlayer, gameplay.Ui, inputActivity);

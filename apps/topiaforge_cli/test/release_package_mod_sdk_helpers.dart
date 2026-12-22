@@ -369,7 +369,7 @@ Directory _createSdkSmokeGame(Directory temp) {
   File(p.join(managed.path, 'UnityEngine.dll')).writeAsStringSync('unity');
   File(
     p.join(root.path, 'installed-build.json'),
-  ).writeAsStringSync(jsonEncode({'id': '2640'}));
+  ).writeAsStringSync(jsonEncode({'id': '2679'}));
   return root;
 }
 

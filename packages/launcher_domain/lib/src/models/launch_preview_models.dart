@@ -61,6 +61,7 @@ final class LaunchPreview {
     this.allowWorldOverride = false,
     this.allowTransitionOverride = false,
     this.publishedMapDisclosure,
+    this.nativeModes = NativeModesDecision.none,
   }) : packages = List.unmodifiable(
          packages.map((item) => PackageIdentity.fromJson(item.toJson())),
        ),
@@ -83,6 +84,12 @@ final class LaunchPreview {
   final bool allowWorldOverride;
   final bool allowTransitionOverride;
   final String? publishedMapDisclosure;
+
+  /// What the packages this launch loads do to Robotopia's own modes: the
+  /// demo, the saved game and level select. Resolved from [packages], the
+  /// exact set the launch request carries; Safe Mode loads none, so it leaves
+  /// them as normal ([NativeModesDecision.none]).
+  final NativeModesDecision nativeModes;
   List<LaunchBlock> get blocks => resolution?.blocks ?? const [];
   bool get canLaunch =>
       !issues.any((issue) => issue.isBlocking) &&

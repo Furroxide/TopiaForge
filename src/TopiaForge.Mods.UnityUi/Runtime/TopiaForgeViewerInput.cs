@@ -18,6 +18,7 @@ namespace TopiaForge.Mods.UnityUi
         private readonly Dictionary<int, DeviceSamples> samples = new Dictionary<int, DeviceSamples>();
 
         internal UiInputDevice LastUsed { get; private set; }
+        internal TopiaForgeInputDevice LastUsedDevice { get; private set; } = TopiaForgeInputDevice.Other;
 
         internal void Observe(InputEventPtr input, InputDevice device)
         {
@@ -30,6 +31,9 @@ namespace TopiaForge.Mods.UnityUi
             switch (device)
             {
                 case Keyboard keyboard when SampleKeyboard(keyboard, input):
+                    LastUsedDevice = TopiaForgeInputDevice.Keyboard;
+                    LastUsed = UiInputDevice.KeyboardMouse;
+                    break;
                 case Mouse mouse when SampleMouse(mouse, input):
                     LastUsed = UiInputDevice.KeyboardMouse;
                     break;
@@ -47,6 +51,7 @@ namespace TopiaForge.Mods.UnityUi
         {
             ForgetHeld();
             LastUsed = UiInputDevice.KeyboardMouse;
+            LastUsedDevice = TopiaForgeInputDevice.Other;
         }
 
         private bool SampleKeyboard(Keyboard keyboard, InputEventPtr input)
@@ -65,23 +70,28 @@ namespace TopiaForge.Mods.UnityUi
         {
             var pressed = State(mouse.deviceId, 5).Buttons;
             // Relative pointer motion and scrolling are activity. A warp of the absolute cursor is not.
-            return Pressed(mouse.leftButton, input, pressed, 0) | Pressed(mouse.rightButton, input, pressed, 1) |
+            var button = Pressed(mouse.leftButton, input, pressed, 0) | Pressed(mouse.rightButton, input, pressed, 1) |
                 Pressed(mouse.middleButton, input, pressed, 2) | Pressed(mouse.backButton, input, pressed, 3) |
-                Pressed(mouse.forwardButton, input, pressed, 4) |
-                RelativeMotion(mouse.delta, input) | RelativeMotion(mouse.scroll, input);
+                Pressed(mouse.forwardButton, input, pressed, 4);
+            if (button) LastUsedDevice = TopiaForgeInputDevice.Other;
+            return button | RelativeMotion(mouse.delta, input) | RelativeMotion(mouse.scroll, input);
         }
 
         private bool SampleGamepad(Gamepad pad, InputEventPtr input)
         {
-            var current = State(pad.deviceId, 10);
+            var current = State(pad.deviceId, 12);
             var pressed = current.Buttons;
-            return Pressed(pad.buttonSouth, input, pressed, 0) | Pressed(pad.buttonEast, input, pressed, 1) |
+            var button = Pressed(pad.buttonSouth, input, pressed, 0) | Pressed(pad.buttonEast, input, pressed, 1) |
                 Pressed(pad.buttonWest, input, pressed, 2) | Pressed(pad.buttonNorth, input, pressed, 3) |
                 Pressed(pad.leftShoulder, input, pressed, 4) | Pressed(pad.rightShoulder, input, pressed, 5) |
                 Pressed(pad.selectButton, input, pressed, 6) | Pressed(pad.startButton, input, pressed, 7) |
-                Pressed(pad.leftStickButton, input, pressed, 8) | Pressed(pad.rightStickButton, input, pressed, 9) |
-                current.Dpad.Observe(pad.dpad, input) | current.LeftStick.Observe(pad.leftStick, input) |
-                current.RightStick.Observe(pad.rightStick, input) | current.LeftTrigger.Observe(pad.leftTrigger, input) |
+                Pressed(pad.leftStickButton, input, pressed, 8) | Pressed(pad.rightStickButton, input, pressed, 9);
+            var trigger = Pressed(pad.leftTrigger, input, pressed, 10) | Pressed(pad.rightTrigger, input, pressed, 11);
+            var direction = current.Dpad.Observe(pad.dpad, input, out var dpad) |
+                current.LeftStick.Observe(pad.leftStick, input, out var left) |
+                current.RightStick.Observe(pad.rightStick, input, out var right);
+            if (button || trigger || dpad || left || right) LastUsedDevice = TopiaForgeInputDevice.Gamepad;
+            return button | direction | current.LeftTrigger.Observe(pad.leftTrigger, input) |
                 current.RightTrigger.Observe(pad.rightTrigger, input);
         }
 
@@ -129,9 +139,12 @@ namespace TopiaForge.Mods.UnityUi
             private Vector2 raw;
             private Vector2 anchor;
 
-            internal bool Observe(Vector2Control control, InputEventPtr input)
+            internal bool Observe(Vector2Control control, InputEventPtr input, out bool pastThreshold)
             {
+                pastThreshold = false;
                 if (!ReadVector(control, input, raw, out var value)) return false;
+                // Held state packets must not reclaim the device after a keyboard or mouse press.
+                pastThreshold = (value.x != raw.x || value.y != raw.y) && value.sqrMagnitude > 0.5f * 0.5f;
                 raw = value;
                 if (value.sqrMagnitude < StickDeadZone * StickDeadZone)
                 {
@@ -169,6 +182,9 @@ namespace TopiaForge.Mods.UnityUi
         private static bool viewerObservationStopped;
 
         internal static UiInputDevice LastViewerDevice => ViewerInput.LastUsed;
+
+        /// <summary>The last deliberate key, mouse button or controller input; pointer motion does not change it.</summary>
+        internal static TopiaForgeInputDevice LastUsedDevice => ViewerInput.LastUsedDevice;
 
         private static void ResetViewerInput()
         {

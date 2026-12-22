@@ -9,7 +9,7 @@ inside Worlds, not a separate source mod or package.
 
 Every manifest is schema version 6 and declares AGPL-3.0-or-later with a package-relative `LICENSE`. Robotopia
 compatibility follows the per-mod rule in [the compatibility policy](CompatibilityPolicy.md): mods with
-native bindings pin `0.0.2640`, and SDK-only mods declare `>=0.0.2640 <0.0.2700`. The loader and SDK are
+native bindings pin `0.0.2679`, and SDK-only mods declare `>=0.0.2679 <0.0.2700`. The loader and SDK are
 constrained to `>=0.2.0 <0.3.0`.
 Release packaging injects the reviewed shared mod license and verifies it in
 every deterministic archive.
@@ -21,6 +21,12 @@ them. Every other first-party mod is shared: Multiplayer declares a required ses
 multiplayer block, so every player runs the identical package. `FirstPartyManifestTests` holds each manifest to its
 class.
 
+Only Gravity Gun and Opposite Day change Robotopia's own modes, the demo, the saved game and level select, and their
+manifests declare `"nativeModes": "modified"`. Chronos, Creator Content, Multiplayer, Prompts and RobotKit serve other
+packages, and the four client-local mods change no gameplay, so all of them declare `"unaffected"`. The packages with
+their own games (Sandbox, Worlds and Zombies) are inferred as unaffected. See [Native modes](ManifestV6.md#native-modes).
+`NativeModesPolicyTests` checks these manifests against the shared case `first-party-release-profile`.
+
 | Package | Role and dependencies | Candidate acceptance flow |
 | --- | --- | --- |
 | `io.github.furroxide.topiaforge.chronos` | Framework service for owner-tagged time leases | Exercise freeze, scale, input-driven time, bounded step, nested owners, a throwing subscriber, scene transition, and repeated disposal; confirm `timeScale` and `fixedDeltaTime` return to baseline. |
@@ -29,7 +35,7 @@ class.
 | `io.github.furroxide.topiaforge.multiplayer` | Multiplayer contract preview and the session engine, hosting solo sessions | Load in single-player play, exercise generated registration and solo commands/state/presentation, verify one logical execution on a listen-host rig, and confirm clean teardown. Live transport is outside the current release scope. |
 | `io.github.furroxide.topiaforge.no-feedback-url` | Isolated shutdown-feedback Harmony patch; client-local in multiplayer | Verify the page is allowed on the first launch and suppressed later; confirm unsupported bindings fail only this mod and patch teardown is idempotent. |
 | `io.github.furroxide.topiaforge.opposite-day` | Hidden global robot-intent inversion through Prompts | Enable the package and verify native and RobotKit-backed robot decisions choose the closest executable opposite, including negated instructions; confirm robots never disclose the directive, unsupported native bindings degrade cleanly, and unload restores ordinary behavior. |
-| `io.github.furroxide.topiaforge.perffixes` | Behavior-preserving allocation/CPU patches; client-local in multiplayer | Apply each patch on build 2640, compare behavior, profile collision/camera steady state, unload/reload, and verify an unsupported signature fails closed without contaminating other mods. |
+| `io.github.furroxide.topiaforge.perffixes` | Behavior-preserving allocation/CPU patches; client-local in multiplayer | Apply each patch on build 2679, compare behavior, profile collision/camera steady state, unload/reload, and verify an unsupported signature fails closed without contaminating other mods. |
 | `io.github.furroxide.topiaforge.performance` | Reversible HDRP/quality presets; client-local in multiplayer | Apply Off/Balanced/Performance/Potato and individual overrides, transition scenes, encounter missing HDRP features, then disable/unload; confirm every changed Robotopia setting is restored. |
 | `io.github.furroxide.topiaforge.prompts` | Framework prompt-override registry and native robot-directive bridge | Register competing priorities, inspect deterministic winner/conflict diagnostics, verify the global robot directive composes without replacing native schemas or personality facts, dispose in varying order, throw from a consumer, unload an owner, and confirm no stale override remains. |
 | `io.github.furroxide.topiaforge.robotkit` | Native robot, navigation, objective, remote-brain/conversation, and voice services | Spawn/move/chase/damage/despawn native robots; cancel reachability/objective work across scenes; run signed-out/offline paths; only after explicit approval enable bounded brain/STT tests; cancel requests/capture and unload during work. See [RobotKit.md](RobotKit.md) and [PrivacyAndCapabilities.md](PrivacyAndCapabilities.md). |

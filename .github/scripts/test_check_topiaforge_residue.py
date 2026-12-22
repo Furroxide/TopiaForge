@@ -87,6 +87,22 @@ class GeneratedPayloadAuditTests(unittest.TestCase):
                     self.assertTrue(self.scan_text("docs/AdminRelease.md", forbidden))
         self.assertTrue(self.scan_text("docs/AdminRelease.md", "evidence/linux/" + game))
 
+    def test_game_per_user_data_folder_is_a_narrow_game_fact(self) -> None:
+        game = "robo" + "topia"
+        path = "packages/launcher_data/lib/src/game_saves/save_location.dart"
+        for separator in ("/", "\\"):
+            folder = separator.join(("Tomato Cake", game))
+            self.assertEqual([], self.scan_text(path, "'" + folder + "'"))
+            for forbidden in (
+                "Tomato Cakes" + separator + game,
+                folder + "-launcher",
+                folder + ".mod.json",
+                folder + " " + game + " interface",
+            ):
+                with self.subTest(forbidden=forbidden):
+                    self.assertTrue(self.scan_text(path, forbidden))
+        self.assertTrue(self.scan_text(path, "Tomato Cake " + game))
+
     def test_clean_nested_package_passes(self) -> None:
         package = zip_bytes(
             {

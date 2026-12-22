@@ -34,10 +34,11 @@ class _JumpBackInRow extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+        // Each card has room for its name, its mods, where it opens and Play.
         SizedBox(
           height:
-              148 +
-              84 *
+              166 +
+              102 *
                   (MediaQuery.textScalerOf(
                         context,
                       ).scale(1).clamp(1.0, 2.0).toDouble() -
@@ -80,7 +81,6 @@ class _ProfileCard extends StatelessWidget {
         ? 'Current mod setup'
         : '${profile.enabledMods.length} '
               '${profile.enabledMods.length == 1 ? 'mod' : 'mods'}';
-    final caption = '$modsLabel · ${_launchSelectionLabel(state, profile)}';
 
     return Padding(
       padding: const EdgeInsets.only(right: 12, bottom: 8),
@@ -131,7 +131,13 @@ class _ProfileCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                caption,
+                modsLabel,
+                style: Theme.of(context).textTheme.bodySmall,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                _profileOpensLine(state, profile),
+                key: ValueKey('profile-opens-${profile.id}'),
                 style: Theme.of(context).textTheme.bodySmall,
                 overflow: TextOverflow.ellipsis,
               ),

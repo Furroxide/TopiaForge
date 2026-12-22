@@ -198,11 +198,10 @@ extension LocalDeveloperMultiplayerContractLock on LocalDeveloperRepository {
 
   Directory _findModBuildOutput(Directory root, String configuration) {
     final bin = Directory(p.join(root.path, 'bin', configuration));
-    final candidates = bin.existsSync()
-        ? (bin.listSync().whereType<Directory>().toList()
-            ..sort((left, right) => left.path.compareTo(right.path)))
-        : const <Directory>[];
-    final output = candidates.firstOrNull;
+    final output = findExistingModBuildOutput(
+      root,
+      configuration: configuration,
+    );
     if (output == null) {
       throw StateError('Could not find build output under ${bin.path}');
     }

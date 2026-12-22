@@ -14,6 +14,7 @@ Future<void> main(List<String> arguments) async {
   final repository = LocalLauncherRepository(
     dataRoot: arguments[1],
     repositoryRoot: arguments[2],
+    gameSave: GameSaveLocation.unsupported,
     packageMetadataValidator: (_) async => const [],
     gameRunningProbe: (_) async => false,
     joinInstallHook: (step) {

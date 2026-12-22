@@ -6,25 +6,6 @@ part of 'join_flow_test.dart';
 /// evidence for review, not compared in CI.
 final _joinGoldenFolder = Platform.environment['TOPIAFORGE_GOLDEN_DIR'];
 
-Future<void> _loadJoinFonts() async {
-  const body = 'packages/launcher_ui/fonts/Quicksand-VariableFont_wght.ttf';
-  for (final (family, asset) in [
-    ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
-    // Text styled without a family, as the theme's button labels are, is
-    // drawn as boxes by the test renderer whatever is loaded here; on a
-    // player's machine it is the system's font. The widget tests check
-    // those labels' words.
-    ('FlutterTest', body),
-    ('packages/launcher_ui/TopiaForgeQuicksand', body),
-    (
-      'packages/launcher_ui/TopiaForgeAudiowide',
-      'packages/launcher_ui/fonts/Audiowide-Regular.ttf',
-    ),
-  ]) {
-    await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
-  }
-}
-
 /// Writes what is on screen, dialogs included, to `<folder>/<name>.png`.
 Future<void> _renderJoin(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
@@ -62,7 +43,7 @@ void registerJoinGoldenRenders() {
     'renders the join screens for review',
     skip: _joinGoldenFolder == null,
     (tester) async {
-      await tester.runAsync(_loadJoinFonts);
+      await tester.runAsync(loadGoldenFonts);
       final crowded = (await tester.runAsync(_crowdedPlan))!;
 
       await _openApp(

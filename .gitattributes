@@ -64,6 +64,7 @@ CMakeLists.txt text eol=lf
 *.manifest     text eol=lf
 .gitignore     text eol=lf
 .gitattributes text eol=lf
+.editorconfig  text eol=lf
 .metadata      text eol=lf
 CODEOWNERS     text eol=lf
 *.asmdef       text eol=lf

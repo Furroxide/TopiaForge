@@ -1,0 +1,15 @@
+name: package_icons
+description: Draws the first-party package icons and renders them to PNG.
+publish_to: none
+
+environment:
+  sdk: ^3.11.1
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

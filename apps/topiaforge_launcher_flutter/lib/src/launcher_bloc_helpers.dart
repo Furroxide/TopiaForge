@@ -42,6 +42,7 @@ extension LauncherBlocHelpers on LauncherBloc {
       profiles: snapshot.profiles,
       selectedProfileId: snapshot.selectedProfileId,
       installedMods: snapshot.installedMods,
+      packageIcons: _iconsForSnapshot(snapshot),
       registryMods: snapshot.registryMods,
       packageSources: snapshot.packageSources,
       sourceStatuses: snapshot.sourceStatuses,

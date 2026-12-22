@@ -30,7 +30,7 @@ for existing V3/V4/V5 source projects; no retired reader can activate a package.
   "author": { "name": "You" },
   "entryAssembly": "ExampleFirstMod.dll",
   "entryType": "Example.FirstMod.FirstMod",
-  "supportedGameVersionRange": "0.0.2640",
+  "supportedGameVersionRange": "0.0.2679",
   "supportedLoaderVersionRange": ">=0.2.0 <0.3.0",
   "supportedSdkVersionRange": ">=0.2.0 <0.3.0",
   "license": "AGPL-3.0-or-later"
@@ -39,7 +39,7 @@ for existing V3/V4/V5 source projects; no retired reader can activate a package.
 
 Required fields are `schemaVersion`, `name`, `displayName`, `version`, `author`, `entryAssembly`,
 `entryType`, and the three `supported*VersionRange` fields. `name` is a stable 2–64 character package
-id. Versions use SemVer 2; Robotopia build 2640 is represented as `0.0.2640`.
+id. Versions use SemVer 2; Robotopia build 2679 is represented as `0.0.2679`.
 
 ## Package contract
 
@@ -68,7 +68,8 @@ extensions. Refer to the versioned schema for the exact ASCII regular expression
 | `supportedGameVersionRange`, `supportedLoaderVersionRange`, `supportedSdkVersionRange` | **Required** range strings, 1–256 characters each. Missing values are never publishable defaults. |
 | `category` | Optional string, up to 64 characters. |
 | `tags` | Optional unique list of up to 64 strings, each 1–64 characters. |
-| `icon`, `screenshots` | Optional portable relative image path and unique list of up to 32 such paths. |
+| `icon` | Optional portable relative path to the package's icon: a square PNG, 128 to 512 pixels on a side and at most 256 KiB. By convention `assets/icon.png`; see [Package icons](#package-icons). |
+| `screenshots` | Optional unique list of up to 32 portable relative image paths. |
 | `homepage`, `source` | Optional URL strings, up to 2,048 characters each. |
 | `license` | Optional nonempty SPDX expression string, up to 256 characters. Public registry publication requires a concrete license. |
 | `licenseFiles` | Optional unique list of 1–32 portable relative notice/license paths; an empty list is invalid. |
@@ -80,6 +81,7 @@ extensions. Refer to the versioned schema for the exact ASCII regular expression
 | `builtWith` | Optional nonempty object with SemVer values for any of `sdkVersion`, `loaderVersion`, `gameVersion`, `toolVersion`; written by tooling. |
 | `apiAssemblies` | Optional unique list of up to 64 portable relative `.dll` paths exported to declared dependants. |
 | `multiplayer` | Optional admission metadata described below; absence means the mod is shared implicitly. |
+| `nativeModes` | Optional `unaffected`, `modified` or `unsupported`: how the package affects Robotopia's own modes. Absence means TopiaForge infers it; see [Native modes](#native-modes). |
 | `contributions` | Optional nonempty world/gamemode/launch-target declarations described below. Requires `world-service`. |
 | `x-*` | At most 32 extension properties; names match `x-[A-Za-z0-9_.-]{1,64}`; values retain their JSON types and receive no core semantics. Overall input size/depth/property bounds still apply. |
 
@@ -92,7 +94,7 @@ Required dependency ranges block resolution when unsatisfied. Optional dependenc
 participate when a compatible provider is installed. Supported ranges include exact,
 wildcard and comparator sets. The V3 migrator translates legacy caret/tilde ranges
 into explicit comparators; they are not accepted by the V6 readers. Versions retain full SemVer precedence;
-Robotopia build 2640 maps to `0.0.2640`. Host constraints restrict package loading;
+Robotopia build 2679 maps to `0.0.2679`. Host constraints restrict package loading;
 an empty constraint list is portable, not evidence of testing on every host.
 
 Capabilities disclose access and do not grant or sandbox authority. Recognized values
@@ -191,6 +193,70 @@ validation before admission.
 TopiaForge never silently disables a mod and never downloads and executes a server package. A launcher may offer a
 derived profile with incompatible mods disabled or a trusted-registry install plan, but either action requires
 explicit approval.
+
+## Native modes
+
+Robotopia's main menu offers its own modes: the demo, the saved game and level select. `nativeModes` says what a
+package does to them, so TopiaForge can tell a player before they start one.
+
+| Value | Meaning |
+| --- | --- |
+| `unaffected` | They play as normal while the package is loaded. |
+| `modified` | The package changes them. That may be its purpose, as with Gravity Gun or Opposite Day. |
+| `unsupported` | They must not run while the package is loaded. |
+
+Most packages declare nothing, and TopiaForge infers the value:
+
+1. A package that declares `contributions` is `unaffected`, because its games start inside a session scope.
+2. Every other package is `modified` until its author says otherwise.
+
+A key that is present but holds something other than the three values, an empty string included, is still a
+declaration. Validation rejects it, and TopiaForge counts the package as `modified` without inferring past it.
+
+The rule is deliberately cautious: a wrong `modified` costs a label, while a wrong `unaffected` would hide a change to
+the player's real save. `client-local` does not count: it is a promise about multiplayer, not about a save. A framework
+that only serves other packages, such as Prompts or RobotKit, and a client-local package that changes no gameplay, such
+as Performance, declare `unaffected`. A package with its own games that also changes the demo declares `modified`.
+`topiaforge check package` and `topiaforge dev` print the value and whether it was declared, inferred or invalid. A
+package that declares `unaffected`, has no games of its own and asks for `navigation`, `physics`, `player-control`,
+`robot-spawning`, `scene-management` or `time` also gets a reminder: if it uses them on its own in Robotopia's modes,
+rather than only when another package asks, it should declare `modified`.
+
+A profile's packages roll up to one decision. One `unsupported` package turns Robotopia's own modes off; otherwise one
+`modified` package marks them as modded; otherwise they play as normal. The resolver exists twice, in the launcher's
+Dart and in the runtime's C#, and the shared cases in `tests/fixtures/native-modes` keep the two equal.
+
+## Package icons
+
+`icon` names the package's picture. The convention is `"icon": "assets/icon.png"`: `topiaforge pack` ships a built
+mod's `assets/` folder, and it packs the file `icon` names wherever else it lives: in the project or, for a mod with a
+C# project, in the build output, as it does for `apiAssemblies`. The file's name must match the manifest exactly, letter
+case and Unicode form included. A missing file stops `pack`, and so `topiaforge dev`, because the manifest names a
+file that is not there.
+
+The file must be:
+
+- a PNG: the 8-byte PNG signature, then an `IHDR` chunk of length 13 as the first chunk;
+- square, 128 to 512 pixels on a side. Hosts draw it at 40 to 96 points, so 256 is the recommended size and covers 2×
+  displays;
+- at most 256 KiB (262,144 bytes).
+
+Any PNG colour type and bit depth works, interlaced or not, and transparency is allowed. Hosts clip the icon to a
+rounded square, so fill the square and keep important detail away from the corners.
+
+The rules are checked on the header, before anything decodes the image: only the file's length and its first 33 bytes
+are read, and a check names the first rule an icon breaks. `topiaforge check package` warns about an icon that breaks
+a rule or is missing, in a packed `.topiaforgemod` or a project folder. In the folder of a mod with a C# project, an
+icon that is not there gets a note instead, because `pack` may take it from the build output; check the packed
+package to see it. `topiaforge dev`, which packs first, warns about an icon that breaks a rule:
+
+```text
+warning: The icon will not be shown: The icon must be square; it is 300 × 200.
+```
+
+A warning never fails the command: the field is optional, and a package without a usable icon still installs and
+loads. The checker exists twice, in the launcher's Dart and in the runtime's C#, and the shared cases in
+`tests/fixtures/package-icons` keep the two equal.
 
 ## Worlds, gamemodes and launch targets
 
