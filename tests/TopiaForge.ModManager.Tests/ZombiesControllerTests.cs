@@ -22,6 +22,7 @@ namespace TopiaForge.ModManager.Tests
             HardFreezeBlocksCustomSimulation();
             StrandedRangeGapCannotDeadlockWave();
             RestartRestoresNativeHealthAndCleansAgents();
+            StoppingRestoresNativeHealthBeforeScopeTeardown();
             RestartRestoresPartiallyInjuredNativeHealthExactly();
             DelayedNativeHealthCaptureStillRestores();
             SameIdPlayerReplacementDoesNotReceiveOldNativeHealth();

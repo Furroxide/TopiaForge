@@ -23,7 +23,7 @@ namespace TopiaForge.GravityGun
 
             _ = new GravityGunController(Context, config);
             Context.Logger.Info(
-                "Gravity Gun loaded. Hold right mouse to grab, scroll to adjust distance, and press left mouse to throw.");
+                "Gravity Gun loaded. Hold the right mouse button to grab, scroll to adjust distance, and click the wheel to throw.");
         }
 
         private static GravityGunConfig CreateConfig()

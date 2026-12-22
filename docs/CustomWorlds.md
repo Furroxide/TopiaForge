@@ -37,6 +37,10 @@ This contribution fragment belongs to a package named `example.world`. Its surro
 manifest must also declare the entry assembly, Worlds dependency, bundle capability and actual
 content target.
 
+For a target that starts from the main menu, allow scene replacement in both the world and
+gamemode. With `auto`, the resolver prefers scene replacement when both support it. An additive
+arena needs a gameplay scene that is already loaded.
+
 ```json
 {
   "contributions": {
@@ -49,7 +53,7 @@ content target.
           "bundle": "AssetBundles/example-world.bundle",
           "prefab": "Assets/World/World.prefab"
         },
-        "transitions": ["additive-arena"],
+        "transitions": ["scene-replacement", "additive-arena"],
         "spawn": {
           "kind": "authored-marker",
           "markerName": "SpawnPoint"
@@ -64,7 +68,7 @@ content target.
           "type": "Example.World.ExampleGamemode"
         },
         "worldRequirements": {
-          "transitions": ["additive-arena"],
+          "transitions": ["scene-replacement", "additive-arena"],
           "spawn": "authored-marker"
         },
         "sceneChangePolicy": "end-session"
@@ -80,7 +84,7 @@ content target.
           "default": "example.world.arena",
           "allowPlayerOverride": false
         },
-        "transition": "additive-arena"
+        "transition": "auto"
       }
     ]
   }

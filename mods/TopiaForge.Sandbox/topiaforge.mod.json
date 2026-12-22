@@ -65,6 +65,7 @@
         },
         "worldRequirements": {
           "transitions": [
+            "scene-replacement",
             "additive-arena"
           ],
           "spawn": "any"

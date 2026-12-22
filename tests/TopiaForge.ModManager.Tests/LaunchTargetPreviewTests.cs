@@ -10,6 +10,7 @@ namespace TopiaForge.ModManager.Tests
     {
         internal static void Run()
         {
+            BundledGamesCanStartAtTheMenu();
             using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(Program.FindRepoRoot(), "tests", "fixtures", "gamemode-v6", "resolution", "player-choice-honours-an-offered-transition.json")));
             var manifest = ModManifestJson.Deserialize(fixture.RootElement.GetProperty("profile").GetProperty("packages")[0].GetProperty("manifest").GetRawText());
             var targets = manifest.Contributions!.LaunchTargets; var worlds = manifest.Contributions.Worlds;
@@ -35,6 +36,24 @@ namespace TopiaForge.ModManager.Tests
                 "A blocked default must remain blocked even when an alternative is available; the player must choose it explicitly.");
             Console.WriteLine("Manager target policy choices: PASS");
         }
+        private static void BundledGamesCanStartAtTheMenu()
+        {
+            var packages = new[] { "Worlds", "Sandbox", "Zombies" }.Select(name =>
+            {
+                var path = Path.Combine(Program.FindRepoRoot(), "mods", "TopiaForge." + name, "topiaforge.mod.json");
+                var mod = ModManifestJson.Deserialize(File.ReadAllText(path));
+                return new ResolvedPackage(mod.Id, mod.Version, mod);
+            });
+            var profile = new EffectiveProfile("menu", 1, packages.ToArray());
+            var previews = LaunchTargetPreviewBuilder.Build(profile);
+            foreach (var suffix in new[] { "worlds.freeplay.menu", "sandbox.creator.menu", "zombies.menu" })
+            {
+                var target = previews.Single(item => item.Id == "io.github.furroxide.topiaforge." + suffix);
+                Assert(target.Declared.Resolved && target.Declared.Plan!.Transition == ModTransitions.SceneReplacement,
+                    target.Title + " must start without a loaded gameplay scene.");
+            }
+        }
+
         private static void Assert(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
     }
 }

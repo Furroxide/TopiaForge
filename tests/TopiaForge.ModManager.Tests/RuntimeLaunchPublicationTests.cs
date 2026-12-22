@@ -13,7 +13,7 @@ namespace TopiaForge.ModManager.Tests
         internal static void Run(string root)
         {
             var failures = new List<Exception>();
-            foreach (var mode in new[] { "launch-terminal-separation", "menu-native-progress", "failed-owner-observation", "publication-failure", "observation-retry", "record-retry", "dispose-retry" })
+            foreach (var mode in new[] { "launch-terminal-separation", "menu-native-progress", "failed-owner-observation", "publication-failure", "observation-retry", "shutdown-observation", "record-retry", "dispose-retry" })
             {
                 try { Check(root + "/" + mode, mode); Console.WriteLine("Runtime launch publication " + mode + ": PASS"); }
                 catch (Exception error) { failures.Add(error); Console.WriteLine("Runtime launch publication " + mode + ": FAIL " + error.Message); }
@@ -32,6 +32,31 @@ namespace TopiaForge.ModManager.Tests
             var errors = new List<Exception>();
             long observationClock = 0;
             using var publisher = new RuntimeLaunchPublisher(fixture.Hosted, store, "owned-request", errors.Add, () => observationClock);
+            if (mode == "shutdown-observation")
+            {
+                var registry = new RuntimeBindingRegistry(fixture.Profile);
+                var identity = fixture.Profile.Packages[0].Identity;
+                var batch = new PackageBindingBatch(identity,
+                    new[] { new SessionImplementation<IGamemodeFactory>(identity, fixture.Plan.GamemodeId, fixture.FactoryType) },
+                    new[] { new SessionImplementation<IWorldContentProvider>(identity, fixture.Plan.WorldId, typeof(SessionTestProvider)) },
+                    Array.Empty<ISessionImplementation<IWorldDiscoverySource>>(), Array.Empty<RuntimeBindingFailure>());
+                Assert(registry.CommitLoaded(registry.BeginPackageLoad(identity), fixture.Parent, batch), "Expected live bindings.");
+                var snapshot = registry.Capture();
+                var observation = registry.CaptureObservations().Single();
+                publisher.PublishObservations(registry);
+                registry.BeginShutdown();
+                publisher.PublishObservations(registry);
+                registry.CompleteShutdown();
+                publisher.PublishObservations(registry);
+                publisher.Dispose();
+                var saved = LaunchTransportJson.ReadObservation(File.ReadAllText(store.ObservationPath(observation)));
+                Assert(!ReferenceEquals(snapshot, registry.Capture()) && registry.CaptureObservations().Single().Availability.Count != 0,
+                    "Live observations still report owner removal during teardown.");
+                Assert(saved.ObservationRevision == observation.ObservationRevision
+                    && saved.Availability.Count == 0 && errors.Count == 0,
+                    "Closing the game must release bindings without reporting healthy targets as unavailable on the next launch.");
+                return;
+            }
             if (mode == "observation-retry")
             {
                 var registry = new RuntimeBindingRegistry(fixture.Profile);

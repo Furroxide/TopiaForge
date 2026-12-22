@@ -198,6 +198,24 @@ namespace TopiaForge.ModManager.Tests
                 "a nonmoving hostile just outside attack range is recovered instead of deadlocking the wave");
         }
 
+        private static void StoppingRestoresNativeHealthBeforeScopeTeardown()
+        {
+            var config = FastConfig();
+            config.PlayerIntegrity = 100f;
+            using var harness = new Harness(config);
+            harness.Advance(0.01f);
+            harness.Controller.TestingDamagePlayer(40f);
+            harness.Controller.OnSessionStateChanged(new WorldSessionSnapshot(
+                WorldSessionPhase.Running, harness.Session, harness.Session.World, 1));
+            Assert(harness.Context.LocalPlayer.Health!.Current == 60f, "a live run retains its own damage");
+            harness.Controller.OnSessionStateChanged(new WorldSessionSnapshot(
+                WorldSessionPhase.Stopping, harness.Session, harness.Session.World, 2));
+            Assert(harness.Context.LocalPlayer.Health!.Current == 100f, "restore before RobotKit stops serving the session");
+            harness.Context.LocalPlayer.Health = new PlayerHealthSnapshot(80f, 100f);
+            harness.Controller.Dispose();
+            Assert(harness.Context.LocalPlayer.Health!.Current == 80f, "disposal cannot heal a later run");
+        }
+
         private static void RestartRestoresNativeHealthAndCleansAgents()
         {
             var config = FastConfig();

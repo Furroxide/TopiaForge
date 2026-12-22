@@ -16,9 +16,29 @@ namespace TopiaForge.ModManager.Tests
 
             ExtractorReadsAreStrictBoundedAndStable(directory);
             ManifestLoadingUsesTheBoundedReader(directory);
+            BundledBindingsTakePriority(directory);
             UiSmokeAssemblyReadsAreBoundedAndStable(directory);
             ProductionSourcesHaveNoReadAllFallback();
             Console.WriteLine("ExtractorFileIoTests passed.");
+        }
+
+        private static void BundledBindingsTakePriority(string directory)
+        {
+            var checkout = Path.Combine(directory, "old-checkout");
+            var game = Directory.CreateDirectory(Path.Combine(checkout, "game", "Managed")).FullName;
+            File.WriteAllText(Path.Combine(checkout, "TopiaForge.slnx"), "");
+            var package = Directory.CreateDirectory(Path.Combine(directory, "package")).FullName;
+            Assert(ManifestLoader.FindDataRoot(package, game) == checkout,
+                "a developer build outside the source tree can use the current checkout");
+            Directory.CreateDirectory(Path.Combine(package, "bindings"));
+            Assert(ManifestLoader.FindDataRoot(package, game) == package,
+                "the game's ancestors must not supply declarations to a packaged checker");
+            var nested = Directory.CreateDirectory(Path.Combine(checkout, "dist")).FullName;
+            Directory.CreateDirectory(Path.Combine(nested, "bindings"));
+            Assert(ManifestLoader.FindDataRoot(nested, game) == nested,
+                "extracting a package into an older checkout must preserve its own declarations");
+            Assert(ManifestLoader.FindDataRoot(game, directory) == checkout,
+                "a source build still walks up from the executable");
         }
 
         private static void ExtractorReadsAreStrictBoundedAndStable(string directory)

@@ -144,7 +144,7 @@ namespace TopiaForge.ModManager
         {
             var snapshot = bindings.Capture();
             if (ReferenceEquals(snapshot, publishedSnapshot)) return;
-            if (PublishObservations(bindings.CaptureObservations())) publishedSnapshot = snapshot;
+            if (PublishObservations(bindings.CaptureLauncherObservations())) publishedSnapshot = snapshot;
         }
         internal bool PublishObservations(IEnumerable<RuntimeObservationEnvelope> values)
         {

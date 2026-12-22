@@ -33,6 +33,7 @@
             "prefab": "assets/world/world.prefab"
           },
           "transitions": [
+            "scene-replacement",
             "additive-arena"
           ],
           "spawn": {

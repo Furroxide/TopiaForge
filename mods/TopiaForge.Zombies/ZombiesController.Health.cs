@@ -22,6 +22,21 @@ namespace TopiaForge.Zombies
             startingNativeHealthEntity = identity;
         }
 
+        // The stopping notification still has a live RobotKit scope. By the
+        // time Dispose runs it no longer exposes the original player entity.
+        internal void OnSessionStateChanged(WorldSessionSnapshot snapshot)
+        {
+            if (disposed || snapshot.Phase != WorldSessionPhase.Stopping
+                || !string.Equals(snapshot.Session?.SessionId, session.SessionId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            RestoreNativeHealth();
+            startingNativeHealth = null;
+            startingNativeHealthEntity = null;
+        }
+
         private void RestoreNativeHealth()
         {
             var starting = startingNativeHealth;

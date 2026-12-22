@@ -8,6 +8,13 @@ namespace TopiaForge.ModManager
     internal sealed partial class RuntimeBindingRegistry
     {
         private int publicationRevision;
+        private IReadOnlyList<RuntimeObservationEnvelope>? shutdownObservations;
+
+        internal IReadOnlyList<RuntimeObservationEnvelope> CaptureLauncherObservations()
+        {
+            lock (gate) return shutdownObservations ?? CaptureObservations();
+        }
+
         internal IReadOnlyList<RuntimeObservationEnvelope> CaptureObservations()
         {
             lock (gate)

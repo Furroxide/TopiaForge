@@ -22,6 +22,8 @@ namespace TopiaForge.ModManager
         private float steadySince;
         private int stable;
         private int samples;
+        internal string RefusalReason { get; private set; } = "collision-height-or-clock";
+
         internal NativeSpawnSettlement(TransformState requested, float height, float fixedTime)
         {
             this.requested = requested;
@@ -38,14 +40,16 @@ namespace TopiaForge.ModManager
             if (!Finite(height) || height <= 0f || !Finite(fixedTime) || !Finite(currentFixedTime))
                 return OperationResult<TransformState>.Failure(ModErrorCode.Unavailable, "The native player collision height or fixed clock is unavailable for spawn settling.");
             if (!actual.Position.IsFinite || !actual.Rotation.IsFinite)
-                return Refused();
+                return Refused("nonfinite");
             var delta = actual.Position - requested.Position;
             var rotation = actual.Rotation;
             var expected = requested.Rotation;
             var dot = Math.Abs(rotation.X * expected.X + rotation.Y * expected.Y + rotation.Z * expected.Z + rotation.W * expected.W);
-            if (!delta.IsFinite || delta.X * delta.X + delta.Z * delta.Z > 0.0001f || dot < 0.9999f
-                || (delta.Y < 0f && delta.Y * delta.Y > 0.0001f) || delta.Y > height || currentFixedTime < fixedTime)
-                return Refused();
+            if (!delta.IsFinite || delta.X * delta.X + delta.Z * delta.Z > 0.0001f
+                || (delta.Y < 0f && delta.Y * delta.Y > 0.0001f) || delta.Y > height)
+                return Refused("position");
+            if (dot < 0.9999f) return Refused("rotation");
+            if (currentFixedTime < fixedTime) return Refused("clock-rollback");
             if (currentFixedTime == fixedTime) return null;
             fixedTime = currentFixedTime;
             samples++;
@@ -54,10 +58,14 @@ namespace TopiaForge.ModManager
             else { stable = 0; anchor = actual.Position; steadySince = currentFixedTime; }
             if (stable >= 2 && currentFixedTime - steadySince + ClockTolerance >= SteadySeconds)
                 return OperationResult<TransformState>.Success(actual);
-            return samples >= 8 && currentFixedTime - placedAt >= SettleSeconds ? Refused() : null;
+            return samples >= 8 && currentFixedTime - placedAt >= SettleSeconds ? Refused("unstable") : null;
         }
-        private static OperationResult<TransformState> Refused() => OperationResult<TransformState>.Failure(
-            ModErrorCode.External, TopiaForge.Mods.Internal.WorldSpawnReadinessText.SettleRefused);
+        private OperationResult<TransformState> Refused(string reason)
+        {
+            RefusalReason = reason;
+            return OperationResult<TransformState>.Failure(
+                ModErrorCode.External, TopiaForge.Mods.Internal.WorldSpawnReadinessText.SettleRefused);
+        }
         internal static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         internal static string DescribeOffset(TransformState actual, TransformState requested, string stage)
         {

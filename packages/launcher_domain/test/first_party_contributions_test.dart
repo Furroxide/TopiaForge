@@ -28,7 +28,7 @@ void main() {
       sandbox.content!.implementation!.type,
       'TopiaForge.Worlds.OpenSandboxProvider',
     );
-    expect(sandbox.transitions, ['additive-arena']);
+    expect(sandbox.transitions, ['scene-replacement', 'additive-arena']);
     for (final entry in {
       'level': 'CuratedLevelDiscoverySource',
       'first-party': 'BuildSceneDiscoverySource',
@@ -74,7 +74,8 @@ void main() {
       expect(result.blocks, isEmpty);
       expect(result.plan!.worldId, '$_worlds.open_sandbox');
       expect(result.plan!.gamemodeId, mode.id);
-      expect(result.plan!.transition, 'additive-arena');
+      // The menu has no existing gameplay scene to host an additive arena.
+      expect(result.plan!.transition, 'scene-replacement');
       expect(mode.sceneChangePolicy, 'end-session');
     });
   }

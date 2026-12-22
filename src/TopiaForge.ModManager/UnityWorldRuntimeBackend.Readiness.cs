@@ -88,11 +88,11 @@ namespace TopiaForge.ModManager
                         var actual = ReadTransform(player);
                         if (spawnController == null || !spawnController.enabled || player.GetComponent<CharacterController>() != spawnController || settlement == null)
                         {
-                            WarnSpawnOffset(actual, spawn, "refused");
+                            WarnSpawnOffset(actual, spawn, "refused; reason=controller");
                             return Failure<TransformState>(ModErrorCode.Unavailable, "The native player collision shape is unavailable during spawn settling.");
                         }
                         var result = settlement.Probe(actual, Time.fixedTime);
-                        if (result != null) WarnSpawnOffset(actual, spawn, result.Succeeded ? "accepted" : "refused");
+                        if (result != null) WarnSpawnOffset(actual, spawn, result.Succeeded ? "accepted" : "refused; reason=" + settlement.RefusalReason);
                         return result;
                     }
                     var controller = player.GetComponent<CharacterController>();
