@@ -28,7 +28,7 @@ namespace TopiaForge.ModManager.Core
             "supportedSdkVersionRange", "category", "tags", "icon", "screenshots", "homepage",
             "source", "license", "licenseFiles", "hashes", "capabilities", "platforms",
             "architectures", "contentTargets", "builtWith", "worldGamemodes", "contributions",
-            "apiAssemblies", "multiplayer", "ui",
+            "apiAssemblies", "multiplayer", "nativeModes", "ui",
 
             // Retired fields are decoded only so validation can return an actionable migration error.
             "vpmDependencies", "permissions", "id", "title", "gameVersion", "gameVersionRange",
@@ -225,6 +225,17 @@ namespace TopiaForge.ModManager.Core
             if (present.Contains("multiplayer"))
             {
                 ValidateMultiplayerObject(properties);
+            }
+
+            // The serializer would bind a literal null as "not declared", so the walk decides the JSON type here
+            // and ManifestValidator checks the value.
+            if (present.Contains("nativeModes"))
+            {
+                var nativeModes = RequireRawProperty(properties, "nativeModes").Trim();
+                if (nativeModes.Length < 2 || nativeModes[0] != '"')
+                {
+                    throw new InvalidDataException("Manifest field 'nativeModes' must be a string.");
+                }
             }
 
             if (present.Contains("ui"))

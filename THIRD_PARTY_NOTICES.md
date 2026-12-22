@@ -3,7 +3,8 @@
 ## Trademarks and affiliation
 
 This file ships inside the release archive, so it states the notice for readers who never see the
-repository. The canonical wording is [TRADEMARKS.md](TRADEMARKS.md).
+repository. The canonical wording appears in `TRADEMARKS.md` at the root of the source tree
+and alongside the packaged launcher.
 
 TopiaForge is an independent, community-built modding toolkit. It is not developed, published, or
 endorsed by Tomato Cake or the Robotopia development team, and is not otherwise affiliated with
@@ -139,6 +140,16 @@ inventory covers every non-source file a user receives rather than only the ones
 - `templates/TopiaForge.UnityWorldTemplate/Assets/HDRPDefaultResources/*.asset` are Unity YAML
   configuration assets authored by this project. They hold settings values and reference HDRP script
   GUIDs; the HDRP package itself is resolved by the consumer's Unity and is not redistributed here.
+- `tests/fixtures/package-icons` holds the shared package icon test cases: flat-colour PNGs, one 8 × 8
+  grey JPEG and deliberately broken files. They are test inputs only, written by this project's
+  `tests/fixtures/package-icons/make_package_icons.py` with nothing but the Python standard library.
+- The first-party package icons `mods/TopiaForge.Zombies/assets/icon.png`,
+  `mods/TopiaForge.Sandbox/assets/icon.png`, `mods/TopiaForge.Worlds/assets/icon.png`,
+  `mods/TopiaForge.GravityGun/assets/icon.png` and `mods/TopiaForge.OppositeDay/assets/icon.png` are
+  drawn by this repository's painters in `tools/package-icons` and rendered to PNG by
+  `tools/package-icons/tool/render_icons_test.dart`. They use only the UI kit's palette and copy no
+  Robotopia artwork; the Zombies figure is the project's own robot from
+  `packages/launcher_ui/lib/src/pixel_robot.dart`, redrawn.
 
 The TopiaForge pixel-art wordmark, icon, generated platform icon variants, and the drawn pixel-art robot
 in `packages/launcher_ui/lib/src/pixel_robot.dart` are first-party project assets, not Robotopia-derived
@@ -310,7 +321,7 @@ Both signed NuGet packages declare MIT and record dotnet/dotnet commit
 `901ca941248413c79832d2fdbd709da0c4386353`. Release packaging verifies the
 exact netstandard2.0 DLL and notice hashes, then emits their license, notices,
 and machine-readable provenance under `third_party/dotnet/runtime-loader`.
-Robotopia build 2640 supplies the referenced `System.Memory`, `System.Buffers`,
+Robotopia build 2679 supplies the referenced `System.Memory`, `System.Buffers`,
 and `System.Runtime.CompilerServices.Unsafe` assemblies; those player-profile
 identities and hashes are validated but their proprietary game copies are not
 redistributed.

@@ -8,8 +8,8 @@ The safe SDK has an instrumented, non-distributable acceptance mod under
 ## Administrator-controlled launch gates
 
 The administrator-controlled Windows workstation must run the complete Windows
-matrix against the frozen candidate. RC1 is Windows x64 only; Linux/Proton
-acceptance is deferred to RC2. Real keyboard, mouse, gamepad, audio, microphone,
+matrix against the frozen candidate. RC2 targets Windows x64 only. Linux/Proton
+acceptance is deferred to a future release. Real keyboard, mouse, gamepad, audio, microphone,
 and rendered output are required. Unit tests and source-only CI cannot mark a live
 native or visual case as passed.
 
@@ -36,15 +36,15 @@ and freezes `accepted` state before any staging. Evidence references require
 actual reviewer authorization; synthetic fixture hashes never count as evidence.
 
 Acceptance evidence is valid only for the exact frozen candidate package hashes recorded by the
-harness in `acceptance-result.json` and `last-run.json`. For RC2, orchestrator-produced Proton evidence must
+harness in `acceptance-result.json` and `last-run.json`. For future Proton builds, evidence must
 also bind the source SHA, release version, platform archive SHA-256 and size, canonical ecosystem
 digest, Robotopia build, full case inventory, pinned Proton runtime identity, `WINEDLLOVERRIDES`,
 execution environment, result, and scrubbed evidence digests. Until the automated Windows result and
 the evidence for every platform in `artifactPolicy` match the candidate, `P0-GAME-01` stays
 blocked.
-RC1 custom-world live acceptance remains scoped to authorized Windows hosts.
-If RC2 reuses the WSL2/Proton runner, its evidence is same-host and non-independent;
-it must not be presented as independent QA or as completed RC1 evidence. Mods execute as
+RC2 custom-world acceptance requires an authorized Windows host.
+Record future WSL2/Proton evidence from that computer as same-host and non-independent.
+It cannot qualify the Windows candidate. Mods execute as
 [trusted full-process code](PrivacyAndCapabilities.md); the capability declarations checked here
 are disclosure, not a sandbox.
 
@@ -72,7 +72,7 @@ installation. These records contain private paths and OS identities; keep them o
 the QA host. Public qualification carries reviewed evidence hashes and results,
 never the full acknowledgement, SID, user paths or raw logs.
 
-Run the complete launch-blocking matrix on an authorized Robotopia build-2640 host (all cases are
+Run the complete launch-blocking matrix on an authorized Robotopia build-2679 host (all cases are
 required by default):
 
 ```powershell
@@ -129,7 +129,7 @@ The Sandbox F5/pause and session-cleanup cases in the gamemode release inventory
 remain mandatory under `P0-GAME-01`; a mod-load smoke does not replace that full
 SDK and redesign acceptance matrix.
 
-On an authorized build-2640 host, the workbench checks are:
+On an authorized build-2679 host, the workbench checks are:
 
 1. In Sandbox, press F5 and confirm Sandbox wins routing. Menus, scene transitions, Worlds
    sessions, connected remote multiplayer, and headless processes must reject the global host.
@@ -138,7 +138,7 @@ On an authorized build-2640 host, the workbench checks are:
 3. Move a pre-existing robot and preview autonomous personality and brain changes. End the session
    and verify location, personality, and brain mode restore exactly.
 4. Register test-mod character and validated vehicle factories, spawn them, then unload their source.
-   Verify instances and entries disappear safely. If build 2640 exposes no validated native vehicle
+   Verify instances and entries disappear safely. If build 2679 exposes no validated native vehicle
    adapter, verify that source is visibly empty or degraded.
 5. Hide the workbench with F5 and its close affordance. Player controls must return while the session,
    spawns, edits, graph state, and isolation lease remain; the warning HUD must remain visible. Reopen
@@ -161,7 +161,7 @@ cannot see.
 
 The local Windows run extracts its candidate developer payload, uses only its
 packaged CLI to create a fresh minimal mod outside the extraction, and passes that
-project to the harness. The retained same-host WSL2/Proton journey is for RC2 only. The harness runs
+project to the harness. The WSL2/Proton procedure is for future releases. The harness runs
 `topiaforge dev --launch --no-tail --target dev.topiaforge.sdk-acceptance.menu`; success additionally
 requires the unique package to be `valid` and `loaded` in the fresh run plus its exact attributed
 `OnLoad` marker. This proves the promised `new mod` → `dev` journey in two authoring commands.
@@ -222,7 +222,7 @@ No Robotopia directory was supplied. Set `ROBOTOPIA_GAME_DIR` or pass `--game-di
 
 ## TFACCEPT102
 
-The supplied Robotopia directory does not exist. Select the installed build-2640 directory.
+The supplied Robotopia directory does not exist. Select the installed build-2679 directory.
 
 ## TFACCEPT103
 

@@ -1,6 +1,29 @@
 part of 'widget_test.dart';
 
 void _registerTargetLaunchRegressions(_PumpHome pumpHome) {
+  testWidgets('pending launch preview shows the original loading label', (
+    tester,
+  ) async {
+    final snapshot = _readySnapshot();
+    final profile = snapshot.profiles.single;
+    final repository = _FakeLauncherRepository(snapshot: snapshot);
+    final preview = Completer<LaunchPreview>();
+    repository.previewGates[profile.id] = preview;
+    await pumpHome(tester, repository);
+    await tester.tap(find.text('Setup'));
+    await tester.pumpAndSettle();
+    try {
+      expect(find.text('Loading launch options…'), findsOneWidget);
+    } finally {
+      preview.complete(
+        _buildFakePreview(snapshot, snapshot.gameInstall!, profile, null),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Loading launch options…'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'unavailable remembered selection stays visible and blocks launch',
     (tester) async {

@@ -80,16 +80,20 @@ extension LauncherDeveloperProjectActions on LauncherBloc {
       emit(state.copyWith(statusMessage: 'Detect a Robotopia install first.'));
       return;
     }
-    await _guard(emit, 'Installed project into the game.', () async {
-      final path = await repository.packProject(workspace!.projectRoot);
-      await _repository.installPackage(path, install);
-      emit(
-        _snapshotState(
-          await _repository.loadSnapshot(),
-          'Installed ${workspace.project!.name} into the game.',
-        ),
-      );
-    });
+    await _guardPackageMutation(
+      emit,
+      'Installed project into the game.',
+      () async {
+        final path = await repository.packProject(workspace!.projectRoot);
+        await _repository.installPackage(path, install);
+        emit(
+          _snapshotState(
+            await _repository.loadSnapshot(),
+            'Installed ${workspace.project!.name} into the game.',
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onDeveloperProjectFolderOpened(

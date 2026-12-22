@@ -48,10 +48,12 @@ namespace TopiaForge.ModManager.Tests
                  source.Contains("OpenAt(ManagerTabLookup.Multiplayer)", StringComparison.Ordinal), "Show, ShowGamemodes and ShowMultiplayer open tabs by name");
             That(!System.Text.RegularExpressions.Regex.IsMatch(source, @"OpenAt\(\s*\d"), "no entry point opens a tab by index");
             That(source.Contains("ManagerTabLookup.RequireDistinct(titles)", StringComparison.Ordinal), "the rail's names are checked to be distinct");
-            var injector = File.ReadAllText(Path.Combine(Program.FindRepoRoot(), "src", "TopiaForge.ModManager", "MenuButtonInjector.cs"));
-            That(injector.Contains("\"MULTIPLAYER\", () => overlay.ShowMultiplayer()", StringComparison.Ordinal), "the main menu's MULTIPLAYER button opens the Multiplayer tab");
-            That(injector.Contains("overlay.HasMultiplayer == mountedWithMultiplayer", StringComparison.Ordinal),
-                "and the menu mounts again when the multiplayer provider attaches after its buttons went up");
+            var frontDoor = File.ReadAllText(Path.Combine(Program.FindRepoRoot(), "src", "TopiaForge.ModManager", "FrontDoor", "MenuFrontDoor.cs"));
+            That(frontDoor.Contains("Join = overlay.ShowMultiplayer", StringComparison.Ordinal)
+                    && frontDoor.Contains("new CornerCardView(host, overlay.Show, overlay.ShowMultiplayer)", StringComparison.Ordinal),
+                "the main menu's Join a game and Multiplayer open the Multiplayer tab");
+            That(frontDoor.Contains("hasMultiplayer != seenHasMultiplayer", StringComparison.Ordinal),
+                "and the menu draws again when the multiplayer provider attaches after it went up");
         }
     }
 }

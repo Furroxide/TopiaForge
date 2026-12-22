@@ -178,3 +178,5 @@ String _assemblyName(String id) {
       .map((part) => part[0].toUpperCase() + part.substring(1))
       .join();
 }
+
+Future<List<String>> _acceptPackageMetadata(Directory _) async => const [];

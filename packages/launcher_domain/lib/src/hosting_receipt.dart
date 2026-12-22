@@ -13,6 +13,7 @@ final class HostingReceipt {
   LaunchActivity? _activity;
   bool _bound = false;
   bool _invalid = false;
+  bool _confirmedOnce = false;
 
   LaunchActivity? get activity => _activity;
   bool get ended =>
@@ -29,6 +30,11 @@ final class HostingReceipt {
       (!needsInvite || _activity?.progress?.session?.inviteCode != null);
   String? get inviteCode =>
       confirmed ? _activity?.progress?.session?.inviteCode : null;
+
+  /// Whether the game ever confirmed hosting. Only then is its [ended] the
+  /// end of hosting; a start that failed, or never confirmed, stays a
+  /// failure when the game later closes.
+  bool get wasConfirmed => _confirmedOnce;
 
   void bind(LaunchResult result) {
     if (_bound) return;
@@ -100,5 +106,6 @@ final class HostingReceipt {
       }
     }
     _activity = accepted;
+    if (confirmed) _confirmedOnce = true;
   }
 }

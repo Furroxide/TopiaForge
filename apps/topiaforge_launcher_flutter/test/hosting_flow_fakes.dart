@@ -1,6 +1,7 @@
 part of 'hosting_flow_test.dart';
 
 final class _Rig
+    with MultiplayerRelaunchProbe
     implements
         LauncherRepository,
         MultiplayerHostingGateway,
@@ -26,10 +27,17 @@ final class _Rig
   bool? disclosureSaved;
   Completer<HostingPreparation>? prepareGate;
   Completer<void>? startGate;
+  Completer<void>? receiptGate;
   Completer<void>? saveGate;
   Completer<ServerContentCleanupPlan>? cleanupGate;
   CancellationToken? token;
   int launches = 0;
+
+  /// Starts a game for the host start instead of refusing it, keeping the
+  /// start's receipt and intent so a test can play the game's records.
+  bool startsGame = false;
+  LaunchActivity? receipt;
+  String? intentId;
   ServerContentCleanupPlan? applied;
   ServerContentCleanupRefusal? refusal = ServerContentCleanupRefusal.stale;
   var loads = 0;
@@ -130,6 +138,30 @@ final class _Rig
       return const LaunchResult(started: false, message: 'Cancelled');
     }
     launches++;
+    if (startsGame) {
+      this.intentId = intentId;
+      final started = receipt = LaunchActivity(
+        requestId: 'host-request',
+        profileId: plan.profile.id,
+        profileRevision: plan.profile.revision,
+        installIdentity: 'install',
+        packageDigest: 'digest',
+        command: 'host-session',
+        process: LaunchProcessIdentity(
+          pid: 42,
+          startTimeUtc: DateTime.utc(2026),
+          executablePath: 'fixture/game.exe',
+          nativeStartToken: 'start',
+        ),
+      );
+      await receiptGate?.future;
+      return LaunchResult(
+        started: true,
+        message: 'Started.',
+        requestId: started.requestId,
+        latestActivity: started,
+      );
+    }
     return const LaunchResult(started: false, message: 'Fake start refused');
   }
 

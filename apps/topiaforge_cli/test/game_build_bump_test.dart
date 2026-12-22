@@ -190,6 +190,8 @@ void main() {
   });
 
   test('lists other files that name the old build without failing', () {
+    const capture = 'Build 2409 capture, verified against the 2409 archive.';
+    _write(root, 'docs/GameCompat.md', capture);
     _write(root, 'docs/CreatorScope.md', 'Two subsystems left in 2409.\n');
     _write(root, 'src/Observed.cs', '// On build 2409 the getter throws.\n');
     _write(root, 'docs/internal/Evidence.md', 'Measured on 2409.\n');
@@ -198,6 +200,7 @@ void main() {
       ..createSync()
       ..writeAsBytesSync([0, ...utf8.encode('2409')]);
     final candidates = [
+      'docs/GameCompat.md',
       'src/Observed.cs',
       'docs/CreatorScope.md',
       'docs/internal/Evidence.md',
@@ -210,7 +213,12 @@ void main() {
     final dryRun = bump(dryRun: true, candidateFiles: candidates);
     final result = bump(candidateFiles: candidates);
 
-    const expected = ['docs/CreatorScope.md', 'src/Observed.cs'];
+    const expected = [
+      'docs/CreatorScope.md',
+      'docs/GameCompat.md',
+      'src/Observed.cs',
+    ];
+    expect(_read(root, 'docs/GameCompat.md'), capture);
     expect(dryRun.unlistedMentions, expected);
     expect(result.unlistedMentions, expected);
     expect(result.isComplete, isTrue, reason: 'residual: ${result.residual}');

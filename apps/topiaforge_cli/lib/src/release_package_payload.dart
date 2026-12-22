@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import 'bounded_file_reader.dart';
 import 'release_loader_payload.dart';
+import 'release_package_documents.dart';
 import 'release_package_io.dart';
 import 'release_package_models.dart';
 import 'release_package_notices.dart';
@@ -64,13 +65,12 @@ class ReleasePackagePayloadWriter {
     );
     _noticeWriter.copyBepInExCorrespondingSource(destinationRoot);
     _copyTemplates(destinationRoot);
-    // Root documents the archive carries verbatim, so the licence and notices
+    // Legal documents the archive carries verbatim, so the licence and notices
     // travel with the binaries. This copy is deliberately tolerant because
     // presence is enforced upstream: LICENSE and DCO by the release legal
     // inventory, README.md and TRADEMARKS.md by the trademark notice audit, and
     // THIRD_PARTY_NOTICES.md again in the built package by the validator.
     for (final document in const [
-      'README.md',
       'LICENSE',
       'DCO',
       'THIRD_PARTY_NOTICES.md',
@@ -81,6 +81,7 @@ class ReleasePackagePayloadWriter {
         p.join(destinationRoot, document),
       );
     }
+    copyReleaseDocuments(repositoryRoot, destinationRoot, fileOps);
     _noticeWriter.copyDartCliNotices(destinationRoot);
     if (rebuildRuntimePayload) {
       await _publishGameCompatExtractor(destinationRoot);

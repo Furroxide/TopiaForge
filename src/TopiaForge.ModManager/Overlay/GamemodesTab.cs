@@ -134,42 +134,6 @@ namespace TopiaForge.ModManager
         private static bool Same(string? left, string? right) => string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
         private static bool Matches(LaunchRequest left, LaunchRequest? right) => right != null && Same(left.TargetId, right.TargetId)
             && Same(left.WorldOverride, right.WorldOverride) && left.TransitionOverride == right.TransitionOverride;
-        private static string Reason(LaunchBlock block)
-        {
-            string repair;
-            switch (block.Code)
-            {
-                case LaunchBlockCode.TargetPackageDisabled:
-                case LaunchBlockCode.GamemodePackageDisabled:
-                case LaunchBlockCode.WorldPackageDisabled:
-                    repair = "Enable the required package and restart"; break;
-                case LaunchBlockCode.TargetNotDeclared:
-                case LaunchBlockCode.GamemodeNotDeclared:
-                case LaunchBlockCode.WorldNotDeclared:
-                    repair = "Install the required package or choose another target"; break;
-                case LaunchBlockCode.GamemodeUnbound:
-                case LaunchBlockCode.WorldUnbound:
-                case LaunchBlockCode.WorldUnavailable:
-                case LaunchBlockCode.NoAvailableTarget:
-                    repair = "Required content is unavailable; check package errors in Mods"; break;
-                case LaunchBlockCode.WorldConsentMissing:
-                case LaunchBlockCode.WorldNotAdmittedByPolicy:
-                case LaunchBlockCode.WorldNotStaticallyDeclared:
-                    repair = "Choose a world permitted by this target"; break;
-                case LaunchBlockCode.TransitionNotOffered:
-                case LaunchBlockCode.TransitionUnsatisfiable:
-                case LaunchBlockCode.SpawnRequirementUnsatisfied:
-                    repair = "Choose a compatible world and transition"; break;
-                case LaunchBlockCode.TargetPlatformUnsupported:
-                case LaunchBlockCode.GamemodePlatformUnsupported:
-                case LaunchBlockCode.WorldPlatformUnsupported:
-                    repair = "This package does not support the current installation"; break;
-                case LaunchBlockCode.PlanPackageSetMismatch:
-                case LaunchBlockCode.PlanResolutionMismatch:
-                    repair = "The package selection changed; restart and choose again"; break;
-                default: repair = "Repair package dependencies or select a compatible package version"; break;
-            }
-            return repair + ": " + block.Subject + (block.SubjectVersion.Length == 0 ? "" : " " + block.SubjectVersion) + ".";
-        }
+        private static string Reason(LaunchBlock block) => LaunchBlockText.Describe(block);
     }
 }

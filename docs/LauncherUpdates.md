@@ -12,6 +12,8 @@ channel users accept stable releases; beta users accept stable or prerelease
 releases. Prerelease builds default to beta checks. Startup checks use a
 persisted cooldown, and Settings provides a manual **Check now** action.
 Releases with neither update metadata file are available for manual download.
+Their tags and unrelated empty assets do not block signed update discovery.
+Either exact metadata filename opts the release into strict update validation.
 
 Every update release contains:
 
@@ -20,15 +22,18 @@ Every update release contains:
 
 The payload identifies the product, SemVer, tag, channel, minimum updater
 version, release URL, and the exact immutable platform set in release policy.
-RC2 targets Windows x64. Each archive
-record includes its GitHub URL, SHA-256, byte size, entry count, expanded size,
-and install layout. The sidecar names its public key by SHA-256-derived key ID.
+RC2 targets Windows x64. The launcher offers a verified release when its
+archives include the installed platform. Each archive record includes its GitHub URL, SHA-256, byte size,
+entry count, expanded size, and install layout. The sidecar names its public key
+by SHA-256-derived key ID.
 The initial embedded key is `ed25519:26229e3d2b54e81c`.
 
 Signature verification happens before JSON payload parsing. The verified
 version, tag, channel, release URL, asset URL, and asset size must then agree
 with GitHub. Only a strictly newer compatible SemVer is offered. A persisted
 highest-seen version rejects a signed replay to an older candidate.
+GitHub listing URLs allow owner and repository casing differences; signed
+release and archive URLs use the canonical `furroxide/TopiaForge` spelling.
 
 `manual-releases.json` remains stable-only, format 2, and `manualOnly: true`.
 Prerelease discovery does not modify the Pages feed.
@@ -90,9 +95,13 @@ from trusting `rc.2`; a replacement key cannot silently recover that trust.
 Compromise requires an incident response, release halt, and a recovery path
 appropriate to the already-installed trust root.
 
-## `rc.2` validation procedure
+## Historical 0.1.0 update rehearsal
 
-Before creating `0.1.0-rc.2`:
+These steps describe the earlier 0.1.0-rc.2 plan. For the current Windows demo, use the
+[manual upgrade instructions](../release/notes/v0.2.0-rc.2.md).
+The [release policy](../release/release-policy.json) defines the current platform and signing rules.
+
+The earlier plan called for the following checks before creating `0.1.0-rc.2`.
 
 1. Reuse the existing Ed25519 update key; do not rotate it for this test.
 2. Confirm release policy still forbids every unsigned/ad-hoc code-signing

@@ -92,6 +92,7 @@ extension _ProcessHelpers on LocalLauncherRepository {
     final store = LaunchStagingStore(refreshed.path);
     final launchFile = await store.writeLaunchRequest(request);
     late final Map<String, String> environment;
+    SaveCopyRecord? saveCopy;
     try {
       if (acceptance == null) {
         environment = _profileLaunchEnvironment(
@@ -145,12 +146,21 @@ extension _ProcessHelpers on LocalLauncherRepository {
         );
       }
       await _requireCurrentProfileRevision(profile);
+      // Last before the process: protect Robotopia's save from these mods.
+      saveCopy = await _protectGameSave(
+        store,
+        refreshed,
+        profile,
+        finalPreview,
+        requestId,
+      );
     } on Object {
       await store.deleteLaunchRequest(request);
       rethrow;
     }
     if (_disposed || (cancellation?.isCancelled ?? false)) {
       await store.deleteLaunchRequest(request);
+      await _withdrawSaveCopy(store, saveCopy);
       return const LaunchResult(
         started: false,
         message: 'The launch stopped before process creation.',
@@ -171,12 +181,15 @@ extension _ProcessHelpers on LocalLauncherRepository {
       );
     } on Object {
       await store.deleteLaunchRequest(request);
+      await _withdrawSaveCopy(store, saveCopy);
       return LaunchResult(
         started: false,
         requestId: requestId,
         message: 'TopiaForge could not be started. No mod state was changed.',
       );
     }
+    // A game runs from this install now, until its watched process exits.
+    _gameStarted(refreshed, requestId);
     final processId = receipt.pid > 0 && receipt.pid <= 2147483647
         ? receipt.pid
         : null;
@@ -213,12 +226,19 @@ extension _ProcessHelpers on LocalLauncherRepository {
         latestActivity: activity,
       );
     }
+    final savedCopy = saveCopy?.status.hasCopy ?? false;
     final monitor = LaunchActivityMonitor(
       store: store,
       current: activity,
       processAlive: _gameProcessLiveness,
+      // A game that loads mods can ask to restart without them, and can
+      // change Robotopia's save: both follow its exit.
+      watchUntilExit: preview.packages.isNotEmpty,
       onChanged: (value) {
         if (!_disposed) _launchActivities.add(value);
+        if (!value.processExited) return;
+        _gameExited(refreshed, requestId);
+        if (savedCopy) _settleGameSaveAfterExit(refreshed, requestId);
       },
     );
     _launchMonitors[requestId] = monitor;
@@ -296,9 +316,22 @@ LaunchProcessIdentity? _correlatedReceiptIdentity(
   }
 }
 
-/// Unknown liveness retains Busy and restart-required state.
-Future<bool> _defaultGameRunningProbe(GameInstall install) async {
-  final layout = GameLayout.resolve(install.path);
-  if (layout == null) return true;
-  return await probeLaunchProcessRunning(layout.executablePath) ?? true;
+/// Unknown liveness retains Busy and restart-required state. An install
+/// whose game files are gone runs nothing.
+Future<bool> _defaultGameRunningProbe(GameInstall install) =>
+    _defaultGamesRunning([install]);
+
+/// [_defaultGameRunningProbe] for several installs at once: on Windows, one
+/// process listing answers for all of them.
+Future<bool> _defaultGamesRunning(Iterable<GameInstall> installs) async {
+  final executables = <String>[];
+  for (final install in installs) {
+    final layout = GameLayout.resolve(install.path);
+    // An install whose game files are gone cannot be running Robotopia.
+    if (layout == null) continue;
+    executables.add(layout.executablePath);
+  }
+  if (executables.isEmpty) return false;
+  final running = await probeLaunchProcessesRunning(executables);
+  return running.values.any((value) => value ?? true);
 }

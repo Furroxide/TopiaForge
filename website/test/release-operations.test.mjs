@@ -9,11 +9,16 @@ const redesign = JSON.parse(read('tests/gamemode-release-acceptance.json'));
 const sdk = JSON.parse(read('tests/live-game-acceptance.json'));
 const readiness = JSON.parse(read('release/release-readiness.json'));
 
-test('release operations keeps RC1 platform scope aligned with policy', () => {
+test('release operations keeps the current Windows RC scope aligned with policy', () => {
+  const { productVersion } = policy.versioning;
+  assert.equal(productVersion, readiness.releaseVersion);
+  const rc = /-rc\.(\d+)$/u.exec(productVersion);
+  assert.ok(rc, 'expected a release candidate');
   assert.deepEqual(policy.artifactPolicy.platformArchives, ['TopiaForge-windows-x64.zip']);
-  assert.match(source, /RC1 is Windows x64 only/u);
-  assert.match(source, /Linux\/Proton acceptance is deferred to RC2/u);
-  assert.doesNotMatch(source, /runs the RC1 Proton acceptance journey/u);
+  assert.ok(source.includes(`[${productVersion}](../release/notes/v${productVersion}.md)`));
+  assert.ok(source.includes(`RC${rc[1]} is Windows x64 only`));
+  assert.match(source, /Linux\/Proton acceptance is deferred to a future release/u);
+  assert.doesNotMatch(source, /runs the RC\d+ Proton acceptance journey/u);
 });
 
 test('release operations requires the tracked game and authoring inventories', () => {

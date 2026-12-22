@@ -15,7 +15,7 @@ namespace TopiaForge.ModManager.Tests
         internal static void Run()
         {
             assertions = 0;
-            Values(); EnvironmentOwnership(); Derivation(); LifetimeAndAuthority(); Bounds(); RendererOwnership(); FailureRollback(); Runner(); Provider(); Selection(); ClientTransition(); BodyRetryVisibility(); PresenceTargets();
+            Values(); EnvironmentOwnership(); Derivation(); LifetimeAndAuthority(); Bounds(); RendererOwnership(); FailureRollback(); Runner(); Provider(); Selection(); ClientTransition(); BodyRetryVisibility(); PresenceTargets(); PlayerLabelReads();
             Console.WriteLine("World view passed: " + assertions + " assertions (production leases, runtime seam, fakes and renderer ownership).");
         }
         private static void Check(bool value, string reason) { assertions++; if (!value) throw new InvalidOperationException("World view: " + reason); }

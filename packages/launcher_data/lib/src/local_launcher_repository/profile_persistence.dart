@@ -180,7 +180,9 @@ extension _ProfilePersistence on LocalLauncherRepository {
             ? [LauncherProfile.defaultProfile()]
             : stored;
         if (migrate || stored.isEmpty) await _writeProfiles(profiles);
-        _recordProfileWitness(profiles);
+        // Internal reads (join preflight and cleanup) never expose a list
+        // for editing. Seeing a profile there cannot authorize its removal.
+        _recordObservedIds(profiles);
         return List.unmodifiable(profiles);
       });
 
@@ -266,12 +268,16 @@ extension _ProfilePersistence on LocalLauncherRepository {
     });
   }
 
-  void _recordProfileWitness(List<LauncherProfile> profiles) {
+  void _recordObservedIds(List<LauncherProfile> profiles) {
     // Saving or reloading the current list must not let an older launch
     // request treat a deleted, previously observed profile as an unsaved one.
     (_observedProfileIds[this] ??= <String>{}).addAll(
       profiles.map((profile) => profile.id),
     );
+  }
+
+  void _recordProfileWitness(List<LauncherProfile> profiles) {
+    _recordObservedIds(profiles);
     _profileRemovalWitness[this] = Map.unmodifiable({
       for (final profile in profiles)
         profile.id: _canonicalProfileValue(profile.toJson()),

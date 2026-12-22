@@ -1,7 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:launcher_data/launcher_data.dart' show SafeZipArchive;
 import 'package:path/path.dart' as p;
+
+import 'bounded_file_reader.dart';
+import 'release_package_payload.dart' show releaseGameCompatRuntimeVersion;
 
 /// Fails a package that carries the build machine's home directory inside a
 /// shipped binary.
@@ -86,6 +90,7 @@ class BuildHostPathScanner {
   /// exposes. Reports one finding rather than a list, because the fix is a
   /// build-configuration change that clears every file at once.
   void assertClean(String payloadRoot) {
+    if (chunkSize <= 0) throw ArgumentError.value(chunkSize, 'chunkSize');
     final root = Directory(payloadRoot);
     if (!root.existsSync()) return;
     for (final entity in root.listSync(recursive: true, followLinks: false)) {
@@ -94,7 +99,11 @@ class BuildHostPathScanner {
           FileSystemEntityType.file) {
         continue;
       }
-      if (!_looksCompiled(entity.path)) continue;
+      if (p.extension(entity.path).toLowerCase() == '.topiaforgemod') {
+        _checkMod(entity, p.relative(entity.path, from: payloadRoot));
+        continue;
+      }
+      if (!_hasExecutableMagic(entity)) continue;
       final finding = _scan(entity);
       if (finding == null) continue;
       final relative = p.relative(entity.path, from: payloadRoot);
@@ -108,6 +117,40 @@ class BuildHostPathScanner {
     }
   }
 
+  // Source Link records a second copy of the build root inside portable
+  // symbols. The outer ZIP scan cannot see the compressed PDB or assembly.
+  void _checkMod(File file, String relative) {
+    final mod = SafeZipArchive.decode(
+      readBoundedRegularFileSync(file, maxBytes: CliFileLimits.package),
+      label: relative,
+    );
+    for (final entry in mod.entries) {
+      if (!entry.isFile ||
+          entry.size < 4 ||
+          !_compiledHeader(entry.readHead(4))) {
+        continue;
+      }
+      final content = entry.readBytes(maxBytes: CliFileLimits.package);
+      final bytes = content is Uint8List
+          ? content
+          : Uint8List.fromList(content);
+      for (var start = 0; start < bytes.length; start += chunkSize) {
+        final end = (start + chunkSize).clamp(0, bytes.length);
+        final window = Uint8List.sublistView(
+          bytes,
+          (start - _overlap).clamp(0, start),
+          end,
+        );
+        if (_scanWindow(window) != null) {
+          throw StateError(
+            'Package binary $relative/${entry.name} records a build account. '
+            'Rebuild with deterministic source paths from a neutral root.',
+          );
+        }
+      }
+    }
+  }
+
   /// Only genuinely compiled output is scanned, decided by magic number rather
   /// than by extension.
   ///
@@ -118,31 +161,36 @@ class BuildHostPathScanner {
   /// skipped for free, which matters because `docs/` legitimately spells out
   /// example paths like `C:\Users\<you>\...`, and flagging those would train
   /// people to ignore this check.
-  bool _looksCompiled(String path) => _hasExecutableMagic(File(path));
-
   bool _hasExecutableMagic(File file) {
-    RandomAccessFile? handle;
+    final handle = file.openSync();
     try {
-      handle = file.openSync();
-      final header = handle.readSync(4);
-      if (header.length < 4) return false;
-      // PE/COFF, via the DOS stub every Windows binary still carries.
-      if (header[0] == 0x4D && header[1] == 0x5A) return true;
-      // ELF
-      if (header[0] == 0x7F &&
-          header[1] == 0x45 &&
-          header[2] == 0x4C &&
-          header[3] == 0x46) {
-        return true;
-      }
-      final magic =
-          (header[0] << 24) | (header[1] << 16) | (header[2] << 8) | header[3];
-      return _machOMagic.contains(magic);
-    } on FileSystemException {
-      return false;
+      return _compiledHeader(handle.readSync(4));
     } finally {
-      handle?.closeSync();
+      handle.closeSync();
     }
+  }
+
+  bool _compiledHeader(List<int> header) {
+    if (header.length < 4) return false;
+    // BSJB is the metadata signature of a portable PDB.
+    if (header[0] == 0x42 &&
+        header[1] == 0x53 &&
+        header[2] == 0x4a &&
+        header[3] == 0x42) {
+      return true;
+    }
+    // PE/COFF, via the DOS stub every Windows binary still carries.
+    if (header[0] == 0x4D && header[1] == 0x5A) return true;
+    // ELF
+    if (header[0] == 0x7F &&
+        header[1] == 0x45 &&
+        header[2] == 0x4C &&
+        header[3] == 0x46) {
+      return true;
+    }
+    final magic =
+        (header[0] << 24) | (header[1] << 16) | (header[2] << 8) | header[3];
+    return _machOMagic.contains(magic);
   }
 
   /// Walks the file in [chunkSize] windows, each prefixed with the tail of the
@@ -151,6 +199,13 @@ class BuildHostPathScanner {
     RandomAccessFile? handle;
     try {
       handle = file.openSync();
+      final macHost =
+          p.basename(file.path) == 'TopiaForge.GameCompat.Extractor' &&
+          releaseGameCompatRuntimeVersion == '10.0.9' &&
+          _machOMagic.contains(
+            handle.readSync(4).buffer.asByteData().getUint32(0),
+          );
+      handle.setPositionSync(0);
       var carry = Uint8List(0);
       while (true) {
         final read = handle.readSync(chunkSize);
@@ -163,23 +218,81 @@ class BuildHostPathScanner {
             ..setRange(0, carry.length, carry)
             ..setRange(carry.length, carry.length + read.length, read);
         }
-        final finding = _scanWindow(window);
+        final finding = _scanWindow(window, macHost: macHost ? handle : null);
         if (finding != null) return finding;
         carry = window.length > _overlap
             ? window.sublist(window.length - _overlap)
             : window;
       }
-    } on FileSystemException {
-      return null;
     } finally {
       handle?.closeSync();
     }
   }
 
-  String? _scanWindow(Uint8List bytes) {
+  // The pinned Microsoft.NETCore.App.Host.osx-{arm64,x64} 10.0.9
+  // singlefilehost binaries embed these 21 upstream source names. Recognize
+  // only complete, NUL-delimited values in the Mach-O extractor. A runner
+  // checkout, another runtime version or a longer name must still fail.
+  static const _runtimeSources = {
+    'coreclr/debug/ee/rcthread.cpp',
+    'coreclr/dlls/mscoree/exports.cpp',
+    'coreclr/jit/codegenarm64.cpp',
+    'coreclr/jit/codegenarmarch.cpp',
+    'coreclr/jit/codegencommon.cpp',
+    'coreclr/jit/codegenxarch.cpp',
+    'coreclr/jit/emitarm64.cpp',
+    'coreclr/jit/instr.cpp',
+    'coreclr/jit/lclvars.cpp',
+    'coreclr/jit/lsraarm64.cpp',
+    'coreclr/jit/morph.cpp',
+    'coreclr/jit/unwindarm64.cpp',
+    'coreclr/vm/amd64/cgenamd64.cpp',
+    'coreclr/vm/gcenv.ee.common.cpp',
+    'coreclr/vm/jithelpers.cpp',
+    'coreclr/vm/threads.cpp',
+    'coreclr/vm/writebarriermanager.cpp',
+    'native/containers/dn-simdhash-ght-compatible.c',
+    'native/containers/dn-simdhash-specialization.h',
+    'native/containers/dn-simdhash-string-ptr.c',
+    'native/containers/dn-simdhash.c',
+  };
+
+  // Construct this prefix from segments. A full literal would embed a home
+  // directory in the AOT CLI that ships the scanner itself.
+  static final _runtimeHome = ['', 'Users', 'runner', ''].join('/');
+  static final _runtimeRoot = '\x00${_runtimeHome}work/1/s/src/runtime/src/';
+
+  String _checkRuntimeSource(RandomAccessFile file, int offset, String marker) {
+    if (offset < 1) return marker;
+    final resume = file.positionSync();
+    try {
+      // Read through the terminator even when this window splits the path.
+      file.setPositionSync(offset - 1);
+      final source = String.fromCharCodes(file.readSync(128));
+      final root = _runtimeRoot;
+      if (!source.startsWith(root)) return marker;
+      final end = source.indexOf('\x00', root.length);
+      if (end < 0 ||
+          !_runtimeSources.contains(source.substring(root.length, end))) {
+        return marker;
+      }
+      return '/_/'; // Suppress only this occurrence in the in-memory scan.
+    } finally {
+      file.setPositionSync(resume);
+    }
+  }
+
+  String? _scanWindow(Uint8List bytes, {RandomAccessFile? macHost}) {
     // Latin-1 keeps a 1:1 byte-to-code-unit mapping, so no byte sequence is
     // lost to replacement characters.
-    final raw = String.fromCharCodes(bytes);
+    var raw = String.fromCharCodes(bytes);
+    if (macHost != null && raw.contains(_runtimeHome)) {
+      final start = macHost.positionSync() - bytes.length;
+      raw = raw.replaceAllMapped(
+        _runtimeHome,
+        (m) => _checkRuntimeSource(macHost, start + m.start, m[0]!),
+      );
+    }
     final finding = _match(raw);
     if (finding != null) return finding;
     // PE resources and some toolchains store paths as UTF-16LE; dropping NULs
@@ -191,8 +304,10 @@ class BuildHostPathScanner {
   }
 
   String? _match(String haystack) {
+    // Source Link serializes Windows separators as JSON escapes.
+    final normalized = haystack.replaceAll(r'\\', '\\');
     for (final pattern in _homeDirectoryPatterns) {
-      for (final match in pattern.allMatches(haystack)) {
+      for (final match in pattern.allMatches(normalized)) {
         final account = match.group(1);
         if (account == null) continue;
         if (_impersonalAccounts.contains(account.toLowerCase())) continue;

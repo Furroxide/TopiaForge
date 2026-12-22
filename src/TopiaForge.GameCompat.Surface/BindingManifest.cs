@@ -96,6 +96,10 @@ namespace TopiaForge.GameCompat
         // Method/constructor parameter discriminator (ordered). Empty for non-callable kinds.
         public IList<ParameterSpec> Parameters { get; } = new List<ParameterSpec>();
 
+        // A second exact overload on the same declaring type. Both signatures
+        // retain the binding's access, arity and return-type constraints.
+        public IReadOnlyList<string> AlternativeParameters { get; private set; } = Array.Empty<string>();
+
         // Explicit zero-arity differs from a legacy name-only lookup. Omit access constraints when the
         // runtime binder accepts either visibility/static shape.
         public bool ExactParameters { get; set; }
@@ -159,6 +163,12 @@ namespace TopiaForge.GameCompat
                 json.Set("parameters", array);
             }
 
+            if (AlternativeParameters.Count != 0)
+            {
+                var alternative = new JsonArray();
+                foreach (var type in AlternativeParameters) alternative.Add(new JsonString(type));
+                json.Set("alternativeParameters", alternative);
+            }
             if (ExactParameters) json.Set("exactParameters", true);
             if (GenericArity.HasValue) json.Set("genericArity", GenericArity.Value);
             if (IndexParameterCount.HasValue) json.Set("indexParameterCount", IndexParameterCount.Value);
@@ -216,6 +226,20 @@ namespace TopiaForge.GameCompat
                 binding.Parameters.Add(new ParameterSpec(parameter.GetString("type"), parameter.GetBool("constrained", true)));
             }
 
+            if (json.Has("alternativeParameters"))
+            {
+                var alternative = new List<string>();
+                foreach (var item in json.GetArray("alternativeParameters").Items)
+                {
+                    var type = item.AsString();
+                    if (string.IsNullOrWhiteSpace(type)) throw new FormatException("An alternative parameter needs a type.");
+                    alternative.Add(type);
+                }
+                if (alternative.Count == 0 || binding.Kind != BindingKind.Method || !binding.ExactParameters ||
+                    binding.MatchMode != MatchMode.StaticFullName)
+                    throw new FormatException("alternativeParameters requires a nonempty, exact, static full-name method signature.");
+                binding.AlternativeParameters = alternative.AsReadOnly();
+            }
             return binding;
         }
 

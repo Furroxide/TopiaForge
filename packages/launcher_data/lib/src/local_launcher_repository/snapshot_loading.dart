@@ -36,7 +36,7 @@ extension _SnapshotLoading on LocalLauncherRepository {
         previews[profile.id] = await previewLaunch(gameInstall, profile);
       }
     }
-    return LauncherSnapshot(
+    final snapshot = LauncherSnapshot(
       gameInstall: gameInstall,
       gameInstallCandidates: gameInstallCandidates,
       profiles: profiles,
@@ -55,5 +55,8 @@ extension _SnapshotLoading on LocalLauncherRepository {
       sourceStatuses: registryOutcome.statuses,
       launcherLog: await _readLauncherLog(),
     );
+    // Only a fully loaded snapshot provides the editable list to callers.
+    _recordProfileWitness(profiles);
+    return snapshot;
   }
 }

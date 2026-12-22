@@ -67,6 +67,7 @@ namespace TopiaForge.ModManager.Tests
             BackOnlyWindowsDoNotBlockTheNavigationOwner();
             NothingBeneathAModalNavigates();
             TheKitsNavigationStaysInsideItsSurface();
+            FocusWrappingFollowsTheNavigationOwner();
             TheGamesNavigationKeysAreTheSurfacesToo();
             AWindowOverGameplayLeavesTheSharedKeysToThePlayer();
             TheGamesMenuMapInALevelChangesNothingForThePlayer();

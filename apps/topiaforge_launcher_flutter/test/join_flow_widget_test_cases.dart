@@ -187,6 +187,18 @@ void registerJoinWidgetTests() {
       expect(find.byKey(const Key('join-closes-game')), findsNothing);
       // Enter never joins: the focus starts on Cancel.
       expect(_focused(const Key('join-consent-cancel')), isTrue);
+      final checksums = tester.widgetList<Text>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              (widget.semanticsLabel?.startsWith('SHA-256 ') ?? false),
+        ),
+      );
+      expect(checksums, isNotEmpty);
+      for (final checksum in checksums) {
+        expect(checksum.style?.fontFamily, 'Consolas');
+        expect(checksum.style?.inherit, isFalse);
+      }
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.text('Join cancelled'), findsOneWidget);

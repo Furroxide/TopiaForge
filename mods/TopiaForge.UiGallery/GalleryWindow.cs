@@ -62,6 +62,7 @@ namespace TopiaForge.UiGallery
 
                 Pages.MultiplayerPage.Tick(deltaTime);
                 Pages.SessionsPage.Tick(deltaTime);
+                Pages.FrontDoorPage.Tick(deltaTime);
             }
         }
 
@@ -100,6 +101,7 @@ namespace TopiaForge.UiGallery
             Pages.ShopPage.Reset();
             Pages.MultiplayerPage.Reset();
             Pages.SessionsPage.Reset();
+            Pages.FrontDoorPage.Reset();
         }
 
         private void BuildOverlays(TopiaForgeContainer page)
@@ -193,7 +195,7 @@ namespace TopiaForge.UiGallery
             statusPages.Button("Key glyphs", () => ShowActions(ActionGalleryPage.KeyGlyphs, previewKind));
             statusPages.Button("Action slots", () => ShowActions(ActionGalleryPage.Slots, previewKind));
 
-            var tabs = column.Tabs("WIDGETS", "STATES", "LISTS", "GRAPH", "SHOP", "OVERLAYS", "HUD", "MOTION", "ONLINE", "SESSIONS");
+            var tabs = column.Tabs("WIDGETS", "STATES", "LISTS", "GRAPH", "SHOP", "OVERLAYS", "HUD", "MOTION", "ONLINE", "SESSIONS", "DOOR");
             var pageHost = column.Scroll(TopiaForgeGap.Md, TopiaForgeGap.Sm);
             pageHost.Flex(1f, 1f);
 
@@ -209,12 +211,14 @@ namespace TopiaForge.UiGallery
                 Pages.MotionPage.Build,
                 page => Pages.MultiplayerPage.Build(page, player),
                 page => Pages.SessionsPage.Build(page, ui),
+                page => Pages.FrontDoorPage.Build(page, ui),
             };
 
             void ShowPage(int index)
             {
                 Pages.MultiplayerPage.Detach(pageHost.Content);
                 Pages.SessionsPage.Detach(pageHost.Content);
+                Pages.FrontDoorPage.Detach(pageHost.Content);
                 ui.Clear(pageHost.Content);
                 pages[index](pageHost.Content);
                 pageHost.ScrollToTop();

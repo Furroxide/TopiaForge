@@ -26,6 +26,16 @@ namespace TopiaForge.ModManager.Tests
             if (args.Length == 1 && args[0] == "--menu-presentation")
             { MenuLoadPresentationTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--countdown-wire") { UiCountdownWireTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--front-door-input")
+            { UiKitInputOwnershipTests.RunFrontDoorInput(); UiKitNativeBindingTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--front-door-kit") { FrontDoorViewKitTests.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--native-modes")
+            {
+                NativeModesPolicyTests.Run(FindRepoRoot()); FrontDoorChannelTests.Run(FindRepoRoot()); FrontDoorTests.Run();
+                UiGalleryFrontDoorTests.Run(); FrontDoorViewKitTests.Run();
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--package-icons") { PackageIconTests.Run(FindRepoRoot()); return 0; }
             if (args.Length == 1 && args[0] == "--ui-epoch-lifetimes")
             {
                 PlayersRemoteContractTests.CountdownWidgets();
@@ -85,8 +95,12 @@ namespace TopiaForge.ModManager.Tests
             { FirstPartyReplicationTests.Run(); return 0; }
             if (args.Length == 2 && args[0] == "--authored-review")
             { AuthoredMapReviewTests.Run(args[1]); return 0; }
+            if (args.Length == 1 && args[0] == "--world-label-reads")
+            { WorldViewTests.RunLabelReads(); return 0; }
+            if (args.Length == 1 && args[0] == "--world-label-identity")
+            { WorldLabelIdentityTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--world-view")
-            { WorldViewTests.Run(); PresenceViewRootReconnectTests.Run(); TopiaForge.ModRuntime.Tests.SessionWorldViewTests.Run(); return 0; }
+            { WorldViewTests.Run(); PresenceViewRootReconnectTests.Run(); TopiaForge.ModRuntime.Tests.SessionWorldViewTests.Run(); WorldLabelIdentityTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--managed-assembly-validation")
             {
                 var validationRoot = Directory.CreateTempSubdirectory("TopiaForgeAssemblyValidation-").FullName;
@@ -716,6 +730,12 @@ namespace TopiaForge.ModManager.Tests
                 ManifestPathValidationTests.Run();
                 ManifestRetirementTests.Run();
                 ManifestV6Tests.Run(root);
+                NativeModesPolicyTests.Run(FindRepoRoot());
+                PackageIconTests.Run(FindRepoRoot());
+                FrontDoorChannelTests.Run(FindRepoRoot());
+                FrontDoorTests.Run();
+                UiGalleryFrontDoorTests.Run();
+                FrontDoorViewKitTests.Run();
                 MultiplayerContractLockBoundaryTests.Run(root);
                 MultiplayerAdmissionTests.Run();
                 MultiplayerAdmissionParityTests.Run();
@@ -805,6 +825,7 @@ namespace TopiaForge.ModManager.Tests
                 WorldViewTests.Run();
                 PresenceViewRootReconnectTests.Run();
                 TopiaForge.ModRuntime.Tests.SessionWorldViewTests.Run();
+                WorldLabelIdentityTests.Run();
                 AuthoredMapImportTests.RunAsync().GetAwaiter().GetResult();
                 AuthoredMapReviewTests.Run("all");
                 MapWorldServiceTests.AuthoredReadinessAsync().GetAwaiter().GetResult();

@@ -3,8 +3,11 @@ part of 'topiaforge.dart';
 /// Bridges the Dart package reader to the shared, non-executing C# metadata
 /// validator carried by source builds and extracted releases.
 extension _TopiaForgeManagedPackageValidation on _TopiaForgeCli {
+  /// Validates the package at [packagePath], or the [archive] already read
+  /// from it, so a caller that has read the package does not read it again.
   Future<List<String>> _managedPackageValidationErrors(
     String packagePath, {
+    SafeZipArchive? archive,
     String? dotnetExecutable,
     String? dotnetRoot,
   }) async {
@@ -16,11 +19,7 @@ extension _TopiaForgeManagedPackageValidation on _TopiaForgeCli {
       Platform.resolvedExecutable,
     ).absolute.parent;
 
-    final bytes = readBoundedRegularFileSync(
-      File(packagePath),
-      maxBytes: CliFileLimits.package,
-    );
-    final archive = SafeZipArchive.decode(bytes, label: 'Package');
+    archive ??= _readPackageArchive(packagePath);
     final extracted = Directory.systemTemp.createTempSync(
       'topiaforge-package-validation-',
     );
@@ -40,6 +39,12 @@ extension _TopiaForgeManagedPackageValidation on _TopiaForgeCli {
       if (extracted.existsSync()) extracted.deleteSync(recursive: true);
     }
   }
+
+  /// The package at [path], read within the package size limit.
+  SafeZipArchive _readPackageArchive(String path) => SafeZipArchive.decode(
+    readBoundedRegularFileSync(File(path), maxBytes: CliFileLimits.package),
+    label: 'Package',
+  );
 
   File _managedPackageValidator() {
     final override = Platform.environment['TOPIAFORGE_PACKAGE_VALIDATOR_PATH'];

@@ -45,6 +45,7 @@ final class _Rig {
     rig.repository = LocalLauncherRepository(
       dataRoot: rig.dataRoot,
       repositoryRoot: repositoryRoot,
+      gameSave: GameSaveLocation.unsupported,
       packageMetadataValidator: (_) async => const [],
       gameRunningProbe: (_) async => false,
       gameProcessCreator: (request) => rig.game.start(request, rig.gameRoot),

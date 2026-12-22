@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Start a run from the main menu, restore health before the player scope closes and reset movement after enrage. Allied robots lose loyalty only for the part of a frame after their grace period ends.
 - Target the TopiaForge 0.2 loader and SDK line.
 
 ## 0.1.0-rc.1

@@ -1,22 +1,22 @@
 {
-  "buildId": 2640,
+  "buildId": 2679,
   "baseUrl": "https://builds.tomatocake.dev",
   "manifestUrl": "https://builds.tomatocake.dev/latest-build.json",
   "sourcePlatform": "windows",
   "windowsFilesManifest": {
     "path": "filelist.json",
-    "sha256": "36fd35c591fd11579366685f218b2efc98ab59729c6cfd64dbf945772671c981",
-    "fileCount": 415,
-    "gameExecutableSha256": "f54d761a347afe1361bd271732902cabcc8cb147297b3850a6d50ad415913ac4"
+    "sha256": "43bea1ff56914bac098b823fe169b1c0618348c173732dfbba30fef914df1627",
+    "fileCount": 416,
+    "gameExecutableSha256": "5841bd60fe6d8f769d5eb1615d167d0aaff67489922d4b2a7364aef289a0ec47"
   },
   "archives": {
     "windows": {
-      "path": "Robotopia-v02640-Win64.7z",
-      "sha256": "0a7fc42ca32884dcded072353a3f02a37f513c41f54a4b87057f6962ba528ec5"
+      "path": "Robotopia-v02679-Win64.7z",
+      "sha256": "ea36668ae9d12fffaa18cb16a6f8f86929c2ea95655224c5ea201efb57f7a5c6"
     },
     "mac": {
-      "path": "Robotopia-v02640-Mac.7z",
-      "sha256": "a8cfb65390bb4ed43494f016b6f519228e66968d6061e221215eb8ddfdf3fbf3"
+      "path": "Robotopia-v02679-Mac.7z",
+      "sha256": "a6471dd3b1608029026fe9322af9b57b50d10fe905d03ac9e275cc501af53287"
     }
   }
 }

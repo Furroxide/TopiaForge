@@ -25,6 +25,39 @@ namespace TopiaForge.ModRuntime.Tests
         { checks++; if (!value) throw new InvalidOperationException("Per-player view: " + reason); }
         private static IViewLease Lease(OperationResult<IViewLease> result)
         { Check(result.Succeeded, result.ErrorMessage); return result.Value!; }
+        // Invoked with the shipped Unity and RobotKit wrappers by the managed engine-boundary probe.
+        internal static bool WrapperLabel(IEntity canonical, IEntity wrapper, Func<IEntity, IEntity, bool> matches, bool hidden)
+        {
+            var net = new LoopbackNetPair();
+            using var host = new Peer(net.Host);
+            net.StartHosting(); host.Frame(); host.Activate("world");
+            host.Binding.Targets[canonical.Id] = canonical;
+            host.Binding.Kind(canonical.Id, 2);
+            using var scope = new FakeModLifetime();
+            var seam = host.Services.Bind("example.mode", new ModNetProfile(ModNetworkClass.Shared, ModExecutionContext.GamemodeServer), scope);
+            using var ui = new LabelReceiver();
+            _ = new NetUiService(ui, seam, matches);
+            using var hide = Lease(seam.PlayerWorldView(host.Renderer, hidden ? "host" : "other").Hide(canonical));
+            var verdict = ui.Visible!;
+            for (var warm = 0; warm < 100; warm++) verdict(wrapper);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var allowed = true;
+            for (var read = 0; read < 10000; read++) allowed &= verdict(wrapper);
+            Check(GC.GetAllocatedBytesForCurrentThread() == before, "wrapped label follow callback allocates no managed memory after warmup");
+            return allowed;
+        }
+        private sealed class LabelReceiver : IUiService, IEntityLabelViewReceiver, IDisposable
+        {
+            private readonly FakeModContext context = new FakeModContext();
+            internal Func<IEntity, bool>? Visible;
+            public void FollowEntityView(Func<IEntity, bool> visible) => Visible = visible;
+            public UiAccessibilityPreferences Accessibility => context.Ui.Accessibility;
+            public OperationResult<UiAccessibilityPreferences> ApplyAccessibility(UiAccessibilityPreferences preferences) => context.Ui.ApplyAccessibility(preferences);
+            public OperationResult<IUiSurface> CreateSurface(UiSurfaceRequest request) => context.Ui.CreateSurface(request);
+            public OperationResult<IUiModal> ShowModal(UiModalRequest request, Action<bool> completed) => context.Ui.ShowModal(request, completed);
+            public OperationResult<bool> ShowToast(string message, UiTone tone = UiTone.Neutral) => context.Ui.ShowToast(message, tone);
+            public void Dispose() => context.Dispose();
+        }
         private static void Audiences()
         {
             using var view = new FakeWorldView(new[] { "day", "night", "cloudy" }, "day");
@@ -137,14 +170,42 @@ namespace TopiaForge.ModRuntime.Tests
             using var hideSpawn = Lease(targeted.Hide(spawn));
             using var hidePlayer = Lease(targeted.Hide(avatar));
             using var localHide = Lease(seam.PlayerWorldView(host.Renderer, "host").Hide(avatar));
-            var newHostAvatar = host.Binding.Add("avatar", 2); Frames();
+            var newHostAvatar = host.Binding.Add("avatar", 2);
+            Check(!host.Services.Views.CanShowEntityLabel(newHostAvatar), "host replacement label is hidden before the held target refreshes");
+            Frames();
             Check(!host.Renderer.Hidden.Contains(avatar) && host.Renderer.Hidden.Contains(newHostAvatar), "host local view follows replacement entity");
             localHide.Dispose();
             Frames(); Check(one.Renderer.Hidden.Count == 0, "unresolved targets wait without native work");
-            one.Binding.Add("prop", 1); one.Binding.Add("spawn", 2); one.Binding.Add("avatar", 2);
+            var lateProp = one.Binding.Add("prop", 1);
+            var lateSpawn = one.Binding.Add("spawn", 2);
+            one.Binding.Add("avatar", 2);
+            var otherProp = two.Binding.Add("prop", 1);
+            var otherSpawn = two.Binding.Add("spawn", 2);
+            Check(!one.Services.Views.CanShowEntityLabel(lateProp) && !one.Services.Views.CanShowEntityLabel(lateSpawn)
+                && one.Renderer.Hidden.Count == 0, "received hides suppress newly resolved labels before the projection retry");
+            Check(two.Services.Views.CanShowEntityLabel(otherProp) && two.Services.Views.CanShowEntityLabel(otherSpawn)
+                && host.Services.Views.CanShowEntityLabel(authored) && host.Services.Views.CanShowEntityLabel(spawn),
+                "pending label hides apply only to the addressed viewer");
+            Check(one.Services.Views.CanShowEntityLabel(new FakeEntity("prop", "Object", Vec3.Zero)),
+                "a matching entity id does not replace canonical authored target identity");
+            for (var warmup = 0; warmup < 100; warmup++)
+            {
+                one.Services.Views.CanShowEntityLabel(lateProp); one.Services.Views.CanShowEntityLabel(lateSpawn);
+                two.Services.Views.CanShowEntityLabel(otherProp); two.Services.Views.CanShowEntityLabel(otherSpawn);
+            }
+            var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+            var steadyLabels = true;
+            for (var read = 0; read < 10000; read++)
+                steadyLabels &= !one.Services.Views.CanShowEntityLabel(lateProp) && !one.Services.Views.CanShowEntityLabel(lateSpawn)
+                    && two.Services.Views.CanShowEntityLabel(otherProp) && two.Services.Views.CanShowEntityLabel(otherSpawn);
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+            Check(steadyLabels && allocated == 0, "pending-target label reads remain allocation-free and do not install native holds");
+            Check(one.Renderer.Hidden.Count == 0, "reading pending label visibility leaves projection scheduling unchanged");
             Frames(); Check(one.Renderer.Hidden.Count == 3 && two.Renderer.Hidden.Count == 0, "authored and replicated references arrive later");
             var oldAvatar = one.Binding.Targets["avatar"];
-            one.Binding.Add("avatar", 2); Frames();
+            var replacementAvatar = one.Binding.Add("avatar", 2);
+            Check(!one.Services.Views.CanShowEntityLabel(replacementAvatar), "a pending replicated replacement label remains hidden before rebind");
+            Frames();
             Check(!one.Renderer.Hidden.Contains(oldAvatar) && one.Renderer.Hidden.Contains(one.Binding.Targets["avatar"]), "entity replacement rebinds stable reference");
             wire.Reset();
             foreach (var packet in traffic.Where(p => p.To.Value == "p2"))
@@ -161,6 +222,9 @@ namespace TopiaForge.ModRuntime.Tests
             Check(one.Renderer.Hidden.Count == 3, "a view changed during the outage does not reach the lost link");
             net.Restore(one.Control); Frames(14);
             Check(one.Renderer.Fog.HasValue && one.Renderer.Hidden.Count == 2, "reconnect generation gets the complete current private baseline");
+            Check(one.Services.Views.CanShowEntityLabel(lateProp) && !one.Services.Views.CanShowEntityLabel(lateSpawn)
+                && two.Services.Views.CanShowEntityLabel(otherProp) && two.Services.Views.CanShowEntityLabel(otherSpawn),
+                "releasing one hide restores its label without releasing another target or changing another viewer");
             net.Rejoin(one.Control); Frames(14);
             Check(one.Renderer.Fog.HasValue, "rejoin stream baselines unchanged state");
             net.ReplaceSession(); Frames(14);
@@ -183,6 +247,9 @@ namespace TopiaForge.ModRuntime.Tests
             Check(two.Renderer.Fog == null, "scope end clears responsive receiver immediately");
             one.Control.Stalled = false; Frames(20);
             Check(one.Renderer.Fog == null && one.Renderer.Environment == null && one.Renderer.Hidden.Count == 0, "scope teardown converges after backpressure");
+            Check(one.Services.Views.CanShowEntityLabel(lateProp) && one.Services.Views.CanShowEntityLabel(lateSpawn)
+                && two.Services.Views.CanShowEntityLabel(otherProp) && two.Services.Views.CanShowEntityLabel(otherSpawn),
+                "ending the hide scope restores every targeted label while the other viewer remains unchanged");
             using var freshScope = new FakeModLifetime();
             var fresh = host.Services.Bind("example.mode", new ModNetProfile(ModNetworkClass.Shared, ModExecutionContext.GamemodeServer), freshScope);
             using var finalFog = Lease(fresh.PlayerWorldView(host.Renderer, "p1").Fog(VisionFog.Blackout));
@@ -245,6 +312,7 @@ namespace TopiaForge.ModRuntime.Tests
             internal Binding(string world, Renderer renderer) { WorldId = world; Renderer = renderer; }
             public string WorldId { get; }
             public IInternalWorldViewRenderer Renderer { get; }
+            internal void Kind(string id, byte kind) => kinds[id] = kind;
             internal IEntity Add(string id, byte kind)
             { var entity = new FakeEntity(id, "Object", Vec3.Zero); Targets[id] = entity; kinds[id] = kind; return entity; }
             public bool TryNameAuthored(IEntity entity, out string scene, out string id)

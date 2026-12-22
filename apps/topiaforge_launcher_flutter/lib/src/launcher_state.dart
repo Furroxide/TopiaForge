@@ -47,6 +47,8 @@ class LauncherState {
     this.reachabilityResult,
     this.multiplayer = const MultiplayerViewState(),
     this.snapshotLoaded = false,
+    this.gameSaves,
+    this.packageIcons = const {},
   });
 
   factory LauncherState.initial() => LauncherState(
@@ -115,6 +117,13 @@ class LauncherState {
   /// Whether a snapshot has loaded. Until one has, the profiles, package
   /// sources and update settings here are stand-ins, never the player's.
   final bool snapshotLoaded;
+
+  /// The copies of Robotopia's save the launcher keeps, or null where the
+  /// repository keeps none or they have not loaded yet.
+  final GameSaves? gameSaves;
+
+  /// Selected install icons by lowercase package id; absent means still loading.
+  final Map<String, PackageIconImage?> packageIcons;
 
   /// Last developer-toolchain audit (.NET/Node/Unity/Git), shown in the Dev tab's Environment pane.
   final EnvironmentReport? developerEnvironment;
@@ -257,6 +266,8 @@ class LauncherState {
     NatClassification? reachabilityResult,
     MultiplayerViewState? multiplayer,
     bool? snapshotLoaded,
+    GameSaves? gameSaves,
+    Map<String, PackageIconImage?>? packageIcons,
   }) {
     return LauncherState(
       section: section ?? this.section,
@@ -314,6 +325,14 @@ class LauncherState {
       reachabilityResult: reachabilityResult ?? this.reachabilityResult,
       multiplayer: multiplayer ?? this.multiplayer,
       snapshotLoaded: snapshotLoaded ?? this.snapshotLoaded,
+      gameSaves: gameSaves ?? this.gameSaves,
+      packageIcons: clearGameInstall
+          ? const {}
+          : packageIcons ??
+                (gameInstall != null &&
+                        gameInstall.path != this.gameInstall?.path
+                    ? const {}
+                    : this.packageIcons),
     );
   }
 

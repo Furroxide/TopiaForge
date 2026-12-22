@@ -12,6 +12,7 @@ namespace TopiaForge.Zombies
         private bool wavering;
         private bool hasProgressSample;
         private Vec3 lastProgressPosition;
+        private RobotMovementSettings? normalMovement;
 
         public ZombieEnemy(
             IRobotAgent agent,
@@ -104,6 +105,7 @@ namespace TopiaForge.Zombies
                 return;
             }
 
+            EndEnrage();
             State = HijackState.Frozen;
             StateTimer = Math.Max(0f, seconds);
             Agent.Stop();
@@ -117,6 +119,7 @@ namespace TopiaForge.Zombies
                 return;
             }
 
+            EndEnrage();
             State = HijackState.Fleeing;
             StateTimer = Math.Max(0f, seconds);
             SetEmote(":dash:");
@@ -129,6 +132,7 @@ namespace TopiaForge.Zombies
                 return;
             }
 
+            normalMovement ??= BaseMovement(config);
             State = HijackState.Enraged;
             StateTimer = Math.Max(0f, seconds);
             Agent.ConfigureMovement(new RobotMovementSettings(
@@ -146,6 +150,7 @@ namespace TopiaForge.Zombies
                 return;
             }
 
+            EndEnrage();
             State = HijackState.Allied;
             StateTimer = 0f;
             AllianceGrace = config.ConvertDurationSeconds;
@@ -209,15 +214,14 @@ namespace TopiaForge.Zombies
 
             if (State == HijackState.Allied)
             {
-                if (AllianceGrace > 0f)
-                {
-                    AllianceGrace = Math.Max(0f, AllianceGrace - worldDelta);
-                }
-                else
+                var protectedTime = Math.Min(AllianceGrace, worldDelta);
+                AllianceGrace -= protectedTime;
+                var decayTime = worldDelta - protectedTime;
+                if (decayTime > 0f)
                 {
                     var decay = config.LoyaltyDecayPerSecond
                         * (1f + (Mind.Corruption * config.LoyaltyCorruptionWeight));
-                    Loyalty = Math.Max(0f, Loyalty - (decay * worldDelta));
+                    Loyalty = Math.Max(0f, Loyalty - (decay * decayTime));
                 }
 
                 if (Loyalty <= 0f)
@@ -247,6 +251,15 @@ namespace TopiaForge.Zombies
             return false;
         }
 
+        private RobotMovementSettings BaseMovement(ZombiesConfig config) =>
+            new RobotMovementSettings(Archetype.Gait, Archetype.MoveSpeed, config.ZombieTurnSpeed, Archetype.StopDistance);
+
+        private void EndEnrage()
+        {
+            if (State == HijackState.Enraged && normalMovement != null)
+                Agent.ConfigureMovement(normalMovement);
+        }
+
         public void RestoreHostile(ZombiesConfig config)
         {
             if (!IsActive)
@@ -260,11 +273,7 @@ namespace TopiaForge.Zombies
             Loyalty = 0f;
             wavering = false;
             AllyTargetId = string.Empty;
-            Agent.ConfigureMovement(new RobotMovementSettings(
-                Archetype.Gait,
-                Archetype.MoveSpeed,
-                config.ZombieTurnSpeed,
-                Archetype.StopDistance));
+            Agent.ConfigureMovement(normalMovement ??= BaseMovement(config));
             Agent.SetTint(Archetype.Tint);
             SetEmote(Archetype.Emote);
         }

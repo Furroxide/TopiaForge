@@ -133,6 +133,41 @@ void main() {
       expect(monitor.inviteCode, '0123456789');
     },
   );
+  test('a confirmed hosting that ends was confirmed', () {
+    final monitor = HostingReceipt(profile, 'intent', needsInvite: true);
+    bind(monitor);
+    monitor.accept(success());
+    expect(monitor.confirmed, isTrue);
+    monitor.accept(success().copyWith(processExited: true));
+    expect(monitor.ended, isTrue);
+    expect(monitor.wasConfirmed, isTrue);
+  });
+
+  test('a failed start that ends was never confirmed', () {
+    final monitor = HostingReceipt(profile, 'intent', needsInvite: true);
+    bind(monitor);
+    final failed = activity().applyOutcome(
+      LaunchOutcome(
+        kind: 'launch',
+        requestId: 'request',
+        command: 'host-session',
+        sequence: 1,
+        status: 'failed',
+        phase: 'idle',
+        multiplayer: LaunchOutcomeMultiplayer(
+          role: LaunchSessionRole.host,
+          intentId: 'intent',
+          failure: LaunchMultiplayerFailure.portInUse,
+        ),
+      ),
+    );
+    monitor.accept(failed);
+    monitor.accept(failed.copyWith(processExited: true));
+    expect(monitor.ended, isTrue);
+    expect(monitor.failed, isTrue);
+    expect(monitor.wasConfirmed, isFalse);
+  });
+
   test('LAN can confirm without an Internet invite', () {
     final monitor = HostingReceipt(profile, 'intent', needsInvite: false);
     bind(monitor, success(invite: null));

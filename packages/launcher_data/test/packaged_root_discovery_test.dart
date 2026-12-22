@@ -8,6 +8,10 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 void main() {
+  final configured = Platform.environment['TOPIAFORGE_REPOSITORY_ROOT'];
+  final discoverySkip = configured != null && configured.trim().isNotEmpty
+      ? 'TOPIAFORGE_REPOSITORY_ROOT is set, so default discovery must prefer it.'
+      : null;
   late Directory root;
   late Directory dataRoot;
   late Directory repoRoot;
@@ -57,7 +61,6 @@ void main() {
   test(
     'launcher repository discovers packaged dist from current directory',
     () async {
-      _skipWhenRepositoryRootEnvIsSet();
       final dist = _createPackagedRoot(repoRoot);
       _createPackage(dist, id: 'packaged.registry', version: '1.0.0');
       final workingDirectory = Directory(p.join(repoRoot.path, 'launcher'))
@@ -73,12 +76,12 @@ void main() {
 
       expect(snapshot.registryMods.single.manifest.id, 'packaged.registry');
     },
+    skip: discoverySkip,
   );
 
   test(
     'developer repository discovers packaged dist from current directory',
     () async {
-      _skipWhenRepositoryRootEnvIsSet();
       final dist = _createPackagedRoot(repoRoot);
       _createPackage(dist, id: 'packaged.api', version: '1.0.0');
       final workingDirectory = Directory(p.join(repoRoot.path, 'launcher'))
@@ -105,6 +108,7 @@ void main() {
       expect(restored.issues.where((issue) => issue.isBlocking), isEmpty);
       expect(restored.lock!.packages.single.id, 'packaged.api');
     },
+    skip: discoverySkip,
   );
 }
 
@@ -182,13 +186,4 @@ String _assemblyName(String id) {
       .where((part) => part.isNotEmpty)
       .map((part) => part[0].toUpperCase() + part.substring(1))
       .join();
-}
-
-void _skipWhenRepositoryRootEnvIsSet() {
-  final configured = Platform.environment['TOPIAFORGE_REPOSITORY_ROOT'];
-  if (configured != null && configured.trim().isNotEmpty) {
-    markTestSkipped(
-      'TOPIAFORGE_REPOSITORY_ROOT is set, so default discovery must prefer it.',
-    );
-  }
 }

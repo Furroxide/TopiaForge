@@ -12,6 +12,8 @@ import 'package:topiaforge_launcher_flutter/src/launcher_multiplayer_state.dart'
 import 'package:topiaforge_launcher_flutter/src/launcher_state.dart';
 import 'package:topiaforge_launcher_flutter/src/screens.dart';
 
+import 'multiplayer_relaunch_probe.dart';
+
 part 'hosting_flow_fakes.dart';
 
 Future<void> _until(
@@ -114,6 +116,131 @@ void main() {
       expect(rig.launches, 0);
     },
   );
+  group('when the hosting game closes', () {
+    Future<(_Rig, LauncherBloc)> started() async {
+      final rig = _Rig()..startsGame = true;
+      final bloc = await _open(rig);
+      await _review(bloc, rig);
+      bloc.add(const HostingConfirmed(acknowledgeDisclosure: true));
+      await _until(bloc, (s) => rig.receipt != null);
+      await _until(
+        bloc,
+        (s) => s.multiplayer.hosting.phase == HostingPhase.waiting,
+      );
+      return (rig, bloc);
+    }
+
+    test('a host can restart without mods once after exit', () async {
+      final (rig, bloc) = await started();
+      rig.restartRequest = 'host-request';
+      final exit = rig.receipt!.copyWith(processExited: true);
+      rig.activities.add(exit);
+      rig.activities.add(exit);
+      await pumpEventQueue();
+      expect(rig.taken, ['host-request']);
+      expect(rig.restarts.single.id, rig.profile.id);
+      expect(rig.restarts.single.launchSettings.safeMode, isTrue);
+      expect(bloc.state.selectedProfile!.launchSettings.safeMode, isFalse);
+    });
+
+    test(
+      'closing the host dialog after process start keeps its exit watcher',
+      () async {
+        final rig = _Rig()
+          ..startsGame = true
+          ..receiptGate = Completer<void>()
+          ..restartRequest = 'host-request';
+        final bloc = await _open(rig);
+        await _review(bloc, rig);
+        bloc.add(const HostingConfirmed(acknowledgeDisclosure: true));
+        await pumpEventQueue();
+        expect(rig.receipt, isNotNull);
+        bloc.add(const HostingClosed());
+        await _until(
+          bloc,
+          (s) => s.multiplayer.hosting.phase == HostingPhase.closed,
+        );
+        rig.receiptGate!.complete();
+        await pumpEventQueue();
+        final exit = rig.receipt!.copyWith(processExited: true);
+        rig.activities.add(exit);
+        rig.activities.add(exit);
+        await pumpEventQueue();
+        expect(bloc.state.multiplayer.hosting.phase, HostingPhase.closed);
+        expect(rig.taken, ['host-request']);
+        expect(rig.restarts.single.launchSettings.safeMode, isTrue);
+      },
+    );
+
+    LaunchOutcome launchOutcome(_Rig rig, {required bool succeeded}) =>
+        LaunchOutcome(
+          kind: 'launch',
+          requestId: 'host-request',
+          command: 'host-session',
+          sequence: 1,
+          status: succeeded ? 'succeeded' : 'failed',
+          phase: 'idle',
+          multiplayer: LaunchOutcomeMultiplayer(
+            role: LaunchSessionRole.host,
+            intentId: rig.intentId!,
+            serverId: succeeded ? 'a' * 64 : null,
+            failure: succeeded ? null : LaunchMultiplayerFailure.portInUse,
+          ),
+        );
+
+    test('a failed start keeps its failure notice', () async {
+      final (rig, bloc) = await started();
+      final failed = rig.receipt!.applyOutcome(
+        launchOutcome(rig, succeeded: false),
+      );
+      rig.activities.add(failed);
+      await _until(
+        bloc,
+        (s) => s.multiplayer.hosting.phase == HostingPhase.failed,
+      );
+      const notice =
+          'The game could not confirm hosting. Check its multiplayer status '
+          'before retrying.';
+      expect(bloc.state.multiplayer.hosting.message, notice);
+
+      rig.activities.add(failed.copyWith(processExited: true));
+      await pumpEventQueue();
+      expect(bloc.state.multiplayer.hosting.message, notice);
+    });
+
+    test('a confirmed hosting reads as ended', () async {
+      final (rig, bloc) = await started();
+      final hosting = rig.receipt!
+          .applyOutcome(launchOutcome(rig, succeeded: true))
+          .applyProgress(
+            LaunchProgress(
+              requestId: 'host-request',
+              sequence: 2,
+              phase: 'idle',
+              session: LaunchProgressSession(
+                role: LaunchSessionRole.host,
+                intentId: rig.intentId!,
+                state: LaunchSessionState.hosting,
+                serverId: 'a' * 64,
+                players: 1,
+                maxPlayers: 8,
+                inviteCode: '0123456789',
+              ),
+            ),
+          );
+      rig.activities.add(hosting);
+      await _until(
+        bloc,
+        (s) => s.multiplayer.hosting.phase == HostingPhase.hosting,
+      );
+      rig.activities.add(hosting.copyWith(processExited: true));
+      await _until(
+        bloc,
+        (s) => s.multiplayer.hosting.message.startsWith('Hosting ended.'),
+      );
+    });
+  });
+
   test('duplicate confirm starts only once', () async {
     final rig = _Rig()..startGate = Completer();
     final bloc = await _open(rig);

@@ -32,7 +32,6 @@ namespace TopiaForge.ModManager
         private ModRuntime runtime = null!;
         private ManagerOverlay overlay = null!;
         private IDisposable? galleryInteractionPreview;
-        private MenuButtonInjector menuButtonInjector = null!;
         private ProfileLaunchConfigurationV4? launchProfile;
         private ManifestValidationContext validationContext = ManifestValidationContext.Current;
         private IReadOnlyList<ModPackage> packages = Array.Empty<ModPackage>();
@@ -124,6 +123,7 @@ namespace TopiaForge.ModManager
 
                 stageStart = startupStopwatch.ElapsedMilliseconds;
                 launchProfile = ConsumeLaunchProfile();
+                TakeSaveCopyRecord();
                 WatchForLauncherQuit();
                 stateStore = ManagerStateStartupStore.Open(paths.StateFile);
                 state = stateStore.State;
@@ -201,7 +201,7 @@ namespace TopiaForge.ModManager
 
                 stageStart = startupStopwatch.ElapsedMilliseconds;
                 overlay = new ManagerOverlay(this, managerLogger);
-                menuButtonInjector = new MenuButtonInjector(overlay, managerLogger);
+                menuFrontDoor = new MenuFrontDoor(this, overlay, managerLogger);
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 SceneManager.sceneUnloaded += OnSceneUnloaded;
                 SceneManager.activeSceneChanged += OnActiveSceneChanged;
@@ -212,7 +212,7 @@ namespace TopiaForge.ModManager
                 TryMarkStartupComplete();
                 WriteLastRunReport(null);
                 managerLogger.Info(
-                    "TopiaForge ready. Use the GAMEMODES and TOPIAFORGE buttons on the main menu, or press F10.");
+                    "TopiaForge ready. The main menu shows what this profile offers; press F10 for the manager.");
                 if (enableGalleryPreview) galleryInteractionPreview = runtime.StartGalleryInteractionPreview();
             }
             catch (Exception ex)
@@ -276,7 +276,7 @@ namespace TopiaForge.ModManager
             UpdatePendingWorldLaunch(Time.deltaTime);
             PublishRuntimeObservations();
             overlay.Tick();
-            menuButtonInjector.Update();
+            menuFrontDoor.Update();
         }
 
         private void OnDestroy()
@@ -344,7 +344,7 @@ namespace TopiaForge.ModManager
 
             try
             {
-                menuButtonInjector?.Dispose();
+                menuFrontDoor?.Dispose();
             }
             catch (Exception ex)
             {

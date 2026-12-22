@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
 import 'package:topiaforge/src/release_build_host_paths.dart';
 import 'package:test/test.dart';
@@ -43,6 +44,59 @@ void main() {
     expect(
       () => const BuildHostPathScanner().assertClean(temp.path),
       returnsNormally,
+    );
+  });
+
+  test('rejects Source Link home paths inside portable mod symbols', () {
+    final symbols =
+        r'BSJB...{"documents":{"C:\\Users\\buildacct\\repo\\*":"https://example.test/*"}}'
+            .codeUnits;
+    final archive = Archive()
+      ..addFile(ArchiveFile.bytes('Example.pdb', symbols));
+    _write(temp, 'dist/example.topiaforgemod', ZipEncoder().encode(archive));
+    expect(
+      () => const BuildHostPathScanner().assertClean(temp.path),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          allOf(contains('example.topiaforgemod'), contains('Example.pdb')),
+        ),
+      ),
+    );
+  });
+
+  test('scans nested binaries but allows examples in mod documentation', () {
+    final archive = Archive()
+      ..addFile(
+        ArchiveFile.bytes('Readme.md', r'C:\Users\author\example'.codeUnits),
+      )
+      ..addFile(
+        ArchiveFile.bytes('Example.pdb', 'BSJB.../_/src/file'.codeUnits),
+      );
+    _write(temp, 'example.topiaforgemod', ZipEncoder().encode(archive));
+    const BuildHostPathScanner().assertClean(temp.path);
+    archive.addFile(
+      ArchiveFile.bytes('Example.dll', _binaryCarrying('/home/dev/src')),
+    );
+    _write(temp, 'example.topiaforgemod', ZipEncoder().encode(archive));
+    expect(
+      () => const BuildHostPathScanner().assertClean(temp.path),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('Example.dll'),
+        ),
+      ),
+    );
+  });
+
+  test('refuses a mod whose contents cannot be inspected', () {
+    _write(temp, 'dist/invalid.topiaforgemod', 'not a ZIP'.codeUnits);
+    expect(
+      () => const BuildHostPathScanner().assertClean(temp.path),
+      throwsA(isA<StateError>()),
     );
   });
 
@@ -203,6 +257,37 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('macOS extractor recognizes only pinned runtime source strings', () {
+    const name = 'TopiaForge.GameCompat.Extractor';
+    const prefix = '/Users/runner/work/1/s/src/runtime/src/';
+    const upstream = '\x00${prefix}native/containers/dn-simdhash.c\x00';
+    const magic = [0xca, 0xfe, 0xba, 0xbe];
+    const scanner = BuildHostPathScanner(chunkSize: 13);
+    void scan() => scanner.assertClean(temp.path);
+    final file = _write(temp, name, [...magic, ...upstream.codeUnits]);
+    expect(scan, returnsNormally);
+    for (final extra in [
+      '/Users/runner/work/TopiaForge/source.dart',
+      '\x00/Users/runner/\x00',
+      '\x00/Users/runner/work/2/s/src/runtime/src/coreclr/jit/morph.cpp\x00',
+      '\x00${prefix}native/containers/dn-simdhash.cpp\x00',
+      '/Users/other/work/1/s/src/runtime/src/coreclr/jit/morph.cpp',
+      upstream.substring(0, upstream.length - 1),
+    ]) {
+      file.writeAsBytesSync([
+        ...magic,
+        ...upstream.codeUnits,
+        ...extra.codeUnits,
+      ]);
+      expect(scan, throwsStateError);
+    }
+    file.writeAsBytesSync([0x4d, 0x5a, 0, 0, ...upstream.codeUnits]);
+    expect(scan, throwsStateError);
+    file.renameSync(p.join(temp.path, 'other'));
+    _write(temp, 'other', [...magic, ...upstream.codeUnits]);
+    expect(scan, throwsStateError);
   });
 
   test('scans a binary that spans many chunks', () {

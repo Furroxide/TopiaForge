@@ -49,6 +49,21 @@ void main() {
   Map<String, ServerContentVersion> byVersion(ServerContentCleanupPlan plan) =>
       {for (final item in plan.versions) '${item.modId}@${item.version}': item};
 
+  test(
+    'a background cleanup plan cannot authorize deleting unseen profiles',
+    () async {
+      final (rig, _, _) = await twoServers();
+      final reader = rig.open();
+      final stored = await rig.profilesFile.readAsString();
+      await reader.planServerContentCleanup(rig.install);
+      await expectLater(
+        reader.saveProfiles([LauncherProfile.defaultProfile()], 'default'),
+        throwsStateError,
+      );
+      expect(await rig.profilesFile.readAsString(), stored);
+    },
+  );
+
   test('the plan lists what joins installed, its size and its pins', () async {
     final (rig, a, b) = await twoServers();
     final plan = await rig.repository.planServerContentCleanup(rig.install);

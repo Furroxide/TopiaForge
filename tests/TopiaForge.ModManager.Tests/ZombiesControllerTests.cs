@@ -17,10 +17,12 @@ namespace TopiaForge.ModManager.Tests
             SceneReadinessRequiresTheSessionScene();
             CompleteWaveExceedsTheConcurrentAliveCap();
             BruteHealthIsControllerOwned();
+            OverrideReplacesEnrageAndConsumesGraceExactly();
             ControlAndWorldClocksStaySeparated();
             HardFreezeBlocksCustomSimulation();
             StrandedRangeGapCannotDeadlockWave();
             RestartRestoresNativeHealthAndCleansAgents();
+            StoppingRestoresNativeHealthBeforeScopeTeardown();
             RestartRestoresPartiallyInjuredNativeHealthExactly();
             DelayedNativeHealthCaptureStillRestores();
             SameIdPlayerReplacementDoesNotReceiveOldNativeHealth();

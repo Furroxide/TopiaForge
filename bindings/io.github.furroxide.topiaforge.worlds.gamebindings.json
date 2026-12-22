@@ -1263,14 +1263,16 @@
     },
     {
       "id": "worlds.view.host.environment-map",
-      "kind": "Property",
+      "kind": "Field",
+      "isPublic": false,
+      "isStatic": false,
       "assembly": "GameCode",
       "declaringType": "UgcImportHostSceneController",
       "matchMode": "StaticFullName",
       "criticality": "Critical",
       "feature": "Single-player world view",
       "sourceRef": "mods/TopiaForge.Worlds/View/NativeMapViewSource.cs",
-      "member": "EnvironmentPrefabMap",
+      "member": "environmentPrefabMap",
       "returnType": "UgcEnvironmentPrefabMap"
     },
     {

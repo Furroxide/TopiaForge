@@ -113,16 +113,17 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     final added = <String>{};
     final exactAdded = <String>{};
     final packedFileHashes = <String, String>{};
+    File? stagedIconSource;
     var expandedBytes = 0;
     void addBytes(String archivePath, List<int> bytes) {
       final name = _portableDeveloperArchivePath(
         p.posix.joinAll(p.split(archivePath)),
         label: 'TopiaForge package',
       );
-      if (p.posix.basename(name) == '.gitkeep') {
+      if (_skipUndeclaredPlaceholder(manifest, name)) {
         return;
       }
-      if (!added.add(name.toLowerCase())) {
+      if (!added.add(portableArchiveCollisionKey(name))) {
         throw StateError('TopiaForge package contains duplicate path: $name');
       }
       exactAdded.add(name);
@@ -145,12 +146,34 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       archive.addFile(ArchiveFile.bytes(name, bytes));
     }
 
-    void addFile(String archivePath, File source) {
+    void addFile(
+      String archivePath,
+      File source, {
+      bool requiredSource = false,
+    }) {
       final name = _portableDeveloperArchivePath(
         p.posix.joinAll(p.split(archivePath)),
         label: 'TopiaForge package',
       );
-      if (p.posix.basename(name) == '.gitkeep') return;
+      if (_skipUndeclaredPlaceholder(manifest, name)) return;
+      if (_isManifestIconVariant(manifest, name)) {
+        if (requiredSource) {
+          throw StateError(
+            'icon ${_manifestIconPath(manifest)} conflicts with required build output entry $name.',
+          );
+        }
+        return;
+      }
+      if (name == _manifestIconPath(manifest) && exactAdded.contains(name)) {
+        _requireSameIconSource(
+          manifest,
+          name,
+          stagedIconSource,
+          source,
+          requiredSource: requiredSource,
+        );
+        return;
+      }
       if (uiThemes?.files.containsKey(name) == true &&
           p.equals(source.absolute.path, p.absolute(root.path, name))) {
         return;
@@ -161,6 +184,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
         label: name,
       );
       addBytes(name, bytes);
+      if (name == _manifestIconPath(manifest)) stagedIconSource = source;
     }
 
     if (uiThemes != null) {
@@ -215,11 +239,13 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
             manifest,
             configuration,
             addFile,
-            exactAdded.contains,
+            (path, file) => addFile(path, file, requiredSource: true),
+            exactAdded,
             emitContractMetadata: packsLock,
           )
         : const <_GeneratedMultiplayerContract>[];
     if (csproj == null) {
+      _stageManifestIcon(manifest, root, addFile);
       _stageProjectTree(root, addFile);
     }
 
@@ -316,7 +342,8 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     Map<String, Object?> manifest,
     String configuration,
     void Function(String archivePath, File source) addFile,
-    bool Function(String archivePath) hasArchivePath, {
+    void Function(String archivePath, File source) addBuiltFile,
+    Set<String> staged, {
     required bool emitContractMetadata,
   }) async {
     final build = await _buildTopiaForgeMod(
@@ -326,14 +353,15 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       emitContractMetadata: emitContractMetadata,
     );
     final tfmDir = build.outputDirectory;
+    // Resolve the icon before generic content reads, including third_party.
+    // Later passes keep this one exact entry without opening another source.
+    _stageManifestIcon(manifest, root, addFile, buildOutput: tfmDir);
 
-    final entryAssembly = manifest['entryAssembly'] as String;
-    if (!File(p.join(tfmDir.path, entryAssembly)).existsSync()) {
-      throw StateError(
-        'entryAssembly was not found in build output: '
-        '${p.join(tfmDir.path, entryAssembly)}',
-      );
-    }
+    final builtEntry = _stageBuiltAssemblies(
+      tfmDir,
+      manifest['entryAssembly'] as String,
+      addBuiltFile,
+    );
 
     final rootNotices =
         root
@@ -349,18 +377,6 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     for (final notice in rootNotices) {
       addFile(p.basename(notice.path), notice);
     }
-    final buildFiles = tfmDir.listSync().whereType<File>().toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
-    for (final file in buildFiles) {
-      final name = p.basename(file.path);
-      final extension = p.extension(name).toLowerCase();
-      final assemblyName = p.basenameWithoutExtension(name).toLowerCase();
-      if ((extension == '.dll' || extension == '.pdb') &&
-          !_loaderOwnedSdkAssemblyNames.contains(assemblyName)) {
-        addFile(name, file);
-      }
-    }
-
     // Referenced SDK assemblies can carry redistributable assets internally.
     // Preserve their build-provided license/notice bundle with the standalone
     // mod package instead of relying on a surrounding launcher archive.
@@ -371,7 +387,14 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       }
       final contentFiles = _collectRegularPackFiles(contentDir);
       for (final file in contentFiles) {
-        addFile(p.relative(file.path, from: tfmDir.path), file);
+        final path = portableArchivePath(
+          p.relative(file.path, from: tfmDir.path),
+        );
+        if (_isStagedBuiltEntry(staged, builtEntry, path, file)) {
+          continue;
+        }
+        final stage = _isBuiltAssemblyFile(file) ? addBuiltFile : addFile;
+        stage(path, file);
       }
     }
 
@@ -397,7 +420,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       );
       // Project-referenced contract assemblies are normally copied beside the
       // entry assembly and staged by the build-output DLL pass above.
-      if (hasArchivePath(archivePath)) {
+      if (staged.contains(archivePath)) {
         continue;
       }
       var source = File(p.join(root.path, entry));

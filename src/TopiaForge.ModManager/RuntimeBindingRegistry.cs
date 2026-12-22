@@ -138,21 +138,18 @@ namespace TopiaForge.ModManager
         {
             lock (gate) { Remove(Find(identity), RuntimeBindingFailureCode.OwnerRemoved); Publish(); }
         }
-        internal void BeginShutdown()
+        internal void BeginShutdown() => Shutdown(RuntimeBindingFailureCode.OwnerStopping);
+        internal void CompleteShutdown() => Shutdown(RuntimeBindingFailureCode.OwnerRemoved);
+
+        private void Shutdown(RuntimeBindingFailureCode reason)
         {
             lock (gate)
             {
+                // Tear down live bindings, but keep the last operational availability for the
+                // launcher's next preview and any observation writes retried during disposal.
+                shutdownObservations ??= CaptureObservations();
                 stopping = true;
-                foreach (var package in packages.Values) Remove(package, RuntimeBindingFailureCode.OwnerStopping);
-                Publish();
-            }
-        }
-        internal void CompleteShutdown()
-        {
-            lock (gate)
-            {
-                stopping = true;
-                foreach (var package in packages.Values) Remove(package, RuntimeBindingFailureCode.OwnerRemoved);
+                foreach (var package in packages.Values) Remove(package, reason);
                 Publish();
             }
         }

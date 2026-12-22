@@ -1,7 +1,57 @@
 part of 'join_flow_test.dart';
 
+final class _EditableJoinRepository extends _JoinRepository {
+  _EditableJoinRepository() : super(install: _install);
+
+  @override
+  Future<List<LauncherProfile>> saveProfiles(
+    List<LauncherProfile> updated,
+    String selectedProfileId,
+  ) async => profiles = updated;
+}
+
 void registerJoinBlocTests() {
   group('The join flow', () {
+    test(
+      'an exiting join restarts its saved server profile once in Safe Mode',
+      () async {
+        final (bloc, _, repository) = await _atConsent(
+          repository: _EditableJoinRepository(),
+        );
+        bloc.add(_consent(bloc));
+        await _launched(bloc);
+        final server = LauncherProfile(
+          id: _activity().profileId,
+          name: 'Server',
+          inheritManagerModState: false,
+        );
+        repository.profiles = [...repository.profiles, server];
+        repository.restartRequest = _requestId;
+        repository.report(_activity(exited: true));
+        repository.report(_activity(exited: true));
+        await pumpEventQueue();
+        expect(repository.taken, [_requestId]);
+        expect(repository.restarts.single.id, server.id);
+        expect(repository.restarts.single.launchSettings.safeMode, isTrue);
+        expect(bloc.state.selectedProfile!.id, 'default');
+        expect(server.launchSettings.safeMode, isFalse);
+        bloc.add(const ProfileCreated());
+        await _until(bloc, (s) => s.statusMessage == 'Created profile.');
+        expect(repository.profiles.map((p) => p.id), contains(server.id));
+      },
+    );
+
+    test('a live join does not claim another process for restart', () async {
+      final (bloc, _, repository) = await _atConsent(
+        gateway: _JoinGateway()..launch = (_) => _started(live: true),
+      );
+      bloc.add(_consent(bloc));
+      await _launched(bloc);
+      repository.report(_activity(exited: true));
+      await pumpEventQueue();
+      expect(repository.taken, isEmpty);
+    });
+
     test('a link opens the flow and joins nothing before consent', () async {
       final gateway = _JoinGateway();
       final repository = _JoinRepository(install: _install);

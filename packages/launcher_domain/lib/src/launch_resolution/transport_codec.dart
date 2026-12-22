@@ -75,6 +75,17 @@ abstract final class LaunchTransport {
       LauncherQuitRequest.fromJson(_decodeContract(json, maxChannelBytes));
   static String writeLauncherQuit(LauncherQuitRequest value) =>
       _encodeContract(value.toJson(), maxChannelBytes);
+
+  // Robotopia's own modes: the save copy before a modded launch (launcher to
+  // game) and Restart without mods (game to launcher).
+  static SaveCopyRecord readSaveCopy(String json) =>
+      SaveCopyRecord.fromJson(_decodeContract(json, maxChannelBytes));
+  static String writeSaveCopy(SaveCopyRecord value) =>
+      _encodeContract(value.toJson(), maxChannelBytes);
+  static RelaunchRequest readRelaunchRequest(String json) =>
+      RelaunchRequest.fromJson(_decodeContract(json, maxChannelBytes));
+  static String writeRelaunchRequest(RelaunchRequest value) =>
+      _encodeContract(value.toJson(), maxChannelBytes);
 }
 
 Object? _decodeContract(String source, int limit) {

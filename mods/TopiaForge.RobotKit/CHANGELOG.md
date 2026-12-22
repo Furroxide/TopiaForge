@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+- Resolve robot and environment bindings on Robotopia build 2679.
 - Added guarded map-world MuniciPal composition and bounded discovery refusal diagnostics. Native character qualification remains pending.
-- When a MuniciPal's only unprepared catalogue references are its personality and about references, RobotKit now offers it body-only: it spawns Dormant with native talk off, and Autonomous spawns, an explicit native talk distance, `SetBrainMode(Autonomous)`, enabling native talk and a scene-editor personality preview return `Unavailable` with the reason. Body-part, voice and other catalogue gaps still refuse. A `Spawn` that names a missing MuniciPal now returns a fixed sentence for the discovery code, which a gamemode can show to players. Native qualification on 2640 remains pending.
+- When a MuniciPal's only unprepared catalogue references are its personality and about references, RobotKit now offers it body-only: it spawns Dormant with native talk off, and Autonomous spawns, an explicit native talk distance, `SetBrainMode(Autonomous)`, enabling native talk and a scene-editor personality preview return `Unavailable` with the reason. Body-part, voice and other catalogue gaps still refuse. A `Spawn` that names a missing MuniciPal now returns a fixed sentence for the discovery code, which a gamemode can show to players. Full native qualification on 2679 remains pending.
 - Empty native-prefab discovery keeps retrying beside a current composition; definite absent-character discovery backs off without surviving world or scene changes.
 - Missing native walk `ShouldIgnore` metadata now fails the Critical compatibility gate.
 - Restricted temporary scene editing to eligible native scene robots. Discovery excludes RobotKit-managed robots;
@@ -24,10 +25,6 @@
 - Robot dialogue capture now holds the runtime microphone lease, yields to native recording, and returns Conflict when preempted without ending the native recording.
 
 - A composed robot whose native context cannot be verified now makes `Spawn` return `Unavailable` with its own message. If the context stays unverified for two seconds, the composed type leaves `RobotTypes` until discovery finds it again, while robots already spawned from it keep running; a definite replacement, an ended lifetime or a failing identity read still destroys them.
-
-## 0.2.0
-
-- Target the TopiaForge 0.2 loader and SDK line.
 
 ## 0.1.0-rc.1
 

@@ -243,6 +243,51 @@ extension LauncherProfileActions on LauncherBloc {
     ];
     await _persistProfiles(profiles, updated.id, emit, message);
   }
+
+  Future<void> _onSelectedProfileExported(
+    SelectedProfileExported event,
+    Emitter<LauncherState> emit,
+  ) async {
+    final selected = state.selectedProfile;
+    if (selected == null) {
+      return;
+    }
+    await _guard(emit, 'Exported profile to ${event.path}.', () async {
+      await _repository.exportProfile(selected, event.path);
+    });
+  }
+
+  Future<void> _onProfileImported(
+    ProfileImported event,
+    Emitter<LauncherState> emit,
+  ) async {
+    final LauncherProfile imported;
+    try {
+      imported = await _repository.importProfile(event.path);
+    } on Object {
+      emit(
+        state.copyWith(
+          isBusy: false,
+          statusSeverity: IssueSeverity.error,
+          statusMessage: 'Profile import failed.',
+          errorMessage:
+              'Choose a readable TopiaForge profile with a supported format. '
+              'Your existing profiles have not changed.',
+        ),
+      );
+      return;
+    }
+    final profile = imported.copyWith(
+      id: 'profile-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    final profiles = [...state.profiles, profile];
+    await _persistProfiles(
+      profiles,
+      profile.id,
+      emit,
+      'Imported profile ${profile.name}.',
+    );
+  }
 }
 
 bool _containsModId(Set<String> ids, String id) =>

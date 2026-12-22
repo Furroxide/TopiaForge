@@ -31,6 +31,7 @@
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/StatusGalleryPages.cs" Link="UiGallery/StatusGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/ActionGalleryPages.cs" Link="UiGallery/ActionGalleryPages.cs" />
     <Compile Include="../../mods/TopiaForge.UiGallery/Pages/PresentationPages.cs" Link="UiGallery/PresentationPages.cs" />
+    <Compile Include="../../mods/TopiaForge.UiGallery/Pages/FrontDoorPage.Facts.cs" Link="UiGallery/FrontDoorPage.Facts.cs" />
     <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/AcceptanceConfig.cs" Link="MultiplayerAcceptance/AcceptanceConfig.cs" />
     <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemotePresentation.cs" Link="MultiplayerAcceptance/GalleryRemotePresentation.cs" />
     <Compile Include="../TopiaForge.MultiplayerAcceptanceMod/GalleryRemotePreview.cs" Link="MultiplayerAcceptance/GalleryRemotePreview.cs" />
@@ -238,6 +239,7 @@
     <Compile Include="../../src/TopiaForge.ModManager/MenuLoadPresentation.cs" Link="Runtime/MenuLoadPresentation.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/MenuLoadPresentation.Transitions.cs" Link="Runtime/MenuLoadPresentation.Transitions.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/MenuNoticeBinding.cs" Link="Runtime/MenuNoticeBinding.cs" />
+    <Compile Include="../../src/TopiaForge.ModManager/FrontDoor/FrontDoorRules.cs" Link="Runtime/FrontDoorRules.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/GamemodeSessionOrchestrator.Follow.cs" Link="Runtime/GamemodeSessionOrchestrator.Follow.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/SessionFollowPlan.cs" Link="Runtime/SessionFollowPlan.cs" />
     <Compile Include="../../src/TopiaForge.ModManager/GamemodeSessionOrchestrator.Participant.cs" Link="Runtime/GamemodeSessionOrchestrator.Participant.cs" />

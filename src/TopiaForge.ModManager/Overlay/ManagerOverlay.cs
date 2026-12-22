@@ -15,7 +15,7 @@ namespace TopiaForge.ModManager
     /// The multiplayer presenter ticks every frame, overlay open or not, so a join is followed while the player plays, and
     /// voice chat after it, so push-to-talk works while the overlay is closed.
     /// </summary>
-    internal sealed class ManagerOverlay : ITopiaForgeDismissable
+    internal sealed partial class ManagerOverlay : ITopiaForgeDismissable
     {
         private readonly TopiaForgeModManagerPlugin plugin;
         private readonly ManagerFileLogger logger;

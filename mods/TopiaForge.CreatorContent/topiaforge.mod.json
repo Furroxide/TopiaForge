@@ -11,9 +11,10 @@
   "entryAssembly": "TopiaForge.CreatorContent.dll",
   "entryType": "TopiaForge.CreatorContent.CreatorContentMod",
   "dependencies": {},
-  "supportedGameVersionRange": "0.0.2640",
+  "supportedGameVersionRange": "0.0.2679",
   "supportedLoaderVersionRange": ">=0.2.0 <0.3.0",
   "supportedSdkVersionRange": ">=0.2.0 <0.3.0",
+  "nativeModes": "unaffected",
   "category": "Framework",
   "tags": [
     "creator-tools",

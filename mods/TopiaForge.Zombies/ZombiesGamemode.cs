@@ -37,6 +37,7 @@ namespace TopiaForge.Zombies
                 var published = context.Extensions.Register(commands);
                 if (!published.TryGetValue(out var registration)) return Failed(controller, published.ErrorCode, published.ErrorMessage);
                 controller.Own(registration);
+                sessions.StateChanged += controller.OnSessionStateChanged;
                 return Task.FromResult(OperationResult<IGamemodeController>.Success(controller));
             }
             catch (OperationCanceledException exception) { return Failed(controller, ModErrorCode.Cancelled, exception.Message); }

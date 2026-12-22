@@ -157,7 +157,8 @@ extension LauncherHostingActions on LauncherBloc {
         }
         final generation = work.generation;
         final intent = 'host-${_randomHex(12)}';
-        work.receipt = HostingReceipt(
+        final watchRevision = _watchRevision;
+        final receipt = work.receipt = HostingReceipt(
           plan.profile,
           intent,
           needsInvite: plan.choices.needsService,
@@ -181,17 +182,37 @@ extension LauncherHostingActions on LauncherBloc {
             developerMode: state.developerMode,
             cancellation: work.token!,
           ),
-          (result) => HostingStarted(generation, result),
+          (result) => HostingStarted(
+            generation,
+            result,
+            install,
+            receipt,
+            watchRevision,
+          ),
           () => HostingStarted(
             generation,
             const LaunchResult(
               started: false,
               message: 'Hosting could not start. Check Setup and try again.',
             ),
+            install,
+            receipt,
+            watchRevision,
           ),
         );
       case HostingStarted(:final generation, :final result):
+        // Closing the sheet stops waiting. A process that already started
+        // still owns its exit unless a newer launch has taken its place.
+        event.receipt.bind(result);
+        final started = event.receipt.activity;
+        if (started != null && event.watchRevision == _watchRevision) {
+          _watchMultiplayerGame(event.install, started, serverProfile: false);
+        }
         if (generation != work.generation) {
+          if (started != null && started.processExited) {
+            await _afterGameExit(emit, started);
+            return;
+          }
           if (result.processStarted) {
             emit(
               state.copyWith(
@@ -216,8 +237,11 @@ extension LauncherHostingActions on LauncherBloc {
           );
           return;
         }
-        work.receipt?.bind(result);
         _reportHosting(emit);
+        if (started != null && started.processExited) {
+          await _afterGameExit(emit, started);
+          return;
+        }
         work.timer = Timer(const Duration(seconds: 90), () {
           if (!isClosed) add(HostingWaitExpired(generation));
         });
@@ -273,7 +297,9 @@ extension LauncherHostingActions on LauncherBloc {
         ? HostingPhase.hosting
         : HostingPhase.waiting;
     if (phase != HostingPhase.waiting) _multiplayerWork.host.timer?.cancel();
-    final message = receipt.ended
+    // Only a hosting the game confirmed can end; a start that failed keeps
+    // its failure when the game later closes.
+    final message = receipt.ended && receipt.wasConfirmed
         ? 'Hosting ended. Start a new hosted session when ready.'
         : receipt.failed
         ? 'The game could not confirm hosting. Check its multiplayer status before retrying.'

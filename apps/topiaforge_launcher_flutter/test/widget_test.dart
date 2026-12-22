@@ -19,7 +19,10 @@ import 'package:topiaforge_launcher_flutter/src/launcher_state.dart';
 import 'package:topiaforge_launcher_flutter/src/screens.dart';
 import 'package:topiaforge_launcher_flutter/src/session_link_inbox.dart';
 
+import 'golden_fonts.dart';
+
 part 'widget_test_fakes.dart';
+part 'widget_profile_transfer_test_cases.dart';
 part 'widget_test_developer_repository.dart';
 part 'widget_launch_fixtures.dart';
 part 'widget_launch_activity_test_cases.dart';
@@ -53,6 +56,7 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   registerLauncherLifecycleTests();
   _registerLaunchActivityTests();
+  _registerProfileTransferTests();
   registerInstallConfirmationWidgetTests();
   registerDownloadedMapCacheTests();
   registerPublishedMapTests();
@@ -321,7 +325,7 @@ void main() {
 
     expect(find.text('Load Order'), findsOneWidget);
     expect(find.text('Repair Runtime'), findsOneWidget);
-    expect(find.text('Launch target'), findsWidgets);
+    expect(find.text('Start in'), findsWidgets);
   });
 
   testWidgets('glow button pulses when animations are enabled', (tester) async {

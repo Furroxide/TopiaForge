@@ -24,7 +24,10 @@ namespace TopiaForge.ModManager.Tests
             var smallDown = Pose(0f, -0.005f, 0f);
             Check(down.Probe(smallDown, 1f) == null && down.Probe(smallDown, 2f)!.Succeeded, "existing small downward tolerance remains");
             Refuses(Pose(0.011f, 0.4f, 0f), "horizontal guard remains");
-            Refuses(new TransformState(Start.Position, new Quat(0f, 0.1f, 0f, 0.9949874f), Start.Scale), "rotation dot guard remains");
+            Refuses(new TransformState(Start.Position, new Quat(0f, 0.1f, 0f, 0.9949874f), Start.Scale), "rotation dot guard remains", "rotation");
+            var reversed = New();
+            Check(reversed.Probe(Start, 1f) == null && reversed.Probe(Start, 0.9f)!.ErrorCode == ModErrorCode.External
+                && reversed.RefusalReason == "clock-rollback", "reversed time is distinct from pose changes");
             var nonfiniteRejected = false;
             try
             {
@@ -42,7 +45,7 @@ namespace TopiaForge.ModManager.Tests
             var changing = New();
             for (var i = 1; i < 8; i++)
                 Check(changing.Probe(Pose(0f, i * 0.1f, 0f), i) == null, "bounded changing observations wait");
-            Check(changing.Probe(Pose(0f, 0.8f, 0f), 8f)!.ErrorCode == ModErrorCode.External, "unstable eighth epoch refuses");
+            Check(changing.Probe(Pose(0f, 0.8f, 0f), 8f)!.ErrorCode == ModErrorCode.External && changing.RefusalReason == "unstable", "unstable eighth epoch refuses");
             var originalCulture = CultureInfo.CurrentCulture;
             try
             {
@@ -61,7 +64,11 @@ namespace TopiaForge.ModManager.Tests
         }
         private static NativeSpawnSettlement New() => new NativeSpawnSettlement(Start, 2f, 0f);
         private static TransformState Pose(float x, float y, float z) => new TransformState(new Vec3(x, y, z), new Quat(0, 0, 0, 1), new Vec3(1, 1, 1));
-        private static void Refuses(TransformState actual, string reason) => Check(New().Probe(actual, 1f)!.ErrorCode == ModErrorCode.External, reason);
+        private static void Refuses(TransformState actual, string reason, string expected = "position")
+        {
+            var settlement = New();
+            Check(settlement.Probe(actual, 1f)!.ErrorCode == ModErrorCode.External && settlement.RefusalReason == expected, reason);
+        }
         private static void Check(bool value, string reason)
         {
             if (!value) throw new InvalidOperationException("Spawn settlement: " + reason);

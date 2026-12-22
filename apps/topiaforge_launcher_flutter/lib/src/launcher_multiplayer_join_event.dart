@@ -167,11 +167,13 @@ final class MultiplayerJoinLaunched extends MultiplayerJoinEvent {
     required this.flow,
     required this.attempt,
     required this.launch,
+    required this.install,
   });
 
   final int flow;
   final int attempt;
   final JoinLaunch launch;
+  final GameInstall install;
 }
 
 /// A game this launcher started asked it to run a join.

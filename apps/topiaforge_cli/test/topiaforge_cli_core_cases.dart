@@ -344,11 +344,12 @@ void _coreCliTests(_CliTestHarness Function() currentHarness) {
       isNot(contains('TopiaForge.Mods.RobotKit')),
     );
 
-    final restore = await currentHarness().runCli([
-      'restore',
-      '--project',
-      projectDir,
-    ]);
+    final managed = Directory(p.join(currentHarness().temp.path, 'Managed'))
+      ..createSync();
+    final restore = await currentHarness().runCli(
+      ['restore', '--project', projectDir],
+      environment: {'RobotopiaManagedDir': managed.path},
+    );
     expect(restore.exitCode, 0, reason: '${restore.stdout}\n${restore.stderr}');
     expect(
       File(p.join(projectDir, 'packages.lock.json')).readAsStringSync(),
@@ -357,7 +358,8 @@ void _coreCliTests(_CliTestHarness Function() currentHarness) {
     final devProps = File(
       p.join(projectDir, 'topiaforge.dev.props'),
     ).readAsStringSync();
-    expect(devProps, contains('<RobotopiaManagedDir'));
+    final managedSuffix = p.join(p.basename(managed.parent.path), 'Managed');
+    expect(devProps, contains('$managedSuffix</RobotopiaManagedDir>'));
     expect(devProps, contains('<RestorePackagesPath>'));
     final feedPath = RegExp(
       r'<TopiaForgeSdkFeed>([^<]+)</TopiaForgeSdkFeed>',

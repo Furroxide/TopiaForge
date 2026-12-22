@@ -315,6 +315,40 @@ void main() {
     );
   });
 
+  test(
+    'a bundled checker rejects a legacy verdict for the same GameCode',
+    () async {
+      final game = _createGame(Directory(p.join(root.path, 'game')));
+      final gameCode = File(
+        p.join(game.path, 'Robotopia_Data', 'Managed', 'GameCode.dll'),
+      )..writeAsStringSync('unchanged game');
+      final verdict = GameCompatStatus(
+        status: 'broken',
+        gameCodeSha: sha256.convert(gameCode.readAsBytesSync()).toString(),
+      );
+      final cache =
+          File(p.join(game.path, 'BepInEx', 'TopiaForge', 'compat-status.json'))
+            ..createSync(recursive: true)
+            ..writeAsStringSync(jsonEncode(verdict.toJson()));
+      // A non-executable placeholder makes refresh yield unknown. Returning
+      // broken would mean we reused the previous launcher's cached declarations.
+      File(
+        p.join(root.path, 'TopiaForge.GameCompat.Extractor.exe'),
+      ).createSync();
+      File(p.join(root.path, 'bindings', 'one.gamebindings.json'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{}');
+      final repository = LocalLauncherRepository(
+        dataRoot: p.join(root.path, 'data'),
+        repositoryRoot: root.path,
+      );
+      addTearDown(repository.dispose);
+      final install = await repository.selectGameDirectory(game.path);
+      expect(install.compatStatus?.status, 'unknown');
+      expect(cache.readAsStringSync(), jsonEncode(verdict.toJson()));
+    },
+  );
+
   test('a game-compatibility cache save stopped part way is put back, and '
       'old leftovers beside it are swept', () async {
     final game = _createGame(Directory(p.join(root.path, 'game')));

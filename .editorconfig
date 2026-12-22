@@ -1,0 +1,3 @@
+# Keep the C# formatter consistent with the checkout rules in .gitattributes.
+[*.cs]
+end_of_line = lf

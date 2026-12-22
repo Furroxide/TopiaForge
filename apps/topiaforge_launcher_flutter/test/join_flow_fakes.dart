@@ -139,7 +139,9 @@ final _install = GameInstall(
 
 /// A launcher repository with one install and the player's own profile.
 /// What a join's activity reports is added with [report].
-final class _JoinRepository implements LauncherRepository {
+final class _JoinRepository
+    with MultiplayerRelaunchProbe
+    implements LauncherRepository {
   _JoinRepository({this.install, List<LauncherProfile>? profiles})
     : profiles = profiles ?? [LauncherProfile.defaultProfile()];
 

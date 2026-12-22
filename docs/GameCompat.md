@@ -3,7 +3,7 @@
 Safe TopiaForge consumer mods don't compile against `GameCode.dll` and use the V1 SDK instead. Loader-owned
 adapters, specialist providers, and explicitly allowlisted advanced mods still need a bounded native integration
 layer. Those implementations may resolve Robotopia symbols by name — for example `Type.GetType("RobotBody, GameCode")`,
-`GetMethod("Damage")`, or `Enum.ToObject(DamageType, (int)x)`. There are 379 declared bindings across nine current
+`GetMethod("Damage")`, or `Enum.ToObject(DamageType, (int)x)`. There are 391 declared bindings across nine current
 native implementations. When a Robotopia update renames, removes, re-signs, or **re-orders** one of those symbols, a
 guarded binding can otherwise fail quietly. This subsystem turns that runtime drift into a loud, offline,
 reviewable signal while keeping native details out of consumer mods.
@@ -58,6 +58,13 @@ access dimension unconstrained. Property bindings can require readable/writable 
 `requireReadable` and `requireWritable`; visibility applies to each required accessor. Set `indexParameterCount: 0`
 for a non-indexed property such as `IsCompleted`. Exact callable or access constraints also retain full,
 case-sensitive parameter/return type identities, including generic arguments.
+
+For an exact `StaticFullName` method that the adapter resolves in two game builds, `alternativeParameters`
+can list a second ordered sequence of exact type names. Both signatures share the same method name, access,
+generic arity and return type. Older schema 3 readers only recognize the primary signature and can reject a
+newer game. Use the extractor shipped with these bindings. RobotKit also checks the placement parameter's
+optional null default at runtime. The offline snapshot records parameter types only.
+
 All constraints must hold on the same overload. Strict field/property mismatches follow their declared
 criticality; older unconstrained type hints remain advisory.
 
@@ -74,10 +81,10 @@ selection, overrides, owned import roots, and cleanup. Manager sources and actua
 `mods/Shared/UgcNoOpLaunchRequest.cs` participate in the same drift audit as provider sources. The extractor
 retains the requested external types' own members and full nested generic type shapes.
 
-The build 2640 metadata capture contains 92 types and 15 simple-name lookups. Offline metadata verification
-resolves 379 bindings, classifies 11 as explicitly uncheckable, and reports no indeterminate bindings, errors or
-warnings; the Worlds catalog lore loader is bound to its build 2640 shape (see
-[Build 2640 capture](#build-2640-capture)). All 57 Manager and 93 Worlds bindings are verifiable. The uncheckable
+The build 2679 metadata capture contains 93 types and 15 simple-name lookups. Offline metadata verification
+resolves 391 bindings, classifies 11 as explicitly uncheckable, and reports no indeterminate bindings, errors or
+warnings. The world and robot adapters cover the updated host and entity bindings (see
+[Build 2679 capture](#build-2679-capture)). All 69 Manager and 93 Worlds bindings are verifiable. The uncheckable
 entries belong to existing dynamic Performance/PerfFixes helpers and RobotKit sampling/awaiter chains.
 `audit --strict` reports no undeclared or stale entries. These results establish metadata compatibility only;
 scene timing, player readiness, generated geometry, spawn placement, and teardown still require game acceptance.
@@ -145,7 +152,8 @@ new pin.
 Everything else is derived from the new build id.
 
 Afterwards the command **re-scans every file it owns for the old build id** and fails if any remains, so a
-half-bumped tree is reported rather than committed. It also lists every other tracked file that still names
+half-bumped tree is reported before commit. Review this document with the baseline. Its historical captures,
+hashes and observations must keep their original build numbers. The tool lists every other tracked file that still names
 the old build, outside `docs/internal/`: history, observations of how that build behaved and sample values
 may stay, while a pin-bound site belongs in its target list. Two things it deliberately does not do: it never
 touches `bindings/` or the baseline (that is the reviewed ritual below), and it does not move the SDK-only
@@ -187,7 +195,7 @@ allowlisted advanced mod genuinely needs a new native binding:
   the manifest author, not machine-derived.
 - Snapshots record parameter types, not parameter names. A Harmony hook that binds a target argument by name
   (PerfFixes' `camera` and `collision`, the Performance Sentry `options`) breaks on a rename that `verify` cannot
-  see, so those names are compared against the new build by hand at each bump. On build 2640 they are unchanged:
+  see, so those names are compared against the new build by hand at each bump. On build 2679 they are unchanged:
   `camera` on `CameraUtils.TryGetMainCamera`, `collision` on `CollisionEventProxy.OnCollisionEnter` and
   `OnCollisionExit`, and `options` on `SentryRuntimeConfiguration.Configure`.
 - The audit requires a declaration for every `"X, GameCode"` type literal, but not for every member name. A member
@@ -196,12 +204,26 @@ allowlisted advanced mod genuinely needs a new native binding:
   arrives through the launcher (see the launcher Diagnostics integration), not the raw CLI.
 
 
+### Build 2679 capture
+
+The Windows archive captured at `2026-12-18T17:55:59.7310952Z` has GameCode MVID
+`f8519e4b-52ef-40c6-ac04-cd6b9f2f7428` and canonical surface hash
+`130c51d08d74fcd760c8fa9c5793ec5d596bd3e495ba8696188daa8a79f1dbe2`.
+All 416 installed files matched the official manifest. Compared with 2640, the public robot builder adds
+an optional `UgcPrefabPlacement`, and the catalog collector takes an explicit sequence of entities.
+RobotKit supplies a null placement and only the validated robot. Worlds and Creator Content read the
+typed `environmentPrefabMap` field shared by both builds because the host getter was removed.
+The metadata checks and simulated builder calls pass on both shapes. Confirm composition, environment
+changes, lore loading and teardown in the game before release.
+
 ### Build 2640 capture
 
-The baseline is one complete capture of the official build 2640 Windows archive's managed assemblies, taken at
-`2026-11-15T18:09:38.4755714Z`, GameCode MVID `161054ac-25a4-4892-ba9b-0174d7ba4b30`, canonical surface hash
-`118173ef8ce781cfe6cfd728c23b913fccb8aae5e2e702069de432852983f248`. It replaces the build 2597 baseline and its
-separately captured composition extension; both remain in history.
+The previous baseline was a complete capture of the official build 2640 Windows archive's managed assemblies, taken at
+`2026-11-30T21:03:03.2701206Z`, GameCode MVID `161054ac-25a4-4892-ba9b-0174d7ba4b30`, canonical surface hash
+`de35b290a94ed14bc525315c4a6d0cabce8f3ac55133c19fe825d2f3e336ef7b`. It replaces the build 2597 baseline and its
+separately captured composition extension; both remain in history. The recapture from the same archive added
+`StartMenuApp` from `StartMenu.dll`, whose start, settings, audio and quit actions the main-menu front door guards
+and calls; no other captured type changed.
 
 Against build 2597 the captured types changed as follows. `OvertoneVoiceAsset` is gone; `TTSVoiceAsset`,
 `TTSPhonemizerAsset` and `UgcImportReport` are new captures. Members changed on `AgentHead`, `LLMAgent`,

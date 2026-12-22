@@ -30,8 +30,12 @@ part 'launcher_multiplayer_network_actions.dart';
 part 'launcher_multiplayer_work.dart';
 part 'launcher_multiplayer_join_actions.dart';
 part 'launcher_multiplayer_join_steps.dart';
+part 'launcher_multiplayer_join_activity.dart';
 part 'launcher_hosting_actions.dart';
 part 'launcher_cleanup_actions.dart';
+part 'launcher_game_save_actions.dart';
+part 'launcher_package_icon_actions.dart';
+part 'launcher_relaunch_actions.dart';
 
 class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   LauncherBloc(
@@ -92,8 +96,18 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   StreamSubscription<SessionLinkHandlingStatus>? _linkHandlingSub;
   StreamSubscription<LanBrowseSnapshot>? _lanSnapshotSub;
   int _launchPreviewGeneration = 0;
+  int _packageIconGeneration = 0;
+  final Map<
+    (String, String, String, String, String, int),
+    Future<PackageIconImage?>
+  >
+  _packageIconLoads = {};
   String? _activeLaunchRequest;
   LaunchActivity? _launchReceipt;
+  // The launch whose game's exit is still awaited, kept apart from the
+  // status line's, which a profile change forgets.
+  _WatchedLaunch? _watchedLaunch;
+  int _watchRevision = 0;
   // How the game the active launch replaced ended, kept on its status line.
   ReplacedGame? _replacedGame;
 
@@ -114,6 +128,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   void onChange(Change<LauncherState> change) {
     super.onChange(change);
     _multiplayerStateChanged(change.currentState, change.nextState);
+    _packageIconsChanged(change.currentState, change.nextState);
   }
 
   @override
@@ -167,6 +182,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
       final mapSources = await _loadSavedMaps();
       emit(state.copyWith(publishedMapSources: mapSources));
       _queueLaunchPreviews();
+      add(const GameSavesRefreshed());
       if (event is LauncherStarted &&
           snapshot.launcherUpdates.enabled &&
           snapshot.launcherUpdates.checkAutomatically &&
@@ -325,7 +341,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
         break;
       }
     }
-    await _guard(emit, 'Installed package.', () async {
+    await _guardPackageMutation(emit, 'Installed package.', () async {
       await _repository.installPackage(
         packagePath,
         install,
@@ -351,7 +367,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
     if (install == null) {
       return;
     }
-    await _guard(emit, 'Processed package inbox.', () async {
+    await _guardPackageMutation(emit, 'Processed package inbox.', () async {
       final outcome = await _repository.installInboxPackages(install);
       emit(
         _snapshotState(
@@ -398,16 +414,20 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
     if (install == null || mod == null || repairVersion == null) {
       return;
     }
-    await _guard(emit, 'Repaired ${mod.name} $repairVersion.', () async {
-      await _repository.repairInstalledMod(install, mod);
-      emit(
-        _snapshotState(
-          await _repository.loadSnapshot(),
-          'Repaired and revalidated ${mod.name} $repairVersion.',
-          selectedModId: mod.id,
-        ),
-      );
-    });
+    await _guardPackageMutation(
+      emit,
+      'Repaired ${mod.name} $repairVersion.',
+      () async {
+        await _repository.repairInstalledMod(install, mod);
+        emit(
+          _snapshotState(
+            await _repository.loadSnapshot(),
+            'Repaired and revalidated ${mod.name} $repairVersion.',
+            selectedModId: mod.id,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onAllModsDisabled(
@@ -466,34 +486,5 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
         ).copyWith(diagnosticBundle: bundle),
       );
     });
-  }
-
-  Future<void> _onSelectedProfileExported(
-    SelectedProfileExported event,
-    Emitter<LauncherState> emit,
-  ) async {
-    final selected = state.selectedProfile;
-    if (selected == null) {
-      return;
-    }
-    await _repository.exportProfile(selected, event.path);
-    emit(state.copyWith(statusMessage: 'Exported profile to ${event.path}.'));
-  }
-
-  Future<void> _onProfileImported(
-    ProfileImported event,
-    Emitter<LauncherState> emit,
-  ) async {
-    final imported = await _repository.importProfile(event.path);
-    final profile = imported.copyWith(
-      id: 'profile-${DateTime.now().millisecondsSinceEpoch}',
-    );
-    final profiles = [...state.profiles, profile];
-    await _persistProfiles(
-      profiles,
-      profile.id,
-      emit,
-      'Imported profile ${profile.name}.',
-    );
   }
 }

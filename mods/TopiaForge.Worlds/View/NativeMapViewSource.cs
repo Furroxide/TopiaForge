@@ -36,7 +36,10 @@ namespace TopiaForge.Worlds
                 var reportType = Type.GetType("UgcImportReport, GameCode", false);
                 if (mapType == null || sceneType == null || applierType == null || reportType?.GetConstructor(Type.EmptyTypes) == null)
                     return null;
-                var map = hostType?.GetProperty("EnvironmentPrefabMap", Instance)?.GetValue(host);
+                // Both supported hosts carry this field. Build 2679 removed the getter.
+                var mapField = hostType?.GetField("environmentPrefabMap", BindingFlags.NonPublic | BindingFlags.Instance);
+                if (mapField == null || mapField.FieldType != mapType) return null;
+                var map = mapField.GetValue(host);
                 var apply = applierType.GetMethod("Apply", BindingFlags.Public | BindingFlags.Static, null,
                     new[] { sceneType, mapType, typeof(Transform), reportType, typeof(UnityEngine.Object) }, null);
                 var find = mapType.GetMethod("TryGetPrefab", Instance, null,

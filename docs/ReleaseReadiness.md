@@ -1,12 +1,12 @@
-# Release readiness for 0.2.0-rc.1
+# Release readiness for 0.2.0-rc.2
 
-The first release target is 0.2.0-rc.1. The [current register](../release/release-readiness.json)
-is **blocked**: all five blocking gates remain unmet. This index distinguishes completed
+The current release target is 0.2.0-rc.2. All five blocking gates in the
+[current register](../release/release-readiness.json) remain open. This index distinguishes completed
 subitems from the evidence still required; it does not supply an approval or qualify an archive.
 
 The register is read from the exact candidate commit at `release/release-readiness.json`.
 Historical RC1 records remain in their frozen commits and Git history. Updating the current
-register's version preserves those records. The 0.2.0-rc.1 candidate requires its own acceptance.
+register's version preserves those records. The 0.2.0-rc.2 candidate requires its own acceptance.
 
 ## Blocking evidence
 
@@ -25,10 +25,10 @@ unmet. Their status does not remove exact-candidate validation requirements.
 
 ## Distribution and candidate scope
 
-The 0.2.0-rc.1 target uses the Windows x64 distribution policy. As of 2026-11-16, explicit unsigned Windows distribution
+The 0.2.0-rc.2 target uses the Windows x64 distribution policy. As of 2026-11-16, explicit unsigned Windows distribution
 is permitted for stable and prerelease `0.x` builds. No certificate may be pinned in
 unsigned mode; `1.0` and later still require signing. Windows may show an
-unrecognized-publisher or SmartScreen warning. The [release notes](../release/notes/v0.2.0-rc.1.md)
+unrecognized-publisher or SmartScreen warning. The [release notes](../release/notes/v0.2.0-rc.2.md)
 disclose that the executables are not code-signed. Exact unsigned artifact checks,
 signed update metadata and all other release gates remain required.
 

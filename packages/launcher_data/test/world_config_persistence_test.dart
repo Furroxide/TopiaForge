@@ -27,6 +27,7 @@ void main() {
       final repository = LocalLauncherRepository(
         dataRoot: dataRoot.path,
         repositoryRoot: repositoryRoot.path,
+        gameSave: GameSaveLocation.unsupported,
         gameProcessStarter: (_) async => 42,
         gameRunningProbe: (_) async => false,
       );
@@ -111,6 +112,7 @@ void main() {
     final repository = LocalLauncherRepository(
       dataRoot: dataRoot.path,
       repositoryRoot: repositoryRoot.path,
+      gameSave: GameSaveLocation.unsupported,
       gameProcessStarter: (_) async => 42,
       gameRunningProbe: (_) async => false,
     );

@@ -197,6 +197,10 @@ namespace TopiaForge.ModManager.Core
             ManifestContributionValidator.Validate(manifest, errors);
             ValidateBuiltWith(manifest.BuiltWith, errors);
             ValidateMultiplayer(manifest, errors);
+            if (manifest.NativeModes != null && !NativeModesPolicy.TryParse(manifest.NativeModes, out _))
+            {
+                errors.Add(NativeModesPolicy.InvalidValueMessage);
+            }
 
             return errors;
         }

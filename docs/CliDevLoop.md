@@ -140,8 +140,9 @@ so the command does not continue. Common fixes are:
 - restore: verify the project was created by the same TopiaForge V1 release, then rerun restore;
 - build: fix the first compiler or analyzer diagnostic;
 - test: run `dotnet test --configuration Release` for full assertion output;
-- pack: ensure the entry assembly/type and declared content exist;
-- validate: fix every blocking package finding before installation;
+- pack: ensure the entry assembly/type and declared content, such as the manifest's icon, exist;
+- validate: fix every blocking package finding before installation. An icon that breaks the icon contract is
+  a warning, not a failure; see [Package icons](ManifestV6.md#package-icons);
 - install: choose a writable Robotopia installation/profile and repair its loader if requested; or
 - launch: run `topiaforge doctor` and use the reported platform-specific Robotopia path remediation.
 
