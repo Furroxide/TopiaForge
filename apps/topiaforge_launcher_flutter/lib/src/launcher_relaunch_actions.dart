@@ -5,6 +5,7 @@ typedef _WatchedLaunch = ({
   String requestId,
   String profileId,
   GameInstall install,
+  bool serverProfile,
 });
 
 /// Restart without mods: before it quits, the game a launch started can ask
@@ -12,6 +13,19 @@ typedef _WatchedLaunch = ({
 /// exited, the launcher starts the same profile in Safe Mode for this one
 /// launch, and leaves the profile's own Safe Mode setting as it is.
 extension LauncherRelaunchActions on LauncherBloc {
+  void _watchMultiplayerGame(
+    GameInstall install,
+    LaunchActivity receipt, {
+    required bool serverProfile,
+  }) {
+    _watchedLaunch = (
+      requestId: receipt.requestId,
+      profileId: receipt.profileId,
+      install: install,
+      serverProfile: serverProfile,
+    );
+  }
+
   /// The game a launch started exited: its run may have changed Robotopia's
   /// save, and it may have asked to start again without its mods. This
   /// follows the launch even after the status line stopped following it, as
@@ -48,14 +62,27 @@ extension LauncherRelaunchActions on LauncherBloc {
       // A request that cannot be read is never acted on.
       return;
     }
-    final profile = state.profiles
+    if (request?.mode != RelaunchMode.safe ||
+        state.gameInstall?.path != exited.install.path) {
+      return;
+    }
+    // A join saves its server profile outside the launcher's profile list.
+    // Read that exact saved profile without selecting or recreating it.
+    var profiles = state.profiles;
+    if (exited.serverProfile) {
+      try {
+        profiles = (await _repository.loadSnapshot()).profiles;
+      } on Object {
+        return;
+      }
+    }
+    final profile = profiles
         .where((profile) => profile.id == exited.profileId)
         .firstOrNull;
     // The game asked for itself: never for another install, nor a profile
     // the player deleted meanwhile.
-    if (request?.mode != RelaunchMode.safe ||
-        profile == null ||
-        state.gameInstall?.path != exited.install.path) {
+    if (profile == null ||
+        (exited.serverProfile && !ServerProfiles.isServerProfile(profile))) {
       return;
     }
     emit(

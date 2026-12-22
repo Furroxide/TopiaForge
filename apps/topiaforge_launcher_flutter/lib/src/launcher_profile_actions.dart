@@ -252,15 +252,31 @@ extension LauncherProfileActions on LauncherBloc {
     if (selected == null) {
       return;
     }
-    await _repository.exportProfile(selected, event.path);
-    emit(state.copyWith(statusMessage: 'Exported profile to ${event.path}.'));
+    await _guard(emit, 'Exported profile to ${event.path}.', () async {
+      await _repository.exportProfile(selected, event.path);
+    });
   }
 
   Future<void> _onProfileImported(
     ProfileImported event,
     Emitter<LauncherState> emit,
   ) async {
-    final imported = await _repository.importProfile(event.path);
+    final LauncherProfile imported;
+    try {
+      imported = await _repository.importProfile(event.path);
+    } on Object {
+      emit(
+        state.copyWith(
+          isBusy: false,
+          statusSeverity: IssueSeverity.error,
+          statusMessage: 'Profile import failed.',
+          errorMessage:
+              'Choose a readable TopiaForge profile with a supported format. '
+              'Your existing profiles have not changed.',
+        ),
+      );
+      return;
+    }
     final profile = imported.copyWith(
       id: 'profile-${DateTime.now().millisecondsSinceEpoch}',
     );

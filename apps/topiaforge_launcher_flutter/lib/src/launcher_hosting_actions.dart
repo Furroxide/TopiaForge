@@ -181,13 +181,14 @@ extension LauncherHostingActions on LauncherBloc {
             developerMode: state.developerMode,
             cancellation: work.token!,
           ),
-          (result) => HostingStarted(generation, result),
+          (result) => HostingStarted(generation, result, install),
           () => HostingStarted(
             generation,
             const LaunchResult(
               started: false,
               message: 'Hosting could not start. Check Setup and try again.',
             ),
+            install,
           ),
         );
       case HostingStarted(:final generation, :final result):
@@ -217,7 +218,15 @@ extension LauncherHostingActions on LauncherBloc {
           return;
         }
         work.receipt?.bind(result);
+        final started = work.receipt?.activity;
         _reportHosting(emit);
+        if (started != null) {
+          _watchMultiplayerGame(event.install, started, serverProfile: false);
+          if (started.processExited) {
+            await _afterGameExit(emit, started);
+            return;
+          }
+        }
         work.timer = Timer(const Duration(seconds: 90), () {
           if (!isClosed) add(HostingWaitExpired(generation));
         });

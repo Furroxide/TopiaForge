@@ -228,6 +228,7 @@ extension LauncherLaunchActions on LauncherBloc {
             requestId: started.requestId,
             profileId: profile.id,
             install: launchInstall,
+            serverProfile: false,
           );
         }
         _replacedGame = result.processStarted ? result.replacedGame : null;
@@ -279,8 +280,11 @@ extension LauncherLaunchActions on LauncherBloc {
     final activity = event.activity;
     _followHosting(emit, activity);
     // A join's launch reports to the join flow, whatever profile is selected.
-    if (_followsJoin(activity)) return _followJoinActivity(emit, activity);
-    _followLaunch(emit, activity);
+    if (_followsJoin(activity)) {
+      _followJoinActivity(emit, activity);
+    } else {
+      _followLaunch(emit, activity);
+    }
     await _afterGameExit(emit, activity);
   }
 

@@ -19,6 +19,8 @@ import 'package:topiaforge_launcher_flutter/src/session_link_inbox.dart';
 
 import 'golden_fonts.dart';
 
+import 'multiplayer_relaunch_probe.dart';
+
 part 'join_flow_fakes.dart';
 part 'join_flow_bloc_test_cases.dart';
 part 'join_flow_failure_test_cases.dart';

@@ -30,6 +30,7 @@ part 'launcher_multiplayer_network_actions.dart';
 part 'launcher_multiplayer_work.dart';
 part 'launcher_multiplayer_join_actions.dart';
 part 'launcher_multiplayer_join_steps.dart';
+part 'launcher_multiplayer_join_activity.dart';
 part 'launcher_hosting_actions.dart';
 part 'launcher_cleanup_actions.dart';
 part 'launcher_game_save_actions.dart';

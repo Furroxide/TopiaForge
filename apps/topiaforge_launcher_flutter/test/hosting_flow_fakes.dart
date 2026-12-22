@@ -1,6 +1,7 @@
 part of 'hosting_flow_test.dart';
 
 final class _Rig
+    with MultiplayerRelaunchProbe
     implements
         LauncherRepository,
         MultiplayerHostingGateway,

@@ -12,6 +12,8 @@ import 'package:topiaforge_launcher_flutter/src/launcher_multiplayer_state.dart'
 import 'package:topiaforge_launcher_flutter/src/launcher_state.dart';
 import 'package:topiaforge_launcher_flutter/src/screens.dart';
 
+import 'multiplayer_relaunch_probe.dart';
+
 part 'hosting_flow_fakes.dart';
 
 Future<void> _until(
@@ -127,6 +129,19 @@ void main() {
       );
       return (rig, bloc);
     }
+
+    test('a host can restart without mods once after exit', () async {
+      final (rig, bloc) = await started();
+      rig.restartRequest = 'host-request';
+      final exit = rig.receipt!.copyWith(processExited: true);
+      rig.activities.add(exit);
+      rig.activities.add(exit);
+      await pumpEventQueue();
+      expect(rig.taken, ['host-request']);
+      expect(rig.restarts.single.id, rig.profile.id);
+      expect(rig.restarts.single.launchSettings.safeMode, isTrue);
+      expect(bloc.state.selectedProfile!.launchSettings.safeMode, isFalse);
+    });
 
     LaunchOutcome launchOutcome(_Rig rig, {required bool succeeded}) =>
         LaunchOutcome(

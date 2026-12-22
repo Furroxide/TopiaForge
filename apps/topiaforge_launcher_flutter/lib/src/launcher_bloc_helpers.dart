@@ -129,6 +129,7 @@ extension LauncherBlocHelpers on LauncherBloc {
         state.copyWith(
           isBusy: false,
           errorMessage: error.toString(),
+          statusSeverity: IssueSeverity.error,
           statusMessage: 'Action failed.',
         ),
       );

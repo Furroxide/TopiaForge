@@ -11,6 +11,8 @@ This update moves from Robotopia build 2640 to **2679**. See the [installation a
 - Check which game modes a profile affects, protect the current save and choose a start location from Home.
 - Start Zombies, Sandbox or Free Play from the main menu. A clean exit keeps healthy launch targets available.
 - Use middle-click to throw with Gravity Gun. Zombies restores player health when a run ends and resets movement after enrage.
+- Choose **Restart without mods** after hosting or joining a session. The launcher uses Safe Mode once and keeps the saved profile settings.
+- See an error if the launcher cannot import or export a profile. Failed imports leave existing profiles unchanged.
 - Recognize bundled packages by their icons. Navigation, dialogs and checksums remain legible across launcher themes.
 
 ### Mod authors

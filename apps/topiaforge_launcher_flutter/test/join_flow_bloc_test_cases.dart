@@ -2,6 +2,41 @@ part of 'join_flow_test.dart';
 
 void registerJoinBlocTests() {
   group('The join flow', () {
+    test(
+      'an exiting join restarts its saved server profile once in Safe Mode',
+      () async {
+        final (bloc, _, repository) = await _atConsent();
+        bloc.add(_consent(bloc));
+        await _launched(bloc);
+        final server = LauncherProfile(
+          id: _activity().profileId,
+          name: 'Server',
+          inheritManagerModState: false,
+        );
+        repository.profiles = [...repository.profiles, server];
+        repository.restartRequest = _requestId;
+        repository.report(_activity(exited: true));
+        repository.report(_activity(exited: true));
+        await pumpEventQueue();
+        expect(repository.taken, [_requestId]);
+        expect(repository.restarts.single.id, server.id);
+        expect(repository.restarts.single.launchSettings.safeMode, isTrue);
+        expect(bloc.state.selectedProfile!.id, 'default');
+        expect(server.launchSettings.safeMode, isFalse);
+      },
+    );
+
+    test('a live join does not claim another process for restart', () async {
+      final (bloc, _, repository) = await _atConsent(
+        gateway: _JoinGateway()..launch = (_) => _started(live: true),
+      );
+      bloc.add(_consent(bloc));
+      await _launched(bloc);
+      repository.report(_activity(exited: true));
+      await pumpEventQueue();
+      expect(repository.taken, isEmpty);
+    });
+
     test('a link opens the flow and joins nothing before consent', () async {
       final gateway = _JoinGateway();
       final repository = _JoinRepository(install: _install);
