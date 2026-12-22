@@ -107,6 +107,7 @@ class LauncherBloc extends Bloc<LauncherEvent, LauncherState> {
   // The launch whose game's exit is still awaited, kept apart from the
   // status line's, which a profile change forgets.
   _WatchedLaunch? _watchedLaunch;
+  int _watchRevision = 0;
   // How the game the active launch replaced ended, kept on its status line.
   ReplacedGame? _replacedGame;
 

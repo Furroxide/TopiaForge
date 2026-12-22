@@ -18,6 +18,7 @@ extension LauncherRelaunchActions on LauncherBloc {
     LaunchActivity receipt, {
     required bool serverProfile,
   }) {
+    _watchRevision++;
     _watchedLaunch = (
       requestId: receipt.requestId,
       profileId: receipt.profileId,
@@ -71,7 +72,17 @@ extension LauncherRelaunchActions on LauncherBloc {
     var profiles = state.profiles;
     if (exited.serverProfile) {
       try {
-        profiles = (await _repository.loadSnapshot()).profiles;
+        final snapshot = await _repository.loadSnapshot();
+        profiles = snapshot.profiles;
+        // A later profile edit writes the entire list. Keep the saved server
+        // profile in it without switching the player's selection.
+        emit(
+          state.copyWith(
+            profiles: profiles,
+            previewsByProfile: snapshot.previewsByProfile,
+          ),
+        );
+        if (snapshot.gameInstall?.path != exited.install.path) return;
       } on Object {
         return;
       }

@@ -143,6 +143,35 @@ void main() {
       expect(bloc.state.selectedProfile!.launchSettings.safeMode, isFalse);
     });
 
+    test(
+      'closing the host dialog after process start keeps its exit watcher',
+      () async {
+        final rig = _Rig()
+          ..startsGame = true
+          ..receiptGate = Completer<void>()
+          ..restartRequest = 'host-request';
+        final bloc = await _open(rig);
+        await _review(bloc, rig);
+        bloc.add(const HostingConfirmed(acknowledgeDisclosure: true));
+        await pumpEventQueue();
+        expect(rig.receipt, isNotNull);
+        bloc.add(const HostingClosed());
+        await _until(
+          bloc,
+          (s) => s.multiplayer.hosting.phase == HostingPhase.closed,
+        );
+        rig.receiptGate!.complete();
+        await pumpEventQueue();
+        final exit = rig.receipt!.copyWith(processExited: true);
+        rig.activities.add(exit);
+        rig.activities.add(exit);
+        await pumpEventQueue();
+        expect(bloc.state.multiplayer.hosting.phase, HostingPhase.closed);
+        expect(rig.taken, ['host-request']);
+        expect(rig.restarts.single.launchSettings.safeMode, isTrue);
+      },
+    );
+
     LaunchOutcome launchOutcome(_Rig rig, {required bool succeeded}) =>
         LaunchOutcome(
           kind: 'launch',

@@ -27,6 +27,7 @@ extension LauncherLaunchActions on LauncherBloc {
       state.copyWith(
         profiles: saved,
         selectedProfileId: selectedId,
+        clearError: true,
         previewsByProfile: const {},
         clearLaunchActivity: true,
         statusMessage: message,
@@ -224,6 +225,7 @@ extension LauncherLaunchActions on LauncherBloc {
         // Only a launch that started a game replaces the one whose exit is
         // awaited: a refused launch, as while that game still runs, keeps it.
         if (_launchReceipt case final started?) {
+          _watchRevision++;
           _watchedLaunch = (
             requestId: started.requestId,
             profileId: profile.id,

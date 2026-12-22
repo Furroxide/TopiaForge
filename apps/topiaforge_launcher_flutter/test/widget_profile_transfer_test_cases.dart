@@ -8,6 +8,7 @@ class _TransferFailure extends _FakeLauncherRepository {
 
   @override
   Future<LauncherProfile> importProfile(String path) async {
+    if (path == 'valid.json') return super.importProfile(path);
     throw const FormatException('Malformed private profile contents');
   }
 }
@@ -42,6 +43,12 @@ void _registerProfileTransferTests() {
         expect(failed.profiles, before.profiles);
         expect(failed.selectedProfileId, before.selectedProfileId);
         expect(repository.savedProfiles, isEmpty);
+        bloc.add(const ProfileImported('valid.json'));
+        final recovered = await bloc.stream.firstWhere(
+          (s) => s.statusMessage.startsWith('Imported profile'),
+        );
+        expect(recovered.errorMessage, isNull);
+        expect(recovered.profiles, hasLength(before.profiles.length + 1));
       },
     );
   }

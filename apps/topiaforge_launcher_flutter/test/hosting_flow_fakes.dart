@@ -27,6 +27,7 @@ final class _Rig
   bool? disclosureSaved;
   Completer<HostingPreparation>? prepareGate;
   Completer<void>? startGate;
+  Completer<void>? receiptGate;
   Completer<void>? saveGate;
   Completer<ServerContentCleanupPlan>? cleanupGate;
   CancellationToken? token;
@@ -153,6 +154,7 @@ final class _Rig
           nativeStartToken: 'start',
         ),
       );
+      await receiptGate?.future;
       return LaunchResult(
         started: true,
         message: 'Started.',

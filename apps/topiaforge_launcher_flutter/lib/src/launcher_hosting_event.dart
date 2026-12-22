@@ -37,7 +37,15 @@ final class HostingConfirmed extends HostingEvent {
 }
 
 final class HostingStarted extends HostingEvent {
-  const HostingStarted(this.generation, this.result, this.install);
+  const HostingStarted(
+    this.generation,
+    this.result,
+    this.install,
+    this.receipt,
+    this.watchRevision,
+  );
+  final HostingReceipt receipt;
+  final int watchRevision;
   final GameInstall install;
   final int generation;
   final LaunchResult result;

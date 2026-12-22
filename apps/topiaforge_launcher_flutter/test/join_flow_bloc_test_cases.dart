@@ -1,11 +1,23 @@
 part of 'join_flow_test.dart';
 
+final class _EditableJoinRepository extends _JoinRepository {
+  _EditableJoinRepository() : super(install: _install);
+
+  @override
+  Future<List<LauncherProfile>> saveProfiles(
+    List<LauncherProfile> updated,
+    String selectedProfileId,
+  ) async => profiles = updated;
+}
+
 void registerJoinBlocTests() {
   group('The join flow', () {
     test(
       'an exiting join restarts its saved server profile once in Safe Mode',
       () async {
-        final (bloc, _, repository) = await _atConsent();
+        final (bloc, _, repository) = await _atConsent(
+          repository: _EditableJoinRepository(),
+        );
         bloc.add(_consent(bloc));
         await _launched(bloc);
         final server = LauncherProfile(
@@ -23,6 +35,9 @@ void registerJoinBlocTests() {
         expect(repository.restarts.single.launchSettings.safeMode, isTrue);
         expect(bloc.state.selectedProfile!.id, 'default');
         expect(server.launchSettings.safeMode, isFalse);
+        bloc.add(const ProfileCreated());
+        await _until(bloc, (s) => s.statusMessage == 'Created profile.');
+        expect(repository.profiles.map((p) => p.id), contains(server.id));
       },
     );
 
