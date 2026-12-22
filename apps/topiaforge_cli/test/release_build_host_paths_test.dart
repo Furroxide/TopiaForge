@@ -259,6 +259,35 @@ void main() {
     );
   });
 
+  test('macOS extractor recognizes only pinned runtime source strings', () {
+    const name = 'TopiaForge.GameCompat.Extractor';
+    const prefix = '/Users/runner/work/1/s/src/runtime/src/';
+    const upstream = '\x00${prefix}native/containers/dn-simdhash.c\x00';
+    const magic = [0xca, 0xfe, 0xba, 0xbe];
+    const scanner = BuildHostPathScanner(chunkSize: 13);
+    void scan() => scanner.assertClean(temp.path);
+    final file = _write(temp, name, [...magic, ...upstream.codeUnits]);
+    expect(scan, returnsNormally);
+    for (final extra in [
+      '/Users/runner/work/TopiaForge/source.dart',
+      '\x00${prefix}native/containers/dn-simdhash.cpp\x00',
+      '/Users/other/work/1/s/src/runtime/src/coreclr/jit/morph.cpp',
+      upstream.substring(0, upstream.length - 1),
+    ]) {
+      file.writeAsBytesSync([
+        ...magic,
+        ...upstream.codeUnits,
+        ...extra.codeUnits,
+      ]);
+      expect(scan, throwsStateError);
+    }
+    file.writeAsBytesSync([0x4d, 0x5a, 0, 0, ...upstream.codeUnits]);
+    expect(scan, throwsStateError);
+    file.renameSync(p.join(temp.path, 'other'));
+    _write(temp, 'other', [...magic, ...upstream.codeUnits]);
+    expect(scan, throwsStateError);
+  });
+
   test('scans a binary that spans many chunks', () {
     const chunk = 64;
     final body = List<int>.filled(chunk * 40, 0x41);

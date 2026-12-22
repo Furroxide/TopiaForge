@@ -5,6 +5,7 @@ import 'package:launcher_data/launcher_data.dart' show SafeZipArchive;
 import 'package:path/path.dart' as p;
 
 import 'bounded_file_reader.dart';
+import 'release_package_payload.dart' show releaseGameCompatRuntimeVersion;
 
 /// Fails a package that carries the build machine's home directory inside a
 /// shipped binary.
@@ -198,6 +199,13 @@ class BuildHostPathScanner {
     RandomAccessFile? handle;
     try {
       handle = file.openSync();
+      final macHost =
+          p.basename(file.path) == 'TopiaForge.GameCompat.Extractor' &&
+          releaseGameCompatRuntimeVersion == '10.0.9' &&
+          _machOMagic.contains(
+            handle.readSync(4).buffer.asByteData().getUint32(0),
+          );
+      handle.setPositionSync(0);
       var carry = Uint8List(0);
       while (true) {
         final read = handle.readSync(chunkSize);
@@ -210,7 +218,7 @@ class BuildHostPathScanner {
             ..setRange(0, carry.length, carry)
             ..setRange(carry.length, carry.length + read.length, read);
         }
-        final finding = _scanWindow(window);
+        final finding = _scanWindow(window, macHost: macHost ? handle : null);
         if (finding != null) return finding;
         carry = window.length > _overlap
             ? window.sublist(window.length - _overlap)
@@ -221,10 +229,65 @@ class BuildHostPathScanner {
     }
   }
 
-  String? _scanWindow(Uint8List bytes) {
+  // The pinned Microsoft.NETCore.App.Host.osx-{arm64,x64} 10.0.9
+  // singlefilehost binaries embed these 21 upstream source names. Recognize
+  // only complete, NUL-delimited values in the Mach-O extractor. A runner
+  // checkout, another runtime version or a longer name must still fail.
+  static const _runtimeSources = {
+    'coreclr/debug/ee/rcthread.cpp',
+    'coreclr/dlls/mscoree/exports.cpp',
+    'coreclr/jit/codegenarm64.cpp',
+    'coreclr/jit/codegenarmarch.cpp',
+    'coreclr/jit/codegencommon.cpp',
+    'coreclr/jit/codegenxarch.cpp',
+    'coreclr/jit/emitarm64.cpp',
+    'coreclr/jit/instr.cpp',
+    'coreclr/jit/lclvars.cpp',
+    'coreclr/jit/lsraarm64.cpp',
+    'coreclr/jit/morph.cpp',
+    'coreclr/jit/unwindarm64.cpp',
+    'coreclr/vm/amd64/cgenamd64.cpp',
+    'coreclr/vm/gcenv.ee.common.cpp',
+    'coreclr/vm/jithelpers.cpp',
+    'coreclr/vm/threads.cpp',
+    'coreclr/vm/writebarriermanager.cpp',
+    'native/containers/dn-simdhash-ght-compatible.c',
+    'native/containers/dn-simdhash-specialization.h',
+    'native/containers/dn-simdhash-string-ptr.c',
+    'native/containers/dn-simdhash.c',
+  };
+
+  String _checkRuntimeSource(RandomAccessFile file, int offset, String marker) {
+    if (offset < 1) return marker;
+    final resume = file.positionSync();
+    try {
+      // Read through the terminator even when this window splits the path.
+      file.setPositionSync(offset - 1);
+      final source = String.fromCharCodes(file.readSync(128));
+      const root = '\x00/Users/runner/work/1/s/src/runtime/src/';
+      if (!source.startsWith(root)) return marker;
+      final end = source.indexOf('\x00', root.length);
+      if (end < 0 ||
+          !_runtimeSources.contains(source.substring(root.length, end))) {
+        return marker;
+      }
+      return '/_/'; // Suppress only this occurrence in the in-memory scan.
+    } finally {
+      file.setPositionSync(resume);
+    }
+  }
+
+  String? _scanWindow(Uint8List bytes, {RandomAccessFile? macHost}) {
     // Latin-1 keeps a 1:1 byte-to-code-unit mapping, so no byte sequence is
     // lost to replacement characters.
-    final raw = String.fromCharCodes(bytes);
+    var raw = String.fromCharCodes(bytes);
+    if (macHost != null && raw.contains('/Users/runner/')) {
+      final start = macHost.positionSync() - bytes.length;
+      raw = raw.replaceAllMapped(
+        '/Users/runner/',
+        (m) => _checkRuntimeSource(macHost, start + m.start, m[0]!),
+      );
+    }
     final finding = _match(raw);
     if (finding != null) return finding;
     // PE resources and some toolchains store paths as UTF-16LE; dropping NULs

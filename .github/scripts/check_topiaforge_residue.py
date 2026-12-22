@@ -46,7 +46,8 @@ ROBOTOPIA_GAME_INTEGRATION_CONTENT_ALLOWLIST = {
 
 TOPIAFORGE_PACKAGE_TOOL_PATH = re.compile(
     r"(?:"
-    r"TopiaForge-(?:windows-x64|linux-x64)/tools/"
+    r"launcher/tools/"
+    r"|TopiaForge-(?:windows-x64|linux-x64)/tools/"
     r"|(?:TopiaForge-macos-universal/)?TopiaForge\.app/Contents/Resources/"
     r"TopiaForge/tools/"
     r")"
@@ -57,6 +58,7 @@ TOPIAFORGE_PACKAGE_TOOL_PATH = re.compile(
 )
 
 TOPIAFORGE_PACKAGE_CONTENT_PREFIXES = (
+    "launcher/",
     "TopiaForge-windows-x64/",
     "TopiaForge-linux-x64/",
     "TopiaForge.app/Contents/Resources/TopiaForge/",

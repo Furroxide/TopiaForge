@@ -326,6 +326,7 @@ class GeneratedPayloadAuditTests(unittest.TestCase):
     ) -> None:
         game_name = "robo" + "topia"
         package_roots = (
+            "launcher",
             "TopiaForge-windows-x64",
             "TopiaForge-linux-x64",
             "TopiaForge.app/Contents/Resources/TopiaForge",
@@ -342,6 +343,27 @@ class GeneratedPayloadAuditTests(unittest.TestCase):
             )
             with self.subTest(path=path):
                 self.assertEqual([], self.scan_path(path))
+
+    def test_windows_launcher_limits_exceptions_to_game_integration_tools(self) -> None:
+        token = "robo" + "topia"
+        content = f"${token} = @{{}}\n".encode()
+        with tempfile.TemporaryDirectory() as root:
+            archive = Path(root) / "TopiaForge-windows-x64.zip"
+            verifier = f"tools/release/verify-{token}-install.ps1"
+            archive.write_bytes(zip_bytes({
+                "launcher/tools/release-admin.ps1": content,
+                "launcher/" + verifier: content,
+            }))
+            ok = self.run_audit(archive)
+            self.assertEqual(0, ok.returncode, ok.stdout + ok.stderr)
+            archive.write_bytes(zip_bytes({
+                "launcher/tools/unrelated.ps1": content,
+                "another/launcher/" + verifier: content,
+            }))
+            failed = self.run_audit(archive)
+            self.assertNotEqual(0, failed.returncode)
+            self.assertIn("unrelated.ps1", failed.stdout + failed.stderr)
+            self.assertIn("another/launcher/", failed.stdout + failed.stderr)
 
     def test_packaged_release_admin_game_fields_are_allowed(self) -> None:
         game_name = "robo" + "topia"

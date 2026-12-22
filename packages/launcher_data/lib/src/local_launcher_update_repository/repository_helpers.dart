@@ -38,7 +38,7 @@ extension _LocalLauncherUpdateRepositoryHelpers
     if (candidate.version != release.version ||
         candidate.tag != release.tag ||
         candidate.channel != expectedChannel ||
-        canonicalizeTopiaForgeUpdateUrl(candidate.releaseUrl) !=
+        candidate.releaseUrl !=
             canonicalizeTopiaForgeUpdateUrl(release.htmlUrl)) {
       throw const FormatException(
         'Signed metadata does not match its GitHub release.',
@@ -47,7 +47,7 @@ extension _LocalLauncherUpdateRepositoryHelpers
     for (final artifact in candidate.platforms.values) {
       final githubAsset = release.asset(artifact.assetName);
       if (canonicalizeTopiaForgeUpdateUrl(githubAsset.url.toString()) !=
-              canonicalizeTopiaForgeUpdateUrl(artifact.url) ||
+              artifact.url ||
           githubAsset.size != artifact.size) {
         throw FormatException(
           'Signed metadata does not match ${artifact.assetName} on GitHub.',
