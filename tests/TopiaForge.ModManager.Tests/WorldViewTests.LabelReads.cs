@@ -46,10 +46,9 @@ namespace TopiaForge.ModManager.Tests
                 var unrelated = new FakeEntity("visible", "Visible", Vec3.Zero);
                 var calls = registrations(); var reads = host.Backend.LocalPlayerEntityReads;
                 Check(!ui.Visible(candidate) && ui.Visible(unrelated), "anchored replacement label must be hidden before refresh");
-                for (var warm = 0; warm < 100; warm++) { ui.Visible(candidate); ui.Visible(unrelated); }
-                var before = GC.GetAllocatedBytesForCurrentThread(); var correct = true;
-                for (var read = 0; read < 10000; read++) correct &= !ui.Visible(candidate) && ui.Visible(unrelated);
-                var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                var correct = true;
+                void ReadLabels() => correct &= !ui.Visible(candidate) && ui.Visible(unrelated);
+                var allocated = TopiaForge.TestSupport.AllocationProbe.Measure("anchored player labels", ReadLabels, 10000, 100);
                 Check(correct && allocated == 0 && registrations() == calls && host.Backend.LocalPlayerEntityReads == reads
                     && ReferenceEquals(root.GetValue(named), old), "anchored label reads must preserve zero allocation, registry and retained-root state");
                 host.Replication.Views.For(renderer).RefreshLocal();
@@ -90,11 +89,9 @@ namespace TopiaForge.ModManager.Tests
             Check(ui.Visible(unrelated) && !ui.Visible(replacement), "player label read compares the supplied current root before refresh");
             Check(host.Backend.LocalPlayerEntityReads == reads && ReferenceEquals(root.GetValue(named), old),
                 "unrelated and replacement label reads neither resolve the local player nor advance its retained root");
-            for (var warm = 0; warm < 100; warm++) { ui.Visible(unrelated); ui.Visible(replacement); }
-            var before = GC.GetAllocatedBytesForCurrentThread();
             var correct = true;
-            for (var read = 0; read < 10000; read++) correct &= ui.Visible(unrelated) && !ui.Visible(replacement);
-            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            void ReadLabels() => correct &= ui.Visible(unrelated) && !ui.Visible(replacement);
+            var allocated = TopiaForge.TestSupport.AllocationProbe.Measure("replacement player labels", ReadLabels, 10000, 100);
             Check(correct && allocated == 0 && host.Backend.LocalPlayerEntityReads == reads && ReferenceEquals(root.GetValue(named), old),
                 "directory and fallback label reads allocate zero bytes and preserve resolver state");
             var saved = host.Control.SessionSnapshot;

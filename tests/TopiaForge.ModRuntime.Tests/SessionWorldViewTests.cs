@@ -39,11 +39,12 @@ namespace TopiaForge.ModRuntime.Tests
             _ = new NetUiService(ui, seam, matches);
             using var hide = Lease(seam.PlayerWorldView(host.Renderer, hidden ? "host" : "other").Hide(canonical));
             var verdict = ui.Visible!;
-            for (var warm = 0; warm < 100; warm++) verdict(wrapper);
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            var allowed = true;
-            for (var read = 0; read < 10000; read++) allowed &= verdict(wrapper);
-            Check(GC.GetAllocatedBytesForCurrentThread() == before, "wrapped label follow callback allocates no managed memory after warmup");
+            var allowed = verdict(wrapper);
+            var consistent = true;
+            void ReadLabel() => consistent &= verdict(wrapper) == allowed;
+            var allocated = TopiaForge.TestSupport.AllocationProbe.Measure("wrapped entity labels", ReadLabel, 10000, 100);
+            Check(consistent, "wrapped label visibility remains stable on every read");
+            Check(allocated == 0, "wrapped label follow callback allocates no managed memory after warmup");
             return allowed;
         }
         private sealed class LabelReceiver : IUiService, IEntityLabelViewReceiver, IDisposable
@@ -188,17 +189,11 @@ namespace TopiaForge.ModRuntime.Tests
                 "pending label hides apply only to the addressed viewer");
             Check(one.Services.Views.CanShowEntityLabel(new FakeEntity("prop", "Object", Vec3.Zero)),
                 "a matching entity id does not replace canonical authored target identity");
-            for (var warmup = 0; warmup < 100; warmup++)
-            {
-                one.Services.Views.CanShowEntityLabel(lateProp); one.Services.Views.CanShowEntityLabel(lateSpawn);
-                two.Services.Views.CanShowEntityLabel(otherProp); two.Services.Views.CanShowEntityLabel(otherSpawn);
-            }
-            var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
             var steadyLabels = true;
-            for (var read = 0; read < 10000; read++)
+            void ReadLabels() =>
                 steadyLabels &= !one.Services.Views.CanShowEntityLabel(lateProp) && !one.Services.Views.CanShowEntityLabel(lateSpawn)
                     && two.Services.Views.CanShowEntityLabel(otherProp) && two.Services.Views.CanShowEntityLabel(otherSpawn);
-            var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+            var allocated = TopiaForge.TestSupport.AllocationProbe.Measure("pending target labels", ReadLabels, 10000, 100);
             Check(steadyLabels && allocated == 0, "pending-target label reads remain allocation-free and do not install native holds");
             Check(one.Renderer.Hidden.Count == 0, "reading pending label visibility leaves projection scheduling unchanged");
             Frames(); Check(one.Renderer.Hidden.Count == 3 && two.Renderer.Hidden.Count == 0, "authored and replicated references arrive later");
