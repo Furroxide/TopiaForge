@@ -81,6 +81,8 @@ namespace TopiaForge.ModManager.Tests
                 lifetime,
                 new FakeLogger());
 
+            Assert(input["throw"].Bindings.Single().Equals(InputBinding.MouseButton(InputMouseButton.Middle)),
+                "throwing a held object must leave primary fire free for Zombies");
             input["grab"].Set(value: 1f, pressed: true, released: false);
             events.RaiseFrame();
             Assert(entities.Acquisitions == 1, "gravity gun acquires the opaque raycast entity");
@@ -432,6 +434,8 @@ namespace TopiaForge.ModManager.Tests
 
         private sealed class FakePhysicsService : IPhysicsService
         {
+            public OperationResult<IBlocker> AddBlocker(BlockerRequest request) =>
+                OperationResult<IBlocker>.Failure(ModErrorCode.Unavailable, "No test blocker backend.");
             private readonly PhysicsHit hit;
             public FakePhysicsService(PhysicsHit hit) => this.hit = hit;
 

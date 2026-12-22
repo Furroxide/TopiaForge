@@ -73,7 +73,7 @@ extension _GameRuntimeHelpers on LocalLauncherRepository {
   /// dependency planning while unconstrained installs remain usable.
   Future<({String? version, String label, LauncherIssue? issue})>
   _readInstalledGameBuild(GameLayout layout) async {
-    for (final file in _installedBuildCandidates(layout)) {
+    for (final file in await _installedBuildCandidates(layout)) {
       try {
         final type = FileSystemEntity.typeSync(file.path, followLinks: false);
         if (type == FileSystemEntityType.notFound) {
@@ -114,14 +114,28 @@ extension _GameRuntimeHelpers on LocalLauncherRepository {
     ),
   );
 
-  List<File> _installedBuildCandidates(GameLayout layout) {
+  /// Build markers in priority order. The game root and, for a `Robotopia`
+  /// folder, its parent come first. The Tomato Cake state directory's marker
+  /// comes last, and only when `launcher-config.json` moved the game to
+  /// exactly this root. After such a move, a copy left at the old default
+  /// location skips its parent, because that is the state directory.
+  Future<List<File>> _installedBuildCandidates(GameLayout layout) async {
     final root = Directory(layout.gameRoot).absolute.path;
     if (layout.kind != GameInstallLayout.macAppBundle) {
-      return [
-        File(p.join(root, 'installed-build.json')),
-        if (p.basename(root).toLowerCase() == 'robotopia')
-          File(p.join(p.dirname(root), 'installed-build.json')),
-      ];
+      final candidates = [File(p.join(root, 'installed-build.json'))];
+      if (p.basename(root).toLowerCase() == 'robotopia') {
+        final parent = p.dirname(root);
+        if (!await _tomatoCakeLauncher.stateMarkerBelongsElsewhere(parent)) {
+          candidates.add(File(p.join(parent, 'installed-build.json')));
+        }
+        final launcherMarker = await _tomatoCakeLauncher
+            .installedBuildMarkerFor(root);
+        if (launcherMarker != null &&
+            !p.equals(launcherMarker.path, candidates.last.path)) {
+          candidates.add(launcherMarker);
+        }
+      }
+      return candidates;
     }
     final appRoot = p.basename(root) == 'Robotopia.app'
         ? root
@@ -172,22 +186,40 @@ extension _GameRuntimeHelpers on LocalLauncherRepository {
     final cacheFile = File(
       p.join(gameDir.path, 'BepInEx', 'TopiaForge', 'compat-status.json'),
     );
+    // The cache holds no player state, and a verdict for another game build
+    // is recomputed below. So what a save stopped part way moved aside is put
+    // back when it can be, and old leftovers beside the cache are swept.
+    try {
+      recoverAtomicBackupIfMissingSync(
+        cacheFile,
+        label: 'Game compatibility cache',
+      );
+    } on FileSystemException {
+      // Recomputed below.
+    }
+    sweepAtomicLeftovers(cacheFile, backups: true);
 
+    final exe = _resolveExtractorExe();
+    final inputs = exe == null ? null : await _compatInputs(exe, managedDir);
     if (!force && cacheFile.existsSync()) {
       try {
-        final cached = GameCompatStatus.fromJson(
-          jsonDecode(
-                utf8.decode(
-                  await _readLauncherFileBounded(
-                    cacheFile,
-                    _maxCompatStatusBytes,
+        final json =
+            jsonDecode(
+                  utf8.decode(
+                    await _readLauncherFileBounded(
+                      cacheFile,
+                      _maxCompatStatusBytes,
+                    ),
                   ),
-                ),
-              )
-              as Map<String, Object?>,
-        );
-        // Same game build we already analysed → reuse it (no process spawn).
-        if (cached.gameCodeSha == gameCodeSha && cached.isKnown) {
+                )
+                as Map<String, Object?>;
+        final cached = GameCompatStatus.fromJson(json);
+        // Keep the last known verdict available offline. With a checker, an
+        // older verdict without a matching input key must be recomputed.
+        if (cached.gameCodeSha == gameCodeSha &&
+            cached.isKnown &&
+            (exe == null ||
+                (inputs != null && json['inputsSha256'] == inputs))) {
           return cached;
         }
       } catch (_) {
@@ -195,12 +227,16 @@ extension _GameRuntimeHelpers on LocalLauncherRepository {
       }
     }
 
-    final status = await _runCompatExtractor(managedDir, gameCodeSha);
+    if (exe == null) return GameCompatStatus.unknown();
+    final status = await _runCompatExtractor(exe, managedDir, gameCodeSha);
 
     // Only cache a real verdict; never cache 'unknown'/'skipped' so it retries once the tool is available.
-    if (status.isKnown) {
+    if (status.isKnown && inputs != null) {
       try {
-        await _writeJsonFileAtomic(cacheFile, status.toJson());
+        await _writeJsonFileAtomic(cacheFile, {
+          ...status.toJson(),
+          'inputsSha256': inputs,
+        });
       } catch (_) {
         // Non-writable install dir; skip caching but still return the live result.
       }
@@ -209,15 +245,72 @@ extension _GameRuntimeHelpers on LocalLauncherRepository {
     return status;
   }
 
+  // GameCode alone cannot identify the declarations or the other game
+  // assemblies they describe. Hash the small declarations by content and
+  // use file metadata for the larger executable and managed libraries.
+  Future<String?> _compatInputs(String exe, Directory managedDir) async {
+    try {
+      final bundled = p.dirname(exe);
+      final root = Directory(p.join(bundled, 'bindings')).existsSync()
+          ? bundled
+          : _repositoryRoot.path;
+      final bindings = Directory(p.join(root, 'bindings'));
+      if (FileSystemEntity.typeSync(bindings.path, followLinks: false) !=
+          FileSystemEntityType.directory) {
+        return null;
+      }
+      final inputs = <String, String>{};
+      void stamp(File file) {
+        final stat = file.statSync();
+        inputs[file.path] =
+            '${stat.size}:${stat.modified.microsecondsSinceEpoch}';
+      }
+
+      stamp(File(exe));
+      for (final file in managedDir.listSync(followLinks: false)) {
+        if (file is File && file.path.toLowerCase().endsWith('.dll')) {
+          stamp(file);
+        }
+      }
+      var count = 0;
+      await for (final entry in bindings.list(followLinks: false)) {
+        if (!entry.path.toLowerCase().endsWith('.gamebindings.json')) continue;
+        if (entry is! File || ++count > 256) return null;
+        final bytes = await _readLauncherFileBounded(entry, 1024 * 1024);
+        inputs[entry.path] = sha256.convert(bytes).toString();
+      }
+      if (count == 0) return null;
+      final baseline = File(
+        p.join(root, 'baselines', 'gamecode.surface.baseline.json'),
+      );
+      if (baseline.existsSync()) {
+        final bytes = await _readLauncherFileBounded(
+          baseline,
+          16 * 1024 * 1024,
+        );
+        inputs[baseline.path] = sha256.convert(bytes).toString();
+      }
+      final sorted = inputs.keys.toList()..sort();
+      return sha256
+          .convert(
+            utf8.encode(
+              jsonEncode([
+                for (final key in sorted) [key, inputs[key]],
+              ]),
+            ),
+          )
+          .toString();
+    } catch (_) {
+      // If the inputs cannot be identified, run the checker without caching.
+      return null;
+    }
+  }
+
   Future<GameCompatStatus> _runCompatExtractor(
+    String exe,
     Directory managedDir,
     String gameCodeSha,
   ) async {
-    final exe = _resolveExtractorExe();
-    if (exe == null) {
-      return GameCompatStatus.unknown();
-    }
-
     try {
       final result = await runBoundedProcess(
         exe,
@@ -351,6 +444,9 @@ extension _GameRuntimeHelpers on LocalLauncherRepository {
       }
     }
 
+    if (!await _runtimeLoaderNoticesCurrent(pluginDir)) {
+      return ComponentState.partial;
+    }
     return ComponentState.ready;
   }
 

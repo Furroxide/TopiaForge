@@ -1,6 +1,6 @@
 # Launcher updates
 
-TopiaForge `1.0.0-rc.1` introduces signed whole-package updates so a later
+TopiaForge `0.1.0-rc.1` introduces signed whole-package updates so a later
 candidate can validate an installed `rc.1` to `rc.2` upgrade. Updates are
 explicitly confirmed, never silent, and never elevate privileges.
 
@@ -11,6 +11,9 @@ The launcher reads only the public
 channel users accept stable releases; beta users accept stable or prerelease
 releases. Prerelease builds default to beta checks. Startup checks use a
 persisted cooldown, and Settings provides a manual **Check now** action.
+Releases with neither update metadata file are available for manual download.
+Their tags and unrelated empty assets do not block signed update discovery.
+Either exact metadata filename opts the release into strict update validation.
 
 Every update release contains:
 
@@ -18,16 +21,19 @@ Every update release contains:
 - `topiaforge-update-v1.json.sig`, an Ed25519 signature sidecar.
 
 The payload identifies the product, SemVer, tag, channel, minimum updater
-version, release URL, and the exact immutable platform set in release policy
-(Windows x64 and Linux x64 for RC1). Each archive
-record includes its GitHub URL, SHA-256, byte size, entry count, expanded size,
-and install layout. The sidecar names its public key by SHA-256-derived key ID.
+version, release URL, and the exact immutable platform set in release policy.
+RC2 targets Windows x64. The launcher offers a verified release when its
+archives include the installed platform. Each archive record includes its GitHub URL, SHA-256, byte size,
+entry count, expanded size, and install layout. The sidecar names its public key
+by SHA-256-derived key ID.
 The initial embedded key is `ed25519:26229e3d2b54e81c`.
 
 Signature verification happens before JSON payload parsing. The verified
 version, tag, channel, release URL, asset URL, and asset size must then agree
 with GitHub. Only a strictly newer compatible SemVer is offered. A persisted
 highest-seen version rejects a signed replay to an older candidate.
+GitHub listing URLs allow owner and repository casing differences; signed
+release and archive URLs use the canonical `furroxide/TopiaForge` spelling.
 
 `manual-releases.json` remains stable-only, format 2, and `manualOnly: true`.
 Prerelease discovery does not modify the Pages feed.
@@ -46,6 +52,12 @@ and excessive expansion. Only sanitized executable bits are preserved.
 Windows and Linux require a complete portable root. macOS requires one
 `TopiaForge.app` bundle with the embedded runtime payload. A layout the launcher
 cannot safely replace falls back to the verified release page.
+
+In current Windows archives, open `TopiaForge.exe` and keep the adjacent
+`launcher` folder in place. The same executable forwards terminal commands
+such as `topiaforge doctor` to the bundled CLI. The updater uses the internal
+launcher and CLI directly.
+For a manual upgrade, extract the ZIP to a fresh folder.
 
 ## Installation transaction
 
@@ -83,9 +95,13 @@ from trusting `rc.2`; a replacement key cannot silently recover that trust.
 Compromise requires an incident response, release halt, and a recovery path
 appropriate to the already-installed trust root.
 
-## `rc.2` validation procedure
+## Historical 0.1.0 update rehearsal
 
-Before creating `1.0.0-rc.2`:
+These steps describe the earlier 0.1.0-rc.2 plan. For the current Windows demo, use the
+[manual upgrade instructions](../release/notes/v0.2.0-rc.2.md).
+The [release policy](../release/release-policy.json) defines the current platform and signing rules.
+
+The earlier plan called for the following checks before creating `0.1.0-rc.2`.
 
 1. Reuse the existing Ed25519 update key; do not rotate it for this test.
 2. Confirm release policy still forbids every unsigned/ad-hoc code-signing

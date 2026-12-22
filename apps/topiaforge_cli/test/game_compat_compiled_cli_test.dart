@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:launcher_data/launcher_data.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 void main() {
   test(
-    'compiled CLI selects and bounds its packaged sibling extractor',
+    'compiled CLI uses its bundled helper for compatibility and package checks',
     () async {
       final packageRoot = Directory.current.absolute.path;
       final temp = Directory.systemTemp.createTempSync(
@@ -92,6 +93,85 @@ void main() {
             'GameCompat extractor exceeded the 4 MiB combined output limit',
           ),
         );
+
+        final package = _writePackage(outsideRelease);
+        final checked = await runBoundedProcess(
+          cli,
+          ['check', 'package', package.path],
+          workingDirectory: outsideRelease.path,
+          environment: {'TOPIAFORGE_PACKAGE_VALIDATOR_PATH': ''},
+          timeout: const Duration(minutes: 1),
+          maxStdoutBytes: 1024 * 1024,
+          maxStderrBytes: 1024 * 1024,
+        );
+        expect(checked.exitCode, 1);
+        expect(
+          checked.stderr,
+          contains('TFPKG160: bundled validator rejected the fixture.'),
+        );
+        expect(
+          checked.stdout,
+          isNot(contains('Managed assembly metadata is valid')),
+        );
+
+        final legacy = await runBoundedProcess(
+          cli,
+          ['check', 'package', package.path],
+          workingDirectory: outsideRelease.path,
+          environment: {
+            'TOPIAFORGE_GAME_COMPAT_PROBE_MODE': 'legacy',
+            'TOPIAFORGE_PACKAGE_VALIDATOR_PATH': '',
+          },
+          timeout: const Duration(minutes: 1),
+          maxStdoutBytes: 1024 * 1024,
+          maxStderrBytes: 4 * 1024 * 1024,
+        );
+        expect(legacy.exitCode, 1);
+        expect(
+          legacy.stderr,
+          contains('Re-extract the complete TopiaForge release.'),
+        );
+
+        for (final name in ['dist', 'templates', 'tools']) {
+          Directory(p.join(temp.path, name)).createSync();
+        }
+        final game = Directory(p.join(outsideRelease.path, 'Robotopia'))
+          ..createSync();
+        File(p.join(game.path, 'Robotopia.exe')).createSync();
+        File(
+          p.join(game.path, 'Robotopia_Data', 'Managed', 'UnityEngine.dll'),
+        ).createSync(recursive: true);
+        final installed = await runBoundedProcess(
+          cli,
+          ['install', package.path, '--game-dir', game.path],
+          workingDirectory: outsideRelease.path,
+          environment: {
+            'TOPIAFORGE_DATA_ROOT': p.join(outsideRelease.path, 'data'),
+            'TOPIAFORGE_PACKAGE_VALIDATOR_PATH': '',
+            'TOPIAFORGE_REPOSITORY_ROOT': temp.path,
+          },
+          timeout: const Duration(minutes: 1),
+          maxStdoutBytes: 1024 * 1024,
+          maxStderrBytes: 1024 * 1024,
+        );
+        expect(installed.exitCode, 1);
+        expect(
+          installed.stderr,
+          contains('TFPKG160: bundled validator rejected the fixture.'),
+        );
+        expect(
+          Directory(
+            p.join(
+              game.path,
+              'BepInEx',
+              'TopiaForge',
+              'packages',
+              'test.managed-validator',
+              '1.0.0',
+            ),
+          ).existsSync(),
+          isFalse,
+        );
       } finally {
         if (temp.existsSync()) {
           temp.deleteSync(recursive: true);
@@ -102,10 +182,37 @@ void main() {
   );
 }
 
+File _writePackage(Directory directory) {
+  final archive = Archive()
+    ..addFile(
+      ArchiveFile.string(
+        'topiaforge.mod.json',
+        jsonEncode({
+          'schemaVersion': 6,
+          'name': 'test.managed-validator',
+          'displayName': 'Managed validator fixture',
+          'version': '1.0.0',
+          'author': {'name': 'Tester'},
+          'license': 'MIT',
+          'licenseFiles': ['LICENSE'],
+          'entryAssembly': 'Mod.dll',
+          'entryType': 'Test.Mod',
+          'supportedGameVersionRange': '*',
+          'supportedLoaderVersionRange': '*',
+          'supportedSdkVersionRange': '*',
+        }),
+      ),
+    )
+    ..addFile(ArchiveFile.string('LICENSE', 'MIT test fixture license'))
+    ..addFile(ArchiveFile.string('Mod.dll', 'fixture'));
+  return File(p.join(directory.path, 'package with spaces.topiaforgemod'))
+    ..writeAsBytesSync(ZipEncoder().encode(archive));
+}
+
 Future<void> _compile(String packageRoot, String source, String output) async {
   final result = await runBoundedProcess(
     Platform.resolvedExecutable,
-    ['compile', 'exe', source, '-o', output],
+    ['--suppress-analytics', 'compile', 'exe', source, '-o', output],
     workingDirectory: packageRoot,
     timeout: const Duration(minutes: 1),
     maxStdoutBytes: 2 * 1024 * 1024,

@@ -22,6 +22,21 @@ namespace TopiaForge.Zombies
             startingNativeHealthEntity = identity;
         }
 
+        // The stopping notification still has a live RobotKit scope. By the
+        // time Dispose runs it no longer exposes the original player entity.
+        internal void OnSessionStateChanged(WorldSessionSnapshot snapshot)
+        {
+            if (disposed || snapshot.Phase != WorldSessionPhase.Stopping
+                || !string.Equals(snapshot.Session?.SessionId, session.SessionId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            RestoreNativeHealth();
+            startingNativeHealth = null;
+            startingNativeHealthEntity = null;
+        }
+
         private void RestoreNativeHealth()
         {
             var starting = startingNativeHealth;
@@ -138,12 +153,11 @@ namespace TopiaForge.Zombies
 
         private void ClearEnemies()
         {
+            var failures = new System.Collections.Generic.List<Exception>();
             for (var index = enemies.Count - 1; index >= 0; index--)
-            {
-                enemies[index].Dispose();
-            }
-
+                TryCleanup(failures, enemies[index].Dispose);
             enemies.Clear();
+            if (failures.Count != 0) throw new AggregateException("Zombies enemy cleanup failed.", failures);
         }
 
         private int CountActiveNonAllies()

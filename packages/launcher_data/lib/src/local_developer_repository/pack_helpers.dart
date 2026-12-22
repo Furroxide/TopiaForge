@@ -58,22 +58,18 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     if (!manifestFile.existsSync()) {
       throw StateError('topiaforge.mod.json was not found in ${root.path}');
     }
-    final manifest =
-        jsonDecode(
-              utf8.decode(
-                _readDeveloperFileBoundedSync(
-                  manifestFile,
-                  maxBytes: _maxDeveloperManifestBytes,
-                  label: 'topiaforge.mod.json',
-                ),
-              ),
-            )
-            as Map<String, Object?>;
+    final manifest = _decodeDeveloperManifest(
+      _readDeveloperFileBoundedSync(
+        manifestFile,
+        maxBytes: _maxDeveloperManifestBytes,
+        label: 'topiaforge.mod.json',
+      ),
+    );
     final manifestContract = ModManifest.fromJson(manifest);
-    final blockingManifestIssues = manifestContract
-        .validate()
-        .where((issue) => issue.isBlocking)
-        .toList();
+    final blockingManifestIssues = [
+      ...manifestContract.validate(),
+      ...manifestFeatures.validate(manifestContract),
+    ].where((issue) => issue.isBlocking).toList();
     if (blockingManifestIssues.isNotEmpty) {
       throw StateError(
         'topiaforge.mod.json is invalid: '
@@ -81,6 +77,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       );
     }
 
+    final uiThemes = await _prepareUiThemes(manifestContract, source: root);
     final archive = Archive();
     final declaredSynchronizedFiles =
         manifestContract.multiplayer?.synchronizedFiles ?? const <String>[];
@@ -104,20 +101,29 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
         synchronizedFiles.add(_multiplayerContractLockName);
       }
     }
-    final synchronizedFileSet = synchronizedFiles.toSet();
+    final hashedFileSet = <String>{
+      ...synchronizedFiles,
+      for (final world
+          in manifestContract.contributions?.worlds ??
+              const <ModWorldDeclaration>[])
+        if (world.content?.kind == ModWorldContent.mapKind &&
+            world.content!.file.isNotEmpty)
+          world.content!.file,
+    };
     final added = <String>{};
     final exactAdded = <String>{};
     final packedFileHashes = <String, String>{};
+    File? stagedIconSource;
     var expandedBytes = 0;
     void addBytes(String archivePath, List<int> bytes) {
       final name = _portableDeveloperArchivePath(
         p.posix.joinAll(p.split(archivePath)),
         label: 'TopiaForge package',
       );
-      if (p.posix.basename(name) == '.gitkeep') {
+      if (_skipUndeclaredPlaceholder(manifest, name)) {
         return;
       }
-      if (!added.add(name.toLowerCase())) {
+      if (!added.add(portableArchiveCollisionKey(name))) {
         throw StateError('TopiaForge package contains duplicate path: $name');
       }
       exactAdded.add(name);
@@ -134,24 +140,57 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
         );
       }
       expandedBytes += length;
-      if (synchronizedFileSet.contains(name)) {
+      if (hashedFileSet.contains(name)) {
         packedFileHashes[name] = sha256.convert(bytes).toString();
       }
       archive.addFile(ArchiveFile.bytes(name, bytes));
     }
 
-    void addFile(String archivePath, File source) {
+    void addFile(
+      String archivePath,
+      File source, {
+      bool requiredSource = false,
+    }) {
       final name = _portableDeveloperArchivePath(
         p.posix.joinAll(p.split(archivePath)),
         label: 'TopiaForge package',
       );
-      if (p.posix.basename(name) == '.gitkeep') return;
+      if (_skipUndeclaredPlaceholder(manifest, name)) return;
+      if (_isManifestIconVariant(manifest, name)) {
+        if (requiredSource) {
+          throw StateError(
+            'icon ${_manifestIconPath(manifest)} conflicts with required build output entry $name.',
+          );
+        }
+        return;
+      }
+      if (name == _manifestIconPath(manifest) && exactAdded.contains(name)) {
+        _requireSameIconSource(
+          manifest,
+          name,
+          stagedIconSource,
+          source,
+          requiredSource: requiredSource,
+        );
+        return;
+      }
+      if (uiThemes?.files.containsKey(name) == true &&
+          p.equals(source.absolute.path, p.absolute(root.path, name))) {
+        return;
+      }
       final bytes = _readDeveloperFileBoundedSync(
         source,
         maxBytes: _maxDeveloperArchiveEntryBytes,
         label: name,
       );
       addBytes(name, bytes);
+      if (name == _manifestIconPath(manifest)) stagedIconSource = source;
+    }
+
+    if (uiThemes != null) {
+      for (final entry in uiThemes.files.entries) {
+        addBytes(entry.key, entry.value);
+      }
     }
 
     // First-party mods declare licenseFiles: ["LICENSE"] but carry no LICENSE of their own - the one
@@ -178,7 +217,8 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
             .where((file) => file.path.toLowerCase().endsWith('.csproj'))
             .toList()
           ..sort((a, b) => a.path.compareTo(b.path));
-    if (manifestContract.multiplayerIsPresent && csprojCandidates.isEmpty) {
+    final packsLock = _packsMultiplayerContractLock(root, manifestContract);
+    if (packsLock && csprojCandidates.isEmpty) {
       throw StateError(
         'Multiplayer packaging requires one root C# project so TopiaForge can '
         'rebuild and verify generated contract descriptors. Source-less or '
@@ -199,11 +239,13 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
             manifest,
             configuration,
             addFile,
-            exactAdded.contains,
-            emitContractMetadata: manifestContract.multiplayerIsPresent,
+            (path, file) => addFile(path, file, requiredSource: true),
+            exactAdded,
+            emitContractMetadata: packsLock,
           )
         : const <_GeneratedMultiplayerContract>[];
     if (csproj == null) {
+      _stageManifestIcon(manifest, root, addFile);
       _stageProjectTree(root, addFile);
     }
 
@@ -212,8 +254,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       manifestContract,
       generatedContracts,
     );
-    if (manifestContract.multiplayerIsPresent &&
-        !exactAdded.contains(_multiplayerContractLockName)) {
+    if (packsLock && !exactAdded.contains(_multiplayerContractLockName)) {
       addFile(
         _multiplayerContractLockName,
         File(p.join(root.path, _multiplayerContractLockName)),
@@ -231,7 +272,12 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       addFile(p.join('bindings', '$modName.gamebindings.json'), bindingFile);
     }
 
-    final synchronizedHashes = <String, String>{};
+    final generatedHashes = _mapFileHashes(
+      root,
+      manifestContract,
+      packedFileHashes,
+      addFile,
+    );
     for (final path in synchronizedFiles) {
       final digest = packedFileHashes[path];
       if (digest == null) {
@@ -239,13 +285,14 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
           'multiplayer.synchronizedFiles entry was not included in the package: $path',
         );
       }
-      synchronizedHashes[path] = digest;
+      generatedHashes[path] = digest;
     }
     final packedManifest = _manifestWithBuildMetadata(
       root,
       manifest,
-      synchronizedHashes: synchronizedHashes,
+      generatedHashes: generatedHashes,
       synchronizedFiles: synchronizesContractLock ? synchronizedFiles : null,
+      uiCatalogue: uiThemes?.catalogue,
     );
     final packedManifestIssues = packedManifest
         .validate()
@@ -295,7 +342,8 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     Map<String, Object?> manifest,
     String configuration,
     void Function(String archivePath, File source) addFile,
-    bool Function(String archivePath) hasArchivePath, {
+    void Function(String archivePath, File source) addBuiltFile,
+    Set<String> staged, {
     required bool emitContractMetadata,
   }) async {
     final build = await _buildTopiaForgeMod(
@@ -305,14 +353,15 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       emitContractMetadata: emitContractMetadata,
     );
     final tfmDir = build.outputDirectory;
+    // Resolve the icon before generic content reads, including third_party.
+    // Later passes keep this one exact entry without opening another source.
+    _stageManifestIcon(manifest, root, addFile, buildOutput: tfmDir);
 
-    final entryAssembly = manifest['entryAssembly'] as String;
-    if (!File(p.join(tfmDir.path, entryAssembly)).existsSync()) {
-      throw StateError(
-        'entryAssembly was not found in build output: '
-        '${p.join(tfmDir.path, entryAssembly)}',
-      );
-    }
+    final builtEntry = _stageBuiltAssemblies(
+      tfmDir,
+      manifest['entryAssembly'] as String,
+      addBuiltFile,
+    );
 
     final rootNotices =
         root
@@ -328,18 +377,6 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
     for (final notice in rootNotices) {
       addFile(p.basename(notice.path), notice);
     }
-    final buildFiles = tfmDir.listSync().whereType<File>().toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
-    for (final file in buildFiles) {
-      final name = p.basename(file.path);
-      final extension = p.extension(name).toLowerCase();
-      final assemblyName = p.basenameWithoutExtension(name).toLowerCase();
-      if ((extension == '.dll' || extension == '.pdb') &&
-          !_loaderOwnedSdkAssemblyNames.contains(assemblyName)) {
-        addFile(name, file);
-      }
-    }
-
     // Referenced SDK assemblies can carry redistributable assets internally.
     // Preserve their build-provided license/notice bundle with the standalone
     // mod package instead of relying on a surrounding launcher archive.
@@ -350,7 +387,14 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       }
       final contentFiles = _collectRegularPackFiles(contentDir);
       for (final file in contentFiles) {
-        addFile(p.relative(file.path, from: tfmDir.path), file);
+        final path = portableArchivePath(
+          p.relative(file.path, from: tfmDir.path),
+        );
+        if (_isStagedBuiltEntry(staged, builtEntry, path, file)) {
+          continue;
+        }
+        final stage = _isBuiltAssemblyFile(file) ? addBuiltFile : addFile;
+        stage(path, file);
       }
     }
 
@@ -376,7 +420,7 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       );
       // Project-referenced contract assemblies are normally copied beside the
       // entry assembly and staged by the build-output DLL pass above.
-      if (hasArchivePath(archivePath)) {
+      if (staged.contains(archivePath)) {
         continue;
       }
       var source = File(p.join(root.path, entry));
@@ -410,54 +454,6 @@ extension LocalDeveloperPackOperations on LocalDeveloperRepository {
       }
       addFile(relative, file);
     }
-  }
-
-  ModManifest _manifestWithBuildMetadata(
-    Directory root,
-    Map<String, Object?> source, {
-    Map<String, String> synchronizedHashes = const {},
-    List<String>? synchronizedFiles,
-  }) {
-    final lock = _readSdkLock(root.path);
-    final toolVersion = lock?.toolVersion.isNotEmpty == true
-        ? lock!.toolVersion
-        : _repositoryToolVersion();
-    final gameVersion =
-        lock?.gameVersion ?? TopiaForgeRuntimeVersions.gameVersion;
-    final packed = <String, Object?>{
-      ...source,
-      'builtWith': {
-        'sdkVersion': lock?.sdkVersion ?? TopiaForgeRuntimeVersions.sdkVersion,
-        'loaderVersion': TopiaForgeRuntimeVersions.loaderVersion,
-        'gameVersion': gameVersion,
-        if (toolVersion.isNotEmpty) 'toolVersion': toolVersion,
-      },
-    };
-    if (synchronizedFiles != null) {
-      final sourceMultiplayer = source['multiplayer'];
-      if (sourceMultiplayer is! Map) {
-        throw StateError(
-          'A session package must contain multiplayer manifest metadata.',
-        );
-      }
-      packed['multiplayer'] = <String, Object?>{
-        for (final entry in sourceMultiplayer.entries)
-          entry.key.toString(): entry.value,
-        'synchronizedFiles': List<String>.unmodifiable(synchronizedFiles),
-      };
-    }
-    if (synchronizedHashes.isNotEmpty) {
-      final hashes = <String, Object?>{};
-      final sourceHashes = source['hashes'];
-      if (sourceHashes is Map) {
-        for (final entry in sourceHashes.entries) {
-          hashes[entry.key.toString()] = entry.value;
-        }
-      }
-      hashes.addAll(synchronizedHashes);
-      packed['hashes'] = hashes;
-    }
-    return ModManifest.fromJson(packed);
   }
 
   String _sanitizePackageToken(String value) =>

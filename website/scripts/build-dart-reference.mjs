@@ -121,14 +121,26 @@ export function renderDartReferenceLanding(packages = dartReferencePackages) {
 `;
 }
 
+export function resolveDartEnvironment(
+  root = repositoryRoot,
+  environment = process.env,
+  fileExists = existsSync,
+) {
+  // Keep the selected Dart executable and Flutter package sources together.
+  if (environment.TOPIAFORGE_DART_BIN && environment.FLUTTER_ROOT) {
+    return environment;
+  }
+  const flutterRoot = resolve(root, '.fvm', 'flutter_sdk');
+  return fileExists(flutterRoot)
+    ? { ...environment, FLUTTER_ROOT: flutterRoot }
+    : environment;
+}
+
 export function buildDartReference() {
   rmSync(outputRoot, { recursive: true, force: true });
   mkdirSync(outputRoot, { recursive: true });
   const dartCommand = resolveDartCommand();
-  const flutterRoot = resolve(repositoryRoot, '.fvm', 'flutter_sdk');
-  const dartEnvironment = existsSync(flutterRoot)
-    ? { ...process.env, FLUTTER_ROOT: flutterRoot }
-    : process.env;
+  const dartEnvironment = resolveDartEnvironment();
 
   for (const entry of createDartdocPlan()) {
     if (!existsSync(resolve(entry.packageRoot, 'pubspec.yaml'))) {

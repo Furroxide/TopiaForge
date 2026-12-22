@@ -58,7 +58,7 @@ namespace TopiaForge.GravityGun
             throwAction = RegisterAction(input, logger, new InputActionDefinition(
                 "throw",
                 "Throw held object",
-                new[] { InputBinding.MouseButton(InputMouseButton.Primary) }));
+                new[] { InputBinding.MouseButton(InputMouseButton.Middle) }));
             distance = RegisterAction(input, logger, new InputActionDefinition(
                 "hold-distance",
                 "Adjust hold distance",

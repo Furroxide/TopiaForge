@@ -24,6 +24,10 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               StaggeredReveal(index: 0, child: _HeroLaunchPane(state: state)),
+              for (final row in _gameSaveRows(state)) ...[
+                const SizedBox(height: 16),
+                row,
+              ],
               const SizedBox(height: 24),
               StaggeredReveal(index: 1, child: _JumpBackInRow(state: state)),
               const SizedBox(height: 24),
@@ -36,16 +40,64 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-String _worldNameFor(LauncherState state, WorldSelection selection) {
-  final worlds = state.worldCatalog.worlds;
-  for (final world in worlds) {
-    if (world.id == selection.worldId) {
-      return world.name;
-    }
+LaunchTargetChoice? _heroIconTarget(LauncherState state) {
+  final profile = state.selectedProfile;
+  if (profile == null || profile.launchSettings.safeMode) return null;
+  final selection = _visibleLaunchSelection(state, profile);
+  if (selection.kind != LaunchSelectionKind.target) return null;
+  return _findLaunchTarget(
+    state.launchPreview?.targets ?? const [],
+    selection.request?.targetId,
+  );
+}
+
+/// Where [profile] opens Robotopia, in the player's words.
+String _opensLabel(LauncherState state, LauncherProfile profile) {
+  if (profile.launchSettings.safeMode) return 'Opens Robotopia in Safe mode';
+  final selection = _visibleLaunchSelection(state, profile);
+  if (selection.kind == LaunchSelectionKind.mainMenu) {
+    return 'Opens the main menu';
   }
-  return worlds.isEmpty ? 'Default world' : worlds.first.name;
+  if (selection.kind == LaunchSelectionKind.unresolvedLegacy) {
+    return 'Choose where it starts';
+  }
+  final title = _targetTitle(state, profile, selection.request!.targetId);
+  return title == null ? 'Its game is unavailable' : 'Opens in $title';
+}
+
+String? _targetTitle(LauncherState state, LauncherProfile profile, String id) {
+  return _findLaunchTarget(
+    state.previewFor(profile)?.targets ?? const [],
+    id,
+  )?.title;
+}
+
+/// Resolve persisted IDs like the launch resolver, keeping the declaration's
+/// spelling for dropdown values and player-facing choices.
+LaunchTargetChoice? _findLaunchTarget(
+  Iterable<LaunchTargetChoice> targets,
+  String? id,
+) {
+  if (id == null) return null;
+  final key = id.toLowerCase();
+  for (final target in targets) {
+    if (target.id.toLowerCase() == key) return target;
+  }
+  return null;
 }
 
 int _updatesAvailable(LauncherState state) {
   return state.registryMods.where((mod) => mod.updateAvailable).length;
+}
+
+LaunchSelection _visibleLaunchSelection(
+  LauncherState state,
+  LauncherProfile profile,
+) {
+  final requested = profile.launchSelection;
+  final effective = state.previewFor(profile)?.effectiveSelection;
+  return requested.kind == LaunchSelectionKind.unresolvedLegacy &&
+          effective?.kind == LaunchSelectionKind.target
+      ? effective!
+      : requested;
 }

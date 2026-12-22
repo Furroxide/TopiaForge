@@ -3,6 +3,78 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:launcher_ui/launcher_ui.dart';
 
 void main() {
+  for (final highContrast in [false, true]) {
+    testWidgets('status labels stay readable (contrast $highContrast)', (
+      tester,
+    ) async {
+      final theme = highContrast
+          ? buildTopiaForgeHighContrastTheme()
+          : buildTopiaForgeTheme();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Column(
+              children: [
+                for (final tone in StatusTone.values)
+                  StatusPill(label: tone.name, tone: tone),
+              ],
+            ),
+          ),
+        ),
+      );
+      for (final tone in StatusTone.values) {
+        final label = find.text(tone.name);
+        final ink = tester.widget<Text>(label).style!.color!;
+        final pill = find.ancestor(of: label, matching: find.byType(Container));
+        final box =
+            tester.widget<Container>(pill.first).decoration! as BoxDecoration;
+        final fill = Color.alphaBlend(
+          box.color!,
+          theme.scaffoldBackgroundColor,
+        );
+        final a = Color.alphaBlend(ink, fill).computeLuminance() + 0.05;
+        final b = fill.computeLuminance() + 0.05;
+        expect(
+          a > b ? a / b : b / a,
+          greaterThanOrEqualTo(highContrast ? 7 : 4.5),
+          reason: tone.name,
+        );
+      }
+    });
+
+    test(
+      'navigation and actions use readable labels (contrast $highContrast)',
+      () {
+        final theme = highContrast
+            ? buildTopiaForgeHighContrastTheme()
+            : buildTopiaForgeTheme();
+        const family =
+            'packages/${TopiaForgeBrandAssets.package}/${TopiaForgeBrandFonts.body}';
+        final rail = theme.navigationRailTheme;
+        expect(theme.dialogTheme.contentTextStyle!.fontFamily, family);
+        expect(rail.selectedLabelTextStyle!.fontFamily, family);
+        expect(rail.unselectedLabelTextStyle!.fontFamily, family);
+        for (final style in [
+          theme.filledButtonTheme.style!,
+          theme.outlinedButtonTheme.style!,
+          theme.textButtonTheme.style!,
+        ]) {
+          expect(style.textStyle!.resolve({})!.fontFamily, family);
+          final foreground = style.foregroundColor!.resolve({})!;
+          final background =
+              style.backgroundColor?.resolve({}) ?? theme.colorScheme.surface;
+          final a = foreground.computeLuminance() + 0.05;
+          final b = background.computeLuminance() + 0.05;
+          expect(
+            a > b ? a / b : b / a,
+            greaterThanOrEqualTo(highContrast ? 7 : 4.5),
+          );
+        }
+      },
+    );
+  }
+
   testWidgets('TopiaForgeLogo renders the pixel wordmark accessibly', (
     tester,
   ) async {
@@ -29,6 +101,19 @@ void main() {
     expect(raster.semanticLabel, 'TopiaForge');
     expect(asset.assetName, TopiaForgeBrandAssets.logo);
     expect(asset.package, TopiaForgeBrandAssets.package);
+  });
+
+  test('a switch that cannot be used looks faded', () {
+    final theme = buildTopiaForgeTheme().switchTheme;
+    for (final selected in [true, false]) {
+      final states = {if (selected) WidgetState.selected};
+      for (final color in [theme.trackColor!, theme.thumbColor!]) {
+        final usable = color.resolve(states)!;
+        final locked = color.resolve({...states, WidgetState.disabled})!;
+        expect(locked.a, lessThan(usable.a), reason: 'selected: $selected');
+        expect(locked.withValues(alpha: usable.a), usable);
+      }
+    }
   });
 
   testWidgets('StatusPill renders label', (tester) async {

@@ -130,6 +130,7 @@ class _ModList extends StatelessWidget {
                 final mod = state.filteredMods[index];
                 final issues = _issuesForMod(state, mod.id);
                 final update = _availableUpdateForMod(state, mod);
+                final manifest = mod.manifest;
                 return Material(
                   color: selected?.id == mod.id
                       ? TopiaForgePalette.surfaceAlt
@@ -137,20 +138,42 @@ class _ModList extends StatelessWidget {
                   child: ListTile(
                     selected: selected?.id == mod.id,
                     onTap: () => _add(context, ModSelected(mod.id)),
-                    leading: Icon(
-                      mod.enabled ? Icons.check_circle : Icons.pause_circle,
-                      color: mod.enabled
-                          ? TopiaForgePalette.launch
-                          : TopiaForgePalette.mutedText,
+                    horizontalTitleGap: 12,
+                    leading: packageIconFor(
+                      state,
+                      packageId: mod.id,
+                      displayName: mod.name,
+                      size: 40,
                     ),
                     title: Text(mod.name, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(
-                      '${mod.id}  ${mod.version}',
-                      overflow: TextOverflow.ellipsis,
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${mod.id}  ${mod.version}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (manifest != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: _nativeModesChip(
+                              PackageNativeModes.of(manifest),
+                            ),
+                          ),
+                      ],
                     ),
+                    isThreeLine: manifest != null,
                     trailing: Wrap(
                       spacing: 6,
                       children: [
+                        Icon(
+                          mod.enabled ? Icons.check_circle : Icons.pause_circle,
+                          semanticLabel: mod.enabled ? 'Enabled' : 'Disabled',
+                          color: mod.enabled
+                              ? TopiaForgePalette.launch
+                              : TopiaForgePalette.mutedText,
+                        ),
                         if (update != null)
                           StatusPill(
                             label: 'Update',
@@ -436,6 +459,13 @@ class _ModDetail extends StatelessWidget {
           _keyValue(
             'Category',
             manifest.category.isEmpty ? 'Uncategorized' : manifest.category,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              _nativeModesLine(PackageNativeModes.of(manifest)),
+              key: const Key('mod-native-modes-line'),
+            ),
           ),
           if (manifest.description.isNotEmpty)
             Padding(

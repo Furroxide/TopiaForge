@@ -42,7 +42,10 @@ git() {
       esac ;;
     rev-list)
       [[ "$LIST_FAIL" != true && "$*" == "rev-list --reverse $BASE_SHA..$HEAD_SHA" ]] || return 1
-      [[ "$NO_COMMITS" == true ]] || printf '%s\n' incoming-one incoming-two ;;
+      [[ "$NO_COMMITS" == true ]] || printf '%s\n' incoming-one "$SECOND_COMMIT" ;;
+    merge-base)
+      [[ "$MAIN_ANCESTOR" == true &&
+         "$*" == "merge-base --is-ancestor 380c705763d112cc3d40811569f03c88c9786b22 $HEAD_SHA" ]] ;;
     show)
       case "$2" in
         "$BASE_SHA:.github/scripts/verify_0_2_0_dco.py")
@@ -59,7 +62,7 @@ git() {
       [[ "$2 $3" == '-s --format=%B' ]] || return 91
       case "$4" in
         incoming-one) printf '%s\n' "$FIRST_MESSAGE" ;;
-        incoming-two)
+        "$SECOND_COMMIT")
           [[ "$SHOW_FAIL" != true ]] || return 92
           printf '%s\n' "$SECOND_MESSAGE" ;;
         *) printf '%s\n' 'test: unsigned historical base commit' ;;
@@ -78,6 +81,7 @@ python3() { "$PYTHON_EXE" "$@"; }
                            BASE_SIGNER_FAIL="false",
                            HEAD_REPOSITORY="Furroxide/TopiaForge", BASE_REF="main",
                            HEAD_REF="release/0.2.0", FIRST_MESSAGE=signed, SECOND_MESSAGE=signed,
+                           SECOND_COMMIT="incoming-two", MAIN_ANCESTOR="false",
                            PYTHON_EXE=Path(sys.executable).as_posix())
         environment.update(values)
         return subprocess.run([bash, "--noprofile", "--norc", "-c", mocks + step_body(name)],
@@ -103,6 +107,24 @@ python3() { "$PYTHON_EXE" "$@"; }
             result = self.dco(SECOND_MESSAGE=message)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("missing a valid Signed-off-by", result.stdout)
+
+    def test_only_the_approved_main_merge_can_be_imported_by_the_rc2_sync(self):
+        context = dict(
+            BASE_SHA="4848e62e960a264d296ee2e63f46a2ea608c6d63", BASE_REF="release/0.2.0-rc.2",
+            HEAD_REF="sync/main-v0.2.0-rc.2", MAIN_ANCESTOR="true",
+            SECOND_COMMIT="65a8310010959dba8910f49420bf8136b1880eb1", SECOND_MESSAGE="test: upstream merge",
+        )
+        result = self.dco(**context)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for key, value in (
+            ("BASE_SHA", "b" * 40), ("HEAD_REF", "sync/main-v0.2.0-rc.3"),
+            ("HEAD_REPOSITORY", "fork/TopiaForge"), ("MAIN_ANCESTOR", "false"),
+            ("SECOND_COMMIT", "e" * 40), ("FIRST_MESSAGE", "test: unsigned"),
+        ):
+            with self.subTest(key=key):
+                result = self.dco(**{**context, key: value})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("missing a valid Signed-off-by", result.stdout)
 
     def test_unsigned_historical_base_is_not_checked(self):
         self.assertEqual(self.dco().returncode, 0)

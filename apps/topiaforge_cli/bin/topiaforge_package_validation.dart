@@ -3,56 +3,48 @@ part of 'topiaforge.dart';
 /// Bridges the Dart package reader to the shared, non-executing C# metadata
 /// validator carried by source builds and extracted releases.
 extension _TopiaForgeManagedPackageValidation on _TopiaForgeCli {
+  /// Validates the package at [packagePath], or the [archive] already read
+  /// from it, so a caller that has read the package does not read it again.
   Future<List<String>> _managedPackageValidationErrors(
     String packagePath, {
+    SafeZipArchive? archive,
     String? dotnetExecutable,
     String? dotnetRoot,
   }) async {
-    final validator = _managedPackageValidator();
-    final hostRoot = dotnetRoot == null
-        ? _findPinnedDotnetRoot(validator)
-        : Directory(p.normalize(p.absolute(dotnetRoot)));
-    final dotnet =
-        dotnetExecutable ??
-        (await resolveRepositoryDotnetSdk(hostRoot)).executable;
-
-    final bytes = readBoundedRegularFileSync(
-      File(packagePath),
-      maxBytes: CliFileLimits.package,
+    final bundled = const GameCompatExecutableLocator().findPackaged(
+      resolvedExecutable: Platform.resolvedExecutable,
     );
-    final archive = SafeZipArchive.decode(bytes, label: 'Package');
+    final sourceRoot = _findRepoRoot();
+    final executableDirectory = File(
+      Platform.resolvedExecutable,
+    ).absolute.parent;
+
+    archive ??= _readPackageArchive(packagePath);
     final extracted = Directory.systemTemp.createTempSync(
       'topiaforge-package-validation-',
     );
     try {
       archive.extractTo(extracted);
-      final result = await runBoundedProcess(
-        dotnet,
-        [validator.path, extracted.path],
-        workingDirectory: hostRoot.path,
-        runInShell: false,
-        timeout: const Duration(seconds: 30),
-        maxStdoutBytes: 1024 * 1024,
-        maxStderrBytes: 4 * 1024 * 1024,
+      return await runManagedPackageValidator(
+        extracted,
+        repositoryRoot: sourceRoot == null ? null : Directory(sourceRoot),
+        searchRoots: _managedValidatorSeeds(executableDirectory),
+        bundledRoot: bundled == null ? null : File(bundled).parent,
+        dotnetExecutable: dotnetExecutable,
+        dotnetRoot: dotnetRoot == null
+            ? null
+            : Directory(p.normalize(p.absolute(dotnetRoot))),
       );
-      if (result.exitCode == 0) {
-        return const [];
-      }
-      final details = <String>[
-        ...const LineSplitter().convert(result.stderr),
-        ...const LineSplitter().convert(result.stdout),
-      ].map((line) => line.trim()).where((line) => line.isNotEmpty).toList();
-      return details.isEmpty
-          ? const [
-              'TFPKG160: managed package metadata validation failed without details.',
-            ]
-          : details;
-    } on BoundedProcessException catch (error) {
-      return ['TFPKG161: managed package validator could not complete: $error'];
     } finally {
       if (extracted.existsSync()) extracted.deleteSync(recursive: true);
     }
   }
+
+  /// The package at [path], read within the package size limit.
+  SafeZipArchive _readPackageArchive(String path) => SafeZipArchive.decode(
+    readBoundedRegularFileSync(File(path), maxBytes: CliFileLimits.package),
+    label: 'Package',
+  );
 
   File _managedPackageValidator() {
     final override = Platform.environment['TOPIAFORGE_PACKAGE_VALIDATOR_PATH'];

@@ -10,21 +10,35 @@ class _HeroLaunchPane extends StatelessWidget {
     final install = state.gameInstall!;
     final profile = state.selectedProfile;
     final safeMode = profile?.launchSettings.safeMode == true;
+    final iconTarget = _heroIconTarget(state);
     final modCount = safeMode
         ? 0
         : profile != null && !profile.inheritManagerModState
         ? profile.enabledMods.length
         : state.resolution.orderedMods.length;
 
+    final opens = profile == null
+        ? 'Opens the main menu'
+        : _opensLabel(state, profile);
+    // A mod conflict is not "one quick fix": that copy points at the runtime-repair button, which does
+    // nothing here. Name the real reason and send the player where the detail lives.
+    final blockingMods = state.blockingLaunchIssues;
     final (String headline, String subline) = state.isBusy
         ? ('Working on it…', state.statusMessage)
+        : blockingMods.isNotEmpty
+        ? (
+            'Mods need attention',
+            '${blockingMods.length} '
+                '${blockingMods.length == 1 ? 'problem stops' : 'problems stop'} '
+                'this profile loading · open Mods for details.',
+          )
         : !state.canLaunch
         ? ('Almost ready', 'One quick fix and TopiaForge is good to go.')
         : (
             'Ready for liftoff',
             '${profile?.name ?? 'Default'} profile · '
                 '$modCount ${modCount == 1 ? 'mod' : 'mods'} enabled · '
-                '${_worldNameFor(state, profile?.worldSelection ?? const WorldSelection())}',
+                '$opens',
           );
 
     return Stack(
@@ -87,13 +101,31 @@ class _HeroLaunchPane extends StatelessWidget {
                       Padding(
                         // Keep the headline clear of the overhanging mascot.
                         padding: const EdgeInsets.only(right: 130),
-                        child: Text(
-                          headline,
-                          style: Theme.of(context).textTheme.headlineSmall!
-                              .copyWith(
-                                fontSize: 40,
-                                color: TopiaForgePalette.white,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (iconTarget != null) ...[
+                              packageIconFor(
+                                state,
+                                packageId: iconTarget.owner.id,
+                                displayName: iconTarget.title,
+                                size: 56,
                               ),
+                              const SizedBox(width: 16),
+                            ],
+                            Expanded(
+                              child: Text(
+                                headline,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall!
+                                    .copyWith(
+                                      fontSize: 40,
+                                      color: TopiaForgePalette.white,
+                                    ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -109,6 +141,16 @@ class _HeroLaunchPane extends StatelessWidget {
                         runSpacing: 12,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          SizedBox(
+                            width: 260,
+                            child: Card(
+                              margin: EdgeInsets.zero,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: _LaunchTargetPicker(state: state),
+                              ),
+                            ),
+                          ),
                           GlowButton(
                             label: safeMode ? 'Launch Safe' : 'Launch',
                             icon: Icons.rocket_launch,
@@ -116,6 +158,17 @@ class _HeroLaunchPane extends StatelessWidget {
                                 ? () =>
                                       _add(context, const GameLaunchRequested())
                                 : null,
+                          ),
+                          TextButton.icon(
+                            onPressed:
+                                context.read<LauncherBloc>().canHost &&
+                                    !state.isBusy &&
+                                    profile != null &&
+                                    !safeMode
+                                ? () => _openHosting(context)
+                                : null,
+                            icon: const Icon(Icons.cell_tower),
+                            label: const Text('Host a session'),
                           ),
                           TextButton.icon(
                             style: TextButton.styleFrom(
@@ -130,10 +183,36 @@ class _HeroLaunchPane extends StatelessWidget {
                             icon: const Icon(Icons.tune),
                             label: const Text('Launch options'),
                           ),
+                          if (state.installedMods.isEmpty &&
+                              state.registryMods.isNotEmpty)
+                            TextButton.icon(
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xB3FFFFFF),
+                              ),
+                              onPressed: () => _add(
+                                context,
+                                const LauncherSectionSelected(
+                                  LauncherSection.browse,
+                                ),
+                              ),
+                              icon: const Icon(Icons.travel_explore),
+                              label: const Text('Browse mods'),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 24),
                       _SystemsCheckStrip(state: state, install: install),
+                      const SizedBox(height: 12),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: _LaunchTargetControls(
+                            state: state,
+                            showPicker: false,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -198,7 +277,17 @@ class _SystemsCheckStrip extends StatelessWidget {
         install.bepInExStatus == ComponentState.missing ||
         install.loaderStatus == ComponentState.missing;
     final modCount = state.resolution.orderedMods.length;
+    // Blocked mods drop out of orderedMods, so a bare count quietly shrinks and never says why.
+    // Show the shortfall instead: a number that went down is the only clue a player otherwise gets.
+    final candidateCount = state.installedMods
+        .where((mod) => mod.enabled && !mod.uninstallPending)
+        .length;
+    final excludedCount = candidateCount - modCount;
     final updates = _updatesAvailable(state);
+    final nativeModes = state.launchPreview?.nativeModes;
+    final nativeModesPill = nativeModes == null
+        ? null
+        : _nativeModesPill(context, nativeModes);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -245,14 +334,23 @@ class _SystemsCheckStrip extends StatelessWidget {
                   : () => _add(context, const RuntimeRepaired()),
             ),
           StatusPill(
-            label: '$modCount ${modCount == 1 ? 'mod' : 'mods'} enabled',
-            tone: StatusTone.info,
+            label: excludedCount > 0
+                ? '$modCount of $candidateCount mods enabled'
+                : '$modCount ${modCount == 1 ? 'mod' : 'mods'} enabled',
+            tone: excludedCount > 0 ? StatusTone.warning : StatusTone.info,
             icon: Icons.extension,
+            tooltip: excludedCount > 0
+                ? '$excludedCount enabled '
+                      '${excludedCount == 1 ? 'mod is' : 'mods are'} not loading. '
+                      'Open Mods to see why.'
+                : null,
             onPressed: () => _add(
               context,
               const LauncherSectionSelected(LauncherSection.mods),
             ),
           ),
+          ?nativeModesPill,
+          ?_saveCopyPill(state),
           if (updates > 0)
             StatusPill(
               label: updates == 1

@@ -7,10 +7,10 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>TopiaForge.UiGallery</AssemblyName>
     <RootNamespace>TopiaForge.UiGallery</RootNamespace>
-    <Version>1.0.0-rc.1</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0.0-rc.1</InformationalVersion>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <InformationalVersion>0.2.0</InformationalVersion>
     <!-- Opted out solely for the loader-owned TopiaForgeUi reference below, which TF1007 forbids to
          ordinary mods and which no capability excuses. This project has no UnityEngine, GameCode, or
          Harmony reference at all - it is the internal QA gallery, not a native mod. The opt-out is
@@ -25,6 +25,33 @@
     <ProjectReference Include="..\..\src\TopiaForge.Mods.Analyzers\TopiaForge.Mods.Analyzers.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- The manager's in-game multiplayer screens, compiled in so the SESSIONS page shows the real views over fake data:
+       the screens' contracts, which name no multiplayer SPI type, and the views, which use the kit and nothing else. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\TopiaForge.ModManager\Multiplayer\Screens\*.cs" Link="Sessions\Screens\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\Overlay\Multiplayer\*.cs" Link="Sessions\Views\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The main menu's front door, compiled in so the FRONT DOOR page shows the real views over fake facts: the views, which
+       use the kit and a MenuLayer the page supplies itself, and the Unity-free rules they fold their lists by; the model
+       and its words; and the types they name, none of which names a manifest type. FrontDoorGames is left out: the page
+       makes its games itself. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FrontDoorView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FrontDoorView.Lists.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FrontDoorRules.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\CornerCardView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\LaunchCurtainView.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\NativeModesNotice.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager\FrontDoor\FittedPanels.cs" Link="FrontDoor\Views\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\FrontDoorModel.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\FrontDoorText.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoor\NativeModesGate.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager.Core\NativeModesDecision.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager.Core\FrontDoorChannels.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\TopiaForge.ModManager.Core\LaunchContractValues.Tokens.cs" Link="FrontDoor\Model\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <Import Project="..\..\src\TopiaForge.Mods.Analyzers\buildTransitive\TopiaForge.Mods.Analyzers.targets" />

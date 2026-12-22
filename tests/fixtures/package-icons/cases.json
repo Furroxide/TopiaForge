@@ -1,0 +1,247 @@
+{
+  "description": "Shared package icon cases. packages/launcher_domain/test/package_icon_test.dart and tests/TopiaForge.ModManager.Tests/PackageIconTests.cs run every case and must give the same answer. A case names a file beside this one, written by make_package_icons.py, or gives a file's length and its first bytes in hex. A check reports only the first problem, in the order signature, header length, first chunk, square, side, bytes.",
+  "contract": {
+    "conventionalPath": "assets/icon.png",
+    "minSide": 128,
+    "maxSide": 512,
+    "maxBytes": 262144,
+    "headerLength": 33
+  },
+  "missing": {
+    "path": "assets/icon.png",
+    "message": "The icon file assets/icon.png is missing."
+  },
+  "cases": [
+    {
+      "id": "valid-128",
+      "file": "valid-128.png",
+      "expect": { "valid": true, "width": 128, "height": 128 }
+    },
+    {
+      "id": "valid-512",
+      "file": "valid-512.png",
+      "expect": { "valid": true, "width": 512, "height": 512 }
+    },
+    {
+      "id": "too-small",
+      "file": "too-small-64.png",
+      "expect": {
+        "problem": "too-small",
+        "width": 64,
+        "height": 64,
+        "message": "The icon must be at least 128 × 128 pixels; it is 64 × 64."
+      }
+    },
+    {
+      "id": "too-large",
+      "file": "too-large-1024.png",
+      "expect": {
+        "problem": "too-large",
+        "width": 1024,
+        "height": 1024,
+        "message": "The icon must be at most 512 × 512 pixels; it is 1024 × 1024."
+      }
+    },
+    {
+      "id": "not-square",
+      "file": "not-square-300x200.png",
+      "expect": {
+        "problem": "not-square",
+        "width": 300,
+        "height": 200,
+        "message": "The icon must be square; it is 300 × 200."
+      }
+    },
+    {
+      "id": "jpeg",
+      "file": "jpeg.jpg",
+      "expect": {
+        "problem": "not-png",
+        "message": "The icon must be a PNG file; it does not start with the PNG signature."
+      }
+    },
+    {
+      "id": "truncated-header",
+      "file": "truncated-header.png",
+      "expect": {
+        "problem": "truncated",
+        "message": "The icon must have a complete PNG header; it ends after 20 bytes."
+      }
+    },
+    {
+      "id": "first-chunk-not-ihdr",
+      "file": "first-chunk-text.png",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; it starts with a 20-byte tEXt chunk."
+      }
+    },
+    {
+      "id": "too-many-bytes",
+      "file": "too-many-bytes.png",
+      "expect": {
+        "problem": "too-many-bytes",
+        "width": 256,
+        "height": 256,
+        "message": "The icon must be at most 262,144 bytes; it is 262,145 bytes."
+      }
+    },
+    {
+      "id": "empty",
+      "length": 0,
+      "headerHex": "",
+      "expect": {
+        "problem": "not-png",
+        "message": "The icon must be a PNG file; it does not start with the PNG signature."
+      }
+    },
+    {
+      "id": "shorter-than-the-signature",
+      "length": 4,
+      "headerHex": "89504e47",
+      "expect": {
+        "problem": "not-png",
+        "message": "The icon must be a PNG file; it does not start with the PNG signature."
+      }
+    },
+    {
+      "id": "signature-only",
+      "length": 8,
+      "headerHex": "89504e470d0a1a0a",
+      "expect": {
+        "problem": "truncated",
+        "message": "The icon must have a complete PNG header; it ends after 8 bytes."
+      }
+    },
+    {
+      "id": "header-only-passes-the-header-checks",
+      "length": 33,
+      "headerHex": "89504e470d0a1a0a0000000d4948445200000100000001000802000000d3103f31",
+      "expect": { "valid": true, "width": 256, "height": 256 }
+    },
+    {
+      "id": "exactly-max-bytes",
+      "length": 262144,
+      "headerHex": "89504e470d0a1a0a0000000d4948445200000100000001000802000000d3103f31",
+      "expect": { "valid": true, "width": 256, "height": 256 }
+    },
+    {
+      "id": "side-127",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000d494844520000007f0000007f0806000000c6bd1d13",
+      "expect": {
+        "problem": "too-small",
+        "width": 127,
+        "height": 127,
+        "message": "The icon must be at least 128 × 128 pixels; it is 127 × 127."
+      }
+    },
+    {
+      "id": "side-513-before-bytes",
+      "length": 300000,
+      "headerHex": "89504e470d0a1a0a0000000d4948445200000201000002010806000000d0e66c61",
+      "expect": {
+        "problem": "too-large",
+        "width": 513,
+        "height": 513,
+        "message": "The icon must be at most 512 × 512 pixels; it is 513 × 513."
+      }
+    },
+    {
+      "id": "zero-side",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000d49484452000000000000000008060000003b8b7c12",
+      "expect": {
+        "problem": "too-small",
+        "width": 0,
+        "height": 0,
+        "message": "The icon must be at least 128 × 128 pixels; it is 0 × 0."
+      }
+    },
+    {
+      "id": "largest-unsigned-side",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000d49484452ffffffffffffffff0806000000d2f62e3e",
+      "expect": {
+        "problem": "too-large",
+        "width": 4294967295,
+        "height": 4294967295,
+        "message": "The icon must be at most 512 × 512 pixels; it is 4294967295 × 4294967295."
+      }
+    },
+    {
+      "id": "not-square-before-side",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000d4948445200000040000000200806000000a29d7e84",
+      "expect": {
+        "problem": "not-square",
+        "width": 64,
+        "height": 32,
+        "message": "The icon must be square; it is 64 × 32."
+      }
+    },
+    {
+      "id": "ihdr-of-the-wrong-length",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000e494844520000010000000100080200000000830fff",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; it starts with a 14-byte IHDR chunk."
+      }
+    },
+    {
+      "id": "first-chunk-before-bytes",
+      "length": 1048620,
+      "headerHex": "89504e470d0a1a0a00100000494441540000000000000000000000000000000000",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; it starts with a 1,048,576-byte IDAT chunk."
+      }
+    },
+    {
+      "id": "first-chunk-invalid-type",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000d000102030000010000000100080200000000000000",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; its first chunk has an invalid type."
+      }
+    },
+    {
+      "id": "signature-with-crlf-turned-into-lf",
+      "length": 4096,
+      "headerHex": "89504e470a1a0a0000000d4948445200000100000001000802000000d3103f3100",
+      "expect": {
+        "problem": "not-png",
+        "message": "The icon must be a PNG file; it does not start with the PNG signature."
+      }
+    },
+    {
+      "id": "header-one-byte-short",
+      "length": 32,
+      "headerHex": "89504e470d0a1a0a0000000d4948445200000100000001000802000000d3103f",
+      "expect": {
+        "problem": "truncated",
+        "message": "The icon must have a complete PNG header; it ends after 32 bytes."
+      }
+    },
+    {
+      "id": "ihdr-shorter-than-13",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000c49484452000001000000010008020000c9a1ba4100",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; it starts with a 12-byte IHDR chunk."
+      }
+    },
+    {
+      "id": "first-chunk-idat-of-length-13",
+      "length": 4096,
+      "headerHex": "89504e470d0a1a0a0000000d4944415400000100000001000802000000bf7719c4",
+      "expect": {
+        "problem": "not-ihdr",
+        "message": "The icon must start with a 13-byte IHDR chunk; it starts with a 13-byte IDAT chunk."
+      }
+    }
+  ]
+}

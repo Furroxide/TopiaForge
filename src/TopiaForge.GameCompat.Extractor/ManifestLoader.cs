@@ -50,29 +50,27 @@ namespace TopiaForge.GameCompat.Extractor
         public static IReadOnlyList<BindingManifest> Manifests(string repoRoot) =>
             LoadAll(repoRoot).Select(x => x.manifest).ToList();
 
-        // The directory that holds bindings/ + baselines/. In the dev repo that is the repo root (found by walking
-        // up to the .slnx). In a shipped/consumer install there is no repo, so the launcher bundles bindings/ and
-        // baselines/ next to the extractor exe — fall back to that layout so `verify` works with no source tree.
-        public static string? FindDataRoot()
+        public static string? FindDataRoot() =>
+            FindDataRoot(AppContext.BaseDirectory, Directory.GetCurrentDirectory());
+
+        internal static string? FindDataRoot(string executableDirectory, string workingDirectory)
         {
-            foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+            // A packaged checker owns its declarations, including when a game or the
+            // package itself happens to be inside another TopiaForge checkout.
+            if (Directory.Exists(Path.Combine(executableDirectory, "bindings")))
             {
-                var dir = new DirectoryInfo(start);
-                while (dir != null)
+                return executableDirectory;
+            }
+
+            foreach (var start in new[] { executableDirectory, workingDirectory })
+            {
+                for (var dir = new DirectoryInfo(start); dir != null; dir = dir.Parent)
                 {
                     if (File.Exists(Path.Combine(dir.FullName, "TopiaForge.slnx")))
                     {
                         return dir.FullName;
                     }
-
-                    dir = dir.Parent;
                 }
-            }
-
-            // Bundled layout: bindings/ sits beside the exe.
-            if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "bindings")))
-            {
-                return AppContext.BaseDirectory;
             }
 
             return null;

@@ -64,11 +64,13 @@ final class ReleaseUpdateMetadataBuilder {
     }
   }
 
-  Future<({String payload, String signature})> build({
+  /// Computes the exact bytes used by [build]. A rehearsal may prepare these
+  /// bytes while the release catalog is blocked and the signing key is absent.
+  Future<List<int>> preparePayload({
     required String repositoryRoot,
     required String version,
     required String assetsDirectory,
-    Map<String, String>? environment,
+    bool allowUnresolvedPolicy = false,
   }) async {
     final policy = TopiaForgeReleasePolicy.load(repositoryRoot);
     final release = TopiaForgeReleaseCatalog.load(
@@ -77,6 +79,7 @@ final class ReleaseUpdateMetadataBuilder {
     final issues = await const ReleasePolicyValidator().validate(
       policy: policy,
       release: release,
+      allowUnresolvedPolicy: allowUnresolvedPolicy,
       verifyArchiveHashes: false,
     );
     if (issues.isNotEmpty) {
@@ -84,13 +87,6 @@ final class ReleaseUpdateMetadataBuilder {
         'Release policy validation failed:\n- ${issues.join('\n- ')}',
       );
     }
-    final seed = _privateSeed(environment ?? Platform.environment);
-    final key = await LauncherUpdateKeyMaterial.fromSeed(seed);
-    final trustStoreJson = _readObject(
-      File(p.join(repositoryRoot, 'release', 'update-keys.json')),
-    );
-    final trusted = LauncherUpdateTrustStore.fromJson(trustStoreJson);
-
     final assets = Directory(assetsDirectory);
     final platforms = <String, Object?>{};
     for (final platform in policy.targetPlatforms) {
@@ -128,15 +124,33 @@ final class ReleaseUpdateMetadataBuilder {
       'version': release.version,
       'tag': release.tag,
       'channel': release.prerelease ? 'beta' : 'release',
-      'minimumUpdaterVersion': '1.0.0-rc.1',
+      'minimumUpdaterVersion': '0.1.0-rc.1',
       'releaseUrl':
           'https://github.com/furroxide/TopiaForge/releases/tag/${release.tag}',
       'platforms': platforms,
     };
-    final payloadBytes = utf8.encode(
+    _validateUpdateSchema(repositoryRoot, payloadJson);
+    return utf8.encode(
       '${const JsonEncoder.withIndent('  ').convert(payloadJson)}\n',
     );
-    _validateUpdateSchema(repositoryRoot, payloadJson);
+  }
+
+  Future<({String payload, String signature})> build({
+    required String repositoryRoot,
+    required String version,
+    required String assetsDirectory,
+    Map<String, String>? environment,
+  }) async {
+    final payloadBytes = await preparePayload(
+      repositoryRoot: repositoryRoot,
+      version: version,
+      assetsDirectory: assetsDirectory,
+    );
+    final seed = _privateSeed(environment ?? Platform.environment);
+    final key = await LauncherUpdateKeyMaterial.fromSeed(seed);
+    final trusted = LauncherUpdateTrustStore.fromJson(
+      _readObject(File(p.join(repositoryRoot, 'release', 'update-keys.json'))),
+    );
     final signatureBytes = await key.sign(payloadBytes);
     await trusted.verify(
       payloadBytes: payloadBytes,
@@ -144,10 +158,10 @@ final class ReleaseUpdateMetadataBuilder {
     );
 
     final payloadFile = File(
-      p.join(assets.path, launcherUpdatePayloadAssetName),
+      p.join(assetsDirectory, launcherUpdatePayloadAssetName),
     );
     final signatureFile = File(
-      p.join(assets.path, launcherUpdateSignatureAssetName),
+      p.join(assetsDirectory, launcherUpdateSignatureAssetName),
     );
     _writeBytesAtomic(payloadFile, payloadBytes);
     _writeBytesAtomic(signatureFile, signatureBytes);
@@ -281,10 +295,16 @@ void _validateInstallLayout(
     allowContainedLinks: installLayout == 'app-bundle',
   );
   final names = archive.entries.map((entry) => entry.name).toSet();
+  final relocated =
+      platform == 'windows-x64' &&
+      names.contains(WindowsLauncherPackage.entrypoint);
   final required = switch (platform) {
-    'windows-x64' => const {
-      'topiaforge.exe',
-      'launcher/topiaforge_launcher.exe',
+    'windows-x64' => {
+      WindowsLauncherPackage.launcherRelativePath,
+      if (relocated)
+        WindowsLauncherPackage.cliRelativePath
+      else
+        WindowsLauncherPackage.cliName,
     },
     'linux-x64' => const {'topiaforge', 'launcher/topiaforge_launcher'},
     'macos-universal' => const {
@@ -295,10 +315,19 @@ void _validateInstallLayout(
     },
     _ => throw StateError('Unsupported launcher update platform: $platform'),
   };
-  if (!names.containsAll(required)) {
+  if (!names.containsAll(required) ||
+      (relocated &&
+          required.any((path) => archive.entryNamed(path)?.isFile != true))) {
     throw StateError(
       '$platform release archive has an invalid install layout.',
     );
+  }
+  if (relocated &&
+      (archive.entryNamed(WindowsLauncherPackage.entrypoint)?.isFile != true ||
+          !WindowsLauncherPackage.hasExpectedRoot(
+            names.map((name) => name.split('/').first).toSet(),
+          ))) {
+    throw StateError('Windows release archive has an invalid root layout.');
   }
   if (installLayout == 'app-bundle' &&
       names.any(

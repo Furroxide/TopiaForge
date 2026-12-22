@@ -9,6 +9,7 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
 
   Future<int> _check(List<String> args) async {
     return switch (args.firstOrNull) {
+      'world' => _checkWorld(args.skip(1).toList()),
       'project' => _checkProject(
         _option(args, '--project') ?? args.skip(1).firstOrNull,
       ),
@@ -55,6 +56,8 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
 
     final ModManifest manifest;
     ModPackageSummary? package;
+    SafeZipArchive? archive;
+    final LauncherIssue? icon;
     if (FileSystemEntity.isDirectorySync(path)) {
       final file = File(p.join(path, 'topiaforge.mod.json'));
       if (!file.existsSync()) {
@@ -64,16 +67,21 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
       manifest = ModManifest.fromJson(
         readBoundedJsonObjectSync(file, maxBytes: CliFileLimits.manifest),
       );
+      icon = packageIconIssueInDirectory(Directory(path), manifest);
     } else {
       final file = File(path);
       if (!file.existsSync()) {
         stderr.writeln('Package file does not exist: $path');
         return 1;
       }
-      package = readModPackage(
-        readBoundedRegularFileSync(file, maxBytes: CliFileLimits.package),
+      final bytes = readBoundedRegularFileSync(
+        file,
+        maxBytes: CliFileLimits.package,
       );
+      package = readModPackage(bytes);
       manifest = package.manifest;
+      archive = SafeZipArchive.decode(bytes, label: 'Package');
+      icon = packageIconIssueInArchive(archive, manifest);
     }
 
     stdout.writeln('${manifest.name} ${manifest.version} (${manifest.id})');
@@ -81,11 +89,20 @@ extension _TopiaForgeCheckCommands on _TopiaForgeCli {
       final sizeMb = (package.byteLength / (1024 * 1024)).toStringAsFixed(1);
       stdout.writeln('sha256=${package.sha256Hex} ($sizeMb MB)');
     }
-    final issues = manifest.validate();
+    stdout.writeln(nativeModesNote(manifest));
+    final issues = [
+      ...manifest.validate(),
+      ...developerRepository.manifestFeatures.validate(manifest),
+      // A warning or a note, never an error: the field is optional.
+      ?icon,
+    ];
     _printIssues(issues);
     var failed = issues.any((issue) => issue.isBlocking);
     if (package != null) {
-      final assemblyErrors = await _managedPackageValidationErrors(path);
+      final assemblyErrors = await _managedPackageValidationErrors(
+        path,
+        archive: archive,
+      );
       if (assemblyErrors.isEmpty) {
         stdout.writeln('Managed assembly metadata is valid.');
       } else {

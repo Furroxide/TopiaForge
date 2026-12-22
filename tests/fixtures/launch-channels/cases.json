@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "about": "Shared cases for the save-copy (launcher to game) and relaunch-request (game to launcher) channels in manager staging. Each document is the exact file text. A valid document is already canonical: reading it and writing it back gives the same text.",
+  "cases": [
+    {
+      "id": "save-copy-copied",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"2026-11-30T18:02:11Z\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\"}",
+      "valid": true,
+      "expect": { "requestId": "request-1", "status": "copied", "copiedAtUtc": "2026-11-30T18:02:11Z" }
+    },
+    {
+      "id": "save-copy-unchanged",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"2026-11-29T07:00:00Z\",\"requestId\":\"request.2_b\",\"schemaVersion\":1,\"status\":\"unchanged\"}",
+      "valid": true,
+      "expect": { "requestId": "request.2_b", "status": "unchanged", "copiedAtUtc": "2026-11-29T07:00:00Z" }
+    },
+    {
+      "id": "save-copy-no-save",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"no-save\"}",
+      "valid": true,
+      "expect": { "requestId": "request-1", "status": "no-save" }
+    },
+    {
+      "id": "save-copy-off",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"off\"}",
+      "valid": true,
+      "expect": { "requestId": "request-1", "status": "off" }
+    },
+    {
+      "id": "save-copy-unsupported",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"unsupported\"}",
+      "valid": true,
+      "expect": { "requestId": "request-1", "status": "unsupported" }
+    },
+    {
+      "id": "save-copy-failed",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"failed\"}",
+      "valid": true,
+      "expect": { "requestId": "request-1", "status": "failed" }
+    },
+    {
+      "id": "save-copy-copied-needs-a-time",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-no-save-has-no-time",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"2026-11-30T18:02:11Z\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"no-save\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-unknown-status",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"skipped\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-time-without-zone",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"2026-11-30T18:02:11\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-time-with-fractions",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"2026-11-30T18:02:11.000Z\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-impossible-date",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"2026-02-30T10:00:00Z\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-unknown-field",
+      "channel": "save-copy",
+      "document": "{\"path\":\"player_data.json.gz\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"off\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-newer-version",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":2,\"status\":\"off\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-bad-request-id",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"-request\",\"schemaVersion\":1,\"status\":\"off\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-duplicate-field",
+      "channel": "save-copy",
+      "document": "{\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\",\"status\":\"off\"}",
+      "valid": false
+    },
+    {
+      "id": "save-copy-year-zero",
+      "channel": "save-copy",
+      "document": "{\"copiedAtUtc\":\"0000-01-01T00:00:00Z\",\"requestId\":\"request-1\",\"schemaVersion\":1,\"status\":\"copied\"}",
+      "valid": false
+    },
+    {
+      "id": "relaunch-duplicate-field",
+      "channel": "relaunch-request",
+      "document": "{\"mode\":\"normal\",\"mode\":\"safe\",\"relaunchId\":\"relaunch-1\",\"requestId\":\"request-1\",\"schemaVersion\":1}",
+      "valid": false
+    },
+    {
+      "id": "relaunch-safe",
+      "channel": "relaunch-request",
+      "document": "{\"mode\":\"safe\",\"relaunchId\":\"relaunch-1\",\"requestId\":\"request-1\",\"schemaVersion\":1}",
+      "valid": true,
+      "expect": { "requestId": "request-1", "relaunchId": "relaunch-1", "mode": "safe" }
+    },
+    {
+      "id": "relaunch-unknown-mode",
+      "channel": "relaunch-request",
+      "document": "{\"mode\":\"normal\",\"relaunchId\":\"relaunch-1\",\"requestId\":\"request-1\",\"schemaVersion\":1}",
+      "valid": false
+    },
+    {
+      "id": "relaunch-missing-id",
+      "channel": "relaunch-request",
+      "document": "{\"mode\":\"safe\",\"requestId\":\"request-1\",\"schemaVersion\":1}",
+      "valid": false
+    },
+    {
+      "id": "relaunch-unknown-field",
+      "channel": "relaunch-request",
+      "document": "{\"mode\":\"safe\",\"profileId\":\"profile-1\",\"relaunchId\":\"relaunch-1\",\"requestId\":\"request-1\",\"schemaVersion\":1}",
+      "valid": false
+    },
+    {
+      "id": "relaunch-older-version",
+      "channel": "relaunch-request",
+      "document": "{\"mode\":\"safe\",\"relaunchId\":\"relaunch-1\",\"requestId\":\"request-1\",\"schemaVersion\":0}",
+      "valid": false
+    }
+  ]
+}

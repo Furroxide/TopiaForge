@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "palette": [
+    {
+      "tile": "#FF7A11",
+      "letter": "#2D3748"
+    },
+    {
+      "tile": "#0F6A70",
+      "letter": "#FFFFFF"
+    },
+    {
+      "tile": "#B9446C",
+      "letter": "#FFFFFF"
+    },
+    {
+      "tile": "#2D3748",
+      "letter": "#F5F1E8"
+    }
+  ],
+  "cases": [
+    {
+      "id": "zombies",
+      "displayName": "Zombies",
+      "packageId": "io.github.furroxide.topiaforge.zombies",
+      "letter": "Z",
+      "paletteIndex": 1
+    },
+    {
+      "id": "sandbox",
+      "displayName": "Sandbox",
+      "packageId": "io.github.furroxide.topiaforge.sandbox",
+      "letter": "S",
+      "paletteIndex": 1
+    },
+    {
+      "id": "worlds",
+      "displayName": "TopiaForge Worlds",
+      "packageId": "io.github.furroxide.topiaforge.worlds",
+      "letter": "T",
+      "paletteIndex": 3
+    },
+    {
+      "id": "gravity-gun",
+      "displayName": "Gravity Gun",
+      "packageId": "io.github.furroxide.topiaforge.gravitygun",
+      "letter": "G",
+      "paletteIndex": 2
+    },
+    {
+      "id": "opposite-day",
+      "displayName": "Opposite Day",
+      "packageId": "io.github.furroxide.topiaforge.opposite-day",
+      "letter": "O",
+      "paletteIndex": 0
+    },
+    {
+      "id": "chronos",
+      "displayName": "TopiaForge Chronos",
+      "packageId": "io.github.furroxide.topiaforge.chronos",
+      "letter": "T",
+      "paletteIndex": 2
+    },
+    {
+      "id": "leading-spaces",
+      "displayName": "  sandbox tools",
+      "packageId": "example.Sandbox-Tools",
+      "letter": "S",
+      "paletteIndex": 2
+    },
+    {
+      "id": "leading-punctuation",
+      "displayName": "[Beta] arena",
+      "packageId": "example.arena",
+      "letter": "B",
+      "paletteIndex": 0
+    },
+    {
+      "id": "leading-digit",
+      "displayName": "3D Builder",
+      "packageId": "example.3d-builder",
+      "letter": "3",
+      "paletteIndex": 0
+    },
+    {
+      "id": "unicode-whitespace",
+      "displayName": "\u00a0\u2003Zeta",
+      "packageId": "example.zeta",
+      "letter": "Z",
+      "paletteIndex": 3
+    },
+    {
+      "id": "greek-name",
+      "displayName": "\u0396\u03cc\u03bc\u03c0\u03b9",
+      "packageId": "example.greek",
+      "letter": "G",
+      "paletteIndex": 3
+    },
+    {
+      "id": "dotted-capital-i",
+      "displayName": "\u0130stanbul",
+      "packageId": "example.istanbul",
+      "letter": "I",
+      "paletteIndex": 3
+    },
+    {
+      "id": "ascii-before-accent",
+      "displayName": "Caf\u00e9 Racer",
+      "packageId": "example.cafe-racer",
+      "letter": "C",
+      "paletteIndex": 0
+    },
+    {
+      "id": "emoji-first",
+      "displayName": "\ud83e\udddf Zombies",
+      "packageId": "example.emoji-first",
+      "letter": "E",
+      "paletteIndex": 2
+    },
+    {
+      "id": "punctuation-only",
+      "displayName": "!!!",
+      "packageId": "example.punct",
+      "letter": "P",
+      "paletteIndex": 3
+    },
+    {
+      "id": "empty-name",
+      "displayName": "",
+      "packageId": "io.github.example.blank",
+      "letter": "B",
+      "paletteIndex": 2
+    },
+    {
+      "id": "space-only-name",
+      "displayName": "   ",
+      "packageId": "Example.Whitespace",
+      "letter": "W",
+      "paletteIndex": 0
+    },
+    {
+      "id": "id-segment-search",
+      "displayName": "--",
+      "packageId": "example.-.._9lives",
+      "letter": "9",
+      "paletteIndex": 3
+    }
+  ]
+}

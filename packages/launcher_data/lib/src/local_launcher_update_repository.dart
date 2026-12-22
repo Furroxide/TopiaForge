@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:launcher_domain/launcher_domain.dart';
 import 'package:path/path.dart' as p;
 
+import 'launcher_update_github_urls.dart';
 import 'launcher_update_http.dart';
 import 'launcher_update_installation.dart';
 import 'launcher_update_transaction.dart';
@@ -108,6 +109,7 @@ final class LocalLauncherUpdateRepository implements LauncherUpdateRepository {
       LauncherUpdateCandidate? available;
       for (final release in releases) {
         if (release.draft ||
+            !release.hasUpdateMetadata ||
             (channel == LauncherUpdateChannel.release && release.prerelease)) {
           continue;
         }
@@ -119,10 +121,13 @@ final class LocalLauncherUpdateRepository implements LauncherUpdateRepository {
           continue;
         }
         final candidate = await _verifiedCandidate(release);
-        if (!candidate.isEligibleFor(
-          currentVersion: currentVersion,
-          requestedChannel: channel,
-        )) {
+        final installedPlatform = _installation?.platformId;
+        if ((installedPlatform != null &&
+                !candidate.platforms.containsKey(installedPlatform)) ||
+            !candidate.isEligibleFor(
+              currentVersion: currentVersion,
+              requestedChannel: channel,
+            )) {
           continue;
         }
         _rejectReplay(candidate, persisted);

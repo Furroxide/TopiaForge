@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'windows_launcher_package.dart';
+
 final class LauncherInstallationLayout {
   const LauncherInstallationLayout({
     required this.platformId,
@@ -51,11 +53,21 @@ final class LauncherInstallationLayout {
     if (!root.existsSync()) {
       throw StateError('The signed update has the wrong install root.');
     }
+    if (platformId == 'windows-x64' &&
+        WindowsLauncherPackage.hasEntrypoint(root) &&
+        !WindowsLauncherPackage.hasValidRoot(root)) {
+      throw StateError(
+        'The signed Windows update has an invalid entry point or root layout.',
+      );
+    }
     final launcher = File(p.join(root.path, launcherRelativePath));
     if (!launcher.existsSync()) {
       throw StateError('The signed update is missing its launcher.');
     }
-    for (final relative in helperRelativePaths) {
+    final stagedHelpers = platformId == 'windows-x64'
+        ? _windowsHelperPaths(root)
+        : helperRelativePaths;
+    for (final relative in stagedHelpers) {
       if (!File(p.join(root.path, relative)).existsSync()) {
         throw StateError('The signed update is missing its update helper.');
       }
@@ -84,12 +96,18 @@ final class LauncherInstallationLayout {
     final os = operatingSystem ?? Platform.operatingSystem;
     if (os == 'windows') {
       final root = p.dirname(p.dirname(executable));
+      final List<String> helpers;
+      try {
+        helpers = _windowsHelperPaths(Directory(root));
+      } on FileSystemException {
+        return null;
+      }
       final layout = LauncherInstallationLayout(
         platformId: 'windows-x64',
         installLayout: 'portable-root',
         targetRoot: root,
-        launcherRelativePath: p.join('launcher', 'topiaforge_launcher.exe'),
-        helperRelativePaths: const ['topiaforge.exe'],
+        launcherRelativePath: WindowsLauncherPackage.launcherRelativePath,
+        helperRelativePaths: helpers,
         helperExecutableName: 'topiaforge-update-helper.exe',
       );
       return layout._looksPackaged() ? layout : null;
@@ -137,6 +155,11 @@ final class LauncherInstallationLayout {
       File(launcherPath).existsSync() &&
       helperSourcePaths.every(FileSystemEntity.isFileSync);
 }
+
+List<String> _windowsHelperPaths(Directory root) =>
+    WindowsLauncherPackage.hasEntrypoint(root)
+    ? const [WindowsLauncherPackage.cliRelativePath]
+    : const [WindowsLauncherPackage.cliName];
 
 void _requireSafeTarget(String value) {
   final normalized = p.normalize(p.absolute(value));

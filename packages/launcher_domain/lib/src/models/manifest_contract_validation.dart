@@ -52,7 +52,6 @@ void _validateManifestConstraints(
   count('tags', manifest.tags.length, 64);
   count('screenshots', manifest.screenshots.length, 32);
   count('hashes', manifest.hashes.length, 8192);
-  count('worldGamemodes', manifest.worldGamemodes.length, 64);
   count('apiAssemblies', manifest.apiAssemblies.length, 64);
   count('x-* extensions', manifest.extraFields.length, 32);
   count('top-level manifest fields', manifest.toJson().length, 64);
@@ -89,6 +88,15 @@ void _validateManifestConstraints(
   }
   if (manifest.license.isNotEmpty) {
     stringLength('license', manifest.license, minimum: 1, maximum: 256);
+  }
+  if (manifest.nativeModes.isNotEmpty && manifest.declaredNativeModes == null) {
+    issues.add(
+      LauncherIssue(
+        severity: IssueSeverity.error,
+        subjectId: manifest.id,
+        message: _nativeModesValueMessage,
+      ),
+    );
   }
 
   final tagValues = <String>{};

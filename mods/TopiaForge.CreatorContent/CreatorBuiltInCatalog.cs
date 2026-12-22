@@ -11,7 +11,7 @@ using UnityEngine;
 namespace TopiaForge.CreatorContent
 {
     /// <summary>
-    /// Clean-room build-2309 catalog adapters. Discovery is deliberately limited to the game's equippable-item
+    /// Clean-room build-2679 catalog adapters. Discovery is deliberately limited to the game's equippable-item
     /// registry and the exact active UGC import host maps. It never walks Resources or clones live scene objects.
     /// </summary>
     internal sealed partial class CreatorBuiltInCatalog : IDisposable
@@ -43,7 +43,7 @@ namespace TopiaForge.CreatorContent
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             gameVersion = runtime != null && runtime.TryGetGameVersion(out var version)
                 ? version.ToString()
-                : "0.0.2309";
+                : "0.0.2679";
         }
 
         public OperationResult<bool> Refresh()
@@ -88,7 +88,7 @@ namespace TopiaForge.CreatorContent
                 "robotopia.vehicles",
                 "Robotopia vehicles",
                 CreatorCatalogSourceState.Unavailable,
-                "No validated build-2309 vehicle registry adapter is available; arbitrary native scanning is disabled.",
+                "No validated build-2679 vehicle registry adapter is available; arbitrary native scanning is disabled.",
                 0);
             result.Statuses["robotopia.characters"] = new CreatorCatalogSourceStatus(
                 "robotopia.characters",
@@ -117,7 +117,7 @@ namespace TopiaForge.CreatorContent
                         ItemsSourceId,
                         displayName,
                         CreatorCatalogSourceState.Unavailable,
-                        "The build-2309 equippable-item registry binding is missing or changed.",
+                        "The build-2679 equippable-item registry binding is missing or changed.",
                         0);
                     return;
                 }
@@ -146,7 +146,7 @@ namespace TopiaForge.CreatorContent
                             ItemsSourceId,
                             MakeLocalId("item", key),
                             DisplayName(key, "Item"),
-                            "Robotopia equippable item exposed by the build-2309 item registry.",
+                            "Robotopia equippable item exposed by the build-2679 item registry.",
                             CreatorContentKind.Item,
                             prefab));
                     }
@@ -188,7 +188,7 @@ namespace TopiaForge.CreatorContent
                 var environmentMapType = Type.GetType("UgcEnvironmentPrefabMap, GameCode", throwOnError: false);
                 var runtimeConfigType = Type.GetType("UgcRuntimeAssetConfig, GameCode", throwOnError: false);
                 var prefabMapType = Type.GetType("UgcPrefabAssetMap, GameCode", throwOnError: false);
-                var environmentProperty = hostType?.GetProperty("EnvironmentPrefabMap", PublicInstance);
+                var environmentField = hostType?.GetField("environmentPrefabMap", PrivateInstance);
                 var runtimeProperty = hostType?.GetProperty("RuntimeAssetConfig", PublicInstance);
                 var exportedProperty = runtimeConfigType?.GetProperty("ExportedPrefabMap", PublicInstance);
                 var environmentEntries = environmentMapType?.GetField("entries", PrivateInstance);
@@ -202,7 +202,8 @@ namespace TopiaForge.CreatorContent
                 var localPositionOffset = prefabEntryType?.GetField("localPositionOffset", PublicInstance);
 
                 if (hostType == null || environmentMapType == null || runtimeConfigType == null || prefabMapType == null
-                    || environmentProperty == null || runtimeProperty == null || exportedProperty == null
+                    || environmentField == null || environmentField.FieldType != environmentMapType
+                    || runtimeProperty == null || exportedProperty == null
                     || environmentEntries == null || prefabEntries == null
                     || presetKey == null || environmentPrefab == null
                     || assetUri == null || assetPrefab == null || localPositionOffset == null)
@@ -211,7 +212,7 @@ namespace TopiaForge.CreatorContent
                         PropsSourceId,
                         displayName,
                         CreatorCatalogSourceState.Unavailable,
-                        "The curated build-2309 UGC prefab-map binding is missing or changed.",
+                        "The curated UGC prefab-map binding is missing or changed.",
                         0);
                     return;
                 }
@@ -228,7 +229,7 @@ namespace TopiaForge.CreatorContent
                     return;
                 }
 
-                var environmentMap = environmentProperty.GetValue(host, null);
+                var environmentMap = environmentField.GetValue(host);
                 var runtimeConfig = runtimeProperty.GetValue(host, null);
                 var exportedMap = runtimeConfig == null ? null : exportedProperty.GetValue(runtimeConfig, null);
                 if (environmentMap == null || runtimeConfig == null || exportedMap == null)

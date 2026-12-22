@@ -84,7 +84,8 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (tone) {
+    final scheme = Theme.of(context).colorScheme;
+    final accent = switch (tone) {
       StatusTone.good => TopiaForgePalette.good,
       StatusTone.info => TopiaForgePalette.accentDark,
       StatusTone.warning => TopiaForgePalette.warning,
@@ -104,21 +105,21 @@ class StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.75), width: 2),
-        color: background,
+        border: Border.all(color: accent.withValues(alpha: 0.75), width: 2),
+        color: Color.alphaBlend(background, scheme.surface),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: color),
+            Icon(icon, size: 14, color: scheme.onSurface),
             const SizedBox(width: 5),
           ],
           Flexible(
             child: Text(
               label,
               style: TextStyle(
-                color: color,
+                color: scheme.onSurface,
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
               ),
@@ -198,7 +199,8 @@ class EmptyStatePanel extends StatelessWidget {
                     package: TopiaForgeBrandAssets.package,
                     width: 136,
                     fit: BoxFit.contain,
-                    filterQuality: FilterQuality.medium,
+                    filterQuality: FilterQuality.none,
+                    isAntiAlias: false,
                   ),
                 ),
               ),
