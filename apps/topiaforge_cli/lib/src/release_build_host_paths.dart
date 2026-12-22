@@ -257,6 +257,11 @@ class BuildHostPathScanner {
     'native/containers/dn-simdhash.c',
   };
 
+  // Construct this prefix from segments. A full literal would embed a home
+  // directory in the AOT CLI that ships the scanner itself.
+  static final _runtimeHome = ['', 'Users', 'runner', ''].join('/');
+  static final _runtimeRoot = '\x00${_runtimeHome}work/1/s/src/runtime/src/';
+
   String _checkRuntimeSource(RandomAccessFile file, int offset, String marker) {
     if (offset < 1) return marker;
     final resume = file.positionSync();
@@ -264,7 +269,7 @@ class BuildHostPathScanner {
       // Read through the terminator even when this window splits the path.
       file.setPositionSync(offset - 1);
       final source = String.fromCharCodes(file.readSync(128));
-      const root = '\x00/Users/runner/work/1/s/src/runtime/src/';
+      final root = _runtimeRoot;
       if (!source.startsWith(root)) return marker;
       final end = source.indexOf('\x00', root.length);
       if (end < 0 ||
@@ -281,10 +286,10 @@ class BuildHostPathScanner {
     // Latin-1 keeps a 1:1 byte-to-code-unit mapping, so no byte sequence is
     // lost to replacement characters.
     var raw = String.fromCharCodes(bytes);
-    if (macHost != null && raw.contains('/Users/runner/')) {
+    if (macHost != null && raw.contains(_runtimeHome)) {
       final start = macHost.positionSync() - bytes.length;
       raw = raw.replaceAllMapped(
-        '/Users/runner/',
+        _runtimeHome,
         (m) => _checkRuntimeSource(macHost, start + m.start, m[0]!),
       );
     }

@@ -270,6 +270,8 @@ void main() {
     expect(scan, returnsNormally);
     for (final extra in [
       '/Users/runner/work/TopiaForge/source.dart',
+      '\x00/Users/runner/\x00',
+      '\x00/Users/runner/work/2/s/src/runtime/src/coreclr/jit/morph.cpp\x00',
       '\x00${prefix}native/containers/dn-simdhash.cpp\x00',
       '/Users/other/work/1/s/src/runtime/src/coreclr/jit/morph.cpp',
       upstream.substring(0, upstream.length - 1),

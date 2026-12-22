@@ -43,8 +43,8 @@ execution environment, result, and scrubbed evidence digests. Until the automate
 the evidence for every platform in `artifactPolicy` match the candidate, `P0-GAME-01` stays
 blocked.
 RC2 custom-world acceptance requires an authorized Windows host.
-A future run on WSL2/Proton on the same host cannot establish independent QA
-or qualify the Windows candidate. Mods execute as
+Record future WSL2/Proton evidence from that computer as same-host and non-independent.
+It cannot qualify the Windows candidate. Mods execute as
 [trusted full-process code](PrivacyAndCapabilities.md); the capability declarations checked here
 are disclosure, not a sandbox.
 
