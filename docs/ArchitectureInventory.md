@@ -96,19 +96,13 @@ author identity is supplied.
   pin; proprietary assemblies are never committed or released.
 - Flutter platform registrants, lock files, Unity `.meta` files, bundle manifests, prefab assets, and VPM listings are
   generated artifacts whose source/provenance must agree with their generators.
-- The RC1 candidate consists of one canonical deterministic ecosystem payload plus Windows x64 and Linux x64
-  platform archives. Nested mod/VPM hashes must be identical between the two archives. Generic macOS packaging
-  remains in source for a later release but is not part of RC1's exact asset inventory.
-- Production Windows bytes are built and validated on the administrator workstation; Linux x64 is built in Ubuntu
-  24.04 under WSL2 on that same workstation. RC1 also runs Robotopia through pinned Proton under WSLg and records that
-  the evidence is same-host and non-independent. `release-platform-bundle-v1` and `release-handoff-v1` bind both
-  outputs and scrubbed QA evidence to one source SHA.
-- Candidate metadata includes `release-bom.json`, `SHA256SUMS`, SPDX SBOMs,
-  project/third-party notices, BepInEx provenance, two platform manifests, the
-  aggregate handoff manifest and its detached pinned-certificate CMS
-  signature, signed launcher-update metadata and sidecar, and checked-in
-  release notes. The manual release catalog is future stable-only Pages output,
-  not an RC1 asset.
+- RC2 targets Windows x64. The ZIP contains the launcher, CLI and one canonical ecosystem
+  payload with the mod and Unity package inventory. Linux, Proton and macOS remain outside
+  this candidate's release policy.
+- The demo provides a ZIP and `SHA256SUMS` for manual installation. A production release
+  also requires a frozen source revision, exact platform and handoff records, a bill of
+  materials, SPDX software inventory, notices, provenance and signed update metadata.
+- See [Admin release](AdminRelease.md) for the exact acceptance and publication procedure.
 
 ## CI and privilege boundaries
 
@@ -124,6 +118,5 @@ generates protected update metadata and a verifier attestation, then publishes a
 The codebase can enforce but cannot choose the project license, rights to Robotopia/TopiaForge assets and
 compatibility work, privacy/backend policy, registry governance, or package trust root. It also cannot synthesize
 future-platform signing credentials, GitHub rulesets/environments, WSL2, pinned Proton, legally authorized Robotopia
-access, screen-reader review, or Robotopia profiler/gameplay evidence. RC1's
-mandatory Windows signing and same-host Proton decisions are explicit,
-fail-closed policy—not silently skipped gates.
+access, screen-reader review, or Robotopia profiler/gameplay evidence. RC2 permits unsigned Windows
+executables. Production updates still require signed metadata and exact payload verification.

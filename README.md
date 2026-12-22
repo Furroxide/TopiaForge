@@ -115,7 +115,7 @@ The release-facing component and contract map is
 | **`topiaforge` CLI** | 30 commands covering scaffold, restore, build, test, pack, validate, install, multiplayer, and release. |
 | **In-game UI kit** | Declarative `UiNode` trees rendered by TopiaForgeUi — HUDs, windows, modals, toasts, with accessibility built in. See [docs/UiKit.md](docs/UiKit.md). |
 | **8 mod templates** | `minimal`, `gameplay`, `gamemode`, `service`, `ui`, `asset`, `world`, `multiplayer` — each scaffolded, built, packed, and validated in CI. |
-| **14 first-party mods** | Working reference implementations, from physics toys to a wave-survival showcase. See [docs/FirstPartyMods.md](docs/FirstPartyMods.md). |
+| **14 first-party mods** | The Windows demo bundles 13 mods. The UI Gallery is available in source for development. See [docs/FirstPartyMods.md](docs/FirstPartyMods.md). |
 | **Build-time analyzers** | Roslyn diagnostics that fail the build on direct Unity, GameCode, or Harmony use, wrong target framework, or undeclared capabilities. |
 | **Optional modules** | RobotKit, Worlds, Chronos, Creator Content, Prompts, and Multiplayer, added atomically with `topiaforge mod add`. See [docs/Modules.md](docs/Modules.md). |
 
@@ -136,8 +136,7 @@ hosting requires `--yes`; an interactive terminal still asks for consent.
 25-case listen-pair plan without starting a game. The live suite requires the
 multiplayer acceptance probe and two admitted QA layouts. See the
 [multiplayer CLI and acceptance contract](docs/internal/MultiplayerCliAcceptance.md)
-for options, stage codes and the game-side dependency. `topiaforge join` is a later
-addition that will share the launcher's consent and join flow.
+for options, stage codes and the game-side dependency.
 
 ## Status
 
@@ -149,7 +148,7 @@ TopiaForge is in early **0.x** development and has not had a stable release.
 | Platforms | Windows x64 only in this candidate |
 | Robotopia target | build `2679` (canonical pin: [`.github/robotopia-game-build.json`](.github/robotopia-game-build.json)) |
 | Registry | First-party artifacts only; community submissions closed pending moderation policy |
-| Multiplayer | API preview with a solo session engine and deterministic multi-peer tests; no live transport yet |
+| Multiplayer | The demo uses the staging service for opt-in multiplayer sessions |
 
 A 0.x line makes no cross-minor compatibility promise and is not the recommended build for
 unattended or long-lived installations. Open gates are tracked in

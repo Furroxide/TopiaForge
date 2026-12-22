@@ -18,6 +18,6 @@
 - Added the ONLINE page for the multiplayer kit widgets: a sortable scoreboard table, signal bars, the joining phase stepper, a chat log, talk indicators, a microphone level meter driven by a synthetic voice, and name tags anchored to world points around the camera.
 - Added the SESSIONS page: the manager's in-game multiplayer screens (the MULTIPLAYER tab, the approved privacy prompts, the destructive confirmations and the connecting overlay) over made-up sessions, so each state can be checked by hand.
 
-## 0.2.0
+## 0.2.0 (legacy)
 
 - Initial public release.

@@ -95,9 +95,13 @@ from trusting `rc.2`; a replacement key cannot silently recover that trust.
 Compromise requires an incident response, release halt, and a recovery path
 appropriate to the already-installed trust root.
 
-## `rc.2` validation procedure
+## Historical 0.1.0 update rehearsal
 
-Before creating `0.1.0-rc.2`:
+These steps describe the earlier 0.1.0-rc.2 plan. For the current Windows demo, use the
+[manual upgrade instructions](../release/notes/v0.2.0-rc.2.md).
+The [release policy](../release/release-policy.json) defines the current platform and signing rules.
+
+The earlier plan called for the following checks before creating `0.1.0-rc.2`.
 
 1. Reuse the existing Ed25519 update key; do not rotate it for this test.
 2. Confirm release policy still forbids every unsigned/ad-hoc code-signing
