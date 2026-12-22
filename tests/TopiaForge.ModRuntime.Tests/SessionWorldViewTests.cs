@@ -39,9 +39,11 @@ namespace TopiaForge.ModRuntime.Tests
             _ = new NetUiService(ui, seam, matches);
             using var hide = Lease(seam.PlayerWorldView(host.Renderer, hidden ? "host" : "other").Hide(canonical));
             var verdict = ui.Visible!;
-            var allowed = true;
-            void ReadLabel() => allowed &= verdict(wrapper);
+            var allowed = verdict(wrapper);
+            var consistent = true;
+            void ReadLabel() => consistent &= verdict(wrapper) == allowed;
             var allocated = TopiaForge.TestSupport.AllocationProbe.Measure("wrapped entity labels", ReadLabel, 10000, 100);
+            Check(consistent, "wrapped label visibility remains stable on every read");
             Check(allocated == 0, "wrapped label follow callback allocates no managed memory after warmup");
             return allowed;
         }
