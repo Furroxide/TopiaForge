@@ -1,4 +1,7 @@
-## Unreleased (0.2.0)
+## 0.2.0
+
+- Describe package icons and effects on Robotopia's own modes in the manifest.
+- Prefer scene replacement for compatible menu targets.
 
 - Normalize unknown outcome V2 failure/end strings to `other` with fixed
   recovery advice, keeping every other validation rule strict. Older readers

@@ -1,12 +1,9 @@
 # Changelog
 
-## Unreleased
-
-- Added the game's VOICE controls, versioned consent, push-to-talk, microphone test and meter, global playback and player-key mutes. Microphone capture yields to native recording and RobotKit; positional playback and HUD indicators follow their dependent slices.
-
 ## 0.2.0
 
-- Target the TopiaForge 0.2 loader and SDK line.
+- Keep entity labels hidden when their target registers late.
+- Added the game's VOICE controls, versioned consent, push-to-talk, microphone test and meter, global playback and player-key mutes. Microphone capture yields to native recording and RobotKit.
 
 ## 0.1.0-rc.1
 

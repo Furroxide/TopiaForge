@@ -4,7 +4,7 @@ Last audited: 2026-07-31. Reconciled against the 2409 tree on 2026-08-27; see
 [Reconciliation](#reconciliation-2026-08-27). Reconciled again on 2026-08-28 after a
 working session that closed two advisory gates and moved engineering work on four
 others; see [Second reconciliation](#second-reconciliation-2026-08-28).
-Current candidate target is `0.2.0-rc.1`. [Release readiness](ReleaseReadiness.md) records the current gates.
+Current candidate target is `0.2.0-rc.2`. [Release readiness](ReleaseReadiness.md) records the current gates.
 
 **Live multiplayer range gate, 26 October 2026:** ModRuntime now connects motion ownership to the host's validated
 presence position. Missing, stale or disconnected player positions fail closed; motion packets cannot substitute a
@@ -45,7 +45,7 @@ Governance relaxed for the `0.x` line on 2026-08-22; see
 Linux was deferred on 2026-08-12 during preparation for the withdrawn `0.1.0-rc.1`.
 The administrator host cannot reach a GPU Vulkan implementation inside WSL2, and
 Robotopia's Direct3D 12 renderer requires it through VKD3D, so no credible Proton
-acceptance evidence was obtainable. `0.2.0-rc.1` targets Windows x64 only. See `P0-LINUX-01`.
+acceptance evidence was obtainable. `0.2.0-rc.2` targets Windows x64 only. See `P0-LINUX-01`.
 
 A first-party mod audit on 2026-07-27 found and fixed one critical and two high-severity engineering defects that
 the prior remediation had missed (see [First-party mod audit](#first-party-mod-audit-2026-07-27) below). No further
@@ -723,7 +723,7 @@ automated tests cannot close Unity object lifetime.
   read-only governance-audit token there; prove fork PRs are secretless;
   independently recovery-test the protected update seed and remove plaintext
   local duplicates; enable reviewed Pages and immutable-release policy; protect creation of the annotated
-  `v0.2.0-rc.1` tag while forbidding mutation/deletion; retain an administrator-reviewed dry run. Complete one
+  `v0.2.0-rc.2` tag while forbidding mutation/deletion; retain an administrator-reviewed dry run. Complete one
   non-publishing two-platform rehearsal before deleting the obsolete live `unity-validation` and
   `game-acceptance` environments.
 
@@ -756,8 +756,8 @@ automated tests cannot close Unity object lifetime.
   this register does not designate either commit as the frozen candidate. No tag, release, signature, or publication
   has been created.
 
-  Exit criteria: integrate the topic through `dev`, cut and stabilize `release/0.2.0-rc.1`, merge it to `main`, and
-  approve the release notes; create the protected annotated `v0.2.0-rc.1` tag on the exact verified `main` SHA through
+  Exit criteria: integrate the topic through `dev`, cut and stabilize `release/0.2.0-rc.2`, merge it to `main`, and
+  approve the release notes; create the protected annotated `v0.2.0-rc.2` tag on the exact verified `main` SHA through
   the authorized process; run every local/native/Unity gate without unexplained
   warnings or skips; generate and independently verify the candidate BOM, SPDX SBOM, `SHA256SUMS`, nested digests,
   sizes, signatures, provenance, platform manifests, handoff manifest, and manual-release index. The administrator

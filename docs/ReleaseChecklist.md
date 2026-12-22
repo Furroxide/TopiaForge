@@ -8,7 +8,7 @@ Machine setup and the resumable command sequence are in
 
 ## 1. Scope, policy, and ownership
 
-- [x] Product target is `0.2.0-rc.1` (catalog blocked). Components and mods version independently.
+- [x] Product target is `0.2.0-rc.2` (catalog blocked). Components and mods version independently.
       The initial release has no rollback target.
 - [ ] Freeze the tracked twelve-gate register at the candidate SHA. Run
       `release validate-prerequisites --version <version> --target-sha <sha>`:
@@ -58,7 +58,7 @@ Machine setup and the resumable command sequence are in
 ## 2. Candidate and toolchains
 
 - [ ] Review and commit the remediation without discarding unrelated user work; freeze one candidate SHA.
-- [ ] After candidate qualification, create the protected, signed annotated `v0.2.0-rc.1` tag on the exact final
+- [ ] After candidate qualification, create the protected, signed annotated `v0.2.0-rc.2` tag on the exact final
       `main` SHA through the administrator staging process.
 - [ ] Confirm `global.json` resolves exactly .NET SDK `10.0.301` with roll-forward disabled and runtime `10.0.9`.
 - [ ] Confirm Dart `3.12.2`, Flutter `3.44.6`, and Node `24.18.0` in each

@@ -1,6 +1,6 @@
 # Admin-orchestrated release
 
-The initial release target is [0.2.0-rc.1](../release/notes/v0.2.0-rc.1.md), with catalog status
+The current release target is [0.2.0-rc.2](../release/notes/v0.2.0-rc.2.md), with catalog status
 blocked. It requires an explicit distribution mode, approvals for the current version and native evidence
 bound to the exact candidate. Earlier release evidence remains historical.
 
@@ -283,7 +283,7 @@ GitHub CLI token for the audit secret.
 The preflight opens the exact Unity project in batch mode to prove that the
 local activation is usable. It never needs Unity email/password credentials.
 
-> **Scope for `0.2.0-rc.1`.** The Windows x64 candidate skips the WSL build, Proton acceptance and
+> **Scope for `0.2.0-rc.2`.** The Windows x64 candidate skips the WSL build, Proton acceptance and
 > their preflight checks because `TopiaForge-linux-x64.zip` is absent from `platformArchives`.
 > The Linux and Proton material below is retained for reference. A future Linux release needs
 > its own policy, isolation and native acceptance.
@@ -385,7 +385,7 @@ The equivalent command parameters are `-ProtonExecutable`, `-SteamRoot`, and
 `-GameDirectory` identifies the current Windows Robotopia installation and is
 translated into its WSL path by the orchestrator.
 
-macOS packaging remains source-tested as future-platform capability, but RC1
+macOS packaging remains source-tested as future-platform capability, but RC2
 has no macOS archive, remote builder, Apple identity, notarization step, or
 macOS handoff manifest.
 

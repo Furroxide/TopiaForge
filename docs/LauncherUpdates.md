@@ -22,8 +22,8 @@ Every update release contains:
 
 The payload identifies the product, SemVer, tag, channel, minimum updater
 version, release URL, and the exact immutable platform set in release policy.
-The launcher offers a verified release when its archives include the installed
-platform. Each archive record includes its GitHub URL, SHA-256, byte size,
+RC2 targets Windows x64. The launcher offers a verified release when its
+archives include the installed platform. Each archive record includes its GitHub URL, SHA-256, byte size,
 entry count, expanded size, and install layout. The sidecar names its public key
 by SHA-256-derived key ID.
 The initial embedded key is `ed25519:26229e3d2b54e81c`.
