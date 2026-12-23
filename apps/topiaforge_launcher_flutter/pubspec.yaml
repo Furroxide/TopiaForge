@@ -28,11 +28,11 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  bloc_concurrency: ^0.3.0
+  bloc_concurrency: ^0.3.2
   file_selector: ^1.0.3
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.4
   launcher_data:
     path: ../../packages/launcher_data
   launcher_domain:
