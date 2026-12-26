@@ -13,6 +13,11 @@ const stagingMultiplayerOrigin = 'https://mp-staging.topiaforge.dev';
 /// The service stable clients use.
 const productionMultiplayerOrigin = 'https://mp.topiaforge.dev';
 
+/// The service for a release [environment]: `production` or `staging`.
+String multiplayerOriginFor(String environment) => environment == 'production'
+    ? productionMultiplayerOrigin
+    : stagingMultiplayerOrigin;
+
 /// Fails a release package whose launcher has no multiplayer service.
 ///
 /// The service's origin is compiled into the launcher, which hands it to the

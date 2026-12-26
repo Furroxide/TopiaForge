@@ -713,7 +713,7 @@ model's realm rules, `NetRealms.EvaluateTransition`, to every request to go onli
 
   | Refusal | Code | Text |
   | --- | --- | --- |
-  | No provider, or live sessions switched off, whatever the verdict | `Unavailable` | "Multiplayer is unavailable: the multiplayer provider is not loaded." or "Live multiplayer is switched off for this game by TOPIAFORGE_LIVE_MULTIPLAYER=0." |
+  | No provider, or live sessions switched off, whatever the verdict | `Unavailable` | "Multiplayer is unavailable: the multiplayer provider is not loaded." or "Live multiplayer is off in this game. Update the Multiplayer mod in the TopiaForge launcher, or remove TOPIAFORGE_LIVE_MULTIPLAYER=0 if you set it, then start the game again." |
   | `RequiresLeave`, joining while a game runs | `InvalidState` | "Leave the current game before joining another session." |
   | `RequiresLeave`, between online realms | `InvalidState` | "Stop hosting before joining another session." or "Leave the joined session before hosting." |
   | `Busy` | `Conflict` | "A game is starting or stopping; try again once it has settled." |

@@ -385,7 +385,7 @@ The equivalent command parameters are `-ProtonExecutable`, `-SteamRoot`, and
 `-GameDirectory` identifies the current Windows Robotopia installation and is
 translated into its WSL path by the orchestrator.
 
-macOS packaging remains source-tested as future-platform capability, but RC2
+macOS packaging remains source-tested as future-platform capability, but RC3
 has no macOS archive, remote builder, Apple identity, notarization step, or
 macOS handoff manifest.
 

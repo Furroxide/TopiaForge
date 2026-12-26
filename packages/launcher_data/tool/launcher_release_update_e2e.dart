@@ -234,6 +234,14 @@ SafeZipArchive _decode(File archive) => SafeZipArchive.decode(
 String _install(_Inputs inputs, Directory root) {
   final installed = Directory(_installRoot(root))..createSync(recursive: true);
   _decode(inputs.fromArchive).extractTo(installed);
+  // The launchers this opens would otherwise ask GitHub for updates.
+  File(p.join(_dataRoot(root), 'settings.json'))
+    ..createSync(recursive: true)
+    ..writeAsStringSync(
+      jsonEncode({
+        'launcherUpdates': {'checkAutomatically': false},
+      }),
+    );
   return installed.path;
 }
 
