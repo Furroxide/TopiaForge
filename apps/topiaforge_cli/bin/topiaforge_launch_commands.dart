@@ -68,12 +68,13 @@ extension _LaunchCommands on _TopiaForgeCli {
   }
 
   Future<int> _runLaunchWorkflow(
-    LauncherRepository launcher,
+    LocalLauncherRepository launcher,
     GameInstall install,
     LauncherProfile profile,
     CliLaunchOptions options, {
     bool restart = false,
   }) async {
+    final multiplayer = LocalMultiplayerRepository(dataRoot: launcher.dataRoot);
     final cancelled = Completer<void>();
     StreamSubscription<ProcessSignal>? signal;
     try {
@@ -92,9 +93,13 @@ extension _LaunchCommands on _TopiaForgeCli {
         restart: restart,
         write: stdout.writeln,
         cancelled: cancelled.future,
+        shareMultiplayer: () async =>
+            await multiplayer.syncWithGame(install)
+                is MultiplayerPreferencesSynced,
       );
     } finally {
       await signal?.cancel();
+      await multiplayer.dispose();
     }
   }
 }

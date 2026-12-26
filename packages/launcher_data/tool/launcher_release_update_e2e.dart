@@ -139,8 +139,8 @@ Future<void> _runLauncherSide(
       root.path,
       if (breakStaged) _breakOption,
     ],
-    // The helper and the launcher it opens inherit this isolated data root.
-    environment: {'TOPIAFORGE_DATA_ROOT': _dataRoot(root)},
+    environment: _isolated(root),
+    includeParentEnvironment: false,
   );
   _expect(
     result.exitCode == 0,
@@ -148,6 +148,25 @@ Future<void> _runLauncherSide(
     '${result.stdout}${result.stderr}',
   );
 }
+
+/// What the helper and the launchers it opens run with: their own data, and
+/// none of the places a launcher looks for Robotopia. They would otherwise
+/// find this computer's game and write to its folder.
+Map<String, String> _isolated(Directory root) => {
+  for (final MapEntry(:key, :value) in Platform.environment.entries)
+    if (!const {
+      'LOCALAPPDATA',
+      'PROGRAMFILES',
+      'PROGRAMFILES(X86)',
+      'STEAM_PATH',
+      'STEAM_COMPAT_CLIENT_INSTALL_PATH',
+      'ROBOTOPIA_GAME_DIR',
+      'TOPIAFORGE_DATA_ROOT',
+    }.contains(key.toUpperCase()))
+      key: value,
+  'LOCALAPPDATA': p.join(root.path, 'local'),
+  'TOPIAFORGE_DATA_ROOT': _dataRoot(root),
+};
 
 Future<void> _stageAndApply(_Inputs inputs, List<String> arguments) async {
   final root = Directory(arguments[arguments.indexOf(_applyOption) + 1]);
