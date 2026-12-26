@@ -22,6 +22,10 @@ PRERELEASE_ATTESTATIONS = {
         ".github/release-dco/0.2.0-rc.2-attestation.txt",
         "76d383b5b2aa2590bcc3abbffaa332b58d7ccf07c3c6a1ad7464bd4118a8d939",
     ),
+    ("main", "release/0.2.0-rc.3"): (
+        ".github/release-dco/0.2.0-rc.3-attestation.txt",
+        "32e014d5bebd03dd4a906804680e8d59ce3954bdb26bc14e2f50e5b9ef618c23",
+    ),
 }
 SIGNOFF = re.compile(rb"Signed-off-by:[ \t].+<[^<>\s]+@[^<>\s]+>[ \t]*", re.IGNORECASE)
 

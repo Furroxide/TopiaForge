@@ -123,7 +123,7 @@ python3() { "$PYTHON_EXE" "$@"; }
         self.assertNotEqual(self.dco(SHOW_FAIL="true").returncode, 0)
 
     def test_scoped_unsigned_route_loads_the_verifier_and_key_from_the_base(self):
-        for branch in ("release/0.2.0", "release/0.2.0-rc.1", "release/0.2.0-rc.2"):
+        for branch in ("release/0.2.0", "release/0.2.0-rc.1", "release/0.2.0-rc.2", "release/0.2.0-rc.3"):
             with self.subTest(branch=branch):
                 context = dict(HEAD_REF=branch, SECOND_MESSAGE="test: unsigned")
                 result = self.dco(**context)
@@ -135,7 +135,7 @@ python3() { "$PYTHON_EXE" "$@"; }
                 self.assertNotIn("protected verifier used", fork.stdout)
 
     def test_undeclared_prerelease_cannot_use_protected_verifier(self):
-        result = self.dco(HEAD_REF="release/0.2.0-rc.3", SECOND_MESSAGE="test: unsigned")
+        result = self.dco(HEAD_REF="release/0.2.0-rc.4", SECOND_MESSAGE="test: unsigned")
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn("protected verifier used", result.stdout)
 
@@ -234,10 +234,11 @@ class HistoricalDcoTests(unittest.TestCase):
     def test_prerelease_requires_its_own_exact_route_and_signature(self):
         self.check_prerelease_signature("0.2.0-rc.1", "0.2.0-rc.2")
         self.check_prerelease_signature("0.2.0-rc.2", "0.2.0-rc.1")
+        self.check_prerelease_signature("0.2.0-rc.3", "0.2.0-rc.2")
 
     def test_prerelease_verifier_reads_the_distinct_candidate_blobs(self):
         base, head = "a" * 40, "b" * 40
-        for version in ("0.2.0-rc.1", "0.2.0-rc.2"):
+        for version in ("0.2.0-rc.1", "0.2.0-rc.2", "0.2.0-rc.3"):
             path = f".github/release-dco/{version}-attestation.txt"
             with self.subTest(version=version), patch.object(historical_dco, "git"), \
                     patch.object(historical_dco, "unsigned_commits", return_value=self.release), \

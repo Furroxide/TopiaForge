@@ -141,11 +141,11 @@ The stable PR-policy check enforces these routing rules:
 - Every introduced commit requires a valid `Signed-off-by` trailer. The
   same-repository `release/0.2.0` → `main` and `sync/main-v0.2.0` → `dev`
   routes can certify their exact historical commit lists with the release
-  maintainer's signed 0.2.0 attestation. The `release/0.2.0-rc.1` and
-  `release/0.2.0-rc.2` promotions to `main` each require their own attestation
-  for those historical commits. Before merging any of these routes, verify its
-  exact base and head independently using the verifier and public signing key
-  from the protected base.
+  maintainer's signed 0.2.0 attestation. The `release/0.2.0-rc.1`,
+  `release/0.2.0-rc.2` and `release/0.2.0-rc.3` promotions to `main` each
+  require their own attestation for those historical commits. Before merging any
+  of these routes, verify its exact base and head independently using the
+  verifier and public signing key from the protected base.
 
 Only explicitly trusted collaborators may submit formal Approve or Request Changes reviews. Community review remains
 welcome through comments and suggestions; formal reviews become enforcement evidence only when collaboration trust
