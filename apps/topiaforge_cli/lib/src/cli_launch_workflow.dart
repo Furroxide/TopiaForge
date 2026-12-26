@@ -4,6 +4,8 @@ import 'cli_launch_options.dart';
 
 /// Exit 0 confirms the requested start; 3 means no runtime confirmation.
 /// Explicit --no-wait returns process-start status and labels it unconfirmed.
+/// [shareMultiplayer] leaves the game its copy of the multiplayer settings, as
+/// opening the launcher does, and answers whether it could.
 Future<int> runCliLaunch({
   required LauncherRepository repository,
   required GameInstall install,
@@ -12,6 +14,7 @@ Future<int> runCliLaunch({
   required void Function(String) write,
   bool restart = false,
   Future<void>? cancelled,
+  Future<bool> Function()? shareMultiplayer,
 }) async {
   final monitor = _LaunchMonitor(profile, write);
   if (cancelled != null) {
@@ -46,6 +49,14 @@ Future<int> runCliLaunch({
       );
       return 1;
     }
+    // The game knows this build's multiplayer service only from that copy.
+    // Without it the game still starts, with LAN play alone.
+    if (shareMultiplayer != null && !await shareMultiplayer()) {
+      write(
+        'Multiplayer settings could not be passed to the game, so online play may be unavailable. Open the TopiaForge launcher, then start the game again.',
+      );
+    }
+    if (monitor.completed.isCompleted) return await monitor.completed.future;
     final result = restart
         ? await repository.restart(
             install,

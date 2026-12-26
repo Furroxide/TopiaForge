@@ -76,6 +76,11 @@ namespace TopiaForge.ModManager.Tests
                         && TopiaForgeChatLog.Last!.Go.transform.parent == TopiaForgeDismissStack.PushedRoot.transform
                         && !TopiaForgeLabel.Last!.Go.transform.IsChildOf(TopiaForgeDismissStack.PushedRoot.transform),
                         "chat claims its own log and composer subtree, never the parent or connection HUD");
+                    Check(TopiaForgeInputField.Last.TakesClicks, "a click can put the keyboard back in the composer");
+                    TopiaForgeContainer.Click("SEND");
+                    Check(!screen.IsOpen && !screen.IsTyping && !TopiaForgeCursorLease.Active && TopiaForgeDismissStack.Count == 0,
+                        "sending by click submits and closes chat");
+                    screen.Open(); view.Tick(true); TopiaForgeInputField.Last!.Advance(); view.Tick(true);
                     TopiaForgeContainer.Click("CLOSE");
                     Check(!screen.IsTyping && EventSystem.current.currentSelectedGameObject == null && !TopiaForgeCursorLease.Active && TopiaForgeDismissStack.Count == 0,
                         "closing by click clears the selected button, cursor and typing");

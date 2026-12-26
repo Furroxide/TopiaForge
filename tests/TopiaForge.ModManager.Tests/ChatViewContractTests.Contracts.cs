@@ -37,28 +37,36 @@ namespace TopiaForge.ModManager.Tests
                 public partial class Widget
                 {
                     public GameObject Go = new GameObject();
+                    public Widget? Parent;
+                    // As Unity's nested Canvas: the layer's raycaster never sees a graphic below one, so no click lands there.
+                    public bool NestedCanvas;
+                    public bool TakesClicks => !NestedCanvas && (Parent == null || Parent.TakesClicks);
                     public void SetShown(bool value) => Go.activeSelf = value;
                     public void ReleaseFocus() => TopiaForgeFocus.Release(Go);
                 }
                 public static class Layout
                 {
                     public static T Stretch<T>(this T widget) where T : Widget => widget;
-                    public static T Dynamic<T>(this T widget) where T : Widget => widget;
+                    public static T Dynamic<T>(this T widget) where T : Widget { widget.NestedCanvas = true; return widget; }
                     public static T Flex<T>(this T widget, float x, float y) where T : Widget => widget;
                     public static T FixedHeight<T>(this T widget, float value) where T : Widget => widget;
                 }
                 public class TopiaForgeContainer : Widget
                 {
-                    private static readonly Dictionary<string, (GameObject, Action)> Buttons = new Dictionary<string, (GameObject, Action)>();
-                    private T Child<T>(T child) where T : Widget { child.Go.transform.parent = Go.transform; return child; }
+                    private static readonly Dictionary<string, (Widget, Action)> Buttons = new Dictionary<string, (Widget, Action)>();
+                    private T Child<T>(T child) where T : Widget { child.Go.transform.parent = Go.transform; child.Parent = this; return child; }
                     public TopiaForgeContainer Column(TopiaForgeGap gap) => Child(new TopiaForgeContainer());
                     public TopiaForgeContainer Row(TopiaForgeGap gap) => Child(new TopiaForgeContainer());
                     public TopiaForgeChatLog ChatLog(int capacity, int maximum) => Child(new TopiaForgeChatLog());
                     public TopiaForgeInputField Input(string placeholder, string value, Action<string> change) => Child(new TopiaForgeInputField());
                     public void Button(string label, Action callback, TopiaForgeButtonStyle style = default)
-                    { var button = Child(new Widget()); Buttons[label] = (button.Go, callback); }
+                    { var button = Child(new Widget()); Buttons[label] = (button, callback); }
                     public static void Click(string label)
-                    { var button = Buttons[label]; EventSystem.current.SetSelectedGameObject(button.Item1); button.Item2(); }
+                    {
+                        var button = Buttons[label];
+                        if (!button.Item1.TakesClicks) throw new Exception("no click reaches " + label + ": its nested canvas has no raycaster");
+                        EventSystem.current.SetSelectedGameObject(button.Item1.Go); button.Item2();
+                    }
                     public TopiaForgeLabel Label(string text, TopiaForgeTextStyle style) => Child(new TopiaForgeLabel());
                 }
                 public class TopiaForgeChatLog : Widget
