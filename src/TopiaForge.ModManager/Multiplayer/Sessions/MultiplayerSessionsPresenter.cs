@@ -15,7 +15,7 @@ namespace TopiaForge.ModManager.Sessions
     internal sealed class MultiplayerSessionsPresenter : IMultiplayerScreens
     {
         internal const string NotInstalled = "Multiplayer is not available: the TopiaForge Multiplayer mod is not loaded. Enable it in the TopiaForge launcher, then start the game again.";
-        internal const string SwitchedOff = "Live multiplayer is switched off in this build.";
+        internal const string SwitchedOff = "Live multiplayer is switched off for this game by TOPIAFORGE_LIVE_MULTIPLAYER=0.";
         internal const string LoadingSettings = "Loading multiplayer settings...";
         internal const string SavingSettings = "Saving multiplayer settings...";
         internal const string NameRule = "A name is 2 to 24 printable characters.";

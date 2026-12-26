@@ -82,6 +82,26 @@ The helper replaces only user-writable portable installs and app bundles. It
 does not request administrator privileges. Package-manager, read-only, or
 otherwise unsupported layouts remain manual.
 
+## Check a release against the last one
+
+Before publishing a Windows release, update the last published archive to it. Installed launchers
+see a release only when it carries `topiaforge-update-v1.json` and `topiaforge-update-v1.json.sig`,
+and `0.2.0-rc.2` was published without them. From `packages/launcher_data`:
+
+```powershell
+dart run tool/launcher_release_update_e2e.dart `
+  --from-archive <published zip> --from-version 0.2.0-rc.2 `
+  --to-archive <candidate zip> --payload <topiaforge-update-v1.json> `
+  --signature <topiaforge-update-v1.json.sig>
+```
+
+The published package's own helper swaps the folders and the candidate's real launcher opens and
+reports its first frame. A second run breaks the candidate and expects the published launcher back.
+With `--signature`, the embedded update key must accept the release's signature. Without it, a key
+made for the run signs the payload, which leaves only the real signature unchecked. The check never
+contacts GitHub. The discovery and staging code is this checkout's, not the published launcher's, so
+note any change to it since that release.
+
 ## Key custody
 
 Only `release/update-keys.json` and the matching embedded public key are

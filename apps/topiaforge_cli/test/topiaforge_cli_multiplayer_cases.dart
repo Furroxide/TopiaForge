@@ -37,7 +37,7 @@ void _multiplayerCliTests(_CliTestHarness Function() currentHarness) {
     expect(
       (manifest['dependencies']
           as Map)['io.github.furroxide.topiaforge.multiplayer'],
-      '0.2.0',
+      '>=0.2.0 <0.3.0',
     );
     expect(added.stdout, contains('topiaforge mod sync multiplayer'));
 
@@ -230,7 +230,7 @@ void _multiplayerCliTests(_CliTestHarness Function() currentHarness) {
         'protocol': {'version': '1.0.0', 'peerVersionRange': '>=1.0.0 <2.0.0'},
       });
       expect(manifest['dependencies'], {
-        'io.github.furroxide.topiaforge.multiplayer': '0.2.0',
+        'io.github.furroxide.topiaforge.multiplayer': '>=0.2.0 <0.3.0',
       });
       expect(manifest['capabilities'], ['hud', 'input']);
 

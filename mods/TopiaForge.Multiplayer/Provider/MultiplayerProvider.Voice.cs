@@ -5,9 +5,9 @@ using TopiaForge.Multiplayer.Voice;
 namespace TopiaForge.Multiplayer
 {
     /// <summary>
-    /// Voice chat on the provider's engine. It stays off, with no voice options, no codec and no worker thread, unless
-    /// live multiplayer is switched on with <c>TOPIAFORGE_LIVE_MULTIPLAYER=1</c>, the switch that turns on live sessions
-    /// (<see cref="DeveloperSessions.IsLiveEnabled"/>), or the live sessions' setup asks for it, as tests do.
+    /// Voice chat on the provider's engine. It exists only beside live sessions whose setup asks for it, as the game's own
+    /// does (<see cref="MultiplayerMod.ComposeLive"/>); otherwise there are no voice options, no codec and no worker thread.
+    /// The player's own voice setting decides whether anything is captured or heard.
     /// </summary>
     internal sealed partial class MultiplayerProvider
     {
@@ -19,7 +19,7 @@ namespace TopiaForge.Multiplayer
 
         private VoiceOptions? CreateVoiceOptions(LiveSessionsSetup? live)
         {
-            if (!(live?.Voice ?? DeveloperSessions.IsLiveEnabled())) return null;
+            if (live == null || !live.Voice) return null;
             voiceCodec = new OpusVoiceCodec();
             return new VoiceOptions(voiceCodec);
         }

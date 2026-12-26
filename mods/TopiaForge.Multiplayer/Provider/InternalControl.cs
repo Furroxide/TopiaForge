@@ -16,7 +16,7 @@ namespace TopiaForge.Multiplayer
     /// </summary>
     internal sealed partial class InternalControl : IInternalMultiplayerControl, IDisposable
     {
-        private const string LiveOff = "Live multiplayer is switched off in this build.";
+        private const string LiveOff = "Live multiplayer is switched off for this game by TOPIAFORGE_LIVE_MULTIPLAYER=0.";
         private const string NoRuntime = "The TopiaForge runtime has not attached to multiplayer yet.";
 
         private readonly MultiplayerProvider provider;

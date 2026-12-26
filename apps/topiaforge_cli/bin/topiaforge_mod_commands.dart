@@ -322,7 +322,7 @@ final class _SdkModule {
     required this.packageId,
     this.additionalPackageIds = const <String>[],
     this.runtimeDependency = '',
-    this.exactRuntimeDependency = false,
+    this.sameMinorRuntimeDependency = false,
     this.capability = '',
     this.managesMultiplayerManifest = false,
   });
@@ -330,7 +330,7 @@ final class _SdkModule {
   final String packageId;
   final List<String> additionalPackageIds;
   final String runtimeDependency;
-  final bool exactRuntimeDependency;
+  final bool sameMinorRuntimeDependency;
   final String capability;
   final bool managesMultiplayerManifest;
 }

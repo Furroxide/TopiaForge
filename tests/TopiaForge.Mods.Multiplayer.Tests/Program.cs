@@ -48,6 +48,7 @@ internal static class Program
                 InSessionChatProviderTests.Run();
                 return 0;
             }
+            if (args.Length == 1 && args[0] == "--live-by-default") { LiveByDefaultTests.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--dev-peers")
             {
                 DeveloperPeerTests.Run();
@@ -165,6 +166,7 @@ internal static class Program
             CommunicationChatTests.Run();
             CommunicationPlaybackTests.Run();
             InSessionChatProviderTests.Run();
+            LiveByDefaultTests.Run();
             DeveloperPeerTests.Run();
             MultiplayerIdentityTests.SnapshotsRejectInvalidOrAmbiguousIdentityData();
             SdkContractCompletionTests.DeterministicRandomMatchesFrozenVectors();
@@ -753,7 +755,7 @@ internal static class Program
             VoicePlaybackTests.TheRingKeepsOrderAndCountsWhatItCannotPlay();
             VoicePlaybackTests.ReadsNeverAllocateOrWait();
             VoicePlaybackTests.PlaybackFollowsTheAudioDevicesClock();
-            VoiceProviderTests.TheLiveSwitchTurnsVoiceOn();
+            VoiceProviderTests.LiveSessionsBringVoice();
             VoiceProviderTests.TheWorkerCodesOnItsOwnThread();
             VoiceProviderTests.TheLossHintFollowsTheTransport();
             VoiceServiceTests.AReturningSpeakerIsHeardBeforeTheSessionSaysSo();

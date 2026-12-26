@@ -4,8 +4,8 @@ Status: Implementing (WS5, first part) · Date: 2026-10-17 · Owner: multiplayer
 
 This records how the game's own interface hosts, browses, connects to and leaves live sessions: the manager overlay's
 MULTIPLAYER tab, the connecting overlay and the approved privacy prompts. The interface drives the internal SPI that
-[MultiplayerRuntimeIntegration.md](MultiplayerRuntimeIntegration.md) records, and live sessions stay behind the
-developer switch until the release enables them: with them off, the tab says so and nothing reaches the network.
+[MultiplayerRuntimeIntegration.md](MultiplayerRuntimeIntegration.md) records. Live sessions are on in every build from
+`0.2.0-rc.3`; with `TOPIAFORGE_LIVE_MULTIPLAYER=0` the tab says they are off and nothing reaches the network.
 
 ## 1. Shape
 

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added the game's VOICE controls, versioned consent, push-to-talk, microphone test and meter, global playback and player-key mutes. Microphone capture yields to native recording and RobotKit; positional playback and HUD indicators follow their dependent slices.
+- Live multiplayer and voice chat are now available in every build. `0.2.0-rc.2` shipped with them behind a developer switch, so the MULTIPLAYER tab said that live multiplayer was switched off and nobody could host or join. Voice stays off for each player until they turn it on. Setting `TOPIAFORGE_LIVE_MULTIPLAYER=0` leaves only solo play, to help diagnose a problem.
 
 ## 0.2.0
 
