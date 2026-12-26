@@ -281,10 +281,9 @@ namespace TopiaForge.Multiplayer.Network
         internal System.Func<NatTraversal.NatAgentOptions>? NatOptions { get; set; }
 
         /// <summary>
-        /// Gets or sets whether the provider runs voice chat beside these live sessions; null follows the live switch, as the
-        /// game does, which turns both on together.
+        /// Gets or sets whether the provider runs voice chat beside these live sessions. The game turns both on together.
         /// </summary>
-        internal bool? Voice { get; set; }
+        internal bool Voice { get; set; }
 
         /// <summary>
         /// Gets or sets whether the voice worker runs on a thread of its own. False leaves its steps to the caller, as tests on

@@ -9,8 +9,8 @@ Current candidate target is `0.2.0-rc.1`. [Release readiness](ReleaseReadiness.m
 **Live multiplayer range gate, 26 October 2026:** ModRuntime now connects motion ownership to the host's validated
 presence position. Missing, stale or disconnected player positions fail closed; motion packets cannot substitute a
 claimed location. The integrated regression rejects a grab relying on a rejected 900 m pose and accepts an honest
-nearby grab. This closes the motion-position wiring gate. Live play remains behind its developer switch, and the
-queued in-game presence and motion checks must pass before release.
+nearby grab. This closes the motion-position wiring gate. Live play was behind its developer switch then, and is on in
+every build from `0.2.0-rc.3`. The queued in-game presence and motion checks are still open.
 
 **Current redesign checkpoint, 8 September 2026:** source slices 1-7, release
 preparation 7a, retirement/world fixes 8a and isolated acceptance 8b are integrated

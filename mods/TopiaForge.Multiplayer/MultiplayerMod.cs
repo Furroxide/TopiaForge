@@ -16,12 +16,10 @@ namespace TopiaForge.Multiplayer
             var diagnostics = new RoutedDiagnostics(Context.Logger);
             var content = new RuntimeContent(GameBuild(), Context.Runtime.LoaderVersion.ToString());
 
-            // Live sessions stay switched off until the release enables them; a developer can turn them on to test.
-            var live = DeveloperSessions.IsLiveEnabled()
-                ? new Network.LiveSessionsSetup(new Network.ModDataFiles(Context.Files), content)
-                : null;
+            // Every build a player gets runs live sessions; nothing in the environment has to ask for them.
             var peerRun = DeveloperPeerRendezvous.ReadRunId();
-            if (live != null && peerRun != null) { live.LoopbackOnly = true; live.Voice = false; }
+            var live = ComposeLive(Environment.GetEnvironmentVariable(DeveloperSessions.LiveVariable), peerRun != null,
+                new Network.ModDataFiles(Context.Files), content);
             var provider = new MultiplayerProvider(Context.Identity.Id, diagnostics, live: live);
             Context.Lifetime.Track(provider);
             Register<IMultiplayerSession>(provider);
@@ -40,9 +38,18 @@ namespace TopiaForge.Multiplayer
                 Context.Lifetime.Track(Context.Events.SubscribeUpdate(_ => receipt.Pump()));
             }
             Context.Logger.Info(provider.Live == null
-                ? "TopiaForge Multiplayer loaded with the solo session engine; live sessions are switched off."
-                : "TopiaForge Multiplayer loaded with live sessions switched on for development.");
+                ? "TopiaForge Multiplayer loaded with the solo session engine; TOPIAFORGE_LIVE_MULTIPLAYER=0 switched live sessions off."
+                : "TopiaForge Multiplayer loaded with live sessions.");
         }
+
+        /// <summary>
+        /// Composes live sessions and voice chat together, or returns null when <paramref name="setting"/>, the value of
+        /// <see cref="DeveloperSessions.LiveVariable"/>, switches them off. A local development peer stays on loopback, without voice.
+        /// </summary>
+        internal static Network.LiveSessionsSetup? ComposeLive(string? setting, bool developmentPeer, Network.INetworkDataFiles files, Network.ILiveSessionContent content) =>
+            DeveloperSessions.IsLiveEnabled(setting)
+                ? new Network.LiveSessionsSetup(files, content) { LoopbackOnly = developmentPeer, Voice = !developmentPeer }
+                : null;
 
         private void Register<T>(T service) where T : class
         {

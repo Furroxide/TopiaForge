@@ -48,9 +48,10 @@ not record that approval or add a server destination.
 
 ## Peer address exposure in player-hosted sessions
 
-Status: implemented for development, not qualified for public release. The provider contains authenticated live
-transport, LAN/direct sessions, Internet signaling and relay paths, and voice chat. Live sessions remain off unless
-`TOPIAFORGE_LIVE_MULTIPLAYER=1` is explicitly set; voice has its own player opt-in. The supported development model is
+Status: available in preview builds from `0.2.0-rc.3`, not qualified for public release. The provider contains
+authenticated live transport, LAN/direct sessions, Internet signaling and relay paths, and voice chat. Nothing is
+hosted, joined or browsed until the player chooses it in the game or the launcher, and voice has its own player opt-in;
+`TOPIAFORGE_LIVE_MULTIPLAYER=0` removes live sessions altogether. The supported model is
 a player-hosted listen server. [Hosting qualification](MultiplayerHostingFeasibility.md) distinguishes that
 implementation from unsupported dedicated/headless hosting and the remaining release evidence.
 

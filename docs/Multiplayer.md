@@ -1,13 +1,13 @@
 ---
 title: Multiplayer API preview
-description: Build and deterministically test server-canonical TopiaForge mods for Robotopia before live transport ships.
+description: Build and deterministically test server-canonical TopiaForge mods for Robotopia's live sessions.
 ---
 
 # Multiplayer API preview
 
-TopiaForge does not offer live multiplayer to players yet. Live sessions on a LAN or at a direct address already run,
-hosted and joined from the game's MULTIPLAYER tab, behind a developer switch that stays until a release turns live play
-on, as [How sessions work](#how-sessions-work) explains. `TopiaForge.Mods.Multiplayer` already freezes the public
+Live multiplayer is a preview, available from `0.2.0-rc.3`. Players host and join sessions from the game's MULTIPLAYER
+tab, on a LAN, at a direct address or through the TopiaForge service, as [How sessions work](#how-sessions-work)
+explains. `TopiaForge.Mods.Multiplayer` freezes the public
 contract, the generated wire format, the session engine that runs solo play in the game, and a deterministic multi-peer
 test rig. A V6 mod that omits `multiplayer` is shared implicitly: admission requires the identical package on every
 peer, and `"mode": "standalone"` keeps a mod out of sessions. Replicated state, commands, and objects remain an explicit
@@ -390,10 +390,11 @@ What a mod sees at each step:
 | The host restarts its session | `Synchronizing`, then `Ready`; the host stays `Ready` | Unchanged | Ended, then Started |
 | Leaving, a kick or ban, the host stopping, or the reconnect window running out | `Ready`, in a new solo session | Yes | Ended for the host's session, Started for the solo one |
 
-Live sessions on a LAN or at a direct address already run in the provider, and the game's MULTIPLAYER tab hosts and
-joins them, behind a developer switch (`TOPIAFORGE_LIVE_MULTIPLAYER=1`) that stays until a release turns live play on.
-Without the switch the tab says that live multiplayer is switched off in this build. Internet play through invite codes
-and a relay also needs the TopiaForge service, and joining from the launcher is later work.
+The game's MULTIPLAYER tab hosts and joins live sessions, and so does the launcher. They need no setting. Internet play
+through invite codes and a relay also needs the TopiaForge service, whose address is built into the launcher; prerelease
+builds use the staging service. To diagnose a problem, start the game with `TOPIAFORGE_LIVE_MULTIPLAYER=0`: only solo
+play remains, and the tab says why. TopiaForge `0.2.0-rc.2` and earlier had live sessions off unless that variable was
+`1`.
 
 ## The player's own actions
 
@@ -476,8 +477,8 @@ and still go wrong in a live session, because solo play never shows these:
 | Several players | Commands from several players interleave, and every limit applies to each sender. A handler must check canonical state rather than assume it. | Several rig clients |
 
 The [test rig](#test-before-transport) shows each of these deterministically, in a unit test, on the same session
-engine the provider runs. To see them in the game, two machines on one LAN can host and join each other with the
-developer switch. Running several copies of the game on one machine needs a separate folder for each copy;
+engine the provider runs. To see them in the game, two machines on one LAN can host and join each other.
+Running several copies of the game on one machine needs a separate folder for each copy;
 [`topiaforge dev --peers 2`](CliDevLoop.md#local-multiplayer-peers) prepares private copies and joins them into one local session.
 
 ## Test before transport
@@ -603,6 +604,6 @@ owns relay authorization, validated positions and scope cleanup; ordinary sessio
 
 Every client command is bounded and rate-limited by the provider and revalidated by the server. Matching package or
 content hashes is compatibility and integrity evidence, not anti-cheat. TopiaForge mods remain trusted in-process
-code. Live transport exists behind the developer switch and still needs public-release qualification. Dedicated
+code. Live transport is a preview and still needs public-release qualification. Dedicated
 Robotopia hosting, game redistribution and a genuinely headless Robotopia build remain unsupported; their separate
 requirements are in the [multiplayer hosting feasibility gate](MultiplayerHostingFeasibility.md).

@@ -206,6 +206,11 @@ extension LocalDeveloperModScaffolding on LocalDeveloperRepository {
       // project agree on the bundle name out of the box.
       'BUNDLE_NAME': WorldAuthoringConfig.deriveBundleName(id),
       'SDK_VERSION': TopiaForgeRuntimeVersions.sdkVersion,
+      // For a runtime dependency: a provider's fixes keep its minor version
+      // while the SDK packages stay where they are.
+      'SDK_COMPATIBLE_RANGE': _compatibleMinorRange(
+        TopiaForgeRuntimeVersions.sdkVersion,
+      ),
     };
   }
 

@@ -118,9 +118,9 @@ topiaforge restore
 topiaforge mod sync multiplayer
 ```
 
-New scaffolds and module edits use V6. The command pins the `TopiaForge.Mods.Multiplayer` contract,
-`TopiaForge.Mods.Multiplayer.Generators`, and runtime provider to the same exact release, scaffolds protocol
-metadata, and creates the checked-in `topiaforge.multiplayer.lock.json`. Removing the module reverses those changes
+New scaffolds and module edits use V6. The command pins the `TopiaForge.Mods.Multiplayer` contract and
+`TopiaForge.Mods.Multiplayer.Generators` to the same exact release, accepts any runtime provider of that minor version
+(`>=0.2.0 <0.3.0`), scaffolds protocol metadata, and creates the checked-in `topiaforge.multiplayer.lock.json`. Removing the module reverses those changes
 only after an explicit command and preserves unrelated contribution declarations.
 
 ## Session manifest
