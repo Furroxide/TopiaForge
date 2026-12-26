@@ -675,20 +675,21 @@ Each provider keeps its live-session files in its own data folder, read on the f
 - **Merging.** Known hosts read from disk are merged in as older than those this process recorded, in their own order,
   so the cap drops the oldest first.
 
-## 22. The developer switch, and what comes later
+## 22. The developer variables, and what comes later
 
-The in-game interface for hosting and joining arrives with WS5. Until then a developer switch drives live sessions,
-and it is off by default:
+Live sessions are on in every build. Until `0.2.0-rc.3` they were off unless `TOPIAFORGE_LIVE_MULTIPLAYER` was `1`, and
+that release line shipped a build whose players could neither host nor join; `LiveByDefaultTests` now loads the mod's own
+entry point with nothing set. These variables drive sessions without the interface:
 
 | Variable | Effect |
 | --- | --- |
-| `TOPIAFORGE_LIVE_MULTIPLAYER=1` | Turns live sessions on |
+| `TOPIAFORGE_LIVE_MULTIPLAYER=0` | Switches live sessions and voice off, to diagnose a problem |
 | `TOPIAFORGE_MULTIPLAYER_HOST=<name>` | Opens this session on the LAN under that name |
 | `TOPIAFORGE_MULTIPLAYER_PORT=<port>` | The port to host on, 27250 by default |
 | `TOPIAFORGE_MULTIPLAYER_JOIN=<host>:<port>` | Joins that host |
 | `TOPIAFORGE_MULTIPLAYER_NAME=<name>` | The display name to join as |
 
-Progress is logged by phase and reason, never by address. The switch never allows direct play, so a joining player
+Progress is logged by phase and reason, never by address. They never allow direct play, so a joining player
 reaches LAN addresses only.
 
 The launcher's session launches (request V5, `MultiplayerLaunchContract.md`) reach the provider as a call on its
@@ -707,7 +708,7 @@ These choices differ from the plan:
   planner, and the joining player's own check. Without an attached runtime nothing is announced and nobody is admitted,
   and packages the runtime cannot read stop hosting and joining. [MultiplayerRuntimeIntegration.md](MultiplayerRuntimeIntegration.md)
   records it.
-- **Driving it.** The developer switch stands in for the interface until WS5, which drives live sessions through the
-  internal control instead.
+- **Driving it.** The in-game interface of WS5 drives live sessions through the internal control; the developer
+  variables above drive the provider directly.
 - **Internet sessions.** Public and invite-only hosting, invites and listed servers go through the TopiaForge service,
   with NAT traversal and the relay: `MultiplayerInternetSessions.md`.

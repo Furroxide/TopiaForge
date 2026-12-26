@@ -40,7 +40,7 @@ namespace TopiaForge.UiGallery.Pages
 
         public bool IsAvailable { get; set; } = true;
 
-        public string AvailabilityText => IsAvailable ? string.Empty : "Live multiplayer is switched off in this build.";
+        public string AvailabilityText => IsAvailable ? string.Empty : "Live multiplayer is switched off for this game by TOPIAFORGE_LIVE_MULTIPLAYER=0.";
 
         public string StatusText { get; set; } = "Playing on your own.";
 

@@ -5,9 +5,9 @@ description: Distinguish development listen-server transport from public-release
 
 # Multiplayer hosting feasibility gate
 
-TopiaForge implements player-hosted listen sessions for development: an interactive Robotopia client hosts the
-authoritative world while its player participates. Live sessions remain behind the explicit
-`TOPIAFORGE_LIVE_MULTIPLAYER=1` switch. This implementation is not an approved public release, a supported dedicated
+TopiaForge implements player-hosted listen sessions: an interactive Robotopia client hosts the
+authoritative world while its player participates. Preview builds have had live sessions on since
+`0.2.0-rc.3`. This implementation is not an approved public release, a supported dedicated
 Robotopia server, or permission to redistribute game files.
 
 ## Current implementation evidence

@@ -15,7 +15,7 @@ namespace TopiaForge.ModManager
     internal sealed partial class MultiplayerRuntime
     {
         internal const string ProviderMissing = "Multiplayer is unavailable: the multiplayer provider is not loaded.";
-        internal const string LiveSwitchedOff = "Live multiplayer is switched off in this build.";
+        internal const string LiveSwitchedOff = "Live multiplayer is switched off for this game by TOPIAFORGE_LIVE_MULTIPLAYER=0.";
         internal const string LeaveGameFirst = "Leave the current game before joining another session.";
         internal const string StopHostingFirst = "Stop hosting before joining another session.";
         internal const string LeaveSessionFirst = "Leave the joined session before hosting.";

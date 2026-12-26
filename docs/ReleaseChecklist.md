@@ -8,7 +8,7 @@ Machine setup and the resumable command sequence are in
 
 ## 1. Scope, policy, and ownership
 
-- [x] Product target is `0.2.0-rc.2` (catalog blocked). Components and mods version independently.
+- [x] Product target is `0.2.0-rc.3` (catalog blocked). Components and mods version independently.
       The initial release has no rollback target.
 - [ ] Freeze the tracked twelve-gate register at the candidate SHA. Run
       `release validate-prerequisites --version <version> --target-sha <sha>`:
@@ -58,7 +58,7 @@ Machine setup and the resumable command sequence are in
 ## 2. Candidate and toolchains
 
 - [ ] Review and commit the remediation without discarding unrelated user work; freeze one candidate SHA.
-- [ ] After candidate qualification, create the protected, signed annotated `v0.2.0-rc.2` tag on the exact final
+- [ ] After candidate qualification, create the protected, signed annotated `v0.2.0-rc.3` tag on the exact final
       `main` SHA through the administrator staging process.
 - [ ] Confirm `global.json` resolves exactly .NET SDK `10.0.301` with roll-forward disabled and runtime `10.0.9`.
 - [ ] Confirm Dart `3.12.2`, Flutter `3.44.6`, and Node `24.18.0` in each
@@ -88,8 +88,10 @@ Machine setup and the resumable command sequence are in
 - [ ] Required/optional/client-local/server-only admission and exact-profile tests produce structured mismatch
       reports; packed session mods always synchronize and hash the generated contract lock.
 - [ ] The real-game acceptance mod binds a generated contract through the solo provider; dedicated
-      test hosts expose no local-player/presentation access. Live transport and Robotopia hosting remain explicitly
-      unsupported pending [`MultiplayerHostingFeasibility.md`](MultiplayerHostingFeasibility.md).
+      test hosts expose no local-player/presentation access. Live transport and Robotopia hosting are a preview; the
+      open work is in [`MultiplayerHostingFeasibility.md`](MultiplayerHostingFeasibility.md).
+- [ ] For a prerelease, `dotnet run --project tests/TopiaForge.Mods.Multiplayer.Tests -c Release -- --staging` passes
+      on release day. It hosts, invites and joins through the live staging service and its relays, then deletes its server.
 - [ ] The Counter and Drone multiplayer dogfood samples compile against only the stable package surface and exercise
       generated state/commands plus owner-predicted replicated objects.
 - [ ] Strict C# audit, generated public-API baseline, and production bounded-read scan pass.
@@ -235,6 +237,8 @@ Machine setup and the resumable command sequence are in
 - [ ] Generate `topiaforge-update-v1.json` and its Ed25519 sidecar from the
       exact uploaded archive bytes; independently verify signature, key ID,
       immutable URLs, hashes, sizes, entry counts, expanded sizes, and layouts.
+- [ ] Update the last published Windows archive to the candidate with its real signature, and confirm the rollback:
+      [Check a release against the last one](LauncherUpdates.md#check-a-release-against-the-last-one).
 - [ ] BOM/SBOM include versions, toolchains, build/Unity/BepInEx provenance, licenses/notices, nested hashes, sizes, and
       actual platform signing status, exception use, and expected assets;
       independent verification passes.

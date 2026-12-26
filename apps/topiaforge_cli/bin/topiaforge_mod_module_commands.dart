@@ -25,7 +25,7 @@ const _sdkModules = <String, _SdkModule>{
     packageId: 'TopiaForge.Mods.Multiplayer',
     additionalPackageIds: <String>['TopiaForge.Mods.Multiplayer.Generators'],
     runtimeDependency: 'io.github.furroxide.topiaforge.multiplayer',
-    exactRuntimeDependency: true,
+    sameMinorRuntimeDependency: true,
     managesMultiplayerManifest: true,
   ),
   'interop-unity': _SdkModule(
@@ -92,8 +92,9 @@ extension _TopiaForgeModModuleCommands on _TopiaForgeCli {
             : const <String, Object?>{},
       );
       if (add) {
-        dependencies[module.runtimeDependency] = module.exactRuntimeDependency
-            ? TopiaForgeRuntimeVersions.sdkVersion
+        dependencies[module.runtimeDependency] =
+            module.sameMinorRuntimeDependency
+            ? _sameMinorRange(TopiaForgeRuntimeVersions.sdkVersion)
             : '>=${TopiaForgeRuntimeVersions.sdkVersion} <2.0.0';
       } else {
         dependencies.remove(module.runtimeDependency);
@@ -170,6 +171,13 @@ extension _TopiaForgeModModuleCommands on _TopiaForgeCli {
     }
     _printIssues(issues);
     return 0;
+  }
+
+  /// Every version of [version]'s minor line, so a runtime provider's fixes
+  /// load beside a mod built with the SDK packages of an earlier patch.
+  String _sameMinorRange(String version) {
+    final parsed = SemanticVersion.parse(version);
+    return '>=$parsed <${parsed.major}.${parsed.minor + 1}.0';
   }
 
   Directory _findModRoot(String startPath) {

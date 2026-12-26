@@ -1,5 +1,27 @@
 # TopiaForge changelog
 
+## 0.2.0-rc.3 · Windows x64 demo
+
+This update turns on live multiplayer, which RC2 shipped switched off. See the [update guide](release/notes/v0.2.0-rc.3.md).
+
+### Players
+
+- Host and join sessions from the game and the launcher. RC2 left live multiplayer behind a developer switch, so its MULTIPLAYER tab said it was switched off and no session could start.
+- Voice chat is available in sessions. It stays off until you turn it on.
+
+### Mod authors
+
+- The multiplayer template and `topiaforge mod add multiplayer` now accept any `0.2.x` Multiplayer mod. Mods made with RC2 require `0.2.0` exactly: change that dependency to `>=0.2.0 <0.3.0` and pack them again.
+
+### Releases
+
+- A test loads the Multiplayer mod as the game does, with nothing set, and fails if live sessions are off.
+- The package test refuses a launcher built without a multiplayer service, and a release build first checks that its service is ready.
+
+### Versions
+
+The Multiplayer mod is `0.2.1`, so launchers offer it over `0.2.0`. The other bundled mods, the SDK and the loader keep `0.2.0`.
+
 ## 0.2.0-rc.2 · Windows x64 demo
 
 This update moves from Robotopia build 2640 to **2679**. See the [installation and upgrade guide](release/notes/v0.2.0-rc.2.md) before updating an RC1 installation.

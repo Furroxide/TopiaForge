@@ -1,12 +1,12 @@
 # Release ownership and incident operations
 
-The current release target is [0.2.0-rc.2](../release/notes/v0.2.0-rc.2.md), with catalog status
+The current release target is [0.2.0-rc.3](../release/notes/v0.2.0-rc.3.md), with catalog status
 blocked. The current [readiness register](ReleaseReadiness.md) records the approvals and native evidence
 required for this candidate.
 
 
 The interim owner for the first TopiaForge release line is repository administrator `@furroxide`. Before
-`0.2.0-rc.2` can be published, that account must confirm that GitHub notifications and private vulnerability reports
+`0.2.0-rc.3` can be published, that account must confirm that GitHub notifications and private vulnerability reports
 are monitored and name a delegate for any role it cannot cover.
 
 | Responsibility | Intake and authority | First-RC expectation |

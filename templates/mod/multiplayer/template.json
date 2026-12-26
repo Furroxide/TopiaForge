@@ -8,7 +8,7 @@
     "tags": ["multiplayer"],
     "capabilities": ["hud", "input"],
     "dependencies": {
-      "io.github.furroxide.topiaforge.multiplayer": "{{SDK_VERSION}}"
+      "io.github.furroxide.topiaforge.multiplayer": "{{SDK_COMPATIBLE_RANGE}}"
     },
     "multiplayer": {
       "mode": "session",
