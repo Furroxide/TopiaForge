@@ -3,7 +3,7 @@
 Status: Implementing (WS2g and WS5c of the live-multiplayer plan) · Date: 2026-10-23 · Owner: multiplayer
 
 This records the provider's codec, the session engine's path for voice frames, the voice service, and the game's
-capture, playback and VOICE controls. Live multiplayer remains behind its developer switch; each player's voice
+capture, playback and VOICE controls. Voice is available wherever live multiplayer is; each player's voice
 stays off until the player agrees to the approved consent and turns it on. Part 4 covers the game integration.
 
 WS2g lands in three pull requests, each with its own part of this record:
@@ -813,8 +813,8 @@ talking indicators. Both read the speakers the main thread keeps, and refuse any
 
 ### 3.7 In the provider
 
-Voice is off unless live multiplayer is switched on with `TOPIAFORGE_LIVE_MULTIPLAYER=1`, the switch that turns on live
-sessions. When it is off, nothing is created: no codec, no voice options, no worker thread. When it is on, the provider
+Voice comes with live sessions, in every build; a local development peer has none. When live sessions are off
+(`TOPIAFORGE_LIVE_MULTIPLAYER=0`), nothing is created: no codec, no voice options, no worker thread. Otherwise the provider
 does four things:
 
 - it gives its engine `EngineOptions.Voice` with an `OpusVoiceCodec`;

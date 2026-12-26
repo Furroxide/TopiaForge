@@ -49,7 +49,7 @@ internal static class VoiceReadinessFocusedTests
         VoiceServiceTests.NobodyToHearMeansNothingIsCoded();
         VoiceServiceTests.AReconnectOrRestartStartsTheSpeakerAfresh();
         VoiceServiceTests.MutesStopASpeakerAtOnce();
-        VoiceProviderTests.TheLiveSwitchTurnsVoiceOn();
+        VoiceProviderTests.LiveSessionsBringVoice();
         VoiceProviderTests.TheWorkerCodesOnItsOwnThread();
         VoiceProviderTests.TheLossHintFollowsTheTransport();
         VoiceServiceTests.AReturningSpeakerIsHeardBeforeTheSessionSaysSo();

@@ -1,6 +1,14 @@
 part of 'release_package_validator.dart';
 
 extension _ReleasePackageValidatorSmoke on ReleasePackageValidator {
+  /// Checks the launcher's own files. Its multiplayer service is checked
+  /// wherever the embedded CLI runs, which is every real release build.
+  void _assertLauncherContents(String launcherRoot) {
+    _assertFlutterNotices(launcherRoot);
+    if (!runCliSmoke) return;
+    LauncherMultiplayerServiceCheck(platform).assertConfigured(launcherRoot);
+  }
+
   Future<void> _assertCliRuns(String cliPath) async {
     await _assertExecutable(cliPath);
     if (!runCliSmoke) {

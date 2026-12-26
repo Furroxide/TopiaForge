@@ -25,6 +25,7 @@ namespace TopiaForge.ModManager.Tests
                     public static string RunGallery()
                     {
                         ShownLayersHoldTheCursor();
+                        ALeaseReturnsTheCursorTheGameSetLast();
                         BackStaysWithTheViewsAndCancelHasTheFocus();
                         TheDoorPageFoldsWithTheUiScale();
                         return "In the gallery, each shown layer holds the cursor and gives it back once, Back stays with the front door "
@@ -103,6 +104,46 @@ namespace TopiaForge.ModManager.Tests
                         Require(TopiaForgeCursor.ActiveLeases == 1 && Free(), "Reset destroys every page's layers and gives back each lease once.");
                         window.Release();
                         Require(TopiaForgeCursor.ActiveLeases == 0 && Locked(), "Nothing is left holding the cursor.");
+                    }
+
+                    /// <summary>
+                    /// A lease can outlive the scene it began in: joining a game holds one from the main menu into the world, and
+                    /// leaving one from the overlay holds it back out. What the game set meanwhile is what returns.
+                    /// </summary>
+                    private static void ALeaseReturnsTheCursorTheGameSetLast()
+                    {
+                        Fresh();
+                        Cursor.lockState = CursorLockMode.Confined;
+                        Cursor.visible = true;
+                        var overlay = new TopiaForgeCursorLease();
+                        var nested = new TopiaForgeCursorLease();
+                        overlay.Acquire();
+                        TopiaForgeCursor.Tick();
+                        Require(Free(), "The lease frees the menu's cursor.");
+                        Cursor.lockState = CursorLockMode.Locked;
+                        TopiaForgeCursor.Tick();
+                        Require(Free(), "A world that locks the cursor as it loads does not take it from the lease.");
+                        overlay.Release();
+                        Require(Cursor.lockState == CursorLockMode.Locked, "Joining leaves the world's cursor locked, not confined as in the menu.");
+
+                        overlay.Acquire();
+                        Cursor.lockState = CursorLockMode.Confined;
+                        nested.Acquire();
+                        nested.Release();
+                        overlay.Release();
+                        Require(Cursor.lockState == CursorLockMode.Confined && Cursor.visible,
+                            "Leaving gives the main menu its own cursor back, never the world's lock, with no frame between.");
+
+                        Cursor.lockState = CursorLockMode.Locked;
+                        Cursor.visible = false;
+                        overlay.Acquire();
+                        for (var frame = 0; frame < 3; frame++)
+                        {
+                            Cursor.lockState = CursorLockMode.Locked;
+                            TopiaForgeCursor.Tick();
+                        }
+                        overlay.Release();
+                        Require(Locked(), "A game that locks the cursor again every frame gets it back locked and hidden.");
                     }
 
                     /// <summary>

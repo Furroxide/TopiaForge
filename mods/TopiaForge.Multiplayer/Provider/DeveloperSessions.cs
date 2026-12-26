@@ -6,8 +6,9 @@ using TopiaForge.Multiplayer.Network;
 namespace TopiaForge.Multiplayer
 {
     /// <summary>
-    /// The developer switch for live sessions, until the in-game interface and the launcher's session launches arrive.
-    /// <c>TOPIAFORGE_LIVE_MULTIPLAYER=1</c> turns live sessions on. Then <c>TOPIAFORGE_MULTIPLAYER_HOST=&lt;name&gt;</c>
+    /// Drives live sessions from the environment, without the in-game interface or a session launch. Live sessions are on
+    /// unless <c>TOPIAFORGE_LIVE_MULTIPLAYER=0</c> switches them off to diagnose a problem.
+    /// <c>TOPIAFORGE_MULTIPLAYER_HOST=&lt;name&gt;</c>
     /// opens the session on the LAN, on <c>TOPIAFORGE_MULTIPLAYER_PORT</c> or 27250; or
     /// <c>TOPIAFORGE_MULTIPLAYER_JOIN=&lt;host&gt;:&lt;port&gt;</c> joins one, as <c>TOPIAFORGE_MULTIPLAYER_NAME</c>. Progress is
     /// logged by phase and reason, never by address.
@@ -47,7 +48,8 @@ namespace TopiaForge.Multiplayer
             this.contentPending = contentPending;
         }
 
-        internal static bool IsLiveEnabled() => Environment.GetEnvironmentVariable(LiveVariable) == "1";
+        /// <summary>Whether live sessions run: always, unless the variable's value is exactly 0.</summary>
+        internal static bool IsLiveEnabled(string? setting) => setting != "0";
 
         /// <summary>Reads the developer variables; returns null when they ask for nothing.</summary>
         internal static DeveloperSessions? Create(LiveSessions live, IModLogger logger, Func<bool>? contentPending = null)

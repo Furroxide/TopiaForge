@@ -5,7 +5,9 @@ namespace TopiaForge.Mods.UnityUi
     /// <summary>
     /// Process-wide ref-counted cursor ownership. While any lease is held the cursor is
     /// re-asserted unlocked and visible EVERY frame (via TopiaForgeRuntime) because the game
-    /// re-locks it per frame; when the last lease releases, the saved state returns.
+    /// re-locks it per frame; when the last lease releases, the state the game last set returns.
+    /// That is not always the one it had as the first lease began: a world that loads under a
+    /// lease locks the cursor, and the main menu confines it again.
     /// </summary>
     public static class TopiaForgeCursor
     {
@@ -24,6 +26,10 @@ namespace TopiaForge.Mods.UnityUi
                 savedVisible = Cursor.visible;
                 TopiaForgeRuntime.Ensure();
             }
+            else
+            {
+                FollowGame();
+            }
 
             activeLeases++;
             Assert();
@@ -36,6 +42,7 @@ namespace TopiaForge.Mods.UnityUi
                 return;
             }
 
+            FollowGame();
             activeLeases--;
             if (activeLeases == 0)
             {
@@ -48,6 +55,7 @@ namespace TopiaForge.Mods.UnityUi
         {
             if (activeLeases > 0)
             {
+                FollowGame();
                 Assert();
             }
         }
@@ -56,11 +64,28 @@ namespace TopiaForge.Mods.UnityUi
         {
             if (activeLeases > 0)
             {
+                FollowGame();
                 Cursor.lockState = savedLockState;
                 Cursor.visible = savedVisible;
             }
 
             activeLeases = 0;
+        }
+
+        // Assert leaves the cursor unlocked and visible, so anything else is what the game set since.
+        private static void FollowGame()
+        {
+            var lockState = Cursor.lockState;
+            if (lockState != CursorLockMode.None && lockState != savedLockState)
+            {
+                savedLockState = lockState;
+                savedVisible = true;
+            }
+
+            if (!Cursor.visible)
+            {
+                savedVisible = false;
+            }
         }
 
         private static void Assert()

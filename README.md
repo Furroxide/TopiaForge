@@ -144,11 +144,11 @@ TopiaForge is in early **0.x** development and has not had a stable release.
 
 | | |
 | --- | --- |
-| Current candidate | `v0.2.0-rc.2` · release readiness **blocked** ([release notes](release/notes/v0.2.0-rc.2.md)) |
+| Current candidate | `v0.2.0-rc.3` · release readiness **blocked** ([release notes](release/notes/v0.2.0-rc.3.md)) |
 | Platforms | Windows x64 only in this candidate |
 | Robotopia target | build `2679` (canonical pin: [`.github/robotopia-game-build.json`](.github/robotopia-game-build.json)) |
 | Registry | First-party artifacts only; community submissions closed pending moderation policy |
-| Multiplayer | The demo uses the staging service for opt-in multiplayer sessions |
+| Multiplayer | Preview: host and join from the game or the launcher, through the staging service |
 
 A 0.x line makes no cross-minor compatibility promise and is not the recommended build for
 unattended or long-lived installations. Open gates are tracked in

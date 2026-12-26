@@ -16,7 +16,7 @@
     ]
   },
   "dependencies": {
-    "io.github.furroxide.topiaforge.multiplayer": "0.2.0",
+    "io.github.furroxide.topiaforge.multiplayer": "0.2.1",
     "io.github.furroxide.topiaforge.worlds": ">=0.2.0 <0.3.0"
   },
   "supportedGameVersionRange": ">=0.0.2679 <0.0.2700",

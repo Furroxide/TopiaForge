@@ -2362,10 +2362,12 @@ function Invoke-Build {
                 throw "Stable production multiplayer requires approved $gateId evidence."
             }
         }
-        Invoke-Checked python @(
-            "tools/multiplayer-build.py", "--environment", "production", "--check-only"
-        ) -WorkingDirectory $repositoryRoot
     }
+    # Every published client hosts and joins through its service, prereleases included.
+    $multiplayerEnvironment = if ($Version.Contains('-')) { "staging" } else { "production" }
+    Invoke-Checked python @(
+        "tools/multiplayer-build.py", "--environment", $multiplayerEnvironment, "--check-only"
+    ) -WorkingDirectory $repositoryRoot
     if ($targetsLinux) { throw "Proton acceptance isolation is not supported; Linux RC2 remains blocked." }
     $null = Get-ReleaseIsolationRecordHash -Path $AcceptanceIsolationRecord
     Assert-ReleaseIsolationRecordOutsideOutputs -RecordPath $AcceptanceIsolationRecord `

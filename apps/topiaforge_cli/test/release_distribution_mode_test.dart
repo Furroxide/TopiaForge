@@ -74,7 +74,7 @@ void main() {
 
       final reviewed = TopiaForgeReleasePolicy.load(root);
       expect(schema.validate(policyJson).isValid, isTrue);
-      expect(reviewed.productVersion, '0.2.0-rc.2');
+      expect(reviewed.productVersion, '0.2.0-rc.3');
       expect(reviewed.windowsDistribution, 'unsigned');
       expect(reviewed.windowsCertificateSha256, isEmpty);
 

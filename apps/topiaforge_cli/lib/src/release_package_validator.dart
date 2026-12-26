@@ -9,6 +9,7 @@ import 'bounded_file_reader.dart';
 import 'release_build_host_paths.dart';
 import 'release_ecosystem_identity.dart';
 import 'release_loader_payload.dart';
+import 'release_multiplayer_service.dart';
 import 'release_package_io.dart';
 import 'release_package_models.dart';
 import 'release_package_notices.dart';
@@ -111,9 +112,7 @@ class ReleasePackageValidator {
       );
       await _assertBundledPackageValidatorRuns(payload);
     }
-    if (requireLauncher) {
-      _assertFlutterNotices(app);
-    }
+    if (requireLauncher) _assertLauncherContents(app);
     await _assertCliRuns(cli);
     await _assertCliRuns(entrypoint);
     await _assertMacCliPair(payload);
@@ -143,9 +142,7 @@ class ReleasePackageValidator {
     final cli = windows
         ? p.join(payload, WindowsLauncherPackage.cliName)
         : p.join(root, 'topiaforge');
-    if (requireLauncher) {
-      _assertFlutterNotices(launcher);
-    }
+    if (requireLauncher) _assertLauncherContents(launcher);
     _assertPayload(payload, scanRoot: root);
     if (requireRuntimePayload) {
       _assertRuntimePayload(

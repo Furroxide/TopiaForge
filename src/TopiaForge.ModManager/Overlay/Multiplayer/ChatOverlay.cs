@@ -20,7 +20,8 @@ namespace TopiaForge.ModManager.Sessions
             this.screen = screen;
             root = parent.Column(TopiaForgeGap.Sm);
             root.Stretch();
-            root.Dynamic();
+            // Never Dynamic(): that nested canvas has no raycaster, so no click would reach the composer. The log, which is
+            // what changes from frame to frame, brings a canvas and a raycaster of its own.
             log = root.ChatLog(128, 300).ClosedLines(8);
             log.Flex(1f, 1f);
             composer = root.Row(TopiaForgeGap.Sm);

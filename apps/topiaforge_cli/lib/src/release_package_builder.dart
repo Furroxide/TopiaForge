@@ -5,6 +5,7 @@ import 'package:launcher_domain/launcher_domain.dart';
 import 'package:path/path.dart' as p;
 
 import 'release_loader_payload.dart';
+import 'release_multiplayer_service.dart';
 import 'release_package_io.dart';
 import 'release_package_macos.dart';
 import 'release_package_models.dart';
@@ -360,9 +361,7 @@ class ReleasePackageBuilder {
     await fileOps.setExecutableBit(destination);
   }
 
-  String _multiplayerOrigin() => multiplayerEnvironment == 'production'
-      ? 'https://mp.topiaforge.dev'
-      : 'https://mp-staging.topiaforge.dev';
+  String _multiplayerOrigin() => multiplayerOriginFor(multiplayerEnvironment);
 
   Future<void> _copyMacCliPair(String destinationRoot) async {
     final source = Directory(prebuiltCli);

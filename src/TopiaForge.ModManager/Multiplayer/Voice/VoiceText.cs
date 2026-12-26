@@ -11,7 +11,7 @@ namespace TopiaForge.ModManager.Voice
         internal const string Loading = "Loading your voice settings...";
         internal const string Saving = "Saving your voice settings...";
         internal const string SwitchUnsaved = "Your voice chat choice is not saved for the TopiaForge launcher yet. This game keeps trying.";
-        internal const string Unavailable = "Voice chat is not available: live multiplayer is switched off in this build.";
+        internal const string Unavailable = "Voice chat needs live multiplayer, which is not available in this game.";
         internal const string ConsentNeeded = "Voice chat is off. Turning it on asks before it uses your microphone.";
         internal const string Off = "Voice chat is off.";
         internal const string Failed = "Voice chat stopped after repeated errors. Restart the game to use it again.";

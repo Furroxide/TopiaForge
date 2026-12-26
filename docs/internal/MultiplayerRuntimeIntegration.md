@@ -91,7 +91,7 @@ points.
   identities for chat alone, until hosting stops, so `SetServerMute` still silences a player's chat at ingress.
 - **Names.** The provider names this player after the runtime's display name whenever it hosts, in solo play too, and
   again whenever the name changes. A joining player sends the name in its join request.
-- **Developer switch.** The `TOPIAFORGE_LIVE_MULTIPLAYER` switch still drives live sessions directly through the
+- **Developer variables.** The `TOPIAFORGE_MULTIPLAYER_HOST` and `_JOIN` variables still drive live sessions directly through the
   provider, as section 22 of the live-sessions record describes. It logs a join's phase and its failure's name, never
   the host's words. The in-game interface will use the SPI instead.
 
@@ -130,7 +130,7 @@ id the host chose for it.
 ### Voice
 
 `Voice` is the provider's voice service ([MultiplayerVoice.md](MultiplayerVoice.md), part 3) behind
-`ProviderVoiceService`, or null when the provider has none: it runs voice only with live multiplayer switched on, and
+`ProviderVoiceService`, or null when the provider has none: it runs voice only beside live sessions, and
 hands out none once it has stopped.
 
 | Members | What they do |
@@ -713,7 +713,7 @@ model's realm rules, `NetRealms.EvaluateTransition`, to every request to go onli
 
   | Refusal | Code | Text |
   | --- | --- | --- |
-  | No provider, or live sessions switched off, whatever the verdict | `Unavailable` | "Multiplayer is unavailable: the multiplayer provider is not loaded." or "Live multiplayer is switched off in this build." |
+  | No provider, or live sessions switched off, whatever the verdict | `Unavailable` | "Multiplayer is unavailable: the multiplayer provider is not loaded." or "Live multiplayer is off in this game. Update the Multiplayer mod in the TopiaForge launcher, or remove TOPIAFORGE_LIVE_MULTIPLAYER=0 if you set it, then start the game again." |
   | `RequiresLeave`, joining while a game runs | `InvalidState` | "Leave the current game before joining another session." |
   | `RequiresLeave`, between online realms | `InvalidState` | "Stop hosting before joining another session." or "Leave the joined session before hosting." |
   | `Busy` | `Conflict` | "A game is starting or stopping; try again once it has settled." |

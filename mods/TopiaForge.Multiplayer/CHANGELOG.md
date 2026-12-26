@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Live multiplayer and voice chat are now available in every build. Version 0.2.0 shipped with them behind a developer switch, so the MULTIPLAYER tab said that live multiplayer was switched off and nobody could host or join. Voice stays off for each player until they turn it on. Setting `TOPIAFORGE_LIVE_MULTIPLAYER=0` leaves only solo play, to help diagnose a problem.
+
 ## 0.2.0
 
 - Keep entity labels hidden when their target registers late.

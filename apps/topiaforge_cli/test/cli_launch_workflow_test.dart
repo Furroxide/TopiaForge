@@ -16,6 +16,7 @@ void main() {
     CliLaunchOptions? options,
     Future<void>? cancelled,
     bool restart = false,
+    Future<bool> Function()? shareMultiplayer,
   }) => runCliLaunch(
     repository: repository,
     install: repository.install,
@@ -26,7 +27,44 @@ void main() {
     write: messages.add,
     cancelled: cancelled,
     restart: restart,
+    shareMultiplayer: shareMultiplayer,
   );
+
+  for (final restart in [false, true]) {
+    test('the game has its multiplayer settings before it '
+        '${restart ? 'restarts' : 'starts'}', () async {
+      final order = <String>[];
+      repository.onLaunch = () {
+        order.add('start');
+        repository.controller.add(repository.succeeded());
+      };
+      expect(
+        await launch(
+          restart: restart,
+          shareMultiplayer: () async {
+            order.add('share');
+            return true;
+          },
+        ),
+        0,
+      );
+      expect(order, ['share', 'start']);
+      expect(messages.join(' '), isNot(contains('Multiplayer settings')));
+    });
+  }
+  test('settings that cannot be shared never stop the game', () async {
+    repository.onLaunch = () =>
+        repository.controller.add(repository.succeeded());
+    expect(await launch(shareMultiplayer: () async => false), 0);
+    expect(repository.launches, 1);
+    expect(messages.join(' '), contains('online play may be unavailable'));
+  });
+  test('a refused launch leaves the multiplayer settings alone', () async {
+    repository.blocked = true;
+    var shared = false;
+    expect(await launch(shareMultiplayer: () async => shared = true), 1);
+    expect(shared, isFalse);
+  });
 
   test(
     'process start without acknowledgement is unconfirmed, not success',

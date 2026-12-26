@@ -6,57 +6,45 @@ using provider::TopiaForge.Multiplayer.Voice;
 using TopiaForge.Mods;
 using Provider = provider::TopiaForge.Multiplayer.MultiplayerProvider;
 using Routed = provider::TopiaForge.Multiplayer.RoutedDiagnostics;
-using Developer = provider::TopiaForge.Multiplayer.DeveloperSessions;
+using Setup = provider::TopiaForge.Multiplayer.Network.LiveSessionsSetup;
 
 namespace TopiaForge.Mods.Multiplayer.Tests;
 
 /// <summary>
-/// The voice service in the provider: off unless live multiplayer is switched on, a worker that really runs on its own
+/// The voice service in the provider: there only beside live sessions that ask for it, a worker that really runs on its own
 /// thread and stops, an encoder loss hint that follows the transport's counters, and a code of its own for each engine
 /// diagnostic the provider hands on, the worker's failure included.
 /// </summary>
 internal static class VoiceProviderTests
 {
-    private const string LiveSwitch = "TOPIAFORGE_LIVE_MULTIPLAYER";
-
-    internal static void TheLiveSwitchTurnsVoiceOn()
+    internal static void LiveSessionsBringVoice()
     {
-        var previous = Environment.GetEnvironmentVariable(LiveSwitch);
+        foreach (var live in new[] { null, new Setup(new MemoryDataFiles(), new TestContent()) })
+        {
+            using var off = new Provider("voice.off-test", clockMicros: () => 0, live: live);
+            Assert(off.Voice == null && !off.Engine.IsVoiceEnabled, live == null
+                ? "without live sessions there is no voice, codec or worker"
+                : "nor with live sessions whose setup leaves voice out");
+        }
+
+        var on = new Provider("voice.on-test", live: new Setup(new MemoryDataFiles(), new TestContent()) { Voice = true });
         try
         {
-            foreach (var value in new[] { null, "", "0", "true", "01" })
-            {
-                Environment.SetEnvironmentVariable(LiveSwitch, value);
-                Assert(!Developer.IsLiveEnabled(), "live sessions require the explicit developer switch value 1");
-                using var off = new Provider("voice.off-test", clockMicros: () => 0);
-                Assert(off.Voice == null && !off.Engine.IsVoiceEnabled, "with the switch at '" + value + "' there is no voice, codec or worker");
-            }
-
-            Environment.SetEnvironmentVariable(LiveSwitch, "1");
-            Assert(Developer.IsLiveEnabled(), "the explicit developer switch enables live-session setup");
-            var on = new Provider("voice.on-test");
-            try
-            {
-                var voice = on.Voice;
-                Assert(voice != null && on.Engine.IsVoiceEnabled && voice.Worker.IsRunning, "with it at 1, the engine has voice and the worker runs");
-                Assert(!voice!.Enabled, "but voice stays off until the player turns it on");
-                on.Pump();
-                Assert(voice.TransmitState == VoiceTransmitState.Idle, "so nothing is sent, and nothing claims otherwise");
-                voice.Enabled = true;
-                on.Pump();
-                Assert(voice.TransmitState == VoiceTransmitState.NoListeners, "turned on, a solo session has nobody to hear, which is a state, not an error");
-                var worker = voice.Worker;
-                on.Dispose();
-                Assert(!worker.IsRunning, "disposing the provider stops the worker");
-            }
-            finally
-            {
-                on.Dispose();
-            }
+            var voice = on.Voice;
+            Assert(voice != null && on.Engine.IsVoiceEnabled && voice.Worker.IsRunning, "with voice asked for, the engine has it and the worker runs");
+            Assert(!voice!.Enabled, "but voice stays off until the player turns it on");
+            on.Pump();
+            Assert(voice.TransmitState == VoiceTransmitState.Idle, "so nothing is sent, and nothing claims otherwise");
+            voice.Enabled = true;
+            on.Pump();
+            Assert(voice.TransmitState == VoiceTransmitState.NoListeners, "turned on, a solo session has nobody to hear, which is a state, not an error");
+            var worker = voice.Worker;
+            on.Dispose();
+            Assert(!worker.IsRunning, "disposing the provider stops the worker");
         }
         finally
         {
-            Environment.SetEnvironmentVariable(LiveSwitch, previous);
+            on.Dispose();
         }
     }
 

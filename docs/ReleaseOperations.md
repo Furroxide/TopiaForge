@@ -1,12 +1,12 @@
 # Release ownership and incident operations
 
-The current release target is [0.2.0-rc.2](../release/notes/v0.2.0-rc.2.md), with catalog status
+The current release target is [0.2.0-rc.3](../release/notes/v0.2.0-rc.3.md), with catalog status
 blocked. The current [readiness register](ReleaseReadiness.md) records the approvals and native evidence
 required for this candidate.
 
 
 The interim owner for the first TopiaForge release line is repository administrator `@furroxide`. Before
-`0.2.0-rc.2` can be published, that account must confirm that GitHub notifications and private vulnerability reports
+`0.2.0-rc.3` can be published, that account must confirm that GitHub notifications and private vulnerability reports
 are monitored and name a delegate for any role it cannot cover.
 
 | Responsibility | Intake and authority | First-RC expectation |
@@ -20,9 +20,9 @@ are monitored and name a delegate for any role it cannot cover.
 
 ## Administrator-orchestrated release
 
-Production bytes are created only on administrator-controlled machines. RC2 is Windows x64 only;
+Production bytes are created only on administrator-controlled machines. RC3 is Windows x64 only;
 Linux/Proton acceptance is deferred to a future release. Any future WSL2/WSLg run must disclose that its evidence is
-same-host and non-independent where applicable; it cannot establish RC2 acceptance. The Windows workstation drives
+same-host and non-independent where applicable; it cannot establish RC3 acceptance. The Windows workstation drives
 `release-admin.ps1`. Its two canonical ecosystem builds must be byte-identical before packaging.
 
 Private preparation requires the four non-game blocking approvals in the frozen twelve-gate register and the
@@ -39,7 +39,7 @@ A successful `build` seals the tested payloads and `release-handoff-v1` at `buil
 Stage, dispatch and resume revalidate that assessment. Accepted bytes cannot be rebuilt or repacked, and a rehearsal
 can never qualify or publish. See [`AdminRelease.md`](AdminRelease.md) for commands and record requirements.
 
-Unsigned Windows RC2 is authorized and recorded in the release policy. The construction repairs are implemented
+The release policy records unsigned Windows distribution. The construction repairs are implemented
 and synthetic regressions pass; see the revision-specific
 [verification record](internal/gamemode-contract/Status.md). The exact candidate build and isolated acceptance remain
 pending; no candidate is qualified. In unsigned mode, all four Windows executables must be verified unsigned, and the
