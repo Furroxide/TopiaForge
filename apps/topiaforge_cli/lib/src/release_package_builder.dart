@@ -361,9 +361,7 @@ class ReleasePackageBuilder {
     await fileOps.setExecutableBit(destination);
   }
 
-  String _multiplayerOrigin() => multiplayerEnvironment == 'production'
-      ? productionMultiplayerOrigin
-      : stagingMultiplayerOrigin;
+  String _multiplayerOrigin() => multiplayerOriginFor(multiplayerEnvironment);
 
   Future<void> _copyMacCliPair(String destinationRoot) async {
     final source = Directory(prebuiltCli);
